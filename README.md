@@ -1,0 +1,83 @@
+# Proof checking across foundations
+
+A progress record for a hobby research project: a small proof checker for the fragment of
+Lean that the Principia Mathematica derivations use, proved sound against three
+foundations: plain ZF, Metamath's [set.mm](https://github.com/metamath/set.mm), and the
+ramified type theory of Principia Mathematica itself.
+
+The subject is the Lean development of Principia Mathematica in
+[principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean).
+Checking a proof in Lean means trusting Lean's kernel. The aim here is a much smaller
+checker, covering only what those derivations actually use, whose soundness is itself
+proved, and proved in more than one system, so that no single checker is the only thing
+vouching for the result.
+
+**No checker of ours exists yet.** This repository holds the plan's milestones, the
+upstream projects the work builds on and compares against, and the record of checking
+upstream's claims for ourselves. It holds no checker and no proofs. The only code here is
+[`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py),
+which draw the tables and charts from the files under [`data/`](data).
+
+<!-- generated:chart-milestones:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
+  <img alt="Milestone chart: tiles show each of the 20 milestones in the order set, by its state now (6 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+</picture>
+<!-- generated:chart-milestones:end -->
+
+## Where it stands
+
+<!-- generated:readme-milestones:start -->
+**6 of the 20 milestones** set so far are met.
+
+The most recent, first met on 2026-11-28:
+
+- **E1**: Upstream survey re-measured
+
+In progress:
+
+- **E2**: Upstream claims verified by build and axiom print
+
+Not started (13): A, N3, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1.
+
+Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
+
+<sub>Generated from `data/milestones.json` by `scripts/render.py`.</sub>
+<!-- generated:readme-milestones:end -->
+
+**The current figures are on [docs/progress.md](docs/progress.md).** That page, the other
+pages under `docs/` and the charts take each routine update; this page changes only at a
+major milestone ([docs/maintaining.md](docs/maintaining.md)).
+
+## The pages
+
+| Page | What it holds | Changes |
+|---|---|---|
+| [docs/progress.md](docs/progress.md) | Where it stands, a summary table, and every milestone with its pass condition | each update |
+| [docs/upstream.md](docs/upstream.md) | The verified checkers and related projects, what each repository states and trusts, and the Lean Kernel Arena by code family | each update |
+| [docs/verification.md](docs/verification.md) | Building upstream's verified checkers and printing the axioms their main theorems rest on | each update |
+| [docs/approach.md](docs/approach.md) | The four lanes of the plan, why a fragment rather than all of Lean, and where trust stops | rarely |
+| [docs/maintaining.md](docs/maintaining.md) | How the tables and charts are regenerated, and what a routine update touches | rarely |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each update | each update |
+
+## What this is not
+
+- It is not affiliated with the Lean FRO or with any project listed on
+  [docs/upstream.md](docs/upstream.md). What those projects prove is stated as their
+  repositories state it, until the rows of [docs/verification.md](docs/verification.md)
+  are filled in from our own runs.
+- It is not a verified checker, and nothing here should be relied on as one.
+
+## Repository layout
+
+```
+data/         the figures, as JSON; every generated table and chart is drawn from these
+docs/         the pages that take routine updates, and the notes that explain them
+docs/charts/  the charts, one SVG for GitHub's light theme and one for its dark theme
+scripts/      render.py and charts.py, which build the tables and charts
+```
+
+## Licence
+
+Everything in this repository is licensed under **MIT OR Apache-2.0**
+([MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE)), at your option.

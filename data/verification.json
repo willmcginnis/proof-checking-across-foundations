@@ -1,0 +1,21 @@
+{
+ "meta": {
+  "as_of": "2026-11-29",
+  "steps": {
+   "build": "The repository builds at the recorded commit, from a clean container.",
+   "axioms": "Lean prints the axioms of the main theorem. Pass: only propext, Classical.choice and Quot.sound. Any sorryAx is a fail.",
+   "accept-good": "The built checker accepts the Principia Lean export.",
+   "reject-bad": "The built checker rejects a well-formed export that holds an invalid declaration: for con-leche, exit 1 (rejected), not exit 3 (error), which is what a malformed file gives."
+  },
+  "states": {
+   "pending": "not run yet, or run and not yet read",
+   "pass": "run, and the pass condition met",
+   "fail": "run, and the pass condition not met"
+  }
+ },
+ "rows": [
+  {"checker": "con-leche", "url": "https://github.com/leanprover/con-leche", "theorem": "main_no_False", "commit": "4d39834", "build": "pass", "axioms": "pass", "accept-good": "pending", "reject-bad": "pending", "note": "Run on 2026-11-29. Lean printed only propext, Classical.choice and Quot.sound for `main_no_False`, `main_json_model`, `main_oleans` and `main_modular`. The built checker accepted its own small prelude export. A malformed file gave exit 3 (error), which is not the rejection reject-bad asks for; the rejection run, on a well-formed export holding an invalid declaration (exit 1), is still to do. The run on the Principia export has not been done either, so both of those steps stay pending."},
+  {"checker": "con-ron", "url": "https://github.com/leanprover/con-ron", "theorem": "main_no_False", "commit": null, "build": "pending", "axioms": "pending", "accept-good": "pending", "reject-bad": "pending", "note": "Its full proof needs Aeneas and Mathlib. Its OVERVIEW states that its main theorems also depend on `PINS_TEXT._native.decide.ax_1`, an axiom Aeneas spends on the embedded pin text, so if that holds, this step's criterion (this project's, not con-ron's) is not met as written; how to judge that axiom is open, and the step stays pending until the run is read."},
+  {"checker": "con-agua", "url": "https://github.com/leanprover/con-agua", "theorem": "the end-to-end theorem in ConAgua/Final/EndToEnd.lean", "commit": null, "build": "pending", "axioms": "pending", "accept-good": "pending", "reject-bad": "pending", "note": null}
+ ]
+}
