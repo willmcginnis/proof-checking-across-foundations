@@ -1,0 +1,756 @@
+set	expected	file	front_door_rc	message
+e2e	0	indexed_vec.ndjson	0	PARSED: 23 declarations (2 theorems, 2 definitions, 5 inductive blocks with 19 members); 61 names, 3 levels, 226 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	prop_proj.ndjson	0	PARSED: 7 declarations (4 theorems, 0 definitions, 1 inductive blocks with 3 members); 17 names, 1 levels, 77 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	nat_ops.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	prop_proj_raw.ndjson	0	PARSED: 10 declarations (0 theorems, 1 definitions, 3 inductive blocks with 9 members); 31 names, 4 levels, 103 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	0	sorry_unused.ndjson	2	DECLINED: outside the supported part: axiom natLit
+e2e	2	sorry_use.ndjson	2	DECLINED: outside the supported part: axiom natLit strLit
+e2e	0	tolerated_axiom_unused.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	tolerated_axiom_use.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	custom_axiom_declined.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	native_decide_axiom.ndjson	2	DECLINED: outside the supported part: axiom natLit
+e2e	2	decide_native_axiom.ndjson	2	DECLINED: outside the supported part: axiom natLit
+e2e	2	render_name_axiom.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	0	render_name_progress.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 1 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	render_safety.ndjson	2	DECLINED: outside the supported part: unsafe/partial def
+e2e	2	sorry_use_midstream.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	sorry_use_before_invalid.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	0	trust_family.ndjson	2	DECLINED: outside the supported part: axiom opaque
+e2e	1	trust_native_use.ndjson	2	DECLINED: outside the supported part: axiom opaque
+e2e	2	trust_reduce_perturbed.ndjson	2	DECLINED: outside the supported part: axiom opaque
+e2e	0	unit_sizeof_rescue.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	let_rec_rhs.ndjson	2	DECLINED: outside the supported part: natLit nested strLit
+e2e	0	opaque_decl.ndjson	2	DECLINED: outside the supported part: opaque
+e2e	2	nat_ops_nonstandard.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_ops_edge.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_add_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_sub_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_mul_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_pow_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_pred_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_beq_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_size.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_size_ok.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_pow_over_max_size.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_pow_exp_32bit.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_shift_over_max_size.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_shift_exp_32bit.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_size_limit_mul_ok.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_size_limit_mul_big.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_size_limit_pow_big.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_size_limit_pow_huge_exp.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_size_limit_pow_32bit.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_size_limit_shift_big.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_size_limit_big_lit.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	nat_ble_wrong.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	2	nat_add_levelpoly.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_div_declined.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_divmod_ok.ndjson	2	DECLINED: outside the supported part: natLit opaque
+e2e	2	nat_mod_perturbed.ndjson	2	DECLINED: outside the supported part: natLit opaque
+e2e	0	str_lit.ndjson	2	DECLINED: outside the supported part: natLit strLit
+e2e	2	str_lit_declined.ndjson	2	DECLINED: outside the supported part: opaque strLit
+e2e	0	nested_rec.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nested_pin_names.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	indexed_nested_aux.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	str_proj.ndjson	2	DECLINED: outside the supported part: natLit strLit
+e2e	2	str_proj_declined.ndjson	2	DECLINED: outside the supported part: natLit strLit
+e2e	0	nat_gcd_ok.ndjson	2	DECLINED: outside the supported part: axiom natLit quot
+e2e	2	nat_gcd_perturbed.ndjson	2	DECLINED: outside the supported part: axiom natLit quot
+e2e	0	nat_land_ok.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	2	nat_land_perturbed.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	0	nat_lor_ok.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	2	nat_lor_perturbed.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	0	nat_xor_ok.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	2	nat_xor_perturbed.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	0	nat_shiftleft_ok.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	2	nat_shiftleft_perturbed.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_shiftright_ok.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	2	nat_shiftright_perturbed.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	nat_log2_ok.ndjson	2	DECLINED: outside the supported part: axiom natLit
+e2e	0	nat_land_cone.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	1	subject_reduction_redex.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	and_rec_opaque.ndjson	0	PARSED: 17 declarations (3 theorems, 1 definitions, 4 inductive blocks with 13 members); 45 names, 3 levels, 140 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	iff_rec_opaque.ndjson	0	PARSED: 16 declarations (2 theorems, 1 definitions, 4 inductive blocks with 13 members); 45 names, 3 levels, 148 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	acc_rec_opaque.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	and_rec_def.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	dag_tower.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	dag_tower_unfold.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	dag_beta_tower.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	model_name_plain.ndjson	0	PARSED: 11 declarations (1 theorems, 3 definitions, 2 inductive blocks with 7 members); 26 names, 3 levels, 93 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_struct_raw.ndjson	2	DECLINED: a projection could not be rewritten: field 1 of Wrap depends on an earlier field
+e2e	0	direct_nested_dep.ndjson	0	PARSED: 25 declarations (1 theorems, 7 definitions, 5 inductive blocks with 17 members); 59 names, 3 levels, 241 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	3	malformed_midstream.ndjson	3	ERROR: malformed input: line 3: expected ',' or '}'
+e2e	0	final_line_no_newline.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 26 names, 3 levels, 82 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	long_line_5mib.ndjson	0	PARSED: 0 declarations (0 theorems, 0 definitions, 0 inductive blocks with 0 members); 2 names, 0 levels, 1 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	rounds_gappy_ids.ndjson	0	PARSED: 7 declarations (4 theorems, 0 definitions, 1 inductive blocks with 3 members); 17 names, 1 levels, 77 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	rounds_huge_gaps.ndjson	0	PARSED: 7 declarations (4 theorems, 0 definitions, 1 inductive blocks with 3 members); 17 names, 1 levels, 77 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	rounds_decreasing_id.ndjson	0	PARSED: 7 declarations (4 theorems, 0 definitions, 1 inductive blocks with 3 members); 17 names, 1 levels, 77 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	3	rounds_forward_ref.ndjson	3	ERROR: malformed input: line 71: expression index 58 is not bound
+e2e	3	rounds_error_late.ndjson	3	ERROR: malformed input: line 79: string does not end
+e2e	3	meta_line_absent.ndjson	3	ERROR: malformed input: line 1: the first line is not the meta header
+e2e	3	meta_line_second.ndjson	3	ERROR: malformed input: line 2: a meta line after the first line
+e2e	3	meta_line_late.ndjson	3	ERROR: malformed input: line 52: a meta line after the first line
+e2e	3	blank_line_mid.ndjson	3	ERROR: malformed input: line 52: a blank line
+e2e	3	blank_line_final.ndjson	3	ERROR: malformed input: line 102: a blank line
+e2e	0	meta_line_free.ndjson	0	PARSED: 7 declarations (4 theorems, 0 definitions, 1 inductive blocks with 3 members); 17 names, 1 levels, 77 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	empty_file.ndjson	0	PARSED: 0 declarations (0 theorems, 0 definitions, 0 inductive blocks with 0 members); 0 names, 0 levels, 0 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	reducenat_guard.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	k_major_raw.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	std_axioms.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	0	direct_sum_enum.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	direct_sum_option.ndjson	0	PARSED: 50 declarations (8 theorems, 14 definitions, 8 inductive blocks with 28 members); 129 names, 15 levels, 647 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_sum_or.ndjson	0	PARSED: 26 declarations (5 theorems, 4 definitions, 6 inductive blocks with 17 members); 80 names, 4 levels, 256 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	direct_sum_or_large_bad.ndjson	0	PARSED: 26 declarations (5 theorems, 4 definitions, 6 inductive blocks with 17 members); 81 names, 5 levels, 261 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	zero_ctor.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	zero_ctor_false_proof.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	zero_ctor_bad_rec.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	empty_redefined.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	false_redefined.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	false_rec_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	direct_idx_eq.ndjson	0	PARSED: 14 declarations (6 theorems, 1 definitions, 2 inductive blocks with 7 members); 73 names, 5 levels, 240 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_idx_vec.ndjson	0	PARSED: 31 declarations (10 theorems, 5 definitions, 4 inductive blocks with 16 members); 85 names, 4 levels, 420 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_idx_prop.ndjson	0	PARSED: 30 declarations (7 theorems, 3 definitions, 6 inductive blocks with 20 members); 103 names, 3 levels, 378 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	direct_idx_prop_large_bad.ndjson	0	PARSED: 30 declarations (7 theorems, 3 definitions, 6 inductive blocks with 20 members); 104 names, 4 levels, 382 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	direct_idx_prop_idx_bad.ndjson	0	PARSED: 30 declarations (7 theorems, 3 definitions, 6 inductive blocks with 20 members); 103 names, 3 levels, 378 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_idx_defhead.ndjson	0	PARSED: 21 declarations (3 theorems, 2 definitions, 5 inductive blocks with 16 members); 64 names, 4 levels, 285 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	presieve_ofarrows_cone.ndjson	2	DECLINED: outside the supported part: axiom natLit nested quot reflexive strLit
+e2e	0	direct_fix_nat.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_fix_tree.ndjson	0	PARSED: 26 declarations (8 theorems, 4 definitions, 4 inductive blocks with 14 members); 94 names, 4 levels, 385 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_fix_prop.ndjson	0	PARSED: 21 declarations (5 theorems, 1 definitions, 4 inductive blocks with 15 members); 66 names, 3 levels, 281 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_fix_prop_large.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 20 names, 1 levels, 36 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	direct_fix_nat_neg_bad.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 375 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	direct_fix_nat_ih_bad.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 378 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_fix_vec.ndjson	0	PARSED: 41 declarations (9 theorems, 11 definitions, 6 inductive blocks with 21 members); 150 names, 8 levels, 743 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	0	direct_fix_le.ndjson	0	PARSED: 23 declarations (7 theorems, 1 definitions, 4 inductive blocks with 15 members); 66 names, 3 levels, 367 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_fix_acc_large.ndjson	0	PARSED: 13 declarations (1 theorems, 2 definitions, 3 inductive blocks with 10 members); 43 names, 3 levels, 167 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	direct_fix_vec_ih_idx_bad.ndjson	0	PARSED: 41 declarations (9 theorems, 11 definitions, 6 inductive blocks with 21 members); 150 names, 8 levels, 754 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	1	direct_fix_vec_idx_occ_bad.ndjson	0	PARSED: 41 declarations (9 theorems, 11 definitions, 6 inductive blocks with 21 members); 150 names, 8 levels, 758 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	1	direct_fix_vec_res_occ_bad.ndjson	0	PARSED: 41 declarations (9 theorems, 11 definitions, 6 inductive blocks with 21 members); 150 names, 8 levels, 758 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	1	ind_stub_rec.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_stub_pos.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 375 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_stub_resid.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 374 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_stub_univ.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 374 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_stub_recname.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 91 names, 6 levels, 383 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_stub_reclps.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 383 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_numparams_bad.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	ind_numparams_indices.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	direct_fix_refl.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	direct_fix_refl_neg_bad.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	direct_fix_refl_ih_bad.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	direct_fix_acc.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	direct_fix_wtype.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	direct_fix_wtype_neg_bad.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	direct_fix_wtype_ih_bad.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	direct_fix_term.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	direct_fix_struct_proj.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	direct_fix_struct_proj_idx_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	direct_fix_struct_proj_iota_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	direct_fix_struct_eta.ndjson	0	PARSED: 12 declarations (2 theorems, 0 definitions, 3 inductive blocks with 10 members); 33 names, 3 levels, 126 expression nodes; 4 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	0	psigma_rec_eta.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	1	yolo_arg_escape.ndjson	0	PARSED: 11 declarations (1 theorems, 0 definitions, 3 inductive blocks with 10 members); 29 names, 4 levels, 93 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	yolo_arg_escape_univs.ndjson	0	PARSED: 11 declarations (0 theorems, 1 definitions, 3 inductive blocks with 10 members); 28 names, 4 levels, 87 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	yolo_decline_vs_accept.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	0	basis_binderinfo.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 26 names, 3 levels, 82 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	basis_binderinfo_rec.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 26 names, 3 levels, 82 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	irrel_commit.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	natop_arg_order.ndjson	2	DECLINED: outside the supported part: natLit opaque
+e2e	0	delta_chain.ndjson	2	DECLINED: outside the supported part: opaque
+e2e	0	binder_shared_local.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	binder_name_proj.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	mutual_struct_proj.ndjson	2	DECLINED: outside the supported part: mutual natLit reflexive
+e2e	0	nested_struct_proj.ndjson	2	DECLINED: outside the supported part: natLit nested reflexive
+e2e	0	inmodel_mutual.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	inmodel_mutual_idx.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	inmodel_mutual_refl.ndjson	2	DECLINED: outside the supported part: mutual natLit reflexive
+e2e	0	inmodel_nested.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	0	inmodel_groups.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	0	indexed_one_ctor.ndjson	0	PARSED: 20 declarations (1 theorems, 2 definitions, 5 inductive blocks with 17 members); 54 names, 3 levels, 217 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	2	indexed_one_ctor_proj.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	1	indexed_one_ctor_proj_oob.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	1	proj_non_structure.ndjson	2	DECLINED: a projection could not be rewritten: Bad does not have exactly one constructor
+e2e	1	proj_zero_field.ndjson	2	DECLINED: a projection could not be rewritten: projection 0 out of range for True
+e2e	1	proj_pi_subject.ndjson	2	DECLINED: a projection could not be rewritten: the structure's type is not an inductive type
+e2e	0	proj_share.ndjson	2	DECLINED: a projection could not be rewritten: translation work budget exhausted
+e2e	0	pre_decline_imax_field.ndjson	0	PARSED: 22 declarations (0 theorems, 1 definitions, 6 inductive blocks with 21 members); 60 names, 6 levels, 251 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	natop_order.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	natop_before_eq.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	natop_before_ble.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	prelude_bool_redefined.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	2	natop_booltrue_alias.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_defhead_struct.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_defhead_k.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_defhead_mutual.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	ind_defhead_fix.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_defhead_nested.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	ind_defhead_opaque_bad.ndjson	2	DECLINED: outside the supported part: natLit opaque
+e2e	1	ind_ctor_levels_use.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_former_redex.ndjson	0	PARSED: 11 declarations (1 theorems, 0 definitions, 3 inductive blocks with 10 members); 29 names, 4 levels, 98 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	ind_mutual_param_defeq.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	ind_mutual_sort_defeq.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	ind_mutual_param_bad.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	ind_mutual_sort_bad.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	ind_mutual_three.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	ind_mutual_wide_telescope.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	grind_field_cancel_inv.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	whnf_core_memo.ndjson	0	PARSED: 8 declarations (1 theorems, 0 definitions, 2 inductive blocks with 7 members); 23 names, 3 levels, 78 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	whnf_core_memo_cheap.ndjson	0	PARSED: 8 declarations (1 theorems, 0 definitions, 2 inductive blocks with 7 members); 23 names, 3 levels, 78 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	ind_mutual_idxsort.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	1	ind_mutual_idxsort_bad.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	0	ind_pos_whnf_fn.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_pos_whnf_id.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_rec_struct_proj.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_rec_struct_proj_raw.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	ind_proj_mutual_nested.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	0	ind_reflexive_tool.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	ind_nest_inf.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	ind_nest_via_refl.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	2	ind_unsafe.ndjson	2	DECLINED: outside the supported part: reflexive unsafe unsafe/partial def
+e2e	0	ind_empty_idx.ndjson	0	PARSED: 12 declarations (1 theorems, 1 definitions, 4 inductive blocks with 10 members); 22 names, 2 levels, 77 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	ind_sort_u.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of W may not be a proposition, and W eliminates only into Prop
+e2e	0	ind_mutual_zero_ctor.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	ind_idx_defhead_sort.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	ind_nest_two_pins.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	ind_nest_prop.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	let_bad_value.ndjson	0	PARSED: 9 declarations (0 theorems, 1 definitions, 2 inductive blocks with 8 members); 19 names, 2 levels, 53 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	let_bad_type.ndjson	0	PARSED: 9 declarations (0 theorems, 1 definitions, 2 inductive blocks with 8 members); 19 names, 2 levels, 53 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	let_bad_thm.ndjson	0	PARSED: 12 declarations (1 theorems, 0 definitions, 3 inductive blocks with 11 members); 23 names, 2 levels, 63 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	let_bad_value_used.ndjson	0	PARSED: 9 declarations (0 theorems, 1 definitions, 2 inductive blocks with 8 members); 19 names, 2 levels, 53 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	let_former_spine.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 22 names, 2 levels, 56 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	let_ctor_spine_bad.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 2 levels, 38 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	budget_model.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	budget_block.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 7 names, 2 levels, 55 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	tower_thm.ndjson	0	PARSED: 1 declarations (1 theorems, 0 definitions, 0 inductive blocks with 0 members); 11 names, 2 levels, 135 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	tower_struct.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 11 names, 2 levels, 151 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	tower_proj.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 11 names, 2 levels, 158 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	tower_axiom.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	1	tower_quot.ndjson	2	DECLINED: outside the supported part: quot
+e2e	0	tower_prelude.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 11 names, 2 levels, 151 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	tower_axiom_pin.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	tower_axiom_nonstd.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	0	tower_usedlater.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 11 names, 2 levels, 289 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	tower_beqpair.ndjson	0	PARSED: 2 declarations (2 theorems, 0 definitions, 0 inductive blocks with 0 members); 13 names, 2 levels, 1232 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	tower_recfield.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 11 names, 2 levels, 303 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	tower_mutual.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	tower_nested.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	ind_ctor_order.ndjson	0	PARSED: 4 declarations (0 theorems, 0 definitions, 1 inductive blocks with 4 members); 9 names, 2 levels, 22 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	ind_redundant_fields.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	ind_ctor_cidx_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	ind_ctor_induct_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	ind_ctors_dup_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	ind_ctors_missing_bad.ndjson	0	PARSED: 4 declarations (0 theorems, 0 definitions, 1 inductive blocks with 4 members); 9 names, 2 levels, 22 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	ind_ctor_numfields_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	ind_rec_k_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	ind_rule_binder_bad.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 8 names, 1 levels, 20 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	proj_typename_bad.ndjson	2	DECLINED: a projection could not be rewritten: the projection names Eq; the structure's type is Prod
+e2e	0	nested_p01.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	nested_p02.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p03.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p04.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p05.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	nested_p06.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p07.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_idx_param.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_idx_param_nat.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nested_idx_param_type.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_idx_forall2.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_idx_closed.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nested_p10.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	nested_p13.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p20.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p22.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p24.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	0	nested_p25.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nested_p26.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nested_p30.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_p31.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	nested_lam_pin_prop.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_pin_prop_cod.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	1	nested_unused_param.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	nested_nonuniform_param.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_aux_clash.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_bvar_field.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_pi_field.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	nested_comp_tower.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	nested_redex_owner.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_redex_tower.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_lam_pin_refl.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_refl_pin.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	nested_prop_idx.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nested_pin_nocollide.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_pin_collide.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_pin_collide2.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_pin_collide_nomodel.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nested_pin_collide2_nomodel.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	mutual_rec_wrong_member.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	mutual_rec_nonfield.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	mutual_rec_unguarded.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	mutual_rec_rules_swapped.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	mutual_rec_body_redex.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	mutual_rec_missing_rule.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	mutual_rec_prefix_mismatch.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	corner_nest_or_prop.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	nest_rose_tree.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	nest_rose_prop.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_nest_or_prop_large_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_nest_and_prop_large_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_mutual_prop_large_bad.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	corner_rec_mono_large_bad.ndjson	0	PARSED: 32 declarations (8 theorems, 4 definitions, 6 inductive blocks with 20 members); 110 names, 4 levels, 431 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_prop_refl_large.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	corner_prop_mutual_small.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	corner_pin_quot_free.ndjson	2	DECLINED: outside the supported part: quot
+e2e	1	corner_pin_quot_bad.ndjson	2	DECLINED: outside the supported part: quot
+e2e	0	corner_pin_eq_free.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 3 inductive blocks with 8 members); 20 names, 3 levels, 65 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_pin_eq_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 3 inductive blocks with 8 members); 20 names, 3 levels, 74 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_idx_container.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	corner_rec_extra_binder.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 91 names, 6 levels, 407 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_no_ih.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 391 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_rec_call_redex.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	corner_rec_wtype_redex.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	corner_rec_redex_nonindex.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	corner_rec_body_redex.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 384 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_empty_prefix.ndjson	0	PARSED: 20 declarations (3 theorems, 1 definitions, 5 inductive blocks with 16 members); 48 names, 3 levels, 142 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_call_const_bad.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	corner_rec_closed_major.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 379 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_alien_rule.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 92 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_major_params.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 379 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	mutual_rec_prop_concl.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	corner_rec_two_recursors.ndjson	0	PARSED: 29 declarations (11 theorems, 6 definitions, 3 inductive blocks with 12 members); 92 names, 6 levels, 391 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_two_callees.ndjson	0	PARSED: 29 declarations (11 theorems, 6 definitions, 3 inductive blocks with 12 members); 93 names, 6 levels, 396 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_hoolahoop.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 92 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_reserved_name.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 92 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_rule_missing.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_rule_nfields.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_rules_swapped.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_rec_dom_recursor.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 91 names, 6 levels, 379 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	mutual_rec_elim_levels.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	corner_mutual_redex_other.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	corner_mutual_redex_other_refl.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	corner_mutual_redex_other_vanish.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	corner_mutual_redex_other_neg_bad.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	corner_nestpos_neg_free.ndjson	0	PARSED: 14 declarations (0 theorems, 0 definitions, 4 inductive blocks with 14 members); 30 names, 2 levels, 90 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	corner_nestpos_neg_bad.ndjson	0	PARSED: 14 declarations (0 theorems, 0 definitions, 4 inductive blocks with 14 members); 30 names, 2 levels, 103 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	corner_nestpos_negdeep_free.ndjson	0	PARSED: 18 declarations (0 theorems, 0 definitions, 5 inductive blocks with 18 members); 40 names, 4 levels, 145 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	corner_nestpos_negdeep_bad.ndjson	0	PARSED: 18 declarations (0 theorems, 0 definitions, 5 inductive blocks with 18 members); 40 names, 4 levels, 158 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	corner_nestpos_idxty_free.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	corner_nestpos_idxty_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	corner_nestpos_idxval_free.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	corner_nestpos_idxval_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	corner_nestpos_sort_free.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 24 names, 2 levels, 62 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	corner_nestpos_sort_bad.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 24 names, 2 levels, 75 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	corner_nestpos_sortprop_free.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 25 names, 3 levels, 63 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_nestpos_sortprop_bad.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 25 names, 3 levels, 76 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_nestpos_local_free.ndjson	0	PARSED: 27 declarations (0 theorems, 3 definitions, 7 inductive blocks with 24 members); 60 names, 7 levels, 247 expression nodes; 1 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	1	corner_nestpos_local_bad.ndjson	0	PARSED: 27 declarations (0 theorems, 3 definitions, 7 inductive blocks with 24 members); 60 names, 7 levels, 264 expression nodes; 1 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	corner_nestpos_redex_free.ndjson	0	PARSED: 12 declarations (0 theorems, 1 definitions, 3 inductive blocks with 11 members); 30 names, 4 levels, 95 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	corner_nestpos_redex_bad.ndjson	0	PARSED: 12 declarations (0 theorems, 1 definitions, 3 inductive blocks with 11 members); 30 names, 4 levels, 108 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	corner_nestpos_group_free.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	corner_nestpos_group_bad.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	corner_nestpos_eqret_free.ndjson	0	PARSED: 13 declarations (0 theorems, 0 definitions, 4 inductive blocks with 13 members); 29 names, 3 levels, 109 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_nestpos_eqret_bad.ndjson	0	PARSED: 13 declarations (0 theorems, 0 definitions, 4 inductive blocks with 13 members); 29 names, 3 levels, 134 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_nestpos_eqidx_free.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 24 names, 3 levels, 78 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_nestpos_eqidx_bad.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 24 names, 3 levels, 92 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_nestpos_eqlocal_free.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 25 names, 2 levels, 83 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_nestpos_eqlocal_bad.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 25 names, 2 levels, 101 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_nestpos_levelcount_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_k53_callee_free.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_k53_callee_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_nestind_f18_bare_free.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_nestind_f18_bare_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestw_u4_free.ndjson	0	PARSED: 27 declarations (0 theorems, 4 definitions, 7 inductive blocks with 23 members); 59 names, 7 levels, 252 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	1	corner_nestw_u4_bad.ndjson	0	PARSED: 27 declarations (0 theorems, 4 definitions, 7 inductive blocks with 23 members); 59 names, 7 levels, 273 expression nodes; 6 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	corner_nestw_u4frame_free.ndjson	0	PARSED: 30 declarations (0 theorems, 4 definitions, 8 inductive blocks with 26 members); 64 names, 7 levels, 284 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	1	corner_nestw_u4frame_bad.ndjson	0	PARSED: 30 declarations (0 theorems, 4 definitions, 8 inductive blocks with 26 members); 64 names, 7 levels, 307 expression nodes; 6 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	corner_nestw_u4_beta.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestw_u4frame_beta.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_free.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_dep.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_reduce.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_indexed.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	corner_nestind_d_mutual.ndjson	2	DECLINED: outside the supported part: mutual nested reflexive
+e2e	0	corner_nestind_d_levels.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_prop.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_idxred.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_d_tele.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_nestind_d_redex_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_f13_listrose.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_f13_listrose_prop.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestw_u4frame_def.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_nestkern_f4_prop_aux_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_tshadow_aux_good.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_tshadow_aux_nonfield_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_tshadow_aux_prop_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_tshadow_aux_unreached.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_posderiv_major_group.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_posderiv_major_delta.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_nestind_unreached_mates.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_nestind_unreached_nested.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_nestind_unreached_f13.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_posderiv_mention_delta.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_posderiv_mention_binder.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_posderiv_mention_mutual.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_posderiv_mention_beta.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a02_nest_sigma.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	restrict_a03_nest_idx_field.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	restrict_a05_nest_idx_member.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	restrict_a07_nest_mutual_cont.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	restrict_a09_nest_two_keys.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a10_dep_indices.ndjson	0	PARSED: 21 declarations (0 theorems, 3 definitions, 5 inductive blocks with 18 members); 51 names, 4 levels, 231 expression nodes; 1 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	restrict_a11_let_field.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	restrict_a12_mutual_indexed.ndjson	2	DECLINED: outside the supported part: mutual natLit reflexive
+e2e	0	restrict_a14_univ_nested.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a15_nest_option_list.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a16_prop_large_struct.ndjson	0	PARSED: 10 declarations (0 theorems, 0 definitions, 3 inductive blocks with 10 members); 24 names, 2 levels, 67 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	restrict_a26_u4_attempt.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 2 inductive blocks with 8 members); 19 names, 2 levels, 71 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	restrict_a32_nest_partial_param.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	restrict_a34b_sort_u_kernel.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 9 names, 1 levels, 28 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	restrict_a37_myeq_k.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 14 names, 2 levels, 42 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	restrict_a43_nest_prod_list.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a44_structure_nested.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a45_mutual_nested.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	restrict_a46_univ_max.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a47_empty_prop_idx.ndjson	0	PARSED: 6 declarations (0 theorems, 0 definitions, 2 inductive blocks with 6 members); 18 names, 2 levels, 45 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	restrict_a48_univ_live.ndjson	0	PARSED: 4 declarations (0 theorems, 0 definitions, 1 inductive blocks with 4 members); 21 names, 3 levels, 62 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	restrict_a49_imax_field.ndjson	0	PARSED: 6 declarations (0 theorems, 0 definitions, 2 inductive blocks with 6 members); 19 names, 7 levels, 64 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+e2e	0	restrict_a50_neverzero_shapes.ndjson	0	PARSED: 12 declarations (0 theorems, 0 definitions, 3 inductive blocks with 12 members); 25 names, 7 levels, 135 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	restrict_a06_nest_refl.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	restrict_a08_nest_wcont.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	restrict_a25_nest_let_param.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a33c_nest_proj_param_kernel.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	restrict_a04_nest_idx_param.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	restrict_a01_ctorless_container.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_a01b_ctorless_indexed.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	restrict_a27_m2prime_redex.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 3 levels, 53 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	restrict_a28_m2prime_phantom.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	restrict_a29_m3_phantom_unapplied.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	complete_m3_proj_param.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	complete_m3_proj_unapplied.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	complete_m3_proj_phantom.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	restrict_b01_idx_only_free.ndjson	0	PARSED: 13 declarations (0 theorems, 0 definitions, 4 inductive blocks with 13 members); 28 names, 2 levels, 86 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	restrict_b01_idx_only_bad.ndjson	0	PARSED: 13 declarations (0 theorems, 0 definitions, 4 inductive blocks with 13 members); 28 names, 2 levels, 94 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	restrict_b02_m2prime_direct_free.ndjson	0	PARSED: 6 declarations (0 theorems, 0 definitions, 2 inductive blocks with 6 members); 14 names, 5 levels, 32 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	restrict_b02_m2prime_direct_bad.ndjson	0	PARSED: 6 declarations (0 theorems, 0 definitions, 2 inductive blocks with 6 members); 14 names, 5 levels, 40 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	restrict_l9_nest_level_illtyped.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	restrict_big_nest_level_illtyped_large.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	restrict_l9c1_nest_ctorless_illtyped.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	restrict_l9c2_nest_phantom_illtyped.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	restrict_m2_defeq_levels.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 4 levels, 53 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	restrict_m2_mutual_mate.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	restrict_m2_own_levels_ok.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 3 levels, 52 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	complete_c03d_pi_depth_1030.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	complete_c05b_nest30_pi1000.ndjson	2	DECLINED: outside the supported part: nested reflexive
+e2e	0	complete_c04a_restart_70.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	complete_c02_self_delta_sort.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	complete_c10_idx_delta_recfield.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	2	level_fuel_const.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 8 names, 10004 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	level_fuel_sort.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 10003 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	level_fuel_mutual.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	corner_rec_k7_let_major_bad.ndjson	0	PARSED: 13 declarations (0 theorems, 0 definitions, 3 inductive blocks with 13 members); 32 names, 3 levels, 106 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	corner_rec_k6_param_dom_bad.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	corner_rec_k4_foreign_level_bad.ndjson	0	PARSED: 12 declarations (0 theorems, 0 definitions, 3 inductive blocks with 12 members); 32 names, 4 levels, 101 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_unitcaps_post_free.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	corner_unitcaps_post_bad.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	corner_unitcaps_mutual_free.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	1	corner_unitcaps_mutual_bad.ndjson	2	DECLINED: outside the supported part: mutual natLit
+e2e	0	corner_punit_own.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 10 names, 2 levels, 22 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	corner_punit_unit_eta.ndjson	0	PARSED: 11 declarations (4 theorems, 1 definitions, 2 inductive blocks with 6 members); 24 names, 5 levels, 111 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	corner_checkdel_d_anc.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	corner_checkdel_d_anc_bad.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	corner_checkdel_d_anc_nocall.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	corner_checkdel_d_anc_nocall_bad.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	0	corner_keynamed_d3_level.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_keynamed_d3_level_split.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_keynamed_level_inst.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_recpos_missing_rec_1.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_recpos_missing_rec_2.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_recpos_missing_unreached.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_recpos_mutual_delta.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_recpos_mutual_missing_unreached.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	0	corner_recpos_perm_names.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_recpos_split_copy.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_recpos_merge_defeq.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_fuseloop_order_base.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	corner_fuseloop_order_decline.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	corner_rptie_order_base.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	corner_rptie_order_decline.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_rpwhnf_erasedread_member.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 29 names, 2 levels, 54 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	corner_rpwhnf_erasedread_frame.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	corner_rpwhnf_erasedread_nonrec.ndjson	0	PARSED: 9 declarations (0 theorems, 1 definitions, 2 inductive blocks with 8 members); 36 names, 2 levels, 84 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	corner_simpd_order_decline.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	genrec_k2_caseson.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	genrec_k3_caseson.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	1	genrec_rules_garbage.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 373 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	genrec_rules_garbage_nested.ndjson	2	DECLINED: outside the supported part: mutual nested
+e2e	1	corner_genrec_nest_missing_class.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	uh_root_beta_param.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 11 names, 2 levels, 40 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	uh_root_erase_nonunif.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 2 levels, 60 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	uh_param_domain.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 17 names, 2 levels, 55 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	uh_nest_key_beta_param.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	uh_root_erase_unif.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 2 levels, 61 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	uh_nest_key_redex.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	uh_nest_key_erase.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	uh_let_erase_type.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 19 names, 2 levels, 61 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	uh_let_erase_value.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 18 names, 2 levels, 59 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	proj_stuck_struct.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	corner_andpin_std.ndjson	0	PARSED: 6 declarations (3 theorems, 0 definitions, 1 inductive blocks with 3 members); 16 names, 1 levels, 74 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	1	corner_andpin_swapped_bad.ndjson	0	PARSED: 6 declarations (3 theorems, 0 definitions, 1 inductive blocks with 3 members); 16 names, 1 levels, 74 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	1	corner_andpin_type_bad.ndjson	0	PARSED: 4 declarations (1 theorems, 0 definitions, 1 inductive blocks with 3 members); 22 names, 2 levels, 59 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	corner_andpin_def_bad.ndjson	0	PARSED: 2 declarations (1 theorems, 1 definitions, 0 inductive blocks with 0 members); 6 names, 0 levels, 17 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	and_rec_opaque_noand.ndjson	0	PARSED: 14 declarations (3 theorems, 1 definitions, 3 inductive blocks with 10 members); 45 names, 3 levels, 140 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	proj_cheap_struct.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	proj_lazy_struct.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	omega_kloop.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	0	omega_demo2.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	1	k_rescue_stuck.ndjson	2	DECLINED: outside the supported part: axiom natLit strLit
+e2e	1	k_skip_funext_rfl.ndjson	2	DECLINED: outside the supported part: axiom natLit quot strLit
+e2e	1	k_skip_omega_closed.ndjson	2	DECLINED: outside the supported part: axiom natLit reflexive strLit
+e2e	1	k_skip_omega_open.ndjson	2	DECLINED: outside the supported part: axiom natLit strLit
+e2e	1	k_skip_open_contra.ndjson	2	DECLINED: outside the supported part: axiom natLit strLit
+e2e	1	k_skip_open_cast_lit.ndjson	2	DECLINED: outside the supported part: axiom natLit strLit
+e2e	0	k_skip_open_eta.ndjson	0	PARSED: 27 declarations (1 theorems, 6 definitions, 6 inductive blocks with 20 members); 74 names, 7 levels, 313 expression nodes; 3 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	0	k_skip_closed_eta.ndjson	2	DECLINED: outside the supported part: axiom natLit quot
+e2e	0	acc_major_reduce.ndjson	2	DECLINED: outside the supported part: natLit reflexive
+e2e	0	wide_ok.ndjson	0	PARSED: 3000 declarations (0 theorems, 3000 definitions, 0 inductive blocks with 0 members); 3001 names, 1 levels, 3003 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	wide_reject_mid.ndjson	0	PARSED: 3000 declarations (0 theorems, 3000 definitions, 0 inductive blocks with 0 members); 3001 names, 1 levels, 3003 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	wide_dup.ndjson	0	PARSED: 3000 declarations (0 theorems, 3000 definitions, 0 inductive blocks with 0 members); 3001 names, 1 levels, 3003 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	eta_struct_major_no_whnf.ndjson	2	DECLINED: outside the supported part: axiom natLit reflexive
+e2e	0	eta_struct_major_and_no_whnf.ndjson	2	DECLINED: outside the supported part: axiom natLit
+e2e	124	whnf_delta_loop.ndjson	2	DECLINED: outside the supported part: axiom natLit reflexive
+e2e	124	whnf_core_loop.ndjson	2	DECLINED: outside the supported part: axiom natLit reflexive
+e2e	1	proj_of_subst_prop.ndjson	2	DECLINED: outside the supported part: natLit opaque reflexive
+e2e	0	spine_arg_order.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	natmul_deep_major.ndjson	2	DECLINED: outside the supported part: axiom natLit
+e2e	0	eager_open_nat.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	eager_open_nat_control.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	eager_memo_shared.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	projtable_name_free.ndjson	0	PARSED: 8 declarations (4 theorems, 1 definitions, 1 inductive blocks with 3 members); 19 names, 1 levels, 78 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	proj_name_free.ndjson	0	PARSED: 8 declarations (4 theorems, 1 definitions, 1 inductive blocks with 3 members); 19 names, 1 levels, 78 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	letfold_let.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	letfold_pair_let.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	letfold_inline.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	3	binder_pw_field.ndjson	3	ERROR: malformed input: line 9: unknown key pw
+e2e	1	natop_typepin_foreign.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	stored_rec_outparam.ndjson	2	DECLINED: outside the supported part: natLit nested strLit
+e2e	0	stored_rule_dom_redex.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 91 names, 6 levels, 380 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	stored_rule_lams_short.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 388 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	stored_type_dom_redex.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 91 names, 6 levels, 380 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	stored_type_dom_bad.ndjson	0	PARSED: 28 declarations (11 theorems, 6 definitions, 3 inductive blocks with 11 members); 90 names, 6 levels, 378 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	rec_record_k_off_bad.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 14 names, 2 levels, 42 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	rec_record_k_on_nested_bad.ndjson	2	DECLINED: outside the supported part: nested
+e2e	1	rec_record_nfields_bad.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	rec_record_ctor_numparams_bad.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 14 names, 2 levels, 42 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	rec_nested_container_params.ndjson	2	DECLINED: outside the supported part: natLit nested
+e2e	1	defer_value_reject_then_axiom.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	defer_axiom_then_value_reject.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	2	natop_perturbed_used_later.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	2	natop_perturbed_later_reject.ndjson	2	DECLINED: outside the supported part: axiom natLit quot reflexive
+e2e	1	proj_guard_data_bad.ndjson	2	DECLINED: a projection could not be rewritten: field 1 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
+e2e	0	proj_guard_prop_after_data.ndjson	0	PARSED: 11 declarations (0 theorems, 2 definitions, 3 inductive blocks with 9 members); 32 names, 4 levels, 107 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	1	proj_guard_used_data_bad.ndjson	2	DECLINED: a projection could not be rewritten: field 3 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
+e2e	1	proj_guard_past_used_data_bad.ndjson	0	PARSED: 11 declarations (0 theorems, 2 definitions, 3 inductive blocks with 9 members); 32 names, 4 levels, 107 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	0	proj_guard_unfold.ndjson	0	PARSED: 6 declarations (2 theorems, 1 definitions, 1 inductive blocks with 3 members); 14 names, 2 levels, 40 expression nodes; 1 projections rewritten as recursor applications; notes: proj. No proof was checked.
+e2e	0	eta_prop_struct.ndjson	0	PARSED: 9 declarations (2 theorems, 1 definitions, 2 inductive blocks with 6 members); 25 names, 2 levels, 97 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	0	ind_defhead_chain.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_defhead_prop_field.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	ind_defhead_prop_field_proj_bad.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of P may not be a proposition, and P eliminates only into Prop
+e2e	0	ind_defhead_sort_u.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of S may not be a proposition, and S eliminates only into Prop
+e2e	2	ind_defhead_lit_family.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 10 names, 3 levels, 24 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	basis_eq_other_names.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 3 inductive blocks with 8 members); 21 names, 7 levels, 99 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	basis_eq_rec_motive_name.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 3 inductive blocks with 8 members); 22 names, 7 levels, 99 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	basis_eq_rec_swapped_names_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 3 inductive blocks with 8 members); 22 names, 7 levels, 99 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	basis_eq_refl_other_name_bad.ndjson	0	PARSED: 8 declarations (0 theorems, 0 definitions, 3 inductive blocks with 8 members); 22 names, 7 levels, 99 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	basis_nat_rule_bad.ndjson	2	DECLINED: outside the supported part: quot
+e2e	1	basis_nat_rule_used_bad.ndjson	2	DECLINED: outside the supported part: quot
+e2e	1	basis_eq_mixed_block.ndjson	2	DECLINED: outside the supported part: mutual
+e2e	0	quot_lift_iota.ndjson	2	DECLINED: outside the supported part: quot
+e2e	0	basis_quot_other_names.ndjson	2	DECLINED: outside the supported part: quot
+e2e	0	basis_quot_all_other_names.ndjson	2	DECLINED: outside the supported part: quot
+e2e	1	basis_quot_lift_type_bad.ndjson	2	DECLINED: outside the supported part: quot
+e2e	1	natop_foreign_thm.ndjson	0	PARSED: 5 declarations (2 theorems, 0 definitions, 1 inductive blocks with 3 members); 10 names, 1 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	natop_foreign_former.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 8 names, 2 levels, 14 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	bool_ctor_name_former.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 8 names, 2 levels, 14 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	natop_dep_absent.ndjson	0	PARSED: 6 declarations (0 theorems, 2 definitions, 1 inductive blocks with 4 members); 27 names, 2 levels, 58 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	natop_dep_axiom.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	1	natop_dep_opaque.ndjson	2	DECLINED: outside the supported part: opaque
+e2e	1	natop_dep_thm.ndjson	0	PARSED: 11 declarations (2 theorems, 2 definitions, 2 inductive blocks with 7 members); 33 names, 2 levels, 69 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	level_fuel_guard.ndjson	2	DECLINED: a projection could not be rewritten: field 0 of S may not be a proposition, and S eliminates only into Prop
+e2e	1	ind_nest_key_own_ctor.ndjson	2	DECLINED: outside the supported part: nested
+e2e	0	ind_defhead_param_base.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ind_defhead_param_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	2	ind_lit_shape_char.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 7 names, 3 levels, 14 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	2	ind_defhead_lit_char.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 8 names, 3 levels, 16 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	cycle_self_def.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 0 levels, 3 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	cycle_mutual.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 2 names, 0 levels, 3 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	cycle_forward.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 2 names, 0 levels, 5 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	0	prop_struct_proj_wide.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	reduce_name_def.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 10 names, 1 levels, 27 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	reduce_name_thm.ndjson	0	PARSED: 5 declarations (1 theorems, 1 definitions, 1 inductive blocks with 3 members); 10 names, 1 levels, 27 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	sorry_name_def.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 9 names, 1 levels, 27 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	block_no_type.ndjson	0	PARSED: 2 declarations (0 theorems, 0 definitions, 1 inductive blocks with 2 members); 19 names, 3 levels, 44 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+e2e	1	block_params_exceed.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	block_ctor_params.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	block_ctor_levels.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	1	block_no_rec.ndjson	2	DECLINED: outside the supported part: reflexive
+e2e	0	defeq_binding_pi.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	defeq_binding_lam.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	defeq_binding_mutual.ndjson	2	DECLINED: outside the supported part: mutual natLit nested
+e2e	0	unitlike_wide.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	unitlike_wide_foo_nat_bad.ndjson	0	PARSED: 18 declarations (1 theorems, 1 definitions, 5 inductive blocks with 16 members); 44 names, 4 levels, 161 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	unitlike_wide_boolwrap_bad.ndjson	0	PARSED: 11 declarations (1 theorems, 0 definitions, 3 inductive blocks with 10 members); 28 names, 3 levels, 86 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	unitlike_wide_pi_bad.ndjson	0	PARSED: 12 declarations (1 theorems, 1 definitions, 3 inductive blocks with 10 members); 28 names, 3 levels, 84 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	unitlike_fieldless.ndjson	0	PARSED: 31 declarations (5 theorems, 0 definitions, 8 inductive blocks with 26 members); 55 names, 4 levels, 259 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	eta_partial_ctor.ndjson	0	PARSED: 29 declarations (5 theorems, 2 definitions, 7 inductive blocks with 22 members); 54 names, 3 levels, 178 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	1	eta_partial_ctor_bad.ndjson	0	PARSED: 11 declarations (1 theorems, 0 definitions, 3 inductive blocks with 10 members); 27 names, 3 levels, 84 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	1	eta_partial_ctor_alias_bad.ndjson	0	PARSED: 12 declarations (1 theorems, 1 definitions, 3 inductive blocks with 10 members); 28 names, 3 levels, 85 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	unitlike_lean4_13371.ndjson	0	PARSED: 17 declarations (0 theorems, 5 definitions, 4 inductive blocks with 12 members); 71 names, 7 levels, 268 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	unitlike_lean4_match4.ndjson	2	DECLINED: outside the supported part: axiom
+e2e	0	strict_succ_counter.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ctor_sc_prop.ndjson	0	PARSED: 13 declarations (2 theorems, 0 definitions, 3 inductive blocks with 11 members); 24 names, 2 levels, 90 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+e2e	0	ctor_sc_struct_eta.ndjson	2	DECLINED: outside the supported part: natLit opaque
+e2e	0	ctor_sc_unit_like.ndjson	2	DECLINED: outside the supported part: opaque
+e2e	0	ctor_sc_nat.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ctor_sc_partial_eta.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ctor_sc_same_ctor.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	ctor_sc_same_ctor_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	ctor_sc_diff_ctor_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ctor_sc_decide.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	1	ctor_sc_decide_bad.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	ctor_sc_eager.ndjson	2	DECLINED: outside the supported part: natLit
+e2e	0	lit_hash_low_bits.ndjson	2	DECLINED: outside the supported part: natLit
+arena	0	good/tutorial/001_basicDef.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 1 names, 1 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/003_arrowType.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 6 names, 1 levels, 3 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/004_dependentType.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 0 levels, 3 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/005_constType.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 8 names, 1 levels, 6 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/006_betaReduction.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 10 names, 1 levels, 13 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/007_betaReduction2.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 10 names, 1 levels, 14 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/008_forallSortWhnf.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 6 names, 3 levels, 13 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/013_levelComp1.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 1 names, 2 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+arena	0	good/tutorial/014_levelComp2.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 1 names, 3 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+arena	0	good/tutorial/015_levelComp3.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 1 names, 4 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+arena	0	good/tutorial/016_levelParams.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 11 names, 2 levels, 13 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/018_levelComp4.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 2 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/019_levelComp5.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 2 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/020_imax1.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 7 names, 1 levels, 6 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/021_imax2.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 7 names, 2 levels, 6 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/022_levelMaxComm.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 3 names, 5 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/023_levelMaxAssoc.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 4 names, 8 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/024_levelMaxIdem.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 3 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/025_levelMaxAbsorb.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 3 names, 5 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/026_inferVar.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 3 names, 0 levels, 7 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/027_defEqLambda.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 9 names, 0 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/028_peano1.ndjson	0	PARSED: 7 declarations (1 theorems, 6 definitions, 0 inductive blocks with 0 members); 20 names, 4 levels, 41 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+arena	0	good/tutorial/029_peano2.ndjson	0	PARSED: 8 declarations (1 theorems, 7 definitions, 0 inductive blocks with 0 members); 22 names, 4 levels, 55 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+arena	0	good/tutorial/030_peano3.ndjson	0	PARSED: 10 declarations (1 theorems, 9 definitions, 0 inductive blocks with 0 members); 24 names, 4 levels, 59 expression nodes; 0 projections rewritten as recursor applications; notes: imax. No proof was checked.
+arena	0	good/tutorial/031_letType.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 1 levels, 4 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	2	good/tutorial/032_letTypeDep.ndjson	2	DECLINED: outside the supported part: axiom
+arena	2	good/tutorial/033_letRed.ndjson	2	DECLINED: outside the supported part: axiom
+arena	0	good/tutorial/034_empty.ndjson	0	PARSED: 3 declarations (0 theorems, 1 definitions, 1 inductive blocks with 2 members); 6 names, 2 levels, 9 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/035_boolType.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 10 names, 2 levels, 22 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/036_twoBool.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/037_andType.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 12 names, 1 levels, 41 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/038_prodType.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 19 names, 7 levels, 47 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/039_pprodType.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 19 names, 6 levels, 47 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/040_pUnitType.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 9 names, 3 levels, 16 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/041_eqType.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 15 names, 2 levels, 42 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/042_natDef.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 20 names, 2 levels, 36 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/043_rbTreeDef.ndjson	0	PARSED: 14 declarations (0 theorems, 1 definitions, 3 inductive blocks with 13 members); 39 names, 4 levels, 248 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/053_reduceCtorParam.mk.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 18 names, 4 levels, 54 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/056_predWithTypeField.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 8 names, 1 levels, 20 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/057_typeWithTypeField.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 9 names, 3 levels, 21 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/058_typeWithTypeFieldPoly.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 10 names, 4 levels, 21 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/060_emptyRec.ndjson	0	PARSED: 3 declarations (0 theorems, 1 definitions, 1 inductive blocks with 2 members); 6 names, 2 levels, 10 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/061_boolRec.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 16 names, 2 levels, 32 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/062_twoBoolRec.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 22 names, 2 levels, 50 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/063_andRec.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 12 names, 1 levels, 42 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/064_prodRec.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 20 names, 7 levels, 49 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/065_pprodRec.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 20 names, 7 levels, 48 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/066_punitRec.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 15 names, 3 levels, 18 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/067_eqRec.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 15 names, 2 levels, 43 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/068_nRec.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 20 names, 2 levels, 36 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/069_rbTreeRef.ndjson	0	PARSED: 14 declarations (0 theorems, 1 definitions, 3 inductive blocks with 13 members); 40 names, 4 levels, 254 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/070_boolPropRec.ndjson	0	PARSED: 5 declarations (0 theorems, 1 definitions, 1 inductive blocks with 4 members); 9 names, 0 levels, 22 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/072_existsRec.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 17 names, 1 levels, 45 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/073_typeSingletonRecReduction.ndjson	0	PARSED: 12 declarations (0 theorems, 2 definitions, 3 inductive blocks with 10 members); 34 names, 3 levels, 95 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/074_sortElimPropRec.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 22 names, 2 levels, 69 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/075_sortElimProp2Rec.ndjson	0	PARSED: 9 declarations (0 theorems, 2 definitions, 2 inductive blocks with 7 members); 24 names, 2 levels, 83 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	0	good/tutorial/076_boolRecEqns.ndjson	0	PARSED: 11 declarations (1 theorems, 0 definitions, 3 inductive blocks with 10 members); 58 names, 3 levels, 133 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/077_prodRecEqns.ndjson	0	PARSED: 7 declarations (1 theorems, 0 definitions, 2 inductive blocks with 6 members); 67 names, 7 levels, 127 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/078_nRecReduction.ndjson	0	PARSED: 13 declarations (1 theorems, 2 definitions, 3 inductive blocks with 10 members); 58 names, 3 levels, 170 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/079_listRecReduction.ndjson	0	PARSED: 14 declarations (1 theorems, 3 definitions, 3 inductive blocks with 10 members); 67 names, 4 levels, 256 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/080_RBTree.id_spec.ndjson	0	PARSED: 19 declarations (1 theorems, 2 definitions, 4 inductive blocks with 16 members); 116 names, 4 levels, 878 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/081_And.right.ndjson	0	PARSED: 5 declarations (2 theorems, 0 definitions, 1 inductive blocks with 3 members); 14 names, 1 levels, 55 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+arena	0	good/tutorial/082_Prod.snd.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 16 names, 6 levels, 57 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+arena	0	good/tutorial/083_PProd.snd.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 16 names, 6 levels, 57 expression nodes; 2 projections rewritten as recursor applications; notes: proj. No proof was checked.
+arena	0	good/tutorial/084_PSigma.snd.ndjson	2	DECLINED: a projection could not be rewritten: field 1 of PSigma depends on an earlier field
+arena	0	good/tutorial/087_projProp1.ndjson	0	PARSED: 10 declarations (0 theorems, 1 definitions, 3 inductive blocks with 9 members); 31 names, 4 levels, 103 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	0	good/tutorial/089_projProp3.ndjson	0	PARSED: 10 declarations (0 theorems, 1 definitions, 3 inductive blocks with 9 members); 31 names, 4 levels, 103 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	0	good/tutorial/093_projDataIndexRec.ndjson	0	PARSED: 11 declarations (0 theorems, 1 definitions, 3 inductive blocks with 10 members); 31 names, 3 levels, 72 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/096_projRed.ndjson	0	PARSED: 13 declarations (0 theorems, 3 definitions, 3 inductive blocks with 10 members); 32 names, 7 levels, 131 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	0	good/tutorial/097_ruleK.ndjson	0	PARSED: 8 declarations (1 theorems, 0 definitions, 2 inductive blocks with 7 members); 31 names, 3 levels, 83 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/100_aNatLit.ndjson	2	DECLINED: outside the supported part: natLit
+arena	0	good/tutorial/101_natLitEq.ndjson	2	DECLINED: outside the supported part: natLit
+arena	0	good/tutorial/102_proofIrrelevance.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 28 names, 2 levels, 66 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/104_proofIrrelevanceWhnf.ndjson	0	PARSED: 6 declarations (0 theorems, 3 definitions, 1 inductive blocks with 3 members); 29 names, 4 levels, 74 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/105_unitEta1.ndjson	0	PARSED: 9 declarations (0 theorems, 3 definitions, 2 inductive blocks with 6 members); 30 names, 3 levels, 77 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/106_unitEta2.ndjson	0	PARSED: 8 declarations (0 theorems, 2 definitions, 2 inductive blocks with 6 members); 29 names, 2 levels, 73 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/107_unitEta3.ndjson	0	PARSED: 8 declarations (0 theorems, 2 definitions, 2 inductive blocks with 6 members); 29 names, 2 levels, 75 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/109_structEta.ndjson	0	PARSED: 13 declarations (0 theorems, 4 definitions, 3 inductive blocks with 9 members); 43 names, 6 levels, 173 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	0	good/tutorial/111_funEta.ndjson	0	PARSED: 5 declarations (1 theorems, 1 definitions, 1 inductive blocks with 3 members); 26 names, 3 levels, 71 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/112_funEtaDep.ndjson	0	PARSED: 5 declarations (1 theorems, 1 definitions, 1 inductive blocks with 3 members); 26 names, 3 levels, 73 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	good/tutorial/118_reduceCtorParamRefl.mk.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	0	good/tutorial/119_reduceCtorParamRefl2.mk.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	0	good/tutorial/120_rTreeRec.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	0	good/tutorial/121_rtreeRecReduction.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	0	good/tutorial/122_accRecType.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	0	good/tutorial/123_accRecReduction.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	0	good/tutorial/125_quotMkType.ndjson	2	DECLINED: outside the supported part: quot
+arena	0	good/tutorial/126_quotIndType.ndjson	2	DECLINED: outside the supported part: quot
+arena	0	good/tutorial/127_quotLiftType.ndjson	2	DECLINED: outside the supported part: quot
+arena	0	good/tutorial/128_quotSoundType.ndjson	2	DECLINED: outside the supported part: axiom quot
+arena	0	good/tutorial/129_quotLiftReduction.ndjson	2	DECLINED: outside the supported part: quot
+arena	0	good/tutorial/130_quotIndReduction.ndjson	2	DECLINED: outside the supported part: quot
+arena	1	bad/tutorial/002_badDef.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 1 names, 1 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/009_forallSortBad.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 6 names, 3 levels, 14 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/010_nonTypeType.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 9 names, 1 levels, 8 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/011_nonTypeAxiom.ndjson	2	DECLINED: outside the supported part: axiom
+arena	1	bad/tutorial/012_nonPropThm.ndjson	0	PARSED: 1 declarations (1 theorems, 0 definitions, 0 inductive blocks with 0 members); 2 names, 0 levels, 3 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/017_tut06_bad01.ndjson	0	PARSED: 1 declarations (0 theorems, 1 definitions, 0 inductive blocks with 0 members); 2 names, 2 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/044_inductBadNonSort.ndjson	0	PARSED: 2 declarations (0 theorems, 1 definitions, 1 inductive blocks with 1 members); 9 names, 1 levels, 7 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	2	bad/tutorial/045_inductBadNonSort2.ndjson	2	DECLINED: outside the supported part: axiom
+arena	1	bad/tutorial/046_inductLevelParam.ndjson	0	PARSED: 1 declarations (0 theorems, 0 definitions, 1 inductive blocks with 1 members); 2 names, 2 levels, 1 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/047_inductTooFewParams.ndjson	0	PARSED: 1 declarations (0 theorems, 0 definitions, 1 inductive blocks with 1 members); 2 names, 0 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/048_inductWrongCtorParams.ndjson	2	DECLINED: outside the supported part: axiom
+arena	1	bad/tutorial/049_inductWrongCtorResParams.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 5 names, 1 levels, 11 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/050_inductWrongCtorResLevel.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 7 names, 3 levels, 11 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/051_inductInIndex.ndjson	2	DECLINED: outside the supported part: axiom
+arena	1	bad/tutorial/052_indNeg.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 4 names, 1 levels, 5 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/054_reduceCtorType.mk.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 7 names, 3 levels, 13 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/055_indNegReducible.ndjson	2	DECLINED: outside the supported part: axiom
+arena	1	bad/tutorial/059_typeWithTooHighTypeField.mk.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 4 names, 1 levels, 4 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/071_BogusRecursor.ndjson	0	PARSED: 6 declarations (1 theorems, 0 definitions, 2 inductive blocks with 5 members); 9 names, 2 levels, 12 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/085_projOutOfRange.ndjson	2	DECLINED: a projection could not be rewritten: projection 2 out of range for And
+arena	1	bad/tutorial/086_projNotStruct.ndjson	2	DECLINED: a projection could not be rewritten: N does not have exactly one constructor
+arena	1	bad/tutorial/088_projProp2.ndjson	2	DECLINED: a projection could not be rewritten: field 1 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
+arena	1	bad/tutorial/090_projProp4.ndjson	2	DECLINED: a projection could not be rewritten: field 3 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
+arena	1	bad/tutorial/091_projProp5.ndjson	2	DECLINED: a projection could not be rewritten: field 3 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
+arena	1	bad/tutorial/092_projProp6.ndjson	0	PARSED: 10 declarations (0 theorems, 1 definitions, 3 inductive blocks with 9 members); 31 names, 4 levels, 103 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	1	bad/tutorial/094_projIndexData.ndjson	2	DECLINED: a projection could not be rewritten: the projection names PropStructure; the structure's type is ProjDataIndex
+arena	1	bad/tutorial/095_projIndexData2.ndjson	2	DECLINED: a projection could not be rewritten: the projection names PropStructure; the structure's type is ProjDataIndex
+arena	1	bad/tutorial/098_ruleKbad.ndjson	0	PARSED: 8 declarations (1 theorems, 0 definitions, 2 inductive blocks with 7 members); 31 names, 3 levels, 83 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	1	bad/tutorial/099_ruleKAcc.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	1	bad/tutorial/103_proofIrrelevanceBad.ndjson	0	PARSED: 5 declarations (0 theorems, 2 definitions, 1 inductive blocks with 3 members); 19 names, 3 levels, 67 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	1	bad/tutorial/108_indexedUnitEta.ndjson	0	PARSED: 11 declarations (0 theorems, 1 definitions, 3 inductive blocks with 10 members); 27 names, 3 levels, 86 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	1	bad/tutorial/110_indexedStructEta.ndjson	0	PARSED: 14 declarations (0 theorems, 1 definitions, 4 inductive blocks with 13 members); 30 names, 3 levels, 99 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	1	bad/tutorial/113_funEtaBad.ndjson	0	PARSED: 4 declarations (1 theorems, 0 definitions, 1 inductive blocks with 3 members); 27 names, 3 levels, 64 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	1	bad/tutorial/114_etaRuleK.ndjson	0	PARSED: 8 declarations (0 theorems, 1 definitions, 2 inductive blocks with 7 members); 29 names, 3 levels, 85 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.
+arena	0	bad/tutorial/115_etaCtor.ndjson	0	PARSED: 15 declarations (0 theorems, 2 definitions, 4 inductive blocks with 13 members); 34 names, 3 levels, 104 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	1	bad/tutorial/116_reflOccLeft.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 15 names, 2 levels, 41 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/117_reflOccInIndex.ndjson	0	PARSED: 7 declarations (0 theorems, 0 definitions, 2 inductive blocks with 7 members); 16 names, 2 levels, 45 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/124_accRecNoEta.ndjson	2	DECLINED: outside the supported part: reflexive
+arena	1	bad/tutorial/131_dup_defs.ndjson	0	PARSED: 2 declarations (0 theorems, 2 definitions, 0 inductive blocks with 0 members); 1 names, 1 levels, 2 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/132_dup_ind_def.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 7 names, 2 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/133_dup_ctor_def.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 7 names, 2 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/134_dup_rec_def.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 7 names, 2 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/135_misnamed_rec_user.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 9 names, 3 levels, 18 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/136_dup_rec_def2.ndjson	0	PARSED: 4 declarations (0 theorems, 1 definitions, 1 inductive blocks with 3 members); 8 names, 2 levels, 15 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/137_dup_ctor_rec.ndjson	0	PARSED: 3 declarations (0 theorems, 0 definitions, 1 inductive blocks with 3 members); 6 names, 2 levels, 14 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.
+arena	1	bad/tutorial/138_DupConCon.ndjson	0	PARSED: 4 declarations (0 theorems, 0 definitions, 1 inductive blocks with 4 members); 9 names, 2 levels, 22 expression nodes; 0 projections rewritten as recursor applications; notes: none. No proof was checked.

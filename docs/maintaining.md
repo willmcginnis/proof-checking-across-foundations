@@ -56,23 +56,37 @@ upstream project re-measured. It touches only:
 - the generated regions and the charts, by running `python3 scripts/render.py`;
 - [CHANGELOG.md](../CHANGELOG.md).
 
-It does **not** touch `README.md`'s hand-written text. Before committing,
+It does **not** touch `README.md`'s hand-written text (that changes only in the cases
+the next section names). Before committing,
 `python3 -B scripts/render.py --check` must pass.
 
 ## A major milestone
 
-The README changes only at a major milestone. Its generated block shows how many milestones
-are met out of how many set, the most recently met with their date, and those in progress,
-so the README's text changes exactly when one of those changes in `data/milestones.json`.
+The README changes only at a major milestone, or when a code directory is first published
+(as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
+the README's hand-written text to point to them). Its generated milestone block shows how
+many milestones are met out of how many set, the most recently met with their date, those
+in progress and the IDs of those not started, so that block changes exactly when one of
+those changes in `data/milestones.json`.
 `render.py --check` fails until it is re-rendered, which is the signal. The README's chart
 is a file of its own, so it follows every update without `README.md` changing.
+
+## The code directories
+
+`checker/`, `proof-slice/` and `metamath-harness/` hold alpha code, each with a README of
+its own. They are not drawn from `data/`, and `scripts/render.py` neither renders nor
+checks them. A figure stated in one of those READMEs names the run it came from; when the
+code changes, its README changes in the same update, and so does any page under `docs/`
+that repeats the figure.
 
 ## Rules for the text
 
 - Dates are ISO and UTC (`2026-11-28`). A fact that was measured says when: "measured 2026-11-28".
 - What an upstream project proves is stated as its repository states it, until our own run
   in [docs/verification.md](verification.md) has checked it.
-- A milestone's pass condition is written down before the work on it starts.
+- A milestone's pass condition is written down before the milestone is marked started.
+  The checker implements parts of K.1, K.2, K.3 and K.5. K.1 to K.6 are recorded as "not
+  started". Each needs a written pass condition before it can be marked started.
 
 ## Versions
 

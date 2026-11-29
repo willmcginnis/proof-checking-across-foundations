@@ -9,6 +9,34 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.4.0] - 2026-11-29
+
+### Added
+
+- The first checker, proof-slice and harness code, published as alpha, work in progress:
+  - [`checker/`](checker/README.md): the small checker, version 0.2.0, with its tests and
+    the list of con-leche's fixtures (`corpus/`). On one run on 2026-11-29 it accepted 367
+    of the 372 definitions and theorems of the first subject, including 192 of the 195
+    theorems, with the subject's six inductive blocks taken as assumed, not checked; the
+    subject as a whole is not accepted. No soundness proof of it exists yet.
+  - [`proof-slice/`](proof-slice/README.md): a small proof experiment, version 0.1.0, over
+    con-leche's proof fragment. It is not the checker.
+  - [`metamath-harness/`](metamath-harness/README.md): the scripts and fixtures that build
+    and run six Metamath verifiers, as used for milestone M1. Five of the six verifiers are
+    fetched from their default branches, not pinned.
+- A paragraph on the published code in [docs/progress.md](docs/progress.md), and a section
+  on the code directories in [docs/maintaining.md](docs/maintaining.md).
+
+### Changed
+
+- The README no longer says the repository holds no checker: it points to the three alpha
+  directories and adds them to the layout, and links the companion text-audit project.
+  Its licence section now offers MIT OR Apache-2.0 for the material written for this project, and says that the columns of
+  `checker/corpus/corpus.tsv` taken from con-leche's test lists are under Apache-2.0.
+- The README may now also change when a code directory is first published, and a
+  milestone's pass condition is written down before the milestone is marked started, code
+  for it possibly earlier ([docs/maintaining.md](docs/maintaining.md)).
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

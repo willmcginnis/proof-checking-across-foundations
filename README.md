@@ -9,6 +9,9 @@ Principia Mathematica itself are the further goals.
 
 The subject is the Lean development of Principia Mathematica in
 [principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean).
+A companion project checks digital transcriptions of the printed text against scans of the
+printed books:
+[principia-mathematica-text-audit](https://github.com/willmcginnis/principia-mathematica-text-audit).
 Checking a proof in Lean means trusting Lean's kernel. The aim here is a much smaller
 checker, covering only what those derivations actually use, whose soundness is itself
 proved, and proved in more than one system, so that no single checker is the only thing
@@ -17,9 +20,12 @@ on [docs/progress.md](docs/progress.md#checking-work-for-the-principia-formaliza
 
 **The checker is being written; no soundness proof of it exists yet.** This repository holds the plan's milestones, the
 upstream projects the work builds on and compares against, and the record of checking
-upstream's claims for ourselves. It holds no checker and no proofs. The only code here is
-[`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py),
-which draw the tables and charts from the files under [`data/`](data).
+upstream's claims for ourselves. It also holds alpha code, published as work in progress:
+the small checker in [`checker/`](checker/README.md), a small proof experiment in
+[`proof-slice/`](proof-slice/README.md) and the Metamath harness in
+[`metamath-harness/`](metamath-harness/README.md). None of it is a verified checker.
+[`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
+the tables and charts from the files under [`data/`](data).
 
 <!-- generated:chart-milestones:start -->
 <picture>
@@ -50,7 +56,8 @@ Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 
 **The current figures are on [docs/progress.md](docs/progress.md).** That page, the other
 pages under `docs/` and the charts take each routine update; this page changes only at a
-major milestone ([docs/maintaining.md](docs/maintaining.md)).
+major milestone, or when a code directory is first published
+([docs/maintaining.md](docs/maintaining.md)).
 
 ## The pages
 
@@ -74,13 +81,27 @@ major milestone ([docs/maintaining.md](docs/maintaining.md)).
 ## Repository layout
 
 ```
-data/         the figures, as JSON; every generated table and chart is drawn from these
-docs/         the pages that take routine updates, and the notes that explain them
-docs/charts/  the charts, one SVG for GitHub's light theme and one for its dark theme
-scripts/      render.py and charts.py, which build the tables and charts
+data/              the figures, as JSON; every generated table and chart is drawn from these
+docs/              the pages that take routine updates, and the notes that explain them
+docs/charts/       the charts, one SVG for GitHub's light theme and one for its dark theme
+scripts/           render.py and charts.py, which build the tables and charts
+checker/           alpha: the small checker, in Lean
+proof-slice/       alpha: a small proof experiment over con-leche's proof fragment
+metamath-harness/  alpha: scripts that build and run six Metamath verifiers
 ```
 
 ## Licence
 
-Everything in this repository is licensed under **MIT OR Apache-2.0**
+The material written for this project is licensed under **MIT OR Apache-2.0**
 ([MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE)), at your option.
+
+In `checker/corpus/corpus.tsv`, the `set`,
+`expected` and `file` columns are taken from the test lists of
+[con-leche](https://github.com/leanprover/con-leche) and are under con-leche's licence,
+Apache-2.0, not under the MIT option. The file names of its `arena` rows come originally
+from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena)'s tutorial
+tests, which con-leche vendors.
+
+The code in `checker/` and `proof-slice/` imports con-leche, which is fetched when the
+code is built, not included here. This project is not affiliated with or endorsed by
+con-leche's authors.

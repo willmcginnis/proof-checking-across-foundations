@@ -3,8 +3,8 @@
 [&larr; back to the README](../README.md)
 
 The current figures of this record. This page, the other pages under `docs/` and the charts
-take each routine update; the README changes only at a major milestone
-([docs/maintaining.md](maintaining.md)).
+take each routine update; the README changes only at a major milestone, or when a code
+directory is first published ([docs/maintaining.md](maintaining.md)).
 
 <!-- generated:chart-milestones:start -->
 <picture>
@@ -53,6 +53,22 @@ Done 2026-11-29: the slicer (milestone N3), a tool that cuts a self-contained ex
 exactly the declarations a chosen set of theorems depends on. Its slices of ✱1 to ✱5 were
 accepted by con-leche and by nanoda.
 
+Published 2026-11-29 as alpha code, work in progress: the small checker, version 0.2.0
+([checker/](../checker/README.md)). On one run that day, on the first subject (the slice
+of the 195 theorems of ✱1 to ✱5 whose slice does not reach the hypothesis rule, with `String`
+swapped out: 399 declarations), it accepted 367 of the 372 definitions and theorems,
+including 192 of the 195 theorems, with the subject's six inductive blocks taken as
+assumed, not checked; it declined the other 5, which need ι-reduction, and rejected none.
+So the subject as a whole is not accepted yet. Ten deliberately broken variants of the
+subject were each rejected. No soundness proof of the checker exists yet. The figures and
+what is not done are on the checker's README. The checker implements parts of K.1 (Π
+types, β-reduction), K.2 (proof irrelevance), K.3 (structures: projections) and K.5
+(universe levels). K.1 to K.6 are recorded as "not started". Each needs a written pass
+condition before it can be marked started. Published with it:
+a small proof experiment over con-leche's proof fragment
+([proof-slice/](../proof-slice/README.md)) and the Metamath harness that measured
+milestone M1 ([metamath-harness/](../metamath-harness/README.md)).
+
 In progress: running each of the three checkers on the Principia export
 ([docs/verification.md](verification.md)).
 
@@ -84,7 +100,7 @@ As of **2026-11-29**.
 ## Milestones
 
 <!-- generated:progress-milestones:start -->
-Milestones, in the order they were set. A date in First met is when the pass condition was first met; Started is when work on an open milestone began. A pass condition marked as not worded yet is written down before the work on it starts.
+Milestones, in the order they were set. A date in First met is when the pass condition was first met; Started is when an open milestone was marked started. A pass condition marked as not worded yet is written down before the milestone is marked started; code for it may come earlier.
 
 |  | Milestone | Pass condition | State | First met | Started | Evidence | Notes |
 |---|---|---|---|---|---|---|---|

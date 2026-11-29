@@ -56,4 +56,5 @@ their proofs for itself ([docs/verification.md](verification.md)).
 The exact statement the soundness theorem will prove is not chosen yet (milestone A). The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
-Pass conditions for the later milestones are written down before the work on each starts.
+Pass conditions for the later milestones are written down before each is marked started;
+code for one may come earlier, as the checker's did ([docs/progress.md](progress.md)).

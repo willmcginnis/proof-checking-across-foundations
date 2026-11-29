@@ -1,6 +1,6 @@
 {
  "meta": {
-  "what": "Milestones, in the order they were set. A date in First met is when the pass condition was first met; Started is when work on an open milestone began. A pass condition marked as not worded yet is written down before the work on it starts.",
+  "what": "Milestones, in the order they were set. A date in First met is when the pass condition was first met; Started is when an open milestone was marked started. A pass condition marked as not worded yet is written down before the milestone is marked started; code for it may come earlier.",
   "as_of": "2026-11-29"
  },
  "milestones": [
