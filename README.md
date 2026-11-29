@@ -21,24 +21,24 @@ which draw the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 20 milestones in the order set, by its state now (6 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 20 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**6 of the 20 milestones** set so far are met.
+**7 of the 20 milestones** set so far are met.
 
-The most recent, first met on 2026-11-28:
+The most recent, first met on 2026-11-29:
 
-- **E1**: Upstream survey re-measured
+- **N3**: The slicer
 
 In progress:
 
 - **E2**: Upstream claims verified by build and axiom print
 
-Not started (13): A, N3, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1.
+Not started (12): A, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1.
 
 Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 

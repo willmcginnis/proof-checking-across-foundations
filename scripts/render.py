@@ -60,7 +60,7 @@ from pathlib import Path
 
 import charts
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 RELEASED = "2026-11-29"
 
 REPO = Path(__file__).resolve().parent.parent
@@ -73,7 +73,10 @@ END_SUFFIX = ":end -->"
 
 MILESTONE_STATES = ("done", "in progress", "not started", "superseded")
 VERIFY_STEPS = ("build", "axioms", "accept-good", "reject-bad")
-VERIFY_STATES = ("pending", "pass", "fail")
+# "differs": run, and the result matches what upstream documents, but not this
+# project's stricter pass condition. Kept apart from "fail" so that the record does
+# not read as a defect report against upstream.
+VERIFY_STATES = ("pending", "pass", "differs", "fail")
 RELATIONS = ("build on", "compare against", "background")
 EARLIEST_DATE = datetime.date(2000, 1, 1)
 

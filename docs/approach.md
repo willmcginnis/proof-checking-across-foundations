@@ -26,6 +26,13 @@ feature, rather than one checker per part of Principia. The low-to-high
 | S | The same kind of result in Metamath's set.mm, so that Lean is not in the trust chain at all | S1, S2 |
 | P | The ramified type theory of Principia Mathematica itself, with and without the axiom of reducibility | P1 |
 
+## The order of work
+
+At each step the work builds the least that unlocks the next step, goes on, and fills the
+earlier step in afterwards. The first subject is the slice of the 195 theorems of ✱1 to ✱5
+that do not use the hypothesis rule, with `String` swapped out: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The full subject, with `String`,
+is a later step.
+
 ## Where trust stops
 
 The work is done at the level of what a checker accepts. It does not verify compilers,

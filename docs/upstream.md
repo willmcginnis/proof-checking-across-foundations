@@ -8,7 +8,7 @@ theorem covers and its assumptions, read that project's own README and OVERVIEW.
 have checked ourselves is on [docs/verification.md](verification.md).
 
 <!-- generated:verification-summary:start -->
-Our own runs, as of 2026-11-29 ([docs/verification.md](verification.md)): con-leche at `4d39834`: build, axioms pass; accept-good, reject-bad pending. con-ron: every step pending. con-agua: every step pending.
+Our own runs, as of 2026-11-29 ([docs/verification.md](verification.md)): con-leche at `4d39834`: build, axioms, reject-bad pass; accept-good pending. con-ron at `62cd8ab`: build, reject-bad pass; axioms differs; accept-good pending. con-agua at `472e4a8`: build, axioms, reject-bad pass; accept-good pending.
 <!-- generated:verification-summary:end -->
 
 Those runs can show that a proof builds, which axioms Lean prints for its main theorem, and
