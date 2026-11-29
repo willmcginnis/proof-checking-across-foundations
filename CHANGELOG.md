@@ -9,6 +9,39 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.3.0] - 2026-11-29
+
+### Added
+
+- This record is now the one milestone board for the checking work of the Principia
+  formalization in Lean. `data/checking-taken-in.json` holds the 23 tasks of that
+  formalization's roadmap group *Checking underneath* and its two milestones that group
+  reaches, as recorded at its commit `e17bcd9`, each task mapped to this record's
+  milestones where one covers it or is related. [docs/progress.md](docs/progress.md) shows
+  them under three headed sections: *Lean's kernel fragment verified*, *The derivations'
+  fragment of Lean grounded in ZF* and *Other checking work*. The states are that roadmap's,
+  copied, not upgraded: 2 done, 21 not started.
+- Milestones B1 (timing the checkers on the same inputs) and T1 (a proof about nanoda
+  itself), both beside the main work and neither a gate.
+- A row in the summary table for the tasks taken in, and one sentence and link in the
+  README.
+- `scripts/render.py` 1.7.1: the `progress-checking` block, and validation of the new
+  data file, including that every milestone id in its `covered_by` and `related` lists
+  exists in `data/milestones.json`, that no taken-in milestone id is listed twice, and that
+  the section headings stay unique on the page as GitHub anchors. A multi-line pass
+  condition is block-quoted on every line.
+- `scripts/render.py` 1.7.2: the parent heading *Checking work for the Principia
+  formalization* must also be unique on the page as an anchor, and a pass condition with
+  CRLF or CR line breaks renders as a re-read of the page reads it.
+
+### Changed
+
+- Lane P in [docs/approach.md](docs/approach.md) is worded as the plan has it: three forks,
+  with reducibility, without it, and without it plus extensionality.
+- A paragraph on the order of foundations in [docs/approach.md](docs/approach.md): the
+  first soundness proof is planned on the base con-leche's proof uses; plain ZF, set.mm and
+  the ramified theory are separate goals worked beside it.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

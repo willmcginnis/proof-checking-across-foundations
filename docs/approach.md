@@ -7,7 +7,8 @@
 Proving a checker for the whole of Lean sound is a large project, and others are already
 far along with it ([docs/upstream.md](upstream.md)). This work aims lower and further at
 once: a checker for only the part of Lean the Principia Mathematica derivations use, proved
-sound against foundations weaker than the ones upstream relies on.
+sound against foundations weaker than the ones upstream relies on, after a first proof on
+upstream's own base.
 
 The fragment was measured on 2026-10-15 ([docs/progress.md](progress.md)): no axioms, universe
 levels up to 2, no quotients, and a short list of kernel features. In that measurement of the
@@ -24,7 +25,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
 | Z | Soundness against plain ZF, stated in Lean. Its riskiest step is gate U: building the fragment's types and universes from the plain ZF axioms alone | U, Z |
 | S | The same kind of result in Metamath's set.mm, so that Lean is not in the trust chain at all | S1, S2 |
-| P | The ramified type theory of Principia Mathematica itself, with and without the axiom of reducibility | P1 |
+| P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1 |
 
 ## The order of work
 
@@ -32,6 +33,13 @@ At each step the work builds the least that unlocks the next step, goes on, and 
 earlier step in afterwards. The first subject is the slice of the 195 theorems of ✱1 to ✱5
 that do not use the hypothesis rule, with `String` swapped out: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The full subject, with `String`,
 is a later step.
+
+The same rule orders the foundations. The first soundness proof is planned against the base
+that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
+Grothendieck universes, stated in Lean
+([docs/upstream.md](upstream.md)), because that is the shortest route to a first result.
+Plain ZF, set.mm and the ramified theory are separate goals of equal standing, worked
+beside it; none of them waits on another.
 
 ## Where trust stops
 

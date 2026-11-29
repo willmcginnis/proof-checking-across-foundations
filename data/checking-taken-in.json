@@ -1,0 +1,42 @@
+{
+ "meta": {
+  "what": "The checking work of the Principia Mathematica formalization in Lean, tracked on this record since 2026-11-29: every task of its roadmap's group Checking underneath, and the two milestones that group reaches. The state shown is the one that roadmap records at the commit named here; nothing is upgraded. In the tables, *Covered here by* names this record's milestones that plan the same work, and *Related here* names milestones on a nearby question that are not that task.",
+  "repository": "principia-mathematica-lean",
+  "repository_url": "https://github.com/willmcginnis/principia-mathematica-lean",
+  "file": "data/roadmap.json",
+  "file_url": "https://github.com/willmcginnis/principia-mathematica-lean/blob/e17bcd9/data/roadmap.json",
+  "page_url": "https://github.com/willmcginnis/principia-mathematica-lean/blob/e17bcd9/docs/ROADMAP.md#2-checking-underneath",
+  "commit": "e17bcd9",
+  "group": "Checking underneath",
+  "taken_in": "2026-11-29"
+ },
+ "milestones": [
+  {"id": "ms-kernel", "title": "Lean's kernel fragment verified", "true_when": "The kernel features this project exercises are listed; a checker with a machine-checked correctness theorem for that fragment (an existing one, or our own restricted checker) re-checks the PM derivations and, if it accepts the three standard axioms, the whole build; and what that theorem covers, and what it does not, is stated.", "reached_by": ["lk-census", "lk-restricted", "lk-proof"], "note": null},
+  {"id": "ms-fragment-zf", "title": "The derivations' fragment of Lean grounded in ZF", "true_when": "Our restricted checker for the fragment the derivations use re-checks them; its soundness is proved against plain ZF in Lean and in set.mm, and against PM's ramified theory with and without reducibility (or the attempt without it shows where it fails); so the fragment is consistent relative to ZF. Full Lean4Lean is not required.", "reached_by": ["lk-consistency", "lk-checker", "lk-zf-lean", "lk-zf-setmm", "lk-ram-red", "lk-ram-nored"], "note": "That roadmap plans the ramified lane in two forks, with and without reducibility. This record plans three: with reducibility, without it, and without it plus extensionality (lane P, docs/approach.md)."}
+ ],
+ "tasks": [
+  {"id": "k-ci", "subgroup": "Independent Lean kernels", "what": "kernels in CI", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "mm-verify", "subgroup": "Metamath and Rocq", "what": "our Metamath verifier", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "mm-1", "subgroup": "Metamath and Rocq", "what": "pm.mm ✱1–✱5", "state": "not started", "covered_by": [], "related": ["M1", "S2"], "note": null},
+  {"id": "mm-2", "subgroup": "Metamath and Rocq", "what": "pm.mm ✱9–✱14", "state": "not started", "covered_by": [], "related": ["M1"], "note": null},
+  {"id": "mm-3", "subgroup": "Metamath and Rocq", "what": "pm.mm from ✱20", "state": "not started", "covered_by": [], "related": ["M1"], "note": null},
+  {"id": "rocq", "subgroup": "Metamath and Rocq", "what": "Rocq re-check", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "sm-1", "subgroup": "set.mm and ZFC", "what": "set.mm replay ✱1–✱5", "state": "not started", "covered_by": [], "related": ["S2"], "note": null},
+  {"id": "sm-2", "subgroup": "set.mm and ZFC", "what": "ZFC model of PM's types", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "sm-3", "subgroup": "set.mm and ZFC", "what": "transfer through the model", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "lk-census", "subgroup": "Lean's own kernel", "what": "kernel census", "state": "done", "covered_by": [], "related": ["N1", "N2"], "note": null},
+  {"id": "lk-l4l", "subgroup": "Lean's own kernel", "what": "Lean4Lean run", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "lk-l4l-count", "subgroup": "Lean's own kernel", "what": "instrumented checker", "state": "not started", "covered_by": [], "related": ["N2"], "note": "N2 (measured 2026-10-15 with an instrumented nanoda) asked a nearby question; it is not claimed to be this task."},
+  {"id": "lk-restricted", "subgroup": "Lean's own kernel", "what": "existing verified checker", "state": "done", "covered_by": ["C1"], "related": ["E2"], "note": "C1 records the con-leche part of the same 2026-10-15 result. This record's own run on the Principia export (part of E2) is still to do."},
+  {"id": "lk-proof", "subgroup": "Lean's own kernel", "what": "audit of con-leche's theorem", "state": "not started", "covered_by": [], "related": ["E1", "E2"], "note": null},
+  {"id": "lk-consistency", "subgroup": "Lean's own kernel", "what": "fragment consistent in ZF", "state": "not started", "covered_by": [], "related": ["U", "Z"], "note": null},
+  {"id": "lk-checker", "subgroup": "Lean's own kernel", "what": "our restricted checker", "state": "not started", "covered_by": [], "related": ["K.1", "K.2", "K.3", "K.4", "K.5", "K.6"], "note": null},
+  {"id": "lk-zf-lean", "subgroup": "Lean's own kernel", "what": "soundness in ZF, in Lean", "state": "not started", "covered_by": [], "related": ["Z", "U"], "note": null},
+  {"id": "lk-zf-setmm", "subgroup": "Lean's own kernel", "what": "soundness in ZF, in set.mm", "state": "not started", "covered_by": [], "related": ["S1", "S2"], "note": null},
+  {"id": "lk-ram-red", "subgroup": "Lean's own kernel", "what": "soundness in PM, with reducibility", "state": "not started", "covered_by": [], "related": ["P1"], "note": null},
+  {"id": "lk-ram-nored", "subgroup": "Lean's own kernel", "what": "soundness in PM, without reducibility", "state": "not started", "covered_by": [], "related": ["P1"], "note": null},
+  {"id": "lk-translate", "subgroup": "Lean's own kernel", "what": "per-proof Lean → set.mm", "state": "not started", "covered_by": [], "related": ["S1", "S2"], "note": null},
+  {"id": "lz-1", "subgroup": "Lean and ZFC: relative consistency", "what": "Lean proves Con(ZFC)", "state": "not started", "covered_by": [], "related": [], "note": null},
+  {"id": "lz-2", "subgroup": "Lean and ZFC: relative consistency", "what": "ZFC + inaccessibles proves Con(Lean)", "state": "not started", "covered_by": [], "related": [], "note": null}
+ ]
+}

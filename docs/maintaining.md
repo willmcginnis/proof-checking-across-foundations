@@ -35,7 +35,12 @@ is the same on any machine. `--check` exits 0 when everything matches, 1 when a 
 chart differs from what the data says, and 2 on a data or marker error: a missing or
 unexpected key, a key repeated within one object, a verification state that
 `meta.states` does not declare, a value of the wrong type (the string `"false"` is not a
-boolean), a date that is not `YYYY-MM-DD` or is before 2000-01-01, a line that begins
+boolean), a date that is not `YYYY-MM-DD` or is before 2000-01-01, a milestone id in the
+`covered_by` or `related` lists of `data/checking-taken-in.json` that
+`data/milestones.json` does not have, a taken-in milestone id listed twice in
+`data/checking-taken-in.json`, a section heading of the taken-in work on
+`docs/progress.md` (or its parent heading) whose GitHub anchor is another `#`-style
+heading's on the page, a line that begins
 `<!-- generated:` but is not a complete start or end marker, a nested or repeated start
 marker, or an end marker that does not match its start. On exit 1 it prints a diff for
 each page that differs and the file name of each chart that differs.

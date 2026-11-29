@@ -9,13 +9,16 @@ take each routine update; the README changes only at a major milestone
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 20 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 22 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
-As of **2026-11-29**. No checker of ours exists yet, and no proof of ours has been written.
+As of **2026-11-29**. The checker is being written; no soundness proof of it exists yet.
+The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
+choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
+and the ramified theory of Principia Mathematica are the further goals.
 
 What was measured, all on 2026-10-15, while the plan was made:
 
@@ -53,6 +56,12 @@ accepted by con-leche and by nanoda.
 In progress: running each of the three checkers on the Principia export
 ([docs/verification.md](verification.md)).
 
+Added 2026-11-29: two milestones beside the main work, neither of them a gate: B1, timing
+the checkers on the same inputs, and T1, a proof about nanoda itself. Also from 2026-11-29,
+the checking tasks of the Principia formalization's roadmap are tracked on this page
+([below](#checking-work-for-the-principia-formalization)), with the states that roadmap
+records.
+
 Not decided yet: the exact statement the checker's soundness theorem will prove
 (milestone A). The lanes and where trust stops: [docs/approach.md](approach.md).
 
@@ -63,12 +72,13 @@ As of **2026-11-29**.
 
 | What | Count | Breakdown | Detail |
 |---|---|---|---|
-| Milestones | 20 | 7 done, 1 in progress, 12 not started | [docs/progress.md](progress.md#milestones) |
+| Milestones | 22 | 7 done, 1 in progress, 14 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 3 pending, 8 pass, 1 differs | [docs/verification.md](verification.md) |
 | Related projects followed | 9 | 1 build on, 4 compare against, 4 background | [docs/upstream.md](upstream.md) |
 | Lean Kernel Arena checkers | 36 | 5 with a proof about the checker, 1 partial verification, 30 differential only | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
+| Checking tasks of the Principia formalization tracked here (states as its roadmap records them at `e17bcd9`) | 23 | 2 done, 21 not started | [docs/progress.md](progress.md#checking-work-for-the-principia-formalization) |
 
-<sub>Generated from `data/milestones.json`, `data/verification.json`, `data/upstream.json` by `scripts/render.py`.</sub>
+<sub>Generated from `data/milestones.json`, `data/verification.json`, `data/upstream.json`, `data/checking-taken-in.json` by `scripts/render.py`.</sub>
 <!-- generated:progress-status:end -->
 
 ## Milestones
@@ -95,9 +105,80 @@ Milestones, in the order they were set. A date in First met is when the pass con
 | K.5 | Checker coverage: universe levels | Not worded yet | not started | - | - | not measured | - |
 | K.6 | Checker coverage: literals | Not worded yet | not started | - | - | not measured | - |
 | U | Gate U: the fragment's types and universes built from plain ZF | Not worded yet | not started | - | - | not measured | The plan's riskiest step. The models stated by con-leche, con-agua and metalean assume more than plain ZF: a chain of universes or of inaccessible cardinals (docs/upstream.md). |
-| Z | Lane Z: the main theorem, soundness against plain ZF | Not worded yet | not started | - | - | not measured | - |
+| Z | Lane Z: soundness against plain ZF | Not worded yet | not started | - | - | not measured | - |
 | S2 | Lane S: ✱1 to ✱5 certified in set.mm | Not worded yet | not started | - | - | not measured | - |
 | P1 | Lane P: boundary experiment at ✱13·101 | Not worded yet | not started | - | - | not measured | - |
+| B1 | Speed: the checkers timed on the same inputs | Not worded yet | not started | - | - | not measured | Beside the main work, not a gate. The aim is a checker that is both proved and fast. |
+| T1 | Long tail: a proof about nanoda itself | Not worded yet | not started | - | - | not measured | nanoda is the Rust checker used here as an independent referee; we know of no proof about nanoda itself. A goal for later, never a gate. |
 
 <sub>Generated from `data/milestones.json` by `scripts/render.py`.</sub>
 <!-- generated:progress-milestones:end -->
+
+## Checking work for the Principia formalization
+
+This record is the one milestone board for the checking work of the Principia Mathematica
+formalization in Lean. Its tasks are listed below as that formalization's roadmap records
+them, grouped by the two milestones they reach there, with the other 14 listed under Other
+checking work.
+
+<!-- generated:progress-checking:start -->
+The checking work of the Principia Mathematica formalization in Lean, tracked on this record since 2026-11-29: every task of its roadmap's group Checking underneath, and the two milestones that group reaches. The state shown is the one that roadmap records at the commit named here; nothing is upgraded. In the tables, *Covered here by* names this record's milestones that plan the same work, and *Related here* names milestones on a nearby question that are not that task.
+
+Source: [data/roadmap.json](https://github.com/willmcginnis/principia-mathematica-lean/blob/e17bcd9/data/roadmap.json) of [principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean) at commit `e17bcd9`, group [Checking underneath](https://github.com/willmcginnis/principia-mathematica-lean/blob/e17bcd9/docs/ROADMAP.md#2-checking-underneath), taken in on 2026-11-29. The milestone ids in the last columns are this record's own ([docs/progress.md](progress.md#milestones)).
+
+### Lean's kernel fragment verified
+
+That roadmap's milestone `ms-kernel`. As it states it, the milestone holds when:
+
+> The kernel features this project exercises are listed; a checker with a machine-checked correctness theorem for that fragment (an existing one, or our own restricted checker) re-checks the PM derivations and, if it accepts the three standard axioms, the whole build; and what that theorem covers, and what it does not, is stated.
+
+The tasks that reach it there:
+
+| Task | What | Subgroup there | State there at `e17bcd9` | Covered here by | Related here | Notes |
+|---|---|---|---|---|---|---|
+| `lk-census` | kernel census | Lean's own kernel | done | - | N1, N2 | - |
+| `lk-restricted` | existing verified checker | Lean's own kernel | done | C1 | E2 | C1 records the con-leche part of the same 2026-10-15 result. This record's own run on the Principia export (part of E2) is still to do. |
+| `lk-proof` | audit of con-leche's theorem | Lean's own kernel | not started | - | E1, E2 | - |
+
+### The derivations' fragment of Lean grounded in ZF
+
+That roadmap's milestone `ms-fragment-zf`. As it states it, the milestone holds when:
+
+> Our restricted checker for the fragment the derivations use re-checks them; its soundness is proved against plain ZF in Lean and in set.mm, and against PM's ramified theory with and without reducibility (or the attempt without it shows where it fails); so the fragment is consistent relative to ZF. Full Lean4Lean is not required.
+
+That roadmap plans the ramified lane in two forks, with and without reducibility. This record plans three: with reducibility, without it, and without it plus extensionality (lane P, docs/approach.md).
+
+The tasks that reach it there:
+
+| Task | What | Subgroup there | State there at `e17bcd9` | Covered here by | Related here | Notes |
+|---|---|---|---|---|---|---|
+| `lk-consistency` | fragment consistent in ZF | Lean's own kernel | not started | - | U, Z | - |
+| `lk-checker` | our restricted checker | Lean's own kernel | not started | - | K.1, K.2, K.3, K.4, K.5, K.6 | - |
+| `lk-zf-lean` | soundness in ZF, in Lean | Lean's own kernel | not started | - | Z, U | - |
+| `lk-zf-setmm` | soundness in ZF, in set.mm | Lean's own kernel | not started | - | S1, S2 | - |
+| `lk-ram-red` | soundness in PM, with reducibility | Lean's own kernel | not started | - | P1 | - |
+| `lk-ram-nored` | soundness in PM, without reducibility | Lean's own kernel | not started | - | P1 | - |
+
+### Other checking work
+
+The tasks of Checking underneath that reach neither milestone above.
+
+| Task | What | Subgroup there | State there at `e17bcd9` | Covered here by | Related here | Notes |
+|---|---|---|---|---|---|---|
+| `k-ci` | kernels in CI | Independent Lean kernels | not started | - | - | - |
+| `mm-verify` | our Metamath verifier | Metamath and Rocq | not started | - | - | - |
+| `mm-1` | pm.mm ✱1–✱5 | Metamath and Rocq | not started | - | M1, S2 | - |
+| `mm-2` | pm.mm ✱9–✱14 | Metamath and Rocq | not started | - | M1 | - |
+| `mm-3` | pm.mm from ✱20 | Metamath and Rocq | not started | - | M1 | - |
+| `rocq` | Rocq re-check | Metamath and Rocq | not started | - | - | - |
+| `sm-1` | set.mm replay ✱1–✱5 | set.mm and ZFC | not started | - | S2 | - |
+| `sm-2` | ZFC model of PM's types | set.mm and ZFC | not started | - | - | - |
+| `sm-3` | transfer through the model | set.mm and ZFC | not started | - | - | - |
+| `lk-l4l` | Lean4Lean run | Lean's own kernel | not started | - | - | - |
+| `lk-l4l-count` | instrumented checker | Lean's own kernel | not started | - | N2 | N2 (measured 2026-10-15 with an instrumented nanoda) asked a nearby question; it is not claimed to be this task. |
+| `lk-translate` | per-proof Lean → set.mm | Lean's own kernel | not started | - | S1, S2 | - |
+| `lz-1` | Lean proves Con(ZFC) | Lean and ZFC: relative consistency | not started | - | - | - |
+| `lz-2` | ZFC + inaccessibles proves Con(Lean) | Lean and ZFC: relative consistency | not started | - | - | - |
+
+<sub>Generated from `data/checking-taken-in.json` by `scripts/render.py`.</sub>
+<!-- generated:progress-checking:end -->

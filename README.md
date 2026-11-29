@@ -1,18 +1,21 @@
 # Proof checking across foundations
 
 A progress record for a hobby research project: a small proof checker for the fragment of
-Lean that the Principia Mathematica derivations use, proved sound against three
-foundations: plain ZF, Metamath's [set.mm](https://github.com/metamath/set.mm), and the
-ramified type theory of Principia Mathematica itself.
+Lean that the Principia Mathematica derivations use, and proofs that it is sound. The first
+proof is planned on the base that [con-leche](docs/upstream.md)'s proof uses (ZF without
+infinity and choice plus an ω-chain of Grothendieck universes, as its README states); plain
+ZF, Metamath's [set.mm](https://github.com/metamath/set.mm) and the ramified type theory of
+Principia Mathematica itself are the further goals.
 
 The subject is the Lean development of Principia Mathematica in
 [principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean).
 Checking a proof in Lean means trusting Lean's kernel. The aim here is a much smaller
 checker, covering only what those derivations actually use, whose soundness is itself
 proved, and proved in more than one system, so that no single checker is the only thing
-vouching for the result.
+vouching for the result. The checking work of that formalization's roadmap is tracked here,
+on [docs/progress.md](docs/progress.md#checking-work-for-the-principia-formalization).
 
-**No checker of ours exists yet.** This repository holds the plan's milestones, the
+**The checker is being written; no soundness proof of it exists yet.** This repository holds the plan's milestones, the
 upstream projects the work builds on and compares against, and the record of checking
 upstream's claims for ourselves. It holds no checker and no proofs. The only code here is
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py),
@@ -21,14 +24,14 @@ which draw the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 20 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 22 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**7 of the 20 milestones** set so far are met.
+**7 of the 22 milestones** set so far are met.
 
 The most recent, first met on 2026-11-29:
 
@@ -38,7 +41,7 @@ In progress:
 
 - **E2**: Upstream claims verified by build and axiom print
 
-Not started (12): A, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1.
+Not started (14): A, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1.
 
 Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 

@@ -21,8 +21,10 @@
   {"id": "K.5", "title": "Checker coverage: universe levels", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null},
   {"id": "K.6", "title": "Checker coverage: literals", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null},
   {"id": "U", "title": "Gate U: the fragment's types and universes built from plain ZF", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": "The plan's riskiest step. The models stated by con-leche, con-agua and metalean assume more than plain ZF: a chain of universes or of inaccessible cardinals (docs/upstream.md)."},
-  {"id": "Z", "title": "Lane Z: the main theorem, soundness against plain ZF", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null},
+  {"id": "Z", "title": "Lane Z: soundness against plain ZF", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null},
   {"id": "S2", "title": "Lane S: ✱1 to ✱5 certified in set.mm", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null},
-  {"id": "P1", "title": "Lane P: boundary experiment at ✱13·101", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null}
+  {"id": "P1", "title": "Lane P: boundary experiment at ✱13·101", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": null},
+  {"id": "B1", "title": "Speed: the checkers timed on the same inputs", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": "Beside the main work, not a gate. The aim is a checker that is both proved and fast."},
+  {"id": "T1", "title": "Long tail: a proof about nanoda itself", "pass": "Not worded yet", "state": "not started", "date": null, "started": null, "evidence": "not measured", "note": "nanoda is the Rust checker used here as an independent referee; we know of no proof about nanoda itself. A goal for later, never a gate."}
  ]
 }

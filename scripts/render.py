@@ -36,7 +36,10 @@ rendered: required keys, no key repeated within one object, booleans that are
 real booleans, dates that parse as YYYY-MM-DD and are not before 2000-01-01,
 verification states that
 meta.states declares, a relation legend naming exactly the fixed relations,
-lists and objects where they are expected. Bad data
+milestone ids in the covered_by and related lists of data/checking-taken-in.json
+that data/milestones.json has, no taken-in milestone id listed twice, section
+headings of the taken-in work that stay unique among the page's headings once
+normalized as GitHub anchors, lists and objects where they are expected. Bad data
 exits 2.
 
 Standard library only, so the check needs no install step.
@@ -60,7 +63,7 @@ from pathlib import Path
 
 import charts
 
-VERSION = "1.6.0"
+VERSION = "1.7.2"
 RELEASED = "2026-11-29"
 
 REPO = Path(__file__).resolve().parent.parent
@@ -78,6 +81,14 @@ VERIFY_STEPS = ("build", "axioms", "accept-good", "reject-bad")
 # not read as a defect report against upstream.
 VERIFY_STATES = ("pending", "pass", "differs", "fail")
 RELATIONS = ("build on", "compare against", "background")
+# The states the Principia roadmap records for a task; copied as recorded, never upgraded.
+TAKEN_IN_STATES = ("done", "in progress", "not started")
+# The heading for taken-in tasks that reach neither taken-in milestone. The other two
+# headings are the milestones' own titles, so GitHub gives each section a stable anchor.
+OTHER_CHECKING_HEADING = "Other checking work"
+# The hand-written heading on docs/progress.md above those sections; README.md and the
+# summary table link to its anchor, so it too must be the only heading with that anchor.
+CHECKING_PARENT_HEADING = "Checking work for the Principia formalization"
 EARLIEST_DATE = datetime.date(2000, 1, 1)
 
 
@@ -306,10 +317,50 @@ def validate_verification(where: Where, data: object) -> None:
         expect_text(at.key("note"), row["note"], nullable=True)
 
 
+def expect_id_list(where: Where, value: object) -> list:
+    """A possibly empty list of non-empty strings, none repeated."""
+    items = expect_list(where, value, nonempty=False)
+    for i, item in enumerate(items):
+        expect_text(where.at(i), item)
+    if len(set(items)) != len(items):
+        raise where.fail("an id is listed twice")
+    return items
+
+
+def validate_checking_taken_in(where: Where, data: object) -> None:
+    expect_object(where, data, ("meta", "milestones", "tasks"))
+    meta_at = where.key("meta")
+    meta = expect_object(meta_at, data["meta"], ("what", "repository", "repository_url",
+                                                 "file", "file_url", "page_url", "commit",
+                                                 "group", "taken_in"))
+    for key in ("what", "repository", "repository_url", "file", "file_url", "page_url",
+                "commit", "group"):
+        expect_text(meta_at.key(key), meta[key])
+    expect_date(meta_at.key("taken_in"), meta["taken_in"])
+    for index, row in enumerate(expect_list(where.key("milestones"), data["milestones"])):
+        at = where.key("milestones").at(index)
+        expect_object(at, row, ("id", "title", "true_when", "reached_by", "note"))
+        for key in ("id", "title", "true_when"):
+            expect_text(at.key(key), row[key])
+        expect_id_list(at.key("reached_by"), row["reached_by"])
+        expect_text(at.key("note"), row["note"], nullable=True)
+    for index, row in enumerate(expect_list(where.key("tasks"), data["tasks"])):
+        at = where.key("tasks").at(index)
+        expect_object(at, row, ("id", "subgroup", "what", "state", "covered_by", "related",
+                                "note"))
+        for key in ("id", "subgroup", "what"):
+            expect_text(at.key(key), row[key])
+        expect_one_of(at.key("state"), row["state"], TAKEN_IN_STATES)
+        expect_id_list(at.key("covered_by"), row["covered_by"])
+        expect_id_list(at.key("related"), row["related"])
+        expect_text(at.key("note"), row["note"], nullable=True)
+
+
 VALIDATORS = {
     "milestones": validate_milestones,
     "upstream": validate_upstream,
     "verification": validate_verification,
+    "checking-taken-in": validate_checking_taken_in,
 }
 
 
@@ -346,6 +397,43 @@ def page(path: str, depth: int, anchor: str = "") -> str:
 
 def link(name: str, url: str | None) -> str:
     return f"[{name}]({url})" if url else name
+
+
+def github_anchor(heading: str) -> str:
+    """The anchor GitHub derives from a heading's text: lowercase, every character
+    that is not a letter, digit, space, hyphen or underscore dropped, spaces turned
+    to hyphens. Plain string functions, not a pattern."""
+    kept = "".join(ch for ch in heading.strip().lower()
+                   if ch.isalnum() or ch in " -_")
+    return kept.replace(" ", "-")
+
+
+def unfenced_lines(text: str):
+    """(line number, left-stripped line) for every line outside a fenced code block."""
+    fence = ""
+    for number, line in enumerate(text.split("\n"), 1):
+        stripped = line.lstrip()
+        if fence:
+            if (stripped.startswith(fence)
+                    and not stripped[len(fence):].strip(fence[0]).strip()):
+                fence = ""
+            continue
+        if stripped.startswith(("```", "~~~")):
+            char = stripped[0]
+            fence = char * (len(stripped) - len(stripped.lstrip(char)))
+            continue
+        yield number, stripped
+
+
+def heading_text(line: str) -> str | None:
+    """The text of an ATX heading line (`## Title`), or None if it is not one."""
+    hashes = len(line) - len(line.lstrip("#"))
+    if not 1 <= hashes <= 6:
+        return None
+    rest = line[hashes:]
+    if rest and not rest.startswith((" ", "\t")):
+        return None
+    return rest.strip().rstrip("#").strip()
 
 
 def stamp(sources: list[str]) -> list[str]:
@@ -402,6 +490,47 @@ def checked_verification() -> dict:
     return data
 
 
+def checked_taken_in() -> dict:
+    """The taken-in checking work, cross-checked against data/milestones.json.
+
+    Every milestone id in a task's covered_by and related lists must exist here; a task
+    is never both covered by and related to one milestone; every reached_by id is a
+    listed task; no task id and no taken-in milestone id repeats; no two section
+    headings share a GitHub anchor (the page-wide check is in render_file).
+    """
+    data = load("checking-taken-in")
+    ours = {m["id"] for m in checked_milestones()["milestones"]}
+    tasks = [t["id"] for t in data["tasks"]]
+    repeated = sorted(n for n, k in Counter(tasks).items() if k > 1)
+    if repeated:
+        raise DataError(f"data/checking-taken-in.json: tasks listed twice: {repeated}")
+    taken = [m["id"] for m in data["milestones"]]
+    repeated = sorted(n for n, k in Counter(taken).items() if k > 1)
+    if repeated:
+        raise DataError(f"data/checking-taken-in.json: milestones listed twice: {repeated}")
+    anchors = [github_anchor(h) for h in checking_headings(data)]
+    shared = sorted(n for n, k in Counter(anchors).items() if k > 1)
+    if shared:
+        raise DataError("data/checking-taken-in.json: two sections would share the "
+                        f"heading anchor {shared}")
+    for m in data["milestones"]:
+        unknown = [t for t in m["reached_by"] if t not in tasks]
+        if unknown:
+            raise DataError(f"data/checking-taken-in.json: {m['id']} is reached by "
+                            f"tasks not listed: {unknown}")
+    for t in data["tasks"]:
+        for key in ("covered_by", "related"):
+            unknown = [i for i in t[key] if i not in ours]
+            if unknown:
+                raise DataError(f"data/checking-taken-in.json: {t['id']} {key} names "
+                                f"milestones not in data/milestones.json: {unknown}")
+        both = sorted(set(t["covered_by"]) & set(t["related"]))
+        if both:
+            raise DataError(f"data/checking-taken-in.json: {t['id']} is both covered by "
+                            f"and related to {both}")
+    return data
+
+
 # --------------------------------------------------------------------------
 # block renderers
 #
@@ -450,8 +579,10 @@ def block_progress_status(depth: int) -> list[str]:
     milestones = checked_milestones()
     upstream = checked_upstream()
     verification = checked_verification()
+    taken_in = checked_taken_in()
 
     counts = Counter(m["state"] for m in milestones["milestones"])
+    taken_states = Counter(t["state"] for t in taken_in["tasks"])
     steps = Counter(row[s] for row in verification["rows"] for s in VERIFY_STEPS)
     relations = Counter(row["relation"] for row in upstream["checkers"])
     arena = upstream["arena"]
@@ -473,13 +604,86 @@ def block_progress_status(depth: int) -> list[str]:
          f"{proved} with a proof about the checker, {partial} partial verification, "
          f"{differential} differential only",
          page("docs/upstream.md", depth, "the-lean-kernel-arena")],
+        [f"Checking tasks of the Principia formalization tracked here (states as its "
+         f"roadmap records them at `{taken_in['meta']['commit']}`)",
+         len(taken_in["tasks"]),
+         ", ".join(f"{taken_states.get(s, 0)} {s}" for s in TAKEN_IN_STATES
+                   if taken_states.get(s)),
+         page("docs/progress.md", depth, "checking-work-for-the-principia-formalization")],
     ]
-    # The latest of the three files' dates: the summary is as new as its newest source.
+    # The latest of the four files' dates: the summary is as new as its newest source.
     latest = max(milestones["meta"]["as_of"], verification["meta"]["as_of"],
-                 upstream["meta"]["as_of"])
+                 upstream["meta"]["as_of"], taken_in["meta"]["taken_in"])
     out = [f"As of **{latest}**.", ""]
     out.extend(table(["What", "Count", "Breakdown", "Detail"], rows))
-    out.extend(stamp(["milestones", "verification", "upstream"]))
+    out.extend(stamp(["milestones", "verification", "upstream", "checking-taken-in"]))
+    return out
+
+
+def ids_cell(ids: list[str]) -> str | None:
+    return ", ".join(ids) if ids else None
+
+
+def checking_others(data: dict) -> list[str]:
+    """The taken-in tasks that reach neither taken-in milestone, in file order."""
+    reached = {i for m in data["milestones"] for i in m["reached_by"]}
+    return [t["id"] for t in data["tasks"] if t["id"] not in reached]
+
+
+def checking_headings(data: dict) -> list[str]:
+    """The section headings block_progress_checking renders, in order."""
+    headings = [m["title"] for m in data["milestones"]]
+    if checking_others(data):
+        headings.append(OTHER_CHECKING_HEADING)
+    return headings
+
+
+def block_quote(text: str) -> list[str]:
+    """A Markdown block quote of text, every line prefixed, blank lines included.
+    CRLF and lone CR are read as line breaks first, as a re-read of the page reads them,
+    so a render and the --check after it agree."""
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    return [f"> {line}" if line else ">" for line in lines]
+
+
+def block_progress_checking(depth: int) -> list[str]:
+    """One headed section per taken-in milestone, titled exactly as that milestone, and
+    one for the taken-in tasks that reach neither. Each lists its tasks with the state
+    the source roadmap records and this record's milestones that cover or relate to it."""
+    data = checked_taken_in()
+    meta = data["meta"]
+    tasks = {t["id"]: t for t in data["tasks"]}
+    source =(f"{link(meta['file'], meta['file_url'])} of "
+              f"{link(meta['repository'], meta['repository_url'])} at commit "
+              f"`{meta['commit']}`")
+    out = [meta["what"], "",
+           (f"Source: {source}, group {link(meta['group'], meta['page_url'])}, "
+            f"taken in on {meta['taken_in']}. The milestone ids in the last columns are "
+            f"this record's own ({page('docs/progress.md', depth, 'milestones')}).")]
+
+    def section(heading: str, intro: list[str], ids: list[str]) -> None:
+        out.extend(["", f"### {heading}", ""])
+        out.extend(intro)
+        out.extend(table(["Task", "What", "Subgroup there", f"State there at "
+                          f"`{meta['commit']}`", "Covered here by", "Related here",
+                          "Notes"],
+                         [[f"`{t['id']}`", t["what"], t["subgroup"], t["state"],
+                           ids_cell(t["covered_by"]), ids_cell(t["related"]), t["note"]]
+                          for t in (tasks[i] for i in ids)]))
+
+    for m in data["milestones"]:
+        intro = [f"That roadmap's milestone `{m['id']}`. As it states it, the milestone "
+                 "holds when:", "", *block_quote(m["true_when"]), ""]
+        if m["note"]:
+            intro.extend([m["note"], ""])
+        intro.extend(["The tasks that reach it there:", ""])
+        section(m["title"], intro, m["reached_by"])
+    others = checking_others(data)
+    if others:
+        section(OTHER_CHECKING_HEADING,
+                [f"The tasks of {meta['group']} that reach neither milestone above.", ""],
+                others)
+    out.extend(stamp(["checking-taken-in"]))
     return out
 
 
@@ -607,6 +811,7 @@ BLOCKS = {
     "readme-milestones": block_readme_milestones,
     "progress-status": block_progress_status,
     "progress-milestones": block_progress_milestones,
+    "progress-checking": block_progress_checking,
     "upstream-checkers": block_upstream_checkers,
     "upstream-families": block_upstream_families,
     "verification-summary": block_verification_summary,
@@ -620,7 +825,8 @@ BLOCKS = {
 # cannot silently stop being checked.
 TARGETS = {
     "README.md": ("chart-milestones", "readme-milestones"),
-    "docs/progress.md": ("chart-milestones", "progress-status", "progress-milestones"),
+    "docs/progress.md": ("chart-milestones", "progress-status", "progress-milestones",
+                         "progress-checking"),
     "docs/upstream.md": ("verification-summary", "upstream-checkers", "chart-upstream-families",
                          "upstream-families"),
     "docs/verification.md": ("verification-table",),
@@ -712,7 +918,25 @@ def render_file(relative: str) -> str:
     if tuple(seen) != expected:
         raise DataError(f"{relative}: generated blocks {seen} differ from the expected "
                         f"{list(expected)}")
-    return "\n".join(out)
+    rendered = "\n".join(out)
+    if "progress-checking" in expected:
+        check_section_anchors(relative, rendered)
+    return rendered
+
+
+def check_section_anchors(relative: str, rendered: str) -> None:
+    """Each section heading of the taken-in work, and the parent heading above them, has
+    a GitHub anchor no other heading on its page has, so the links to it land on it and
+    not on a namesake."""
+    anchors = Counter(github_anchor(text) for _, line in unfenced_lines(rendered)
+                      if (text := heading_text(line)) is not None)
+    for heading in [CHECKING_PARENT_HEADING, *checking_headings(checked_taken_in())]:
+        if anchors[github_anchor(heading)] == 0:
+            raise DataError(f"{relative}: no heading on the page has the anchor "
+                            f"#{github_anchor(heading)} of {heading!r}, which links point at")
+        if anchors[github_anchor(heading)] != 1:
+            raise DataError(f"{relative}: the section heading {heading!r} shares its anchor "
+                            f"#{github_anchor(heading)} with another heading on the page")
 
 
 def check_other_pages() -> None:
@@ -727,17 +951,7 @@ def check_other_pages() -> None:
         relative = path.relative_to(REPO).as_posix()
         if relative in TARGETS:
             continue
-        fence = ""
-        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
-            text = line.lstrip()
-            if fence:
-                if text.startswith(fence) and not text[len(fence):].strip(fence[0]).strip():
-                    fence = ""
-                continue
-            if text.startswith(("```", "~~~")):
-                char = text[0]
-                fence = char * (len(text) - len(text.lstrip(char)))
-                continue
+        for number, text in unfenced_lines(path.read_text(encoding="utf-8")):
             if text.startswith(START_PREFIX):
                 raise DataError(f"{relative}:{number}: a generated marker on a page that is "
                                 "not in TARGETS, so it would never be rendered or checked")
