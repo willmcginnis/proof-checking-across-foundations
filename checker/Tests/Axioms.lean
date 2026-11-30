@@ -18,9 +18,13 @@ import Checker
 #print axioms Checker.Core.inst
 #print axioms Checker.Core.instL
 #print axioms Checker.Core.synEq
-#print axioms Checker.Reduce.whnf
+#print axioms Checker.Reduce.unfold?
 #print axioms Checker.Typing.infer
 #print axioms Checker.Typing.defEq
 #print axioms Checker.Check.checkDefOk
 #print axioms Checker.Check.runDecls
 #print axioms Checker.Check.judgeProj
+#print axioms Checker.Typing.whnf
+#print axioms Checker.Typing.iota
+#print axioms Checker.Induct.checkBlock
+#print axioms Checker.Induct.install

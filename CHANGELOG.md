@@ -9,6 +9,56 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.5.0] - 2026-11-29
+
+### Added
+
+- [`proved-core/`](proved-core/README.md), alpha: a Lean development, version 0.2.0, a
+  re-implementation of checker 0.2.0's definition and theorem checks, proved against
+  con-leche's fragment: every definition and theorem it accepts is proved to satisfy
+  con-leche's `DefOk`/`ThmOk` against the declarations before it; inductive-block members
+  and declined declarations are unchecked assumptions. It vendors the small checker's
+  version 0.2.0 as its reader and as the core it is compared against
+  ([proved-core/vendor/README.md](proved-core/vendor/README.md)); its agreement with that
+  core was measured on the first subject and on 11 altered and control files, not proved.
+  It is not a proof about the checker now in `checker/`.
+- Milestone PC1 (that re-implementation and its proof) met on 2026-11-29, with its pass
+  condition worded.
+- In [`metamath-harness/`](metamath-harness/README.md): `verify_matrix.sh`, `mmlib.py`,
+  `axiom_audit.py`, `make_mutants.py`, `unfold_db.py` and `unfolded_control.py`, the
+  scripts of an independent check of the companion project's `pm.mm` (✱1 to ✱5 in
+  Metamath) as published at its commit `7c9b1fa` (an earlier run was on its commit
+  `4aae893`, the same file outside its comments), and a section on what that check
+  measured and what it does not show. `verify_matrix.sh` is version 0.2.0, whose verdict
+  rule for metamath.exe, smetamath and mmj2 also needs exit status 0 and, for the first
+  two, the line that shows the run finished.
+- Notes on the taken-in tasks `mm-1` (the database it names is public in the companion
+  project; that project's roadmap still records the task as not started, so its state is
+  not changed here) and `lk-checker` (now also related to PC1).
+
+### Changed
+
+- [`checker/`](checker/README.md) replaced by the small checker's version 0.3.2, which
+  checks inductive blocks and implements ι-reduction. On one run it accepted all 399
+  declarations of the first subject (exit 0); 106 of 106 checks of that run passed. Its
+  README now says what four independent code-reading reviews of versions 0.3.0 to 0.3.2
+  found: three defects in 0.3.0, the first two fixed in 0.3.1, and two narrower routes to
+  the third that 0.3.1 left, closed in 0.3.2; the review of 0.3.2 reported no new finding. Each fix has a test. New
+  in the directory: `Checker/Induct.lean`, `Tests/ReaderTests.lean`,
+  `corpus/check-corpus.tsv` and `corpus/fixtures-reader/` (twelve fixtures). No soundness
+  proof of the checker exists.
+- [docs/progress.md](docs/progress.md): *Where it stands* rewritten for the above; the
+  checker implements parts of K.1 to K.5, and K.1 to K.6 stay recorded as not started.
+- The README's sentence on the checker's state, its list of alpha directories and layout,
+  and its licence section, which now also name `proved-core/` and
+  `checker/corpus/check-corpus.tsv`.
+- [docs/maintaining.md](docs/maintaining.md) names `proved-core/` among the code
+  directories, and K.4 among the milestones the checker implements in part. Its rule for
+  dates now says that dates from release 0.5.0 on are California dates, with the UTC date
+  beside them where it differs, and that earlier entries are UTC dates (it said UTC before);
+  the same rule is stated on [docs/progress.md](docs/progress.md). Earlier entries are not
+  re-dated.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added

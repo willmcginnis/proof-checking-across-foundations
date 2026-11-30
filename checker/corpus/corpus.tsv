@@ -546,7 +546,7 @@ e2e	2	natop_perturbed_later_reject.ndjson	2	DECLINED: outside the supported part
 e2e	1	proj_guard_data_bad.ndjson	2	DECLINED: a projection could not be rewritten: field 1 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
 e2e	0	proj_guard_prop_after_data.ndjson	0	PARSED: 11 declarations (0 theorems, 2 definitions, 3 inductive blocks with 9 members); 32 names, 4 levels, 107 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
 e2e	1	proj_guard_used_data_bad.ndjson	2	DECLINED: a projection could not be rewritten: field 3 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
-e2e	1	proj_guard_past_used_data_bad.ndjson	0	PARSED: 11 declarations (0 theorems, 2 definitions, 3 inductive blocks with 9 members); 32 names, 4 levels, 107 expression nodes; 2 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+e2e	1	proj_guard_past_used_data_bad.ndjson	2	DECLINED: a projection could not be rewritten: a field before field 5 of PropStructure, which a later field depends on, may be data, and the structure is a proof (Lean's infer_proj guard)
 e2e	0	proj_guard_unfold.ndjson	0	PARSED: 6 declarations (2 theorems, 1 definitions, 1 inductive blocks with 3 members); 14 names, 2 levels, 40 expression nodes; 1 projections rewritten as recursor applications; notes: proj. No proof was checked.
 e2e	0	eta_prop_struct.ndjson	0	PARSED: 9 declarations (2 theorems, 1 definitions, 2 inductive blocks with 6 members); 25 names, 2 levels, 97 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
 e2e	0	ind_defhead_chain.ndjson	2	DECLINED: outside the supported part: natLit
@@ -732,7 +732,7 @@ arena	1	bad/tutorial/086_projNotStruct.ndjson	2	DECLINED: a projection could not
 arena	1	bad/tutorial/088_projProp2.ndjson	2	DECLINED: a projection could not be rewritten: field 1 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
 arena	1	bad/tutorial/090_projProp4.ndjson	2	DECLINED: a projection could not be rewritten: field 3 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
 arena	1	bad/tutorial/091_projProp5.ndjson	2	DECLINED: a projection could not be rewritten: field 3 of PropStructure may not be a proposition, and PropStructure eliminates only into Prop
-arena	1	bad/tutorial/092_projProp6.ndjson	0	PARSED: 10 declarations (0 theorems, 1 definitions, 3 inductive blocks with 9 members); 31 names, 4 levels, 103 expression nodes; 1 projections rewritten as recursor applications; notes: K-like proj. No proof was checked.
+arena	1	bad/tutorial/092_projProp6.ndjson	2	DECLINED: a projection could not be rewritten: a field before field 5 of PropStructure, which a later field depends on, may be data, and the structure is a proof (Lean's infer_proj guard)
 arena	1	bad/tutorial/094_projIndexData.ndjson	2	DECLINED: a projection could not be rewritten: the projection names PropStructure; the structure's type is ProjDataIndex
 arena	1	bad/tutorial/095_projIndexData2.ndjson	2	DECLINED: a projection could not be rewritten: the projection names PropStructure; the structure's type is ProjDataIndex
 arena	1	bad/tutorial/098_ruleKbad.ndjson	0	PARSED: 8 declarations (1 theorems, 0 definitions, 2 inductive blocks with 7 members); 31 names, 3 levels, 83 expression nodes; 0 projections rewritten as recursor applications; notes: K-like. No proof was checked.

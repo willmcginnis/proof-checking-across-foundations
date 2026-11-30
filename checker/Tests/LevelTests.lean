@@ -146,6 +146,44 @@ def randomTally (pairs : Nat) : Tally := Id.run do
     t := t.record s!"random pair {i} le self" (Checker.Level.le a a) (some true)
   return t
 
+/-- The parameters `s1` to `sn`. -/
+def splitNames (n : Nat) : List Level := (List.range n).map fun i => .param s!"s{i + 1}"
+
+/-- `imax 0 (max s1 … sn)`: a level whose comparisons split on `n` parameters. -/
+def capLevel (n : Nat) : Level :=
+  .imax .zero ((splitNames n).foldl (fun acc l => .max acc l) .zero)
+
+/-- `max (imax 0 s1) … (imax 0 sn)`: positive in the first branch walked
+(every split parameter non-zero). -/
+def firstBranchPositive (n : Nat) : Level :=
+  (splitNames n).foldl (fun acc l => .max acc (.imax .zero l)) .zero
+
+/-- The cap and the early exit: (description, the answer, the expected answer). -/
+def capCases : List (String × Bool) :=
+  let c16 := capLevel 16
+  let c17 := capLevel 17
+  [ ("16 split parameters: leD is decided", Checker.Level.leD c16 c16 == some true),
+    ("16 split parameters: all 65536 branches walked when every one holds",
+      Checker.Level.leVisits c16 c16 == some 65536),
+    ("17 split parameters: leD declines", Checker.Level.leD c17 c17 == none),
+    ("17 split parameters: eqD declines", Checker.Level.eqD c17 c17 == none),
+    ("17 split parameters: le is false (sound, not complete)", Checker.Level.le c17 c17 == false),
+    ("17 split parameters: eq is false", Checker.Level.eq c17 c17 == false),
+    ("17 split parameters: leVisits declines", Checker.Level.leVisits c17 c17 == none),
+    ("eqListD: a declined pair before an unequal one is some false",
+      Checker.Level.eqListD [c17, one] [c17, .zero] == some false),
+    ("eqListD: a declined pair and equal ones is none",
+      Checker.Level.eqListD [one, c17] [one, c17] == none),
+    ("eqListD: lengths differ", Checker.Level.eqListD [one] [one, one] == some false),
+    ("early exit: the first branch fails, one branch walked of 65536",
+      Checker.Level.leVisits (firstBranchPositive 16) .zero == some 1),
+    ("early exit: and the answer is false",
+      Checker.Level.leD (firstBranchPositive 16) .zero == some false),
+    ("splitCap is 16", Checker.Level.splitCap == 16) ]
+
+def capTally : Tally :=
+  capCases.foldl (fun t (desc, ok) => t.record desc ok (some true)) {}
+
 def sample (n : Nat) : List Nat :=
   let firsts := List.range (Nat.min n 41)
   let lasts := if n > 51 then (List.range 10).map (n - 10 + ·) else []
@@ -178,11 +216,13 @@ end LevelTests
 
 open LevelTests in
 def main (args : List String) : IO UInt32 := do
-  IO.println "level-tests 1.0.0 (released 2026-11-29)"
+  IO.println "level-tests 1.1.0 (released 2026-11-29)"
   let h := handTally
   IO.println (report "hand cases" h)
   let r := randomTally 3000
   IO.println (report "random pairs" r)
+  let c := capTally
+  IO.println (report "split cap and early exit" c)
   let mut all : Tally := {}
   for p in args do
     let (t, note) ← fileTally p
@@ -191,8 +231,8 @@ def main (args : List String) : IO UInt32 := do
              skipped := all.skipped + t.skipped,
              firstFailures := all.firstFailures ++ t.firstFailures }
   IO.println (report "fixture levels" all)
-  for msg in h.firstFailures ++ r.firstFailures ++ all.firstFailures do
+  for msg in h.firstFailures ++ r.firstFailures ++ c.firstFailures ++ all.firstFailures do
     IO.println s!"  FAIL {msg}"
-  let failed := h.failed + r.failed + all.failed
+  let failed := h.failed + r.failed + c.failed + all.failed
   IO.println s!"LEVEL-TESTS {if failed == 0 then "PASS" else "FAIL"}"
   pure (if failed == 0 then 0 else 1)

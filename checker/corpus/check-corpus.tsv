@@ -1,0 +1,330 @@
+set	expected	file	front_door_rc	check_rc	class	why	message
+e2e	0	indexed_vec.ndjson	0	0	agree-accept	-	ACCEPTED: all 23 declarations (4 definitions and theorems, 19 members of 5 inductive blocks; theorems accepted: 2 of 2)
+e2e	0	prop_proj.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (4 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	prop_proj_raw.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (1 definitions and theorems, 9 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	render_name_progress.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	and_rec_opaque.ndjson	0	2	declined	ι did not fire	DECLINED: 16 of 17 declarations accepted (theorems accepted: 2 of 3); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	1	iff_rec_opaque.ndjson	0	2	declined	ι did not fire	DECLINED: 15 of 16 declarations accepted (theorems accepted: 1 of 2); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	model_name_plain.ndjson	0	0	agree-accept	-	ACCEPTED: all 11 declarations (4 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 1 of 1)
+e2e	0	direct_struct_raw.ndjson	2	2	projection-other	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 1 of Wrap depends on an earlier field
+e2e	0	direct_nested_dep.ndjson	0	0	agree-accept	-	ACCEPTED: all 25 declarations (8 definitions and theorems, 17 members of 5 inductive blocks; theorems accepted: 1 of 1)
+e2e	0	final_line_no_newline.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	long_line_5mib.ndjson	0	0	agree-accept	-	ACCEPTED: all 0 declarations (0 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	rounds_gappy_ids.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (4 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	rounds_huge_gaps.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (4 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	rounds_decreasing_id.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (4 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	meta_line_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (4 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	empty_file.ndjson	0	0	agree-accept	-	ACCEPTED: all 0 declarations (0 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	direct_sum_option.ndjson	0	0	agree-accept	-	ACCEPTED: all 50 declarations (22 definitions and theorems, 28 members of 8 inductive blocks; theorems accepted: 8 of 8)
+e2e	0	direct_sum_or.ndjson	0	0	agree-accept	-	ACCEPTED: all 26 declarations (9 definitions and theorems, 17 members of 6 inductive blocks; theorems accepted: 5 of 5)
+e2e	1	direct_sum_or_large_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Or': Or'.rec eliminates into any sort, but Or' may be a proposition and has 2 constructors (0 declarations accepted before it)
+e2e	0	direct_idx_eq.ndjson	0	2	declined	ι did not fire	DECLINED: 13 of 14 declarations accepted (theorems accepted: 5 of 6); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	direct_idx_vec.ndjson	0	0	agree-accept	-	ACCEPTED: all 31 declarations (15 definitions and theorems, 16 members of 4 inductive blocks; theorems accepted: 10 of 10)
+e2e	0	direct_idx_prop.ndjson	0	0	agree-accept	-	ACCEPTED: all 30 declarations (10 definitions and theorems, 20 members of 6 inductive blocks; theorems accepted: 7 of 7)
+e2e	1	direct_idx_prop_large_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Hidden: Hidden.rec eliminates into any sort, but a field of constructor Hidden.mk is neither a proposition nor an index of its result (25 declarations accepted before it)
+e2e	1	direct_idx_prop_idx_bad.ndjson	0	1	agree-reject	-	REJECTED: theorem Rel.symm: an argument's type is not the function's domain (24 declarations accepted before it)
+e2e	0	direct_idx_defhead.ndjson	0	2	declined	mentions the recursor of a block that was not accepted	DECLINED: 17 of 21 declarations accepted (theorems accepted: 2 of 3); 1 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	direct_fix_nat.ndjson	0	0	agree-accept	-	ACCEPTED: all 28 declarations (17 definitions and theorems, 11 members of 3 inductive blocks; theorems accepted: 11 of 11)
+e2e	0	direct_fix_tree.ndjson	0	0	agree-accept	-	ACCEPTED: all 26 declarations (12 definitions and theorems, 14 members of 4 inductive blocks; theorems accepted: 8 of 8)
+e2e	0	direct_fix_prop.ndjson	0	0	agree-accept	-	ACCEPTED: all 21 declarations (6 definitions and theorems, 15 members of 4 inductive blocks; theorems accepted: 5 of 5)
+e2e	0	direct_fix_prop_large.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	direct_fix_nat_neg_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': a constructor field has a non-positive occurrence of Nat' (0 declarations accepted before it)
+e2e	1	direct_fix_nat_ih_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat'.rec's type is not the recursor generated from the block (0 declarations accepted before it)
+e2e	0	direct_fix_vec.ndjson	0	0	agree-accept	-	ACCEPTED: all 41 declarations (20 definitions and theorems, 21 members of 6 inductive blocks; theorems accepted: 9 of 9)
+e2e	0	direct_fix_le.ndjson	0	0	agree-accept	-	ACCEPTED: all 23 declarations (8 definitions and theorems, 15 members of 4 inductive blocks; theorems accepted: 7 of 7)
+e2e	0	direct_fix_acc_large.ndjson	0	0	agree-accept	-	ACCEPTED: all 13 declarations (3 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 1 of 1)
+e2e	1	direct_fix_vec_ih_idx_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Vec': Vec'.rec's type is not the recursor generated from the block (7 declarations accepted before it)
+e2e	1	direct_fix_vec_idx_occ_bad.ndjson	0	2	declined	mentions the recursor of a block that was not accepted	DECLINED: 28 of 41 declarations accepted (theorems accepted: 3 of 9); 9 declined; 4 members of 1 declined inductive blocks assumed
+e2e	1	direct_fix_vec_res_occ_bad.ndjson	0	2	declined	mentions the recursor of a block that was not accepted	DECLINED: 28 of 41 declarations accepted (theorems accepted: 3 of 9); 9 declined; 4 members of 1 declined inductive blocks assumed
+e2e	1	ind_stub_rec.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': recursor Nat'.rec declares 0 motives; the block has one inductive type (0 declarations accepted before it)
+e2e	1	ind_stub_pos.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': recursor Nat'.rec declares 0 motives; the block has one inductive type (0 declarations accepted before it)
+e2e	1	ind_stub_resid.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': recursor Nat'.rec declares 0 motives; the block has one inductive type (0 declarations accepted before it)
+e2e	1	ind_stub_univ.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': recursor Nat'.rec declares 0 motives; the block has one inductive type (0 declarations accepted before it)
+e2e	1	ind_stub_recname.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the recursor of Nat' is named Nat'.not_rec, not Nat'.rec (0 declarations accepted before it)
+e2e	1	ind_stub_reclps.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the recursor of Nat' has level parameters that are neither Nat''s nor one more in front (0 declarations accepted before it)
+e2e	1	ind_numparams_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat' declares 1 parameters; its type has 0 binders (0 declarations accepted before it)
+e2e	0	ind_numparams_indices.ndjson	0	0	agree-accept	-	ACCEPTED: all 28 declarations (17 definitions and theorems, 11 members of 3 inductive blocks; theorems accepted: 11 of 11)
+e2e	1	direct_fix_struct_eta.ndjson	0	1	agree-reject	-	REJECTED: theorem Chain.eta: an argument's type is not the function's domain (10 declarations accepted before it)
+e2e	0	psigma_rec_eta.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	1	yolo_arg_escape.ndjson	0	1	agree-reject	-	REJECTED: theorem everything: an argument's type is not the function's domain (10 declarations accepted before it)
+e2e	1	yolo_arg_escape_univs.ndjson	0	1	agree-reject	-	REJECTED: definition w9: Nat.zero has 0 universe parameters but is used at 1 levels (10 declarations accepted before it)
+e2e	1	yolo_decline_vs_accept.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	0	basis_binderinfo.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	basis_binderinfo_rec.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	indexed_one_ctor.ndjson	0	0	agree-accept	-	ACCEPTED: all 20 declarations (3 definitions and theorems, 17 members of 5 inductive blocks; theorems accepted: 1 of 1)
+e2e	2	indexed_one_ctor_proj.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	1	indexed_one_ctor_proj_oob.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of PSigma' may not be a proposition, and PSigma' eliminates only into Prop
+e2e	1	proj_non_structure.ndjson	2	1	projection-eight	-	REJECTED: declaration 4 in file order: an invalid projection: Bad does not have exactly one constructor (the core's projection rule)
+e2e	1	proj_zero_field.ndjson	2	1	projection-eight	-	REJECTED: declaration 4 in file order: an invalid projection: projection 0 out of range for True (the core's projection rule)
+e2e	1	proj_pi_subject.ndjson	2	1	projection-eight	-	REJECTED: declaration 4 in file order: an invalid projection: the structure's type is not an inductive type (the core's projection rule)
+e2e	0	proj_share.ndjson	2	2	projection-other	a projection could not be rewritten	DECLINED: a projection could not be rewritten: translation work budget exhausted
+e2e	0	pre_decline_imax_field.ndjson	0	2	declined	inductive block: a constructor field where Foreign occurs inside an application of idf (a nested occurrence, or one only reduction could remove)	DECLINED: 14 of 22 declarations accepted (theorems accepted: 0 of 0); 0 declined; 8 members of 2 declined inductive blocks assumed
+e2e	0	ind_former_redex.ndjson	0	2	declined	inductive block: SR's type is not a syntactic Π telescope ending in a sort (Lean's kernel would reduce it)	DECLINED: 8 of 11 declarations accepted (theorems accepted: 1 of 1); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	whnf_core_memo.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (1 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 1 of 1)
+e2e	0	whnf_core_memo_cheap.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (1 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 1 of 1)
+e2e	0	ind_empty_idx.ndjson	0	0	agree-accept	-	ACCEPTED: all 12 declarations (2 definitions and theorems, 10 members of 4 inductive blocks; theorems accepted: 1 of 1)
+e2e	0	ind_sort_u.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of W may not be a proposition, and W eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of W may not be a proposition, and W eliminates only into Prop
+e2e	1	let_bad_value.ndjson	0	1	agree-reject	-	REJECTED: definition letBad1: a let value's type is not its annotation (8 declarations accepted before it)
+e2e	1	let_bad_type.ndjson	0	1	agree-reject	-	REJECTED: definition letBadTy: expected a type (a term whose type reduces to a sort) (8 declarations accepted before it)
+e2e	1	let_bad_thm.ndjson	0	1	agree-reject	-	REJECTED: theorem letThm: a let value's type is not its annotation (11 declarations accepted before it)
+e2e	1	let_bad_value_used.ndjson	0	1	agree-reject	-	REJECTED: definition letBad2: a let value's type is not its annotation (8 declarations accepted before it)
+e2e	0	let_former_spine.ndjson	0	2	declined	inductive block: T's type is not a syntactic Π telescope ending in a sort (Lean's kernel would reduce it)	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	let_ctor_spine_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block T: constructor T.mk declares 1 fields at 0 parameters; its type has 0 binders (3 declarations accepted before it)
+e2e	0	budget_block.ndjson	0	1	prelude-supplies	-	REJECTED: inductive block Big: a field of constructor Big.mk mentions a constant not declared before the block (0 declarations accepted before it)
+e2e	0	tower_thm.ndjson	0	2	declined	budget	DECLINED: 0 of 1 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	tower_struct.ndjson	0	2	declined	inductive block: budget	DECLINED: 0 of 3 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	tower_proj.ndjson	0	2	declined	inductive block: budget	DECLINED: 0 of 3 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	tower_prelude.ndjson	0	2	declined	inductive block: budget	DECLINED: 0 of 3 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	tower_usedlater.ndjson	0	2	declined	inductive block: budget	DECLINED: 0 of 3 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	tower_beqpair.ndjson	0	2	declined	budget	DECLINED: 0 of 2 declarations accepted (theorems accepted: 0 of 2); 2 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	tower_recfield.ndjson	0	2	declined	inductive block: budget	DECLINED: 0 of 3 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	ind_ctor_order.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (0 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	ind_redundant_fields.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (1 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	ind_ctor_cidx_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block TwoBool: constructor TwoBool.mk declares cidx 1; it is constructor 0 of TwoBool (4 declarations accepted before it)
+e2e	1	ind_ctor_induct_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block TwoBool: constructor TwoBool.mk declares induct Bool; it is a constructor of TwoBool (4 declarations accepted before it)
+e2e	1	ind_ctors_dup_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block TwoBool: TwoBool lists a constructor twice (4 declarations accepted before it)
+e2e	1	ind_ctors_missing_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Color: Color lists 1 constructors and the block carries 2 constructor records (0 declarations accepted before it)
+e2e	1	ind_ctor_numfields_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block TwoBool: constructor TwoBool.mk declares 3 fields at 0 parameters; its type has 2 binders (4 declarations accepted before it)
+e2e	1	ind_rec_k_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block TwoBool: TwoBool.rec declares the K flag true; the generated recursor's is false (4 declarations accepted before it)
+e2e	1	ind_rule_binder_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block PredWithTypeField: the rule of PredWithTypeField.rec for PredWithTypeField.mk is not the generated one (0 declarations accepted before it)
+e2e	1	proj_typename_bad.ndjson	2	1	projection-eight	-	REJECTED: declaration 4 in file order: an invalid projection: the projection names Eq; the structure's type is Prod (the core's projection rule)
+e2e	1	corner_rec_mono_large_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Hidden: Hidden.rec's type is not the recursor generated from the block (25 declarations accepted before it)
+e2e	0	corner_pin_eq_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (0 definitions and theorems, 8 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_pin_eq_bad.ndjson	0	2	declined	inductive block: a constructor field where EFree occurs inside an application of Eq (a nested occurrence, or one only reduction could remove)	DECLINED: 5 of 8 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	corner_rec_extra_binder.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': recursor Nat'.rec declares 3 minor premises; the block has 2 constructors (0 declarations accepted before it)
+e2e	1	corner_rec_no_ih.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat'.rec's type is not the recursor generated from the block (0 declarations accepted before it)
+e2e	0	corner_rec_body_redex.ndjson	0	1	official-agrees	-	REJECTED: inductive block Nat': the rule of Nat'.rec for Nat'.succ is not the generated one (0 declarations accepted before it)
+e2e	1	corner_rec_empty_prefix.ndjson	0	1	agree-reject	-	REJECTED: inductive block T: recursor T.rec declares 0 motives; the block has one inductive type (16 declarations accepted before it)
+e2e	1	corner_rec_closed_major.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the rule of Nat'.rec for Nat'.succ is not the generated one (0 declarations accepted before it)
+e2e	1	corner_rec_alien_rule.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat'.rec has 3 rules; the block has 2 constructors (0 declarations accepted before it)
+e2e	1	corner_rec_major_params.ndjson	0	1	agree-reject	-	REJECTED: inductive block List': List'.rec's type is not the recursor generated from the block (16 declarations accepted before it)
+e2e	1	corner_rec_two_recursors.ndjson	0	2	declined	mentions the recursor of a block that was not accepted	DECLINED: 17 of 29 declarations accepted (theorems accepted: 6 of 11); 7 declined; 5 members of 1 declined inductive blocks assumed
+e2e	1	corner_rec_two_callees.ndjson	0	2	declined	mentions the recursor of a block that was not accepted	DECLINED: 17 of 29 declarations accepted (theorems accepted: 6 of 11); 7 declined; 5 members of 1 declined inductive blocks assumed
+e2e	1	corner_rec_hoolahoop.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the recursor of Nat' is named Nat'.hoolahoop, not Nat'.rec (0 declarations accepted before it)
+e2e	1	corner_rec_reserved_name.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the recursor of Nat' is named List.cons, not Nat'.rec (0 declarations accepted before it)
+e2e	1	corner_rec_rule_missing.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat'.rec has 1 rules; the block has 2 constructors (0 declarations accepted before it)
+e2e	1	corner_rec_rule_nfields.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': a rule of Nat'.rec is not for constructor Nat'.succ with 1 fields (0 declarations accepted before it)
+e2e	1	corner_rec_rules_swapped.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': a rule of Nat'.rec is not for constructor Nat'.zero with 0 fields (0 declarations accepted before it)
+e2e	0	corner_rec_dom_recursor.ndjson	0	1	official-agrees	-	REJECTED: inductive block Nat': the rule of Nat'.rec for Nat'.succ is not the generated one (0 declarations accepted before it)
+e2e	0	corner_nestpos_neg_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 14 declarations (0 definitions and theorems, 14 members of 4 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_neg_bad.ndjson	0	2	declined	inductive block: a constructor field where NegT occurs inside an application of NegC (a nested occurrence, or one only reduction could remove)	DECLINED: 10 of 14 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_negdeep_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 18 declarations (0 definitions and theorems, 18 members of 5 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_negdeep_bad.ndjson	0	2	declined	inductive block: a constructor field where NegDT occurs inside an application of NegD (a nested occurrence, or one only reduction could remove)	DECLINED: 14 of 18 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_sort_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_sort_bad.ndjson	0	2	declined	inductive block: a constructor field where SortT occurs inside an application of Nonempty (a nested occurrence, or one only reduction could remove)	DECLINED: 6 of 10 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_sortprop_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_sortprop_bad.ndjson	0	2	declined	inductive block: a constructor field where SortP occurs inside an application of PLift (a nested occurrence, or one only reduction could remove)	DECLINED: 6 of 10 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_local_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 27 declarations (3 definitions and theorems, 24 members of 7 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_local_bad.ndjson	0	2	declined	inductive block: a constructor field where LocT occurs inside an application of Prod (a nested occurrence, or one only reduction could remove)	DECLINED: 23 of 27 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_redex_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 12 declarations (1 definitions and theorems, 11 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_redex_bad.ndjson	0	2	declined	inductive block: a constructor field where RedT occurs inside an application of FL (a nested occurrence, or one only reduction could remove)	DECLINED: 8 of 12 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_eqret_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 13 declarations (0 definitions and theorems, 13 members of 4 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_eqret_bad.ndjson	0	2	declined	inductive block: a constructor field where PEq occurs inside an application of Eq (a nested occurrence, or one only reduction could remove)	DECLINED: 9 of 13 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_eqidx_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_eqidx_bad.ndjson	0	2	declined	inductive block: a constructor field where PEqI occurs inside an application of Eq (a nested occurrence, or one only reduction could remove)	DECLINED: 6 of 10 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestpos_eqlocal_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestpos_eqlocal_bad.ndjson	0	2	declined	inductive block: a constructor field where PEqL occurs inside an application of Eq (a nested occurrence, or one only reduction could remove)	DECLINED: 6 of 10 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestw_u4_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 27 declarations (4 definitions and theorems, 23 members of 7 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestw_u4_bad.ndjson	0	2	declined	inductive block: a constructor field where UT occurs inside an application of Prod (a nested occurrence, or one only reduction could remove)	DECLINED: 24 of 27 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	corner_nestw_u4frame_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 30 declarations (4 definitions and theorems, 26 members of 8 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_nestw_u4frame_bad.ndjson	0	2	declined	inductive block: a constructor field where VT occurs inside an application of Sigma (a nested occurrence, or one only reduction could remove)	DECLINED: 27 of 30 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	restrict_a10_dep_indices.ndjson	0	0	agree-accept	-	ACCEPTED: all 21 declarations (3 definitions and theorems, 18 members of 5 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a16_prop_large_struct.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (0 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a26_u4_attempt.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (0 definitions and theorems, 8 members of 2 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a34b_sort_u_kernel.ndjson	0	0	agree-accept	-	ACCEPTED: all 3 declarations (0 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a37_myeq_k.ndjson	0	0	agree-accept	-	ACCEPTED: all 3 declarations (0 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a47_empty_prop_idx.ndjson	0	0	agree-accept	-	ACCEPTED: all 6 declarations (0 definitions and theorems, 6 members of 2 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a48_univ_live.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (0 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a49_imax_field.ndjson	0	0	agree-accept	-	ACCEPTED: all 6 declarations (0 definitions and theorems, 6 members of 2 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	restrict_a50_neverzero_shapes.ndjson	0	0	agree-accept	-	ACCEPTED: all 12 declarations (0 definitions and theorems, 12 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	restrict_a27_m2prime_redex.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	restrict_b01_idx_only_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 13 declarations (0 definitions and theorems, 13 members of 4 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	restrict_b01_idx_only_bad.ndjson	0	2	declined	inductive block: a constructor field where T occurs inside an application of Vi (a nested occurrence, or one only reduction could remove)	DECLINED: 10 of 13 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	restrict_b02_m2prime_direct_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 6 declarations (0 definitions and theorems, 6 members of 2 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	restrict_b02_m2prime_direct_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block T: a constructor field has an occurrence of T at other levels or with another number of arguments (3 declarations accepted before it)
+e2e	1	restrict_m2_defeq_levels.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	restrict_m2_own_levels_ok.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	2	level_fuel_const.ndjson	0	0	con-leche-declines	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	2	level_fuel_sort.ndjson	0	0	con-leche-declines	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	corner_rec_k7_let_major_bad.ndjson	0	2	declined	inductive block: a block with 2 recursor records (one is supported; a nested block has more)	DECLINED: 7 of 13 declarations accepted (theorems accepted: 0 of 0); 0 declined; 6 members of 1 declined inductive blocks assumed
+e2e	1	corner_rec_k4_foreign_level_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Color: a field of constructor Color.green uses an undeclared universe parameter (7 declarations accepted before it)
+e2e	0	corner_punit_own.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (1 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	corner_punit_unit_eta.ndjson	0	2	declined	structure η	DECLINED: 8 of 11 declarations accepted (theorems accepted: 1 of 4); 3 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	corner_rpwhnf_erasedread_member.ndjson	0	2	declined	inductive block: a constructor field where T occurs inside an application of K2 (a nested occurrence, or one only reduction could remove)	DECLINED: 1 of 5 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	corner_rpwhnf_erasedread_nonrec.ndjson	0	0	agree-accept	-	ACCEPTED: all 9 declarations (1 definitions and theorems, 8 members of 2 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	genrec_rules_garbage.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the rule of Nat'.rec for Nat'.zero is not the generated one (0 declarations accepted before it)
+e2e	1	uh_root_beta_param.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 0 of 3 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	uh_root_erase_nonunif.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	uh_param_domain.ndjson	0	2	declined	inductive block: constructor T.mk	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	uh_root_erase_unif.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	uh_let_erase_type.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	uh_let_erase_value.ndjson	0	2	declined	inductive block: a constructor field where T occurs under a head that reduction might change	DECLINED: 4 of 7 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	0	corner_andpin_std.ndjson	0	0	agree-accept	-	ACCEPTED: all 6 declarations (3 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 3 of 3)
+e2e	1	corner_andpin_swapped_bad.ndjson	0	0	official-agrees	-	ACCEPTED: all 6 declarations (3 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 3 of 3)
+e2e	1	corner_andpin_type_bad.ndjson	0	0	official-agrees	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 1 of 1)
+e2e	1	corner_andpin_def_bad.ndjson	0	0	official-agrees	-	ACCEPTED: all 2 declarations (2 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 1 of 1)
+e2e	0	and_rec_opaque_noand.ndjson	0	1	official-agrees	-	REJECTED: theorem And.opq: unknown constant And (11 declarations accepted before it)
+e2e	0	k_skip_open_eta.ndjson	0	2	declined	ι did not fire	DECLINED: 26 of 27 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	wide_ok.ndjson	0	0	agree-accept	-	ACCEPTED: all 3000 declarations (3000 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	wide_reject_mid.ndjson	0	1	agree-reject	-	REJECTED: definition c1500: unknown constant nosuch (1499 declarations accepted before it)
+e2e	1	wide_dup.ndjson	0	1	agree-reject	-	REJECTED: definition c7: c7 is declared twice (2499 declarations accepted before it)
+e2e	0	projtable_name_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (5 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	proj_name_free.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (5 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 4 of 4)
+e2e	0	stored_rule_dom_redex.ndjson	0	1	official-agrees	-	REJECTED: inductive block Nat': the rule of Nat'.rec for Nat'.succ is not the generated one (0 declarations accepted before it)
+e2e	1	stored_rule_lams_short.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': the rule of Nat'.rec for Nat'.zero is not the generated one (0 declarations accepted before it)
+e2e	1	stored_type_dom_redex.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat'.rec's type is not the recursor generated from the block (0 declarations accepted before it)
+e2e	1	stored_type_dom_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Nat': Nat'.rec's type is not the recursor generated from the block (0 declarations accepted before it)
+e2e	1	rec_record_k_off_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block MyEq: MyEq.rec declares the K flag false; the generated recursor's is true (0 declarations accepted before it)
+e2e	1	rec_record_ctor_numparams_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block MyEq: constructor MyEq.refl declares 3 parameters; the block declares 2 (0 declarations accepted before it)
+e2e	1	proj_guard_data_bad.ndjson	2	1	agree-reject	-	REJECTED: declaration 5 in file order: an invalid projection: a field of PropStructure that is not a proposition, projected out of a proof (the core's projection rule)
+e2e	0	proj_guard_prop_after_data.ndjson	0	0	agree-accept	-	ACCEPTED: all 11 declarations (2 definitions and theorems, 9 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	proj_guard_used_data_bad.ndjson	2	1	agree-reject	-	REJECTED: declaration 5 in file order: an invalid projection: a field of PropStructure that is not a proposition, projected out of a proof (the core's projection rule)
+e2e	1	proj_guard_past_used_data_bad.ndjson	2	1	agree-reject	-	REJECTED: declaration 5 in file order: an invalid projection: a data field that a later field depends on, before the projected field, projected out of a proof (Lean's infer_proj) (the core's projection rule)
+e2e	0	proj_guard_unfold.ndjson	0	0	agree-accept	-	ACCEPTED: all 6 declarations (3 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 2 of 2)
+e2e	0	eta_prop_struct.ndjson	0	0	agree-accept	-	ACCEPTED: all 9 declarations (3 definitions and theorems, 6 members of 2 inductive blocks; theorems accepted: 2 of 2)
+e2e	1	ind_defhead_prop_field_proj_bad.ndjson	2	1	agree-reject	-	REJECTED: declaration 4 in file order: an invalid projection: a field of P that is not a proposition, projected out of a proof (the core's projection rule)
+e2e	0	ind_defhead_sort_u.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of S may not be a proposition, and S eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of S may not be a proposition, and S eliminates only into Prop
+e2e	2	ind_defhead_lit_family.ndjson	0	2	declined	inductive block: Bool's type is not a syntactic Π telescope ending in a sort (Lean's kernel would reduce it)	DECLINED: 1 of 5 declarations accepted (theorems accepted: 0 of 0); 0 declined; 4 members of 1 declined inductive blocks assumed
+e2e	0	basis_eq_other_names.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (0 definitions and theorems, 8 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	0	basis_eq_rec_motive_name.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (0 definitions and theorems, 8 members of 3 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	basis_eq_rec_swapped_names_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Eq: the recursor of Eq has level parameters that are neither Eq's nor one more in front (0 declarations accepted before it)
+e2e	1	basis_eq_refl_other_name_bad.ndjson	0	1	agree-reject	-	REJECTED: inductive block Eq: constructor Eq.refl's level parameters are not Eq's (0 declarations accepted before it)
+e2e	1	natop_foreign_thm.ndjson	0	0	official-agrees	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 2 of 2)
+e2e	1	natop_foreign_former.ndjson	0	0	official-agrees	-	ACCEPTED: all 3 declarations (0 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	bool_ctor_name_former.ndjson	0	0	official-agrees	-	ACCEPTED: all 3 declarations (0 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	2	natop_dep_absent.ndjson	0	0	con-leche-declines	-	ACCEPTED: all 6 declarations (2 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	natop_dep_thm.ndjson	0	0	official-agrees	-	ACCEPTED: all 11 declarations (4 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 2 of 2)
+e2e	0	level_fuel_guard.ndjson	2	2	declined	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 0 of S may not be a proposition, and S eliminates only into Prop; the core's projection rule: a projection the rewrite could not build: field 0 of S may not be a proposition, and S eliminates only into Prop
+e2e	2	ind_lit_shape_char.ndjson	0	0	con-leche-declines	-	ACCEPTED: all 3 declarations (0 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	2	ind_defhead_lit_char.ndjson	0	2	declined	inductive block: Char's type is not a syntactic Π telescope ending in a sort (Lean's kernel would reduce it)	DECLINED: 1 of 4 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+e2e	1	cycle_self_def.ndjson	0	1	agree-reject	-	REJECTED: definition a: unknown constant a (0 declarations accepted before it)
+e2e	1	cycle_mutual.ndjson	0	1	agree-reject	-	REJECTED: definition a: unknown constant b (0 declarations accepted before it)
+e2e	1	cycle_forward.ndjson	0	1	agree-reject	-	REJECTED: definition a: unknown constant b (0 declarations accepted before it)
+e2e	1	reduce_name_def.ndjson	0	0	official-agrees	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	reduce_name_thm.ndjson	0	0	official-agrees	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 1 of 1)
+e2e	1	sorry_name_def.ndjson	0	0	official-agrees	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+e2e	1	block_no_type.ndjson	0	2	declined	inductive block: a block with 0 type formers (one is supported; more is a mutual block)	DECLINED: 0 of 2 declarations accepted (theorems accepted: 0 of 0); 0 declined; 2 members of 1 declined inductive blocks assumed
+e2e	1	unitlike_wide_foo_nat_bad.ndjson	0	2	declined	structure η	DECLINED: 17 of 18 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	1	unitlike_wide_boolwrap_bad.ndjson	0	2	declined	structure η	DECLINED: 10 of 11 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	1	unitlike_wide_pi_bad.ndjson	0	1	agree-reject	-	REJECTED: theorem pi_bool: the value's type is not the declared type (11 declarations accepted before it)
+e2e	0	unitlike_fieldless.ndjson	0	2	declined	structure η	DECLINED: 26 of 31 declarations accepted (theorems accepted: 0 of 5); 5 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	eta_partial_ctor.ndjson	0	2	declined	structure η	DECLINED: 26 of 29 declarations accepted (theorems accepted: 2 of 5); 3 declined; 0 members of 0 declined inductive blocks assumed
+e2e	1	eta_partial_ctor_bad.ndjson	0	2	declined	structure η	DECLINED: 10 of 11 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	1	eta_partial_ctor_alias_bad.ndjson	0	2	declined	structure η	DECLINED: 11 of 12 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	unitlike_lean4_13371.ndjson	0	2	declined	structure η	DECLINED: 16 of 17 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+e2e	0	ctor_sc_prop.ndjson	0	0	agree-accept	-	ACCEPTED: all 13 declarations (2 definitions and theorems, 11 members of 3 inductive blocks; theorems accepted: 2 of 2)
+arena	0	good/tutorial/001_basicDef.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/003_arrowType.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/004_dependentType.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/005_constType.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/006_betaReduction.ndjson	0	0	agree-accept	-	ACCEPTED: all 2 declarations (2 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/007_betaReduction2.ndjson	0	0	agree-accept	-	ACCEPTED: all 2 declarations (2 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/008_forallSortWhnf.ndjson	0	0	agree-accept	-	ACCEPTED: all 2 declarations (2 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/013_levelComp1.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/014_levelComp2.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/015_levelComp3.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/016_levelParams.ndjson	0	0	agree-accept	-	ACCEPTED: all 2 declarations (2 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/018_levelComp4.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/019_levelComp5.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/020_imax1.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/021_imax2.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/022_levelMaxComm.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/023_levelMaxAssoc.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/024_levelMaxIdem.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/025_levelMaxAbsorb.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/026_inferVar.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/027_defEqLambda.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/028_peano1.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (7 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/029_peano2.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (8 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/030_peano3.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (10 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/031_letType.ndjson	0	0	agree-accept	-	ACCEPTED: all 1 declarations (1 definitions and theorems, 0 members of 0 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/034_empty.ndjson	0	0	agree-accept	-	ACCEPTED: all 3 declarations (1 definitions and theorems, 2 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/035_boolType.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (1 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/036_twoBool.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (1 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/037_andType.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/038_prodType.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/039_pprodType.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/040_pUnitType.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/041_eqType.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/042_natDef.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (1 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/043_rbTreeDef.ndjson	0	0	agree-accept	-	ACCEPTED: all 14 declarations (1 definitions and theorems, 13 members of 3 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/053_reduceCtorParam.mk.ndjson	0	2	declined	inductive block: constructor reduceCtorParam.mk	DECLINED: 2 of 5 declarations accepted (theorems accepted: 0 of 0); 0 declined; 3 members of 1 declined inductive blocks assumed
+arena	0	good/tutorial/056_predWithTypeField.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/057_typeWithTypeField.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/058_typeWithTypeFieldPoly.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/060_emptyRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 3 declarations (1 definitions and theorems, 2 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/061_boolRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (1 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/062_twoBoolRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (1 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/063_andRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/064_prodRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/065_pprodRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/066_punitRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/067_eqRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/068_nRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (1 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/069_rbTreeRef.ndjson	0	0	agree-accept	-	ACCEPTED: all 14 declarations (1 definitions and theorems, 13 members of 3 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/070_boolPropRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (1 definitions and theorems, 4 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/072_existsRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/073_typeSingletonRecReduction.ndjson	0	2	declined	ι did not fire	DECLINED: 11 of 12 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	0	good/tutorial/074_sortElimPropRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (1 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/075_sortElimProp2Rec.ndjson	0	0	agree-accept	-	ACCEPTED: all 9 declarations (2 definitions and theorems, 7 members of 2 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/076_boolRecEqns.ndjson	0	0	agree-accept	-	ACCEPTED: all 11 declarations (1 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/077_prodRecEqns.ndjson	0	0	agree-accept	-	ACCEPTED: all 7 declarations (1 definitions and theorems, 6 members of 2 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/078_nRecReduction.ndjson	0	0	agree-accept	-	ACCEPTED: all 13 declarations (3 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/079_listRecReduction.ndjson	0	0	agree-accept	-	ACCEPTED: all 14 declarations (4 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/080_RBTree.id_spec.ndjson	0	0	agree-accept	-	ACCEPTED: all 19 declarations (3 definitions and theorems, 16 members of 4 inductive blocks; theorems accepted: 1 of 1)
+arena	0	good/tutorial/081_And.right.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 2 of 2)
+arena	0	good/tutorial/082_Prod.snd.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/083_PProd.snd.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/084_PSigma.snd.ndjson	2	2	projection-other	a projection could not be rewritten	DECLINED: a projection could not be rewritten: field 1 of PSigma depends on an earlier field
+arena	0	good/tutorial/087_projProp1.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (1 definitions and theorems, 9 members of 3 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/089_projProp3.ndjson	0	0	agree-accept	-	ACCEPTED: all 10 declarations (1 definitions and theorems, 9 members of 3 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/093_projDataIndexRec.ndjson	0	0	agree-accept	-	ACCEPTED: all 11 declarations (1 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/096_projRed.ndjson	0	0	agree-accept	-	ACCEPTED: all 13 declarations (3 definitions and theorems, 10 members of 3 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/097_ruleK.ndjson	0	2	declined	ι did not fire	DECLINED: 7 of 8 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	0	good/tutorial/102_proofIrrelevance.ndjson	0	0	agree-accept	-	ACCEPTED: all 5 declarations (2 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/104_proofIrrelevanceWhnf.ndjson	0	0	agree-accept	-	ACCEPTED: all 6 declarations (3 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/105_unitEta1.ndjson	0	2	declined	structure η	DECLINED: 8 of 9 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	0	good/tutorial/106_unitEta2.ndjson	0	2	declined	proof irrelevance	DECLINED: 7 of 8 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	0	good/tutorial/107_unitEta3.ndjson	0	0	agree-accept	-	ACCEPTED: all 8 declarations (2 definitions and theorems, 6 members of 2 inductive blocks; theorems accepted: 0 of 0)
+arena	0	good/tutorial/109_structEta.ndjson	0	2	declined	structure η	DECLINED: 12 of 13 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	0	good/tutorial/111_funEta.ndjson	0	2	declined	η	DECLINED: 4 of 5 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	0	good/tutorial/112_funEtaDep.ndjson	0	2	declined	η	DECLINED: 4 of 5 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	1	bad/tutorial/002_badDef.ndjson	0	1	agree-reject	-	REJECTED: definition badDef: the value's type is not the declared type (0 declarations accepted before it)
+arena	1	bad/tutorial/009_forallSortBad.ndjson	0	1	agree-reject	-	REJECTED: definition forallSortBad: expected a type (a term whose type reduces to a sort) (1 declarations accepted before it)
+arena	1	bad/tutorial/010_nonTypeType.ndjson	0	1	agree-reject	-	REJECTED: definition nonTypeType: expected a type (a term whose type reduces to a sort) (1 declarations accepted before it)
+arena	1	bad/tutorial/012_nonPropThm.ndjson	0	1	agree-reject	-	REJECTED: theorem nonPropThm: a theorem's statement is not a proposition (0 declarations accepted before it)
+arena	1	bad/tutorial/017_tut06_bad01.ndjson	0	1	agree-reject	-	REJECTED: definition tut06_bad01: a universe parameter is named twice (0 declarations accepted before it)
+arena	1	bad/tutorial/044_inductBadNonSort.ndjson	0	2	declined	inductive block: a block with 0 recursor records (one is supported; a nested block has more)	DECLINED: 1 of 2 declarations accepted (theorems accepted: 0 of 0); 0 declined; 1 members of 1 declined inductive blocks assumed
+arena	1	bad/tutorial/046_inductLevelParam.ndjson	0	2	declined	inductive block: a block with 0 recursor records (one is supported; a nested block has more)	DECLINED: 0 of 1 declarations accepted (theorems accepted: 0 of 0); 0 declined; 1 members of 1 declined inductive blocks assumed
+arena	1	bad/tutorial/047_inductTooFewParams.ndjson	0	2	declined	inductive block: a block with 0 recursor records (one is supported; a nested block has more)	DECLINED: 0 of 1 declarations accepted (theorems accepted: 0 of 0); 0 declined; 1 members of 1 declined inductive blocks assumed
+arena	1	bad/tutorial/049_inductWrongCtorResParams.ndjson	0	1	agree-reject	-	REJECTED: inductive block inductWrongCtorResParams: recursor inductWrongCtorResParams.rec declares 0 parameters; the block declares 2 (0 declarations accepted before it)
+arena	1	bad/tutorial/050_inductWrongCtorResLevel.ndjson	0	1	agree-reject	-	REJECTED: inductive block inductWrongCtorResLevel: recursor inductWrongCtorResLevel.rec declares 0 parameters; the block declares 2 (0 declarations accepted before it)
+arena	1	bad/tutorial/052_indNeg.ndjson	0	1	agree-reject	-	REJECTED: inductive block indNeg: recursor indNeg.rec declares 0 motives; the block has one inductive type (0 declarations accepted before it)
+arena	1	bad/tutorial/054_reduceCtorType.mk.ndjson	0	1	agree-reject	-	REJECTED: inductive block reduceCtorType: recursor reduceCtorType.rec declares 0 motives; the block has one inductive type (1 declarations accepted before it)
+arena	1	bad/tutorial/059_typeWithTooHighTypeField.mk.ndjson	0	1	agree-reject	-	REJECTED: inductive block typeWithTooHighTypeField: recursor typeWithTooHighTypeField.rec declares 0 motives; the block has one inductive type (0 declarations accepted before it)
+arena	1	bad/tutorial/071_BogusRecursor.ndjson	0	1	agree-reject	-	REJECTED: inductive block BogusRecursor: recursor BogusRecursor.rec declares 0 motives; the block has one inductive type (2 declarations accepted before it)
+arena	1	bad/tutorial/085_projOutOfRange.ndjson	2	1	projection-eight	-	REJECTED: declaration 2 in file order: an invalid projection: projection 2 out of range for And (the core's projection rule)
+arena	1	bad/tutorial/086_projNotStruct.ndjson	2	1	projection-eight	-	REJECTED: declaration 2 in file order: an invalid projection: N does not have exactly one constructor (the core's projection rule)
+arena	1	bad/tutorial/088_projProp2.ndjson	2	1	agree-reject	-	REJECTED: declaration 4 in file order: an invalid projection: a field of PropStructure that is not a proposition, projected out of a proof (the core's projection rule)
+arena	1	bad/tutorial/090_projProp4.ndjson	2	1	agree-reject	-	REJECTED: declaration 4 in file order: an invalid projection: a field of PropStructure that is not a proposition, projected out of a proof (the core's projection rule)
+arena	1	bad/tutorial/091_projProp5.ndjson	2	1	agree-reject	-	REJECTED: declaration 4 in file order: an invalid projection: a field of PropStructure that is not a proposition, projected out of a proof (the core's projection rule)
+arena	1	bad/tutorial/092_projProp6.ndjson	2	1	agree-reject	-	REJECTED: declaration 4 in file order: an invalid projection: a data field that a later field depends on, before the projected field, projected out of a proof (Lean's infer_proj) (the core's projection rule)
+arena	1	bad/tutorial/094_projIndexData.ndjson	2	1	projection-eight	-	REJECTED: declaration 4 in file order: an invalid projection: the projection names PropStructure; the structure's type is ProjDataIndex (the core's projection rule)
+arena	1	bad/tutorial/095_projIndexData2.ndjson	2	1	projection-eight	-	REJECTED: declaration 4 in file order: an invalid projection: the projection names PropStructure; the structure's type is ProjDataIndex (the core's projection rule)
+arena	1	bad/tutorial/098_ruleKbad.ndjson	0	2	declined	ι did not fire	DECLINED: 7 of 8 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	1	bad/tutorial/103_proofIrrelevanceBad.ndjson	0	1	agree-reject	-	REJECTED: definition proofIrrelevanceBad: the value's type is not the declared type (4 declarations accepted before it)
+arena	1	bad/tutorial/108_indexedUnitEta.ndjson	0	2	declined	structure η	DECLINED: 10 of 11 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	1	bad/tutorial/110_indexedStructEta.ndjson	0	2	declined	structure η	DECLINED: 13 of 14 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	1	bad/tutorial/113_funEtaBad.ndjson	0	2	declined	η	DECLINED: 3 of 4 declarations accepted (theorems accepted: 0 of 1); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	1	bad/tutorial/114_etaRuleK.ndjson	0	1	agree-reject	-	REJECTED: definition etaRuleK: the value's type is not the declared type (7 declarations accepted before it)
+arena	0	bad/tutorial/115_etaCtor.ndjson	0	2	declined	structure η	DECLINED: 14 of 15 declarations accepted (theorems accepted: 0 of 0); 1 declined; 0 members of 0 declined inductive blocks assumed
+arena	1	bad/tutorial/116_reflOccLeft.ndjson	0	1	agree-reject	-	REJECTED: inductive block reflOccLeft: recursor reflOccLeft.rec declares 0 motives; the block has one inductive type (4 declarations accepted before it)
+arena	1	bad/tutorial/117_reflOccInIndex.ndjson	0	1	agree-reject	-	REJECTED: inductive block reflOccInIndex: recursor reflOccInIndex.rec declares 0 motives; the block has one inductive type (4 declarations accepted before it)
+arena	1	bad/tutorial/131_dup_defs.ndjson	0	1	agree-reject	-	REJECTED: definition dup_defs: dup_defs is declared twice (1 declarations accepted before it)
+arena	1	bad/tutorial/132_dup_ind_def.ndjson	0	1	agree-reject	-	REJECTED: inductive block dup_ind_def: dup_ind_def is declared twice (1 declarations accepted before it)
+arena	1	bad/tutorial/133_dup_ctor_def.ndjson	0	1	agree-reject	-	REJECTED: inductive block dup_ctor_def.mk: dup_ctor_def.mk is declared twice (1 declarations accepted before it)
+arena	1	bad/tutorial/134_dup_rec_def.ndjson	0	1	agree-reject	-	REJECTED: inductive block dup_rec_def.rec: dup_rec_def.rec is declared twice (1 declarations accepted before it)
+arena	1	bad/tutorial/135_misnamed_rec_user.ndjson	0	1	agree-reject	-	REJECTED: inductive block misnamed_rec: the recursor of misnamed_rec is named misnamed_rec.not_rec, not misnamed_rec.rec (0 declarations accepted before it)
+arena	1	bad/tutorial/136_dup_rec_def2.ndjson	0	1	agree-reject	-	REJECTED: inductive block dup_rec_def2: the recursor of dup_rec_def2 is named dup_rec_def2.not_rec, not dup_rec_def2.rec (1 declarations accepted before it)
+arena	1	bad/tutorial/137_dup_ctor_rec.ndjson	0	1	agree-reject	-	REJECTED: inductive block dup_ctor_rec: an inductive block names one constant twice (0 declarations accepted before it)
+arena	1	bad/tutorial/138_DupConCon.ndjson	0	1	agree-reject	-	REJECTED: inductive block DupConCon: an inductive block names one constant twice (0 declarations accepted before it)

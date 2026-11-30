@@ -1,9 +1,10 @@
 import Lake
 open Lake DSL
 
--- small-checker 0.2.0 (2026-11-29): the small checker, built against con-leche's proof
--- fragment (whitepaper/Fragment, library WhitepaperFragment), imported unchanged.
--- This version adds the trusted core (Core, Reduce, Typing, Check) and its tests.
+-- small-checker 0.3.2 (2026-11-29; `checker --version` prints the version): the small
+-- checker, built against con-leche's proof fragment (whitepaper/Fragment, library
+-- WhitepaperFragment), imported unchanged. The trusted core is Core, Reduce, Typing,
+-- Check and Induct; the tests are under Tests/.
 package «small-checker» where
 
 require «con-leche» from git
@@ -23,3 +24,6 @@ lean_exe «core-tests» where
 
 lean_exe mutate where
   root := `Tests.Mutate
+
+lean_exe «reader-tests» where
+  root := `Tests.ReaderTests

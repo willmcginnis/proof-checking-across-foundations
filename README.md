@@ -18,30 +18,35 @@ proved, and proved in more than one system, so that no single checker is the onl
 vouching for the result. The checking work of that formalization's roadmap is tracked here,
 on [docs/progress.md](docs/progress.md#checking-work-for-the-principia-formalization).
 
-**The checker is being written; no soundness proof of it exists yet.** This repository holds the plan's milestones, the
+**A first version of the checker is published as alpha code; no soundness proof of it exists yet.** This repository holds the plan's milestones, the
 upstream projects the work builds on and compares against, and the record of checking
 upstream's claims for ourselves. It also holds alpha code, published as work in progress:
-the small checker in [`checker/`](checker/README.md), a small proof experiment in
-[`proof-slice/`](proof-slice/README.md) and the Metamath harness in
-[`metamath-harness/`](metamath-harness/README.md). None of it is a verified checker.
+the small checker in [`checker/`](checker/README.md); a small proof experiment in
+[`proof-slice/`](proof-slice/README.md); in [`proved-core/`](proved-core/README.md), a
+re-implementation of checker 0.2.0's definition and theorem checks, proved against
+con-leche's fragment (not a proof about the checker now in `checker/`; its agreement with
+the 0.2.0 core was measured on the first subject and on 11 altered and control files, not
+proved); and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
+None of it is a verified checker.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
 the tables and charts from the files under [`data/`](data).
 
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 22 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 23 milestones in the order set, by its state now (8 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**7 of the 22 milestones** set so far are met.
+**8 of the 23 milestones** set so far are met.
 
 The most recent, first met on 2026-11-29:
 
 - **N3**: The slicer
+- **PC1**: A re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment
 
 In progress:
 
@@ -87,7 +92,8 @@ docs/charts/       the charts, one SVG for GitHub's light theme and one for its 
 scripts/           render.py and charts.py, which build the tables and charts
 checker/           alpha: the small checker, in Lean
 proof-slice/       alpha: a small proof experiment over con-leche's proof fragment
-metamath-harness/  alpha: scripts that build and run six Metamath verifiers
+proved-core/       alpha: a re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment
+metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
 ```
 
 ## Licence
@@ -95,13 +101,13 @@ metamath-harness/  alpha: scripts that build and run six Metamath verifiers
 The material written for this project is licensed under **MIT OR Apache-2.0**
 ([MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE)), at your option.
 
-In `checker/corpus/corpus.tsv`, the `set`,
+In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of
 [con-leche](https://github.com/leanprover/con-leche) and are under con-leche's licence,
 Apache-2.0, not under the MIT option. The file names of its `arena` rows come originally
 from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena)'s tutorial
 tests, which con-leche vendors.
 
-The code in `checker/` and `proof-slice/` imports con-leche, which is fetched when the
+The code in `checker/`, `proof-slice/` and `proved-core/` imports con-leche, which is fetched when the
 code is built, not included here. This project is not affiliated with or endorsed by
 con-leche's authors.

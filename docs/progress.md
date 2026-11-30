@@ -9,14 +9,17 @@ directory is first published ([docs/maintaining.md](maintaining.md)).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 22 milestones in the order set, by its state now (7 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 23 milestones in the order set, by its state now (8 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
-As of **2026-11-29**. The checker is being written; no soundness proof of it exists yet.
-The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
+As of **2026-11-29**. Dates from release 0.5.0 on are California dates, with the UTC date
+beside them where it differs; earlier entries are UTC dates. The small
+checker is published as alpha code, version 0.3.2; no
+soundness proof of it exists. A re-implementation of checker 0.2.0's definition and
+theorem checks is proved against con-leche's proof fragment (milestone PC1). The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
 choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
 
@@ -53,21 +56,57 @@ Done 2026-11-29: the slicer (milestone N3), a tool that cuts a self-contained ex
 exactly the declarations a chosen set of theorems depends on. Its slices of ✱1 to ✱5 were
 accepted by con-leche and by nanoda.
 
-Published 2026-11-29 as alpha code, work in progress: the small checker, version 0.2.0
-([checker/](../checker/README.md)). On one run that day, on the first subject (the slice
-of the 195 theorems of ✱1 to ✱5 whose slice does not reach the hypothesis rule, with `String`
-swapped out: 399 declarations), it accepted 367 of the 372 definitions and theorems,
-including 192 of the 195 theorems, with the subject's six inductive blocks taken as
-assumed, not checked; it declined the other 5, which need ι-reduction, and rejected none.
-So the subject as a whole is not accepted yet. Ten deliberately broken variants of the
-subject were each rejected. No soundness proof of the checker exists yet. The figures and
-what is not done are on the checker's README. The checker implements parts of K.1 (Π
-types, β-reduction), K.2 (proof irrelevance), K.3 (structures: projections) and K.5
-(universe levels). K.1 to K.6 are recorded as "not started". Each needs a written pass
-condition before it can be marked started. Published with it:
-a small proof experiment over con-leche's proof fragment
+Published 2026-11-29 as alpha code, work in progress: the small checker, then at version
+0.2.0, with a small proof experiment over con-leche's proof fragment
 ([proof-slice/](../proof-slice/README.md)) and the Metamath harness that measured
 milestone M1 ([metamath-harness/](../metamath-harness/README.md)).
+
+The small checker now published is version 0.3.2 ([checker/](../checker/README.md)). It
+checks inductive blocks, computing for each the conditions of con-leche's fragment, and
+implements ι-reduction; no proof connects that code to the fragment. On one run, started
+2026-11-29 (2026-11-30 in UTC), on the first subject (the slice of the 195
+theorems of ✱1 to ✱5 whose slice does not reach the hypothesis rule, with `String`
+swapped out: 399 declarations), it accepted all 399: the 195 theorems, the 177
+definitions and the 27 members of the six inductive blocks; the file exits 0. Each of 19
+deliberately broken variants of the subject was rejected, and 3 correct controls were
+accepted; 106 of 106 checks of that run passed. Four independent reviews read the code of
+versions 0.3.0 to 0.3.2; none of them is a proof. Of the two that read 0.3.0, the first
+reported no finding and the second found three defects. Version 0.3.1 fixed the first two,
+and the third for the case found; a review of it found the first two fixed and two narrower
+routes to the third, on which one declaration's own verdict could be wrong while the file
+still exited 2. Version 0.3.2 closes both routes, and a review of it found them closed and
+reported no new finding. Each fix has a test (the
+checker's README). No soundness proof of the checker exists. The checker implements parts of K.1
+(Π types, β-reduction), K.2 (proof irrelevance), K.3 (structures: projections), K.4
+(inductive types: single blocks, not mutual, nested or reflexive, and ι) and K.5
+(universe levels). K.1 to K.6 are recorded as "not started". Each needs a written pass
+condition before it can be marked started.
+
+Done 2026-11-29: milestone PC1, a re-implementation of checker 0.2.0's definition and
+theorem checks, proved against con-leche's fragment
+([proved-core/](../proved-core/README.md)). For any declaration list the trusted reader
+produces, every definition and theorem the re-implementation marks accepted satisfies
+con-leche's `DefOk`/`ThmOk` against the declarations before it; inductive-block members and
+declined declarations are unchecked assumptions. The proof is not about checker 0.3.2.
+On the first subject it accepts 367 of the 372 definitions and theorems, 192 of the 195
+theorems, and exits 2. Its agreement with checker 0.2.0's core was measured, not proved:
+on the subject the 399 per-declaration lines are identical, and on 11 altered and control
+files the output and exit code are identical. Its statement
+that a model exists needs an instance of con-leche's `IndLib` that neither con-leche's
+fragment at the pinned commit nor this development supplies.
+
+Run 2026-11-29 (2026-11-30 in UTC): an independent check of `pm.mm`, the Metamath database of ✱1 to ✱5
+that the Principia formalization's project makes, as published at that project's commit
+`7c9b1fa` (sha256 `84943fbd…f04c97e1`). Six Metamath verifiers accepted it, each of seven
+altered copies was rejected by all six, and an unfolded copy whose only assumptions, beside
+the two rules that build formulas, are PM's ✱1·1 to ✱1·6 was accepted by all six: 78 of 78
+verdicts as expected (`verify_matrix.sh` 0.2.0, which for three of the verifiers now also
+needs exit status 0 and, for two of them, the line that shows the run finished). That
+project's own unfolded database at the same commit has the same statements as ours and
+differently written proofs, and all six accepted it too. An earlier run, on the file at
+commit `4aae893`, gave the same verdicts; outside comments the two files are the same. This
+shows that each proof follows from the database's assumptions, not that the statements are
+PM's as printed. Details: [metamath-harness/](../metamath-harness/README.md).
 
 In progress: running each of the three checkers on the Principia export
 ([docs/verification.md](verification.md)).
@@ -88,7 +127,7 @@ As of **2026-11-29**.
 
 | What | Count | Breakdown | Detail |
 |---|---|---|---|
-| Milestones | 22 | 7 done, 1 in progress, 14 not started | [docs/progress.md](progress.md#milestones) |
+| Milestones | 23 | 8 done, 1 in progress, 14 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 3 pending, 8 pass, 1 differs | [docs/verification.md](verification.md) |
 | Related projects followed | 9 | 1 build on, 4 compare against, 4 background | [docs/upstream.md](upstream.md) |
 | Lean Kernel Arena checkers | 36 | 5 with a proof about the checker, 1 partial verification, 30 differential only | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
@@ -126,6 +165,7 @@ Milestones, in the order they were set. A date in First met is when the pass con
 | P1 | Lane P: boundary experiment at ✱13·101 | Not worded yet | not started | - | - | not measured | - |
 | B1 | Speed: the checkers timed on the same inputs | Not worded yet | not started | - | - | not measured | Beside the main work, not a gate. The aim is a checker that is both proved and fast. |
 | T1 | Long tail: a proof about nanoda itself | Not worded yet | not started | - | - | not measured | nanoda is the Rust checker used here as an independent referee; we know of no proof about nanoda itself. A goal for later, never a gate. |
+| PC1 | A re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.2.0's definition and theorem checks so that every definition and theorem it accepts is proved to satisfy con-leche's DefOk or ThmOk against the declarations before it, at every level oracle; and on the first subject and its altered copies it gives the same verdicts as the checker 0.2.0 core it re-implements | done | 2026-11-29 | - | measured | Met 2026-11-29 by proved-core 0.2.0, a re-implementation of checker 0.2.0's definition and theorem checks (not of checker 0.3.2), proved against con-leche's fragment. Inductive-block members and declined declarations are unchecked assumptions. On the first subject: exit 2; 367 of 372 definitions and theorems accepted, 192 of 195 theorems. Its agreement with checker 0.2.0's core was measured, not proved: on the subject all 399 per-declaration lines are identical, reasons included; on 11 altered and control files the output and exit code are identical. The model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies. The reader, the report and Lean's compiled code are trusted. proved-core/README.md. |
 
 <sub>Generated from `data/milestones.json` by `scripts/render.py`.</sub>
 <!-- generated:progress-milestones:end -->
@@ -169,7 +209,7 @@ The tasks that reach it there:
 | Task | What | Subgroup there | State there at `e17bcd9` | Covered here by | Related here | Notes |
 |---|---|---|---|---|---|---|
 | `lk-consistency` | fragment consistent in ZF | Lean's own kernel | not started | - | U, Z | - |
-| `lk-checker` | our restricted checker | Lean's own kernel | not started | - | K.1, K.2, K.3, K.4, K.5, K.6 | - |
+| `lk-checker` | our restricted checker | Lean's own kernel | not started | - | K.1, K.2, K.3, K.4, K.5, K.6, PC1 | This record's alpha checker, version 0.3.2, is in checker/; no soundness proof of it exists. PC1 is a re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment; its agreement with checker 0.2.0's core was measured on the first subject and on 11 altered and control files, not proved. |
 | `lk-zf-lean` | soundness in ZF, in Lean | Lean's own kernel | not started | - | Z, U | - |
 | `lk-zf-setmm` | soundness in ZF, in set.mm | Lean's own kernel | not started | - | S1, S2 | - |
 | `lk-ram-red` | soundness in PM, with reducibility | Lean's own kernel | not started | - | P1 | - |
@@ -183,7 +223,7 @@ The tasks of Checking underneath that reach neither milestone above.
 |---|---|---|---|---|---|---|
 | `k-ci` | kernels in CI | Independent Lean kernels | not started | - | - | - |
 | `mm-verify` | our Metamath verifier | Metamath and Rocq | not started | - | - | - |
-| `mm-1` | pm.mm ✱1–✱5 | Metamath and Rocq | not started | - | M1, S2 | - |
+| `mm-1` | pm.mm ✱1–✱5 | Metamath and Rocq | not started | - | M1, S2 | The database this task names is made by that formalization's project and is public in its repository at commit 7c9b1fa (metamath/pm.mm, metamath/pm-unfolded.mm, scripts/pm_mm/, docs/PM_MM.md), read 2026-11-29 (California time). Its roadmap still records this task as not started, at e17bcd9 and at 7c9b1fa, so the state column is not changed here. This record's own part: an independent check of the public pm.mm at 7c9b1fa, run 2026-11-29 in California time (2026-11-30 in UTC), in which six verifiers accepted it, each of seven altered copies was rejected by all six, and an unfolded database whose only assumptions, beside the two rules that build formulas, are PM's ✱1·1 to ✱1·6 was accepted by all six; that project's own pm-unfolded.mm has the same statements and was accepted by all six too (metamath-harness/README.md). An earlier run on the file at commit 4aae893, the same outside its comments, gave the same verdicts. |
 | `mm-2` | pm.mm ✱9–✱14 | Metamath and Rocq | not started | - | M1 | - |
 | `mm-3` | pm.mm from ✱20 | Metamath and Rocq | not started | - | M1 | - |
 | `rocq` | Rocq re-check | Metamath and Rocq | not started | - | - | - |

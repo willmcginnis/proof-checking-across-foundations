@@ -64,7 +64,7 @@ the next section names). Before committing,
 
 The README changes only at a major milestone, or when a code directory is first published
 (as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
-the README's hand-written text to point to them). Its generated milestone block shows how
+the README's hand-written text to point to them, and 0.5.0, which added `proved-core/`). Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
 those changes in `data/milestones.json`.
@@ -73,20 +73,23 @@ is a file of its own, so it follows every update without `README.md` changing.
 
 ## The code directories
 
-`checker/`, `proof-slice/` and `metamath-harness/` hold alpha code, each with a README of
-its own. They are not drawn from `data/`, and `scripts/render.py` neither renders nor
+`checker/`, `proof-slice/`, `proved-core/` and `metamath-harness/` hold alpha code, each
+with a README of its own. They are not drawn from `data/`, and `scripts/render.py` neither renders nor
 checks them. A figure stated in one of those READMEs names the run it came from; when the
 code changes, its README changes in the same update, and so does any page under `docs/`
 that repeats the figure.
 
 ## Rules for the text
 
-- Dates are ISO and UTC (`2026-11-28`). A fact that was measured says when: "measured 2026-11-28".
+- Dates are ISO (`2026-11-28`). Dates from release 0.5.0 on are California dates, with
+  the UTC date beside them where it differs: "2026-11-29 (2026-11-30 in UTC)"; earlier
+  entries are UTC dates and are not re-dated. A fact that was measured says when:
+  "measured 2026-11-28".
 - What an upstream project proves is stated as its repository states it, until our own run
   in [docs/verification.md](verification.md) has checked it.
 - A milestone's pass condition is written down before the milestone is marked started.
-  The checker implements parts of K.1, K.2, K.3 and K.5. K.1 to K.6 are recorded as "not
-  started". Each needs a written pass condition before it can be marked started.
+  The checker implements parts of K.1, K.2, K.3, K.4 and K.5. K.1 to K.6 are recorded as
+  "not started". Each needs a written pass condition before it can be marked started.
 
 ## Versions
 

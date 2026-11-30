@@ -1,7 +1,7 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of the small checker. Test tooling, not part of the
-checker.
+Part of the small checker. Test tooling, not part
+of the checker.
 -/
 import Std.Data.HashSet
 import Checker
@@ -10,9 +10,14 @@ import Checker
 # Mutants of the first subject
 
 `mutate SUBJECT OUTDIR` writes one-change copies of the subject, each a
-definite violation the checker must reject, and one positive control (a
-correct extra theorem, a copy of `PM.t2_01` under a new name). Each file
-is written with the reader's own tables (`Emit.lean`), so it is a
+definite violation the checker must reject (in a definition or theorem,
+or in an inductive block: a constructor's index or result,
+the recursor's type, level parameters, rules or counts, a non-positive
+field, a projection out of range, a proof of `False`), and positive
+controls: a correct extra theorem (a copy of `PM.t2_01` under a new
+name), a correct extra block (`False`), and type-record fields Lean's
+kernel never reads, changed. Each file is written with the reader's own
+tables (`Emit.lean`), hash-consed (no two equal entries), so it is a
 well-formed stream; the change is to one declaration record or to one
 term node, with the nodes above it rebuilt. A line per file:
 `MUTANT <id> <expect> <file> <what changed>`. Exit 1 when a mutant
@@ -43,7 +48,19 @@ def declIx (m : M) (s : String) : Except String Nat := do
   | some i => .ok i
   | none => .error s!"no definition or theorem {s}"
 
-def push (f : File) (e : ExprEnt) : File × Nat := ({ f with exprs := f.exprs.push e }, f.exprs.size)
+/-- Add an expression node, or find the identical one already there: the
+table stays hash-consed (no two equal entries; nanoda refuses a stream
+with duplicate expressions, "Attempted to insert duplicate Expr"). -/
+def push (f : File) (e : ExprEnt) : File × Nat :=
+  match f.exprs.findIdx? (· == e) with
+  | some i => (f, i)
+  | none => ({ f with exprs := f.exprs.push e }, f.exprs.size)
+
+/-- Add a name, or find the identical one already there. -/
+def pushName (f : File) (e : NameEnt) : File × Nat :=
+  match f.names.findIdx? (· == e) with
+  | some i => (f, i)
+  | none => ({ f with names := f.names.push e }, f.names.size)
 
 def valueOf : DeclEnt → Option Nat
   | .defnD _ v .. => some v
@@ -158,6 +175,118 @@ def pickSwap (g : File) (e : ExprEnt) : Option (File × Nat) :=
     | _ => none
   | _ => none
 
+/-! The inductive-block mutants. -/
+
+def blockIx (m : M) (s : String) : Except String Nat := do
+  let n ← nameIx m s
+  let isIt (d : DeclEnt) : Bool := match d with
+    | .indD b => b.types.any (·.cv.name == n)
+    | _ => false
+  match m.f.decls.findIdx? fun (d, _) => isIt d with
+  | some i => .ok i
+  | none => .error s!"no inductive block {s}"
+
+def blockAt (f : File) (k : Nat) : Except String IndBlock :=
+  match (f.decls.getD k default).1 with
+  | .indD b => .ok b
+  | _ => .error "not an inductive block"
+
+/-- Rebuild the type at node `i` with its body after all its Π binders
+replaced (`pick` builds the replacement). -/
+partial def onResult (pick : File → ExprEnt → Option (File × Nat)) (f : File) (i : Nat) :
+    Option (File × Nat) :=
+  match f.exprs.getD i (.bvar 0) with
+  | .forallE nm bi t b => do
+    let (f', b') ← onResult pick f b
+    pure (push f' (.forallE nm bi t b'))
+  | e => pick f e
+
+/-- Rebuild the type at node `i` with the domain of its last Π binder
+replaced by node `d`. -/
+partial def onLastDomain (d : Nat) (f : File) (i : Nat) : Option (File × Nat) :=
+  match f.exprs.getD i (.bvar 0) with
+  | .forallE nm bi t b =>
+    match f.exprs.getD b (.bvar 0) with
+    | .forallE .. => do
+      let (f', b') ← onLastDomain d f b
+      pure (push f' (.forallE nm bi t b'))
+    | _ => some (push f (.forallE nm bi d b))
+  | _ => none
+
+/-- Rebuild the type at node `i` with the domain of its first Π binder
+rebuilt by `g`. -/
+def onFirstDomain (g : File → Nat → Option (File × Nat)) (f : File) (i : Nat) : Option (File × Nat) :=
+  match f.exprs.getD i (.bvar 0) with
+  | .forallE nm bi t b => do
+    let (f', t') ← g f t
+    pure (push f' (.forallE nm bi t' b))
+  | _ => none
+
+def pickIndexToBVar0 (g : File) (e : ExprEnt) : Option (File × Nat) :=
+  match e with
+  | .app fn _ =>
+    let (g1, v) := push g (.bvar 0)
+    some (push g1 (.app fn v))
+  | _ => none
+
+def pickSortTo (l : Nat) (g : File) (e : ExprEnt) : Option (File × Nat) :=
+  match e with
+  | .sort _ => some (push g (.sort l))
+  | _ => none
+
+def pickConstTo (src dst : Nat) (g : File) (e : ExprEnt) : Option (File × Nat) :=
+  match e with
+  | .const n us => if n == src then some (push g (.const dst us)) else none
+  | _ => none
+
+def pickProjIdx (k : Nat) (g : File) (e : ExprEnt) : Option (File × Nat) :=
+  match e with
+  | .proj tn _ s => some (push g (.proj tn k s))
+  | _ => none
+
+def setBlock (f : File) (k : Nat) (b : IndBlock) : File := withDecl f k (.indD b)
+
+def mapCtor (b : IndBlock) (n : Nat) (g : IndCtor → IndCtor) : IndBlock :=
+  { b with ctors := b.ctors.map fun c => if c.cv.name == n then g c else c }
+
+def mapRec (b : IndBlock) (g : IndRec → IndRec) : IndBlock := { b with recs := b.recs.map g }
+
+def mapType (b : IndBlock) (g : IndType → IndType) : IndBlock := { b with types := b.types.map g }
+
+def ctorType (b : IndBlock) (n : Nat) : Except String Nat :=
+  match b.ctors.find? (·.cv.name == n) with
+  | some c => .ok c.cv.type
+  | none => .error "no such constructor"
+
+def opt {α : Type} (what : String) : Option α → Except String α
+  | some a => .ok a
+  | none => .error s!"cannot build {what}"
+
+/-- `False : Prop` with no constructors and its recursor
+`False.rec.{u} : (motive : False → Sort u) → (t : False) → motive t`, as
+Lean exports it. -/
+def falseBlock (f : File) : File × IndBlock × Nat :=
+  let (f, iFalse) := pushName f (.str 0 "False")
+  let (f, iRec) := pushName f (.str iFalse "rec")
+  let (f, iU) := pushName f (.str 0 "u")
+  let (f, lU) := levelIx f (.param iU)
+  let (f, prop) := push f (.sort 0)
+  let (f, sU) := push f (.sort lU)
+  let (f, cFalse) := push f (.const iFalse [])
+  let (f, motTy) := push f (.forallE 0 .default cFalse sU)
+  let (f, b0) := push f (.bvar 0)
+  let (f, b1) := push f (.bvar 1)
+  let (f, ap) := push f (.app b1 b0)
+  let (f, inner) := push f (.forallE 0 .default cFalse ap)
+  let (f, recTy) := push f (.forallE 0 .implicit motTy inner)
+  let ty : IndType :=
+    { cv := ⟨iFalse, [], prop⟩, all := some [iFalse], ctors := [], isRec := false,
+      isReflexive := false, isUnsafe := false, numIndices := 0, numNested := 0, numParams := 0 }
+  let rc : IndRec :=
+    { cv := ⟨iRec, [iU], recTy⟩, all := some [iFalse], isUnsafe := false, k := false,
+      numIndices := 0, numMinors := 0, numMotives := 1, numParams := 0, rules := [] }
+  (f, { all := none, isUnsafe := none, types := [ty], ctors := [], recs := [rc] }, cFalse)
+
 structure Mutant where
   id : String
   expect : String
@@ -225,8 +354,69 @@ def build (m : M) : Except String (List Mutant) := do
   -- 10. a constant used before it is declared: PM.t2_02's value is the constant PM.t2_03
   let (f10, c10) := push f (.const cv203.name [])
   let m10 := withDecl f10 k202 (setValue d202 c10)
-  -- the positive control: PM.t2_01 copied under the new name PM.t2_01_copy
   let iPM ← nameIx m "PM"
+  -- the inductive blocks
+  let iTaut ← nameIx m "PM.Thm.taut"
+  let iNeg ← nameIx m "PM.F.neg"
+  let iVar ← nameIx m "PM.F.var"
+  let iNat ← nameIx m "Nat"
+  let kThm ← blockIx m "PM.Thm"
+  let kF ← blockIx m "PM.F"
+  let bThm ← blockAt f kThm
+  let bF ← blockAt f kF
+  let rThm ← opt "PM.Thm's recursor" bThm.recs.head?
+  let rF ← opt "PM.F's recursor" bF.recs.head?
+  -- 11. PM.Thm.taut's result index replaced by its own field, the recursor record left as it was
+  let tTaut ← ctorType bThm iTaut
+  let (f11, tTaut') ← opt "the index mutant" (onResult pickIndexToBVar0 f tTaut)
+  let m11 := setBlock f11 kThm (mapCtor bThm iTaut fun c => { c with cv := { c.cv with type := tTaut' } })
+  -- 12. PM.Thm.rec's motive into Sort u_mut (a new level parameter), not Prop
+  let (f12a, iU) := pushName f (.str 0 "u_mut")
+  let (f12b, lU) := levelIx f12a (.param iU)
+  let (f12, recTy12) ← opt "the large-elimination mutant"
+    (onFirstDomain (fun g t => onResult (pickSortTo lU) g t) f12b rThm.cv.type)
+  let m12 := setBlock f12 kThm (mapRec bThm fun r => { r with cv := { r.cv with levelParams := [iU], type := recTy12 } })
+  -- 13. PM.F.rec's rules for PM.F.var and PM.F.neg exchange their right-hand sides
+  let rules13 ← match rF.rules with
+    | r0 :: r1 :: rest => pure ({ r0 with rhs := r1.rhs } :: { r1 with rhs := r0.rhs } :: rest)
+    | _ => throw "PM.F.rec has fewer than two rules"
+  let m13 := setBlock f kF (mapRec bF fun r => { r with rules := rules13 })
+  -- 14. a field PM.F → PM.F added in front of PM.F.neg's field
+  let tNeg ← ctorType bF iNeg
+  let (f14a, cF) := push f (.const iF [])
+  let (f14b, fToF) := push f14a (.forallE 0 .default cF cF)
+  let (f14, tNeg') := push f14b (.forallE 0 .default fToF tNeg)
+  let m14 := setBlock f14 kF (mapCtor bF iNeg fun c =>
+    { c with cv := { c.cv with type := tNeg' }, numFields := c.numFields + 1 })
+  -- 15. PM.F.var's result is Nat, not PM.F
+  let tVar ← ctorType bF iVar
+  let (f15, tVar') ← opt "the result mutant" (onResult (pickConstTo iF iNat) f tVar)
+  let m15 := setBlock f15 kF (mapCtor bF iVar fun c => { c with cv := { c.cv with type := tVar' } })
+  -- 16. in PM.F.rec's type, the major premise's domain is Nat, not PM.F
+  let (f16a, cNat) := push f (.const iNat [])
+  let (f16, rTy16) ← opt "the recursor-type mutant" (onLastDomain cNat f16a rF.cv.type)
+  let m16 := setBlock f16 kF (mapRec bF fun r => { r with cv := { r.cv with type := rTy16 } })
+  -- 17. the first projection on PProd gets index 2 (PProd has two fields)
+  let hasProj (d : DeclEnt) : Bool := match valueOf d with
+    | some v => (rewrite f v (pickProjIdx 2)).toBool
+    | none => false
+  let some k17 := f.decls.findIdx? (fun (d, _) => hasProj d) | throw "no value with a projection"
+  let d17 := (f.decls.getD k17 default).1
+  let some v17 := valueOf d17 | throw "no value"
+  let (f17, v17') ← rewrite f v17 (pickProjIdx 2)
+  let m17 := withDecl f17 k17 (setValue d17 v17')
+  let name17 := m.names.getD ((cvOf d17).map (·.name) |>.getD 0) ""
+  -- 18. a proof of False: False : Prop with no constructors, and PM.bad : False := PM.t2_01's proof
+  let (f18a, bFalse, cFalse) := falseBlock f
+  let (f18b, iBad) := pushName f18a (.str iPM "bad")
+  let some v201 := valueOf d201 | throw "PM.t2_01 has no value"
+  let m18 := insertAfter (insertAfter f18b k201 (.indD bFalse)) (k201 + 1) (.thmD ⟨iBad, [], cFalse⟩ v201 none)
+  let mFalse := insertAfter f18a k201 (.indD bFalse)
+  -- 19. PM.Thm.rec's record declares 0 indices (PM.Thm has one)
+  let m19 := setBlock f kThm (mapRec bThm fun r => { r with numIndices := 0 })
+  -- a control: PM.Thm's type record declares 0 indices and isRec false, fields Lean's kernel never reads
+  let mFlags := setBlock f kThm (mapType bThm fun t => { t with numIndices := 0, isRec := false })
+  -- the positive control: PM.t2_01 copied under the new name PM.t2_01_copy
   let fc := { f with names := f.names.push (.str iPM "t2_01_copy") }
   let some cv201 := cvOf d201 | throw "PM.t2_01"
   let dCopy := match d201 with
@@ -244,7 +434,18 @@ def build (m : M) : Except String (List Mutant) := do
     ⟨"swap-args", "reject", "PM.t2_02's value: the last two arguments of its first application of an application swapped", m8⟩,
     ⟨"dup-name", "reject", "a second PM.t2_01 right after the first", m9⟩,
     ⟨"use-before-decl", "reject", s!"PM.t2_02's value is the constant PM.t2_03, declared {if k203 > k202 then "after" else "before"} it", m10⟩,
-    ⟨"control", "accept", "PM.t2_01 copied as PM.t2_01_copy (a correct extra theorem)", mc⟩
+    ⟨"ctor-index", "reject", "PM.Thm.taut's result is PM.Thm φ (its own field); the recursor record left as it was", m11⟩,
+    ⟨"large-elim", "reject", "PM.Thm.rec's motive into Sort u_mut (a new level parameter), not Prop", m12⟩,
+    ⟨"rec-rule", "reject", "PM.F.rec's rules for PM.F.var and PM.F.neg exchange their right-hand sides", m13⟩,
+    ⟨"non-positive", "reject", "a field PM.F → PM.F added in front of PM.F.neg's field", m14⟩,
+    ⟨"ctor-result", "reject", "PM.F.var's result is Nat, not PM.F", m15⟩,
+    ⟨"rec-type", "reject", "in PM.F.rec's type, the major premise's domain is Nat, not PM.F", m16⟩,
+    ⟨"proj-range", "reject", s!"in {name17}'s value, the first projection on PProd has index 2", m17⟩,
+    ⟨"false-proof", "reject", "False : Prop with no constructors, and a theorem PM.bad : False whose value is PM.t2_01's proof", m18⟩,
+    ⟨"flags-rec-indices", "reject", "PM.Thm.rec's record declares 0 indices (PM.Thm has one)", m19⟩,
+    ⟨"control", "accept", "PM.t2_01 copied as PM.t2_01_copy (a correct extra theorem)", mc⟩,
+    ⟨"false-block", "accept", "the False block alone (a correct extra block)", mFalse⟩,
+    ⟨"flags-type-ignored", "accept", "PM.Thm's type record declares 0 indices and isRec false (fields Lean's kernel never reads)", mFlags⟩
   ]
 
 end Mutate

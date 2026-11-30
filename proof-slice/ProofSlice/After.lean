@@ -91,7 +91,7 @@ section Proofs
 
 variable [LevelOracle] {env : Env}
 
-/-- The induction hypothesis: at fuel `n`, every answer is a derivation. -/
+/-- The induction hypothesis: at fuel `n`, every `some T` that `inferA` returns has a derivation. -/
 abbrev SoundAt (env : Env) (n : Nat) : Prop :=
   ∀ {Γ : List Expr} {e T : Expr}, inferA env n Γ e = some T → Infer env Γ e T
 
