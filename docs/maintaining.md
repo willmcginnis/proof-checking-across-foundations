@@ -51,8 +51,8 @@ A routine update is new figures: a milestone met or started, a verification step
 upstream project re-measured. It touches only:
 
 - `data/*.json`;
-- the hand-written prose of [docs/progress.md](progress.md) (its *Where it stands* section
-  and its date), and of any other page under `docs/` whose subject changed;
+- the hand-written prose of [docs/progress.md](progress.md) (its *Where it stands*
+  section), and of any other page under `docs/` whose subject changed;
 - the generated regions and the charts, by running `python3 scripts/render.py`;
 - [CHANGELOG.md](../CHANGELOG.md).
 

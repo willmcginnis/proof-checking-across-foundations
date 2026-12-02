@@ -43,12 +43,13 @@ beside it; none of them waits on another.
 
 ## Proposed pass conditions for gate U, lane Z and lane P
 
-Proposed on 2026-11-30 and published here on 2026-12-02 as proposed wording: none of the
+This is proposed wording: none of the
 three milestones is started, and the wording can still change before one is. Each names
 the theory in which a model that makes the checker's verdicts true would be built. What
-exists so far (milestone PC2) is conditional: a model in any `V` equipped with con-leche's
-`IndLib V`, of which neither con-leche's fragment at the pinned commit nor this project
-supplies an instance. The subject in each is the first subject, the 399-declaration slice of ✱1 to
+exists so far (milestones PC2 and PC3) is conditional: a model in any `V` equipped with an
+instance of con-leche's set-theory class `ConLeche.SetTheory`, or of its chain of
+universes `UnivLib`, of which neither con-leche's fragment at the pinned commit nor this
+project supplies one. The subject in each is the first subject, the 399-declaration slice of ✱1 to
 ✱5, named by its sha256. Each wording fixes the claim, the evidence, and what counts as an
 honest negative result.
 
@@ -72,9 +73,7 @@ for the first subject, in any structure satisfying the gate-U interface, the dec
 the checker accepts have a model, so the file does not prove `False`. The result is
 labelled "ZF-style axioms stated in Lean", not "plain ZF". The goal is the same statement
 strengthened in three ways, each reported separately when it lands: every accepted theorem
-is true in the model (the subject's theorems have the form `PM.Thm φ`; when the model
-interprets `PM.Thm` as derivability in Principia's system, truth of an accepted `PM.Thm φ`
-gives a derivation of φ); the
+is true in the model; the
 accepted file is shown to hold exactly the pinned Principia statements, unchanged; and
 every use of Separation and Replacement in the Lean proof is a listed first-order
 instance, with the interface's laws each proved in set.mm, where the full axiom list of
@@ -82,6 +81,18 @@ each proof is read by two programs that agree. If gate U ends in a located failu
 closes as "not possible for this subject as stated", with that failure as its evidence.
 The checker that does the accepting is the one the proof is about; while that is a
 re-implementation and not the checker in `checker/`, the label says so.
+
+**From truth in a model to a derivation: an unproved step.** The subject's theorems are
+about `PM.Thm φ` (for example, after introducing `p` and `q`, `PM.t2_02` concludes
+`PM.Thm (PM.s2_02 p q)`), where `PM.Thm` is the subject's inductive type of derivations in
+Principia's system. That an accepted `PM.Thm φ` is true in a model does not by itself give
+a derivation of φ: that needs a further lemma, taking an element of the model's
+interpretation of `PM.Thm φ` back to a derivation, and this project has not proved one,
+for any model. So "every accepted theorem is true in the model", here and in lane P
+below, is a statement about the model only until that lemma exists. Another possible
+route, not built here and with no result: a certificate per theorem, in which the accepted
+proof is reduced to a tree of `PM.Thm`'s constructors and that tree is checked by a small
+checker, with no model of the type theory involved.
 
 **Lane P (milestone P): soundness against the ramified theory of Principia.** With
 reducibility, all of:
@@ -95,8 +106,9 @@ reducibility, all of:
 2. A machine-checked proof, whose only assumptions are that system's primitive
    propositions and the listed hypotheses, through an encoding that is written down and
    reviewed, that the first subject's accepted declarations have a model: first that the
-   file does not prove `False`, then, with `PM.Thm` interpreted as derivability, that an
-   accepted `PM.Thm φ` gives a derivation of φ.
+   file does not prove `False`, then that every accepted theorem is true in the model
+   (which gives a derivation of φ from an accepted `PM.Thm φ` only with the unproved
+   lemma described under lane Z).
 3. An audit printed as three lists, read from the proof by a program: Principia's
    primitive propositions used (✱12·1 and ✱12·11 shown separately), hypotheses added to
    Principia used, and definitions used.

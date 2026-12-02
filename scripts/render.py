@@ -63,8 +63,8 @@ from pathlib import Path
 
 import charts
 
-VERSION = "1.7.2"
-RELEASED = "2026-11-29"
+VERSION = "1.8.0"
+RELEASED = "2026-12-02"
 
 REPO = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO / "data"
@@ -611,11 +611,7 @@ def block_progress_status(depth: int) -> list[str]:
                    if taken_states.get(s)),
          page("docs/progress.md", depth, "checking-work-for-the-principia-formalization")],
     ]
-    # The latest of the four files' dates: the summary is as new as its newest source.
-    latest = max(milestones["meta"]["as_of"], verification["meta"]["as_of"],
-                 upstream["meta"]["as_of"], taken_in["meta"]["taken_in"])
-    out = [f"As of **{latest}**.", ""]
-    out.extend(table(["What", "Count", "Breakdown", "Detail"], rows))
+    out = table(["What", "Count", "Breakdown", "Detail"], rows)
     out.extend(stamp(["milestones", "verification", "upstream", "checking-taken-in"]))
     return out
 
@@ -770,8 +766,8 @@ def block_verification_summary(depth: int) -> list[str]:
         else:
             parts.append(f"{name}: " + "; ".join(f"{', '.join(steps)} {state}"
                                                  for state, steps in by_state))
-    return [f"Our own runs, as of {verification['meta']['as_of']} "
-            f"({page('docs/verification.md', depth)}): " + ". ".join(parts) + "."]
+    return [f"Our own runs ({page('docs/verification.md', depth)}): "
+            + ". ".join(parts) + "."]
 
 
 def block_verification_table(depth: int) -> list[str]:
@@ -780,8 +776,6 @@ def block_verification_table(depth: int) -> list[str]:
     out = table(["Step", "Pass condition"], [[k, v] for k, v in meta["steps"].items()])
     out.append("")
     out.extend(table(["State", "Means"], [[k, v] for k, v in meta["states"].items()]))
-    out.append("")
-    out.append(f"As of **{meta['as_of']}**.")
     out.append("")
     out.extend(table(["Checker", "Main theorem", "Commit", *VERIFY_STEPS, "Notes"],
                      [[link(r["checker"], r["url"]), r["theorem"],

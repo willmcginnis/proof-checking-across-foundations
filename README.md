@@ -35,18 +35,18 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 25 milestones in the order set, by its state now (9 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 26 milestones in the order set, by its state now (10 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**9 of the 25 milestones** set so far are met.
+**10 of the 26 milestones** set so far are met.
 
-The most recent, first met on 2026-11-30:
+The most recent, first met on 2026-12-02:
 
-- **PC2**: A re-implementation of checker 0.3.2's checks, inductive blocks and ι included, proved against con-leche's fragment
+- **PC3**: The model statement's assumption reduced to con-leche's set-theory class
 
 In progress:
 

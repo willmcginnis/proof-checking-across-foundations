@@ -38,7 +38,7 @@ with 0.3.2's line when it rejects, 2 otherwise.
 
 open Checker
 
-def version : String := "proved-core 0.3.3 (released 2026-11-30)"
+def version : String := "proved-core 0.4.0 (released 2026-12-02)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core --version"

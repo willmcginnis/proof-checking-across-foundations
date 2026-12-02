@@ -2,7 +2,7 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** This is version 0.3.3 of a Lean
+**ALPHA: work in progress, published as it stands.** This is version 0.4.0 of a Lean
 development: a re-implementation of the checks of the small checker 0.3.2, proved against
 con-leche's fragment. Every definition, theorem or inductive block the logical run accepts
 has a derivation in con-leche's proof fragment, relative to the preceding environment; a
@@ -15,10 +15,18 @@ relied on as a proof check.
 
 **The conditions, which matter as much as the result:**
 
-1. **The model statement assumes a structure that neither con-leche's fragment at the
-   pinned commit nor this project supplies.** It holds for every `V`
-   with `[IndLib V]`, con-leche's set-theory interface. With no instance, that statement
-   says nothing yet about any particular set theory.
+1. **The model statement is conditional, and its assumption is not removed.** It holds
+   for every `V` with an instance of con-leche's `IndLib`. Version 0.4.0 replaces that
+   assumption by an instance of con-leche's `UnivLib`, a chain of universes (`UnivLib` and
+   `IndLib` each give the other), or by a hypothesis that suffices for it (an instance of
+   its set-theory class `ConLeche.SetTheory` on the same `V`; or, for Mathlib's `ZFSet`, ω
+   strongly inaccessible cardinals). Whether those are strictly stronger is not shown. Neither con-leche's fragment at the pinned commit nor
+   this project shows any of them to hold, and a written argument, not machine-checked,
+   says that Lean 4 cannot prove any of them, assuming Lean 4 is consistent and a bounded
+   consistency comparison holds for it
+   ([both below](#why-the-assumption-is-not-removed)). None of this is a result about plain
+   ZF. And a model existing does not by itself give a derivation of the formula an
+   accepted `PM.Thm φ` is about: that step is not proved here.
 2. **The reader and the projection rewrite are trusted**, outside every theorem: the
    theorems are about the declarations the reader produces, not about the file. So are the
    report (the step from an accepted item to a printed ACCEPTED line, and the exit code)
@@ -44,6 +52,9 @@ definitions and theorems and exited 2. Since version 0.3.0:
   removed;
 - report lines escape a backslash, a line feed and a carriage return inside a name (`\\`,
   `\n`, `\r`), so one verdict is one line.
+
+Version 0.4.0 changes none of the checks. It adds `ProvedCore/IndModel/` and the package
+`bridge-mathlib/`: the model statement restated under other hypotheses (next section).
 
 ## What is proved
 
@@ -72,6 +83,11 @@ The Lean names:
 | `ProvedCore.run_blocks_faithful` | if every declaration the run handled was accepted, every inductive block of the input has a specification read off its records and agrees with the generated block on `BlockMatches`'s fields, so none is dropped |
 | `ProvedCore.run_accepts`, `ProvedCore.run_checks` | if every declaration the run handled was accepted (no decline, no reject), the whole input, each block read as the fragment's `Decl.ind` of its specification, passes the fragment's own `Checks` from the empty environment |
 | `ProvedCore.run_model` | ... and its constants have a model in any `V` with `[IndLib V]`, through the fragment's `model_exists`, at a level oracle defined in this development by classical logic (`classicalOracle`). No instance of `IndLib` is supplied |
+| `ProvedCore.IndModel.indLibOfUnivLib`, `indLibOfUnivLib_toUnivLib` | an instance of the fragment's `IndLib V` built from any instance of its `UnivLib V`, using only the `UnivLib` interface; its underlying `UnivLib` is the given one, by `rfl` |
+| `ProvedCore.IndModel.univLibOfSetTheory` | an instance of the fragment's `UnivLib V` built from any instance of con-leche's `ConLeche.SetTheory V`, with the universes con-leche's tower `tg` and the membership con-leche's |
+| `ProvedCore.IndModel.run_model_of_univLib`, `run_model_of_setTheory` | `run_model` with `[IndLib V]` replaced by `[UnivLib V]`, or by `[ConLeche.SetTheory V]`; the conclusion is `run_model`'s. Conditional: no instance of either is supplied |
+| `ProvedCore.IndModel.univ_not_mem_self`, `univ_injective` | in any instance of the fragment's `SetLib`, no universe is a member of itself and the universes are pairwise distinct |
+| `ProvedCore.IndModel.run_model_of_omegaInaccessibles` (package `bridge-mathlib/`) | `run_model_of_setTheory` at Mathlib's `ZFSet`, with the set-theory instance that con-leche's bridge package builds from the hypothesis `ConLecheBridge.OmegaInaccessibles` (a strictly increasing sequence of inaccessible cardinals indexed by the natural numbers). Conditional on that hypothesis |
 | `ProvedCore.run_model_solution` | with assumptions: given `[IndLib V]`, a list of declarations that passes the fragment's `Checks` and justifies every assumption (the fragment's `Justified`), the stored constants have a model in `V`, through the fragment's `solution_model_exists`. This project has built no such list for any file |
 | `ProvedCore.derRed_iotaSlot`, `ProvedCore.derRed_iotaStrict` | from the premises the caller has checked, a recursor applied to its arguments, with the major premise reducing to a constructor application, reduces by the fragment's rule to the stored rule's right-hand side instantiated at the recursor's universe levels and applied to the parameters, motives, minor premises and the constructor's fields |
 | `ProvedCore.okC_sound` | given a valid memo, the memoised scope check's "yes" means the term is in scope, and the memo it returns is valid |
@@ -91,30 +107,89 @@ used here), η and structure η, the reader, the report, and completeness. Not e
 field is compared (see `BlockMatches` above): an altered copy of the subject whose type
 record declares 0 indices and `isRec` false is accepted by this core and by checker 0.3.2.
 
+## Why the assumption is not removed
+
+Version 0.4.0 replaces the model statement's assumption; it does not remove it. A written
+argument says it cannot be removed as con-leche's interface states it. **That argument is
+prose: it was reviewed, and no machine checked it.** In outline:
+
+- The fragment's `UnivLib` asks for an infinite chain of universes, each a member of the
+  next and each, from `univ 1` on, closed under pairing, union, power set and images. From one instance,
+  Lean could prove, for every k at once, that ZFC with k inaccessible cardinals is
+  consistent.
+- **Premise 1:** Lean 4 is consistent. **Premise 2:** for each bound c on universe levels
+  there is a finite k such that T, ZFC with k inaccessible cardinals, proves the
+  consistency of Lean restricted to levels 0 to c, and Peano arithmetic proves that if T
+  is consistent then so is Lean restricted to levels 0 to c. Mario
+  Carneiro's *The Type Theory of Lean* (2019) establishes this for the Lean 3-era theory it
+  treats. Lean 4's kernel has features that work does not cover, so for Lean 4 this is
+  assumed here, not cited.
+- Under both premises, by Gödel's second incompleteness theorem, no Lean proof without
+  `sorry` or a new axiom shows `UnivLib V`, `IndLib V` or `ConLeche.SetTheory V` inhabited
+  for any `V`, or proves `ConLecheBridge.OmegaInaccessibles`.
+
+Its limits:
+
+- It concerns the infinite chain only. It gives no obstruction to a chain of fixed finite
+  length, and the first subject's sorts are at levels 0 to 3 (the fragment's `univ 0` to
+  `univ 3`). con-leche's README says of
+  such chains: "For every concrete `k` we can prove their existence in lean without
+  further assumptions, just not for all `k`." No bounded version of the fragment's
+  statements, and no model for one, exists here.
+- ω inaccessible cardinals are sufficient for the Mathlib form. That they are necessary is
+  not shown.
+- Whether Lean can refute these hypotheses is argued only for one statement (that some
+  `V` in the lowest universe carries a `UnivLib` instance), under further large-cardinal
+  assumptions and Lean's soundness in Carneiro's model (established for the Lean 3-era
+  theory, assumed for Lean 4), and not for `ConLeche.SetTheory` or `OmegaInaccessibles`.
+
+Two pieces of the argument are machine-checked: `univ_not_mem_self` and `univ_injective`.
+
+**Which laws each field reaches.** `ProvedCoreTests/IndModelAudit.lean` walks the term of
+each of the 54 fields of the composed instance `@indLibOfUnivLib V (univLibOfSetTheory V)`
+(28 of `SetLib`, 18 of `UnivLib`, 8 of `IndLib`) and prints which laws of
+`ConLeche.SetTheory` and which Lean axioms it reaches. Reaching is an upper bound: it does
+not show that a field needs a law. On the published copy: 6 fields reach no law; 41 reach
+the universe chain; 41 reach regularity, 34 of them only through con-leche's empty set; 4
+reach infinity, through the chain; 41 reach `Classical.choice`, whose necessity was not
+tested. The 8 `IndLib` fields are written against the `UnivLib` interface alone.
+
 ## What was measured
 
-The milestone was first met by a run on 2026-11-30. The figures below are from a later
-run, on 2026-12-02, of the copy published here (whose comment lines differ from the work
-copy), by this project, in a throwaway Linux container; that run and the 2026-11-30 run
-gave the same verdicts and counts. They are entered by hand from that run's log (not published), with
-the name of each check beside it. All 27 checks of the run passed.
+The figures below are from a run of the copy published here, version 0.4.0 (whose
+comment lines differ from the work copy), by this project, in a throwaway Linux
+container. The verdicts and counts on the subject, the altered copies and the corpus are
+the same as in the runs of version 0.3.3. They are entered by hand from that run's log
+(not published), with the name of each check beside it. All 29 checks of the run passed.
 
 - **Build** (`build`, `no-warnings`, `no-sorry`, `no-axiom-declarations`,
   `no-unsafe-escapes`): `lake build` succeeded with no Lean source warnings (Lake printed
-  one warning of its own, about the vendored copy's missing `lake-manifest.json`); the 21 source files
+  one warning of its own, about the vendored copy's missing `lake-manifest.json`); the 26 source files
   contain no `sorry`, declare no axiom, and use none of `native_decide`,
   `implemented_by`, `extern`, `unsafe`, `partial`, `opaque` or `admit` outside comments.
   That scan is a text test and has limits; the axiom print below is what shows the axioms
   a theorem uses.
-- **Axioms** (`axioms`): Lean printed the axioms of 120 declarations, checked against a
-  separately kept list of 120 required names (the theorems above among them, and the
-  fragment's `model_exists` and `solution_model_exists`); every list is within Lean's
-  standard three, `propext`, `Classical.choice` and `Quot.sound`.
+- **Axioms** (`axioms`): Lean printed the axioms of 127 declarations, checked against a
+  separately kept list of 127 required names (the theorems of `ProvedCore/` above among
+  them, the seven new ones of `ProvedCore/IndModel/` included, and the fragment's
+  `model_exists` and `solution_model_exists`; the Mathlib package's theorem is printed in
+  its own run, below); every list is within Lean's standard three, `propext`,
+  `Classical.choice` and `Quot.sound`.
+- **Laws reached** (`indmodel-audit`): the audit described above ran with its controls
+  passing and printed all 54 fields.
+- **The Mathlib package** (a separate run of `bridge-mathlib/`, also on the published
+  copy; all 14 of its checks passed): `lake build` succeeded (`build`) with Mathlib built
+  from source at the commit its lakefile pins, 720 modules (`mathlib-from-source`); Lean
+  printed `propext`, `Classical.choice` and `Quot.sound` for
+  `run_model_of_omegaInaccessibles` (`axioms-printed`); `Checks.lean` found its statement
+  and proof term as written here (`statement-verbatim`, `proof-term`, each with a control
+  that must fail) and no global instance of `ConLeche.SetTheory`, `SetLib`, `UnivLib` or
+  `IndLib` on `ZFSet.{0}` (`no-global-instance`).
 - **Unit tests** (`unit-tests`): no failures.
 - **The subject** (`ours-subject`): the first subject (the slice of ✱1 to ✱5 described in
   the [checker's README](../checker/README.md#what-was-measured), 399 declarations): exit
   0; 399 of 399 accepted (195 theorems, 177 definitions, the 27 members of six inductive
-  blocks); none assumed, declined or rejected. It was checked in 122 ms.
+  blocks); none assumed, declined or rejected. It was checked in 120 ms.
 - **22 altered copies** (`mutants-ours`): of the 22 copies of the subject that checker
   0.3.2's own tool makes, the 19 that must be rejected give exit 1, and the 3 that must be
   accepted give exit 0 (one with an extra correct theorem, one with an extra correct
@@ -141,8 +216,9 @@ names `Nat` and `Nat.zero`, which only con-leche's built-in prelude supplies; in
 `block_no_type` a constructor's type names a type no record declares. This core rejects
 those files.
 
-Which ι rule fires on the subject's recursors was not traced. Reviews of this version read
-the code and found no route from an accepted item to a missing judgement; they are not
+Which ι rule fires on the subject's recursors was not traced. Reviews of version 0.3.3,
+whose checks 0.4.0 keeps unchanged, read the code and found no route from an accepted item
+to a missing judgement; they are not
 proofs, and what is proved is what Lean checked, stated above.
 
 ## The files
@@ -158,8 +234,10 @@ proofs, and what is proved is what Lean checked, stated above.
 | `ProvedCore/InductSpec.lean`, `Induct.lean` | reading a block's specification off its records, comparing the records with the generated constants, and the block check that returns `IndOk` |
 | `ProvedCore/Check.lean` | the definition and theorem checks, `ChecksH`, the run and its theorems |
 | `ProvedCore/EndToEnd.lean` | the theorems through the fragment's `model_exists` and `solution_model_exists` |
+| `ProvedCore/IndModel/TupleTag.lean`, `FromConLeche.lean`, `EndToEnd.lean` | `IndLib` from `UnivLib`; `UnivLib` from con-leche's `ConLeche.SetTheory`; `run_model` restated under each |
+| `bridge-mathlib/` | a separate Lake package: `run_model` restated for Mathlib's `ZFSet` under ω inaccessible cardinals (`BridgeMathlib.lean`), and checks of that statement (`Checks.lean`). The proved core itself does not depend on Mathlib |
 | `ProvedCore/Proj.lean`, `Report.lean`, `ProvedCoreMain.lean` | the projection judge, the report (the small checker's, copied, plus the escape) and the command line |
-| `ProvedCoreTests/` | unit tests, the axiom print with the list of names it must cover, and `hole-deps.jq`, a dependency measurement |
+| `ProvedCoreTests/` | unit tests, the axiom print with the list of names it must cover, `IndModelAudit.lean` (which laws each field of the instances reaches), and `hole-deps.jq`, a dependency measurement |
 | `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and the unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
 
 `ProvedCore/` is adapted from the small checker's `Checker/Core.lean`, `Reduce.lean`,
@@ -179,10 +257,16 @@ The Lean toolchain is the one named in [`lean-toolchain`](lean-toolchain) (insta
 ```sh
 lake build                                # fetches con-leche at the commit pinned in lakefile.lean
 lake exe proved-core-tests                # the unit tests: exit 0 when every group passes
-lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of 120 declarations
+lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of 127 declarations
+lake env lean ProvedCoreTests/IndModelAudit.lean # prints which laws each field reaches
 lake exe proved-core check [--list] [--budget N] FILE
 lake exe proved-core --version
 ```
+
+The Mathlib package is built on its own, in `bridge-mathlib/`: `lake build`, then
+`lake env lean Checks.lean`. It fetches Mathlib and con-leche's bridge package at the
+commits its `lakefile.lean` pins; with `MATHLIB_NO_CACHE_ON_UPDATE=1` set, Mathlib is
+built from source (720 Mathlib modules in our run).
 
 `FILE` is a lean4export 3.1 stream. The exit codes are the small checker's (0 accepted, 1
 rejected, 2 declined, 3 malformed input, 4 usage). The subject file, and the script that
@@ -195,5 +279,12 @@ for this project (the repository README's *Licence* section). It imports con-lec
 fragment (`whitepaper/Fragment`, library `WhitepaperFragment`) unchanged: `lake build`
 fetches con-leche from <https://github.com/leanprover/con-leche> at commit
 `4d3983423b57b7aa127118e1677517e5b40b959e`. con-leche is licensed under Apache-2.0; no
-con-leche source is copied into this directory. This project is not affiliated with or
+con-leche source is copied into this directory. `ProvedCore/IndModel/FromConLeche.lean`
+imports con-leche's `ConLeche.SetTheory`; the pair in `ProvedCore/IndModel/TupleTag.lean`
+follows con-leche's `kpair` (`ConLeche/SetTheory/Derive/Pair.lean`), written anew against
+the fragment's interface.
+`bridge-mathlib/` also imports con-leche's bridge package
+(`bridge/lean4lean-model`, at the same commit) and
+[Mathlib](https://github.com/leanprover-community/mathlib4) (Apache-2.0), both fetched by
+Lake when that package is built. This project is not affiliated with or
 endorsed by con-leche's authors or the Lean FRO.

@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.3.3 (2026-11-30). Test tooling, not part of the core.
+Part of proved-core 0.4.0. Test tooling, not part of the core.
 -/
 import Checker.Level
 import Checker.Check
@@ -519,7 +519,7 @@ end UnitTests
 
 open UnitTests in
 def main : IO UInt32 := do
-  IO.println "proved-core-tests 0.3.3 (released 2026-11-30)"
+  IO.println "proved-core-tests 0.4.0 (released 2026-12-02)"
   let groups := [("levels", levelFailures), ("capped levels", capFailures), ("terms", termFailures),
     ("scope", scopeFailures), ("declarations", declFailures),
     ("empty-block", emptyBlockFailures), ("render", renderFailures), ("iota rules", iotaRuleFailures),

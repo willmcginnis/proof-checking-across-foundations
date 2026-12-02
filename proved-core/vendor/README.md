@@ -30,12 +30,6 @@ change what `proved-core` reads or what it is compared against.
 The package has no `lake-manifest.json` (none was committed at `65a990d`); on the recorded
 build Lake printed one warning about it, `small-checker: ignoring missing manifest`.
 
-In tracker release 0.5.0 this directory held `small-checker-a87db5ac1/`, the small
-checker at version 0.2.0, which `proved-core` 0.2.0 read with and was compared against.
-Tracker release 0.6.0 replaced `proved-core` 0.2.0 with 0.3.3 and switched its vendored
-reader and comparison checker to the small checker 0.3.2; the removed copy is in this
-repository's history.
-
 Licence: MIT OR Apache-2.0, at your option, as for all material written for this project;
 it imports con-leche (Apache-2.0), which Lake fetches; see the
 [checker's README](../../checker/README.md#credit-and-licence).

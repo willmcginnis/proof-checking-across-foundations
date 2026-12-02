@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.3.3 (2026-11-30). Run with `lake env lean ProvedCoreTests/Axioms.lean`
+Part of proved-core 0.4.0. Run with `lake env lean ProvedCoreTests/Axioms.lean`
 after `lake build`.
 -/
 import ProvedCore
@@ -129,3 +129,12 @@ set_option format.width 100000
 #print axioms ProvedCore.memoSeen_ok
 #print axioms ProvedCore.okC_sound
 #print axioms ProvedCore.PEnv.scoped?
+-- proved-core 0.4.0: `IndLib` from `UnivLib`, `UnivLib` from con-leche's `SetTheory`,
+-- and `run_model` restated under each (`ProvedCore/IndModel/`)
+#print axioms ProvedCore.IndModel.indLibOfUnivLib
+#print axioms ProvedCore.IndModel.indLibOfUnivLib_toUnivLib
+#print axioms ProvedCore.IndModel.univLibOfSetTheory
+#print axioms ProvedCore.IndModel.univ_not_mem_self
+#print axioms ProvedCore.IndModel.univ_injective
+#print axioms ProvedCore.IndModel.run_model_of_univLib
+#print axioms ProvedCore.IndModel.run_model_of_setTheory

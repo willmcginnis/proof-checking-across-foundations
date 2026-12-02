@@ -26,8 +26,6 @@ the run's log is kept. A step moves from *pending* only when that log has been r
 | differs | run; the result matches upstream's own documentation but not this project's criterion |
 | fail | run, and the pass condition not met |
 
-As of **2026-11-29**.
-
 | Checker | Main theorem | Commit | build | axioms | accept-good | reject-bad | Notes |
 |---|---|---|---|---|---|---|---|
 | [con-leche](https://github.com/leanprover/con-leche) | main_no_False | `4d39834` | pass | pass | pending | pass | Run on 2026-11-29. Lean printed only propext, Classical.choice and Quot.sound for `main_no_False`, `main_json_model`, `main_oleans` and `main_modular`. The built checker accepted its own small prelude export, and rejected (exit 1) `tests/e2e/basis_nat_rule_bad.ndjson`, one of con-leche's own fixtures whose expected verdict there is reject. The run on the Principia export has not been done, so accept-good stays pending. |

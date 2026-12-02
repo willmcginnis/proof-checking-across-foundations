@@ -9,6 +9,41 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.7.0] - 2026-12-02
+
+### Added
+
+- Milestone PC3: the assumption of PC2's model statement reduced to an instance of
+  con-leche's set-theory class, of its chain of universes, or (for Mathlib's `ZFSet`) ω
+  strongly inaccessible cardinals. A reduction, not a removal: every statement is
+  conditional, and none is a result about plain ZF.
+- In [`proved-core/`](proved-core/README.md), version 0.4.0: `ProvedCore/IndModel/`
+  (`indLibOfUnivLib`, `univLibOfSetTheory`, `run_model_of_univLib`,
+  `run_model_of_setTheory`), `ProvedCoreTests/IndModelAudit.lean`, and the separate Lake
+  package `bridge-mathlib/` (`run_model_of_omegaInaccessibles`). Its README gains a
+  section on why the assumption is not removed: a written argument, not machine-checked,
+  with its two premises and its limits.
+- A note on the taken-in task `rocq`: Rocq, through rocq-lean-import, accepted the first
+  subject and serves as a third opinion on proofs and types only.
+- On con-leche's row of [docs/upstream.md](docs/upstream.md): the re-measurement at its
+  commit `f619b39`, and a link to a related issue.
+
+### Changed
+
+- [docs/approach.md](docs/approach.md): the proposed pass conditions no longer say that
+  truth of an accepted `PM.Thm φ` in a model gives a derivation of φ. That step needs a
+  lemma this project has not proved; the page now says so, and the short forms in the
+  milestone table follow.
+- [docs/progress.md](docs/progress.md): *Where it stands* updated for the above.
+- The generated tables no longer print an "As of" date line, and the hand-written "As of"
+  line and date-convention sentence are gone from [docs/progress.md](docs/progress.md);
+  `scripts/render.py` is version 1.8.0.
+
+### Removed
+
+- From [proved-core/vendor/README.md](proved-core/vendor/README.md), the paragraph on
+  what that directory held in an earlier release.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

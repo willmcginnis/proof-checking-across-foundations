@@ -124,3 +124,11 @@ ProvedCore.okAt_scoped
 ProvedCore.memoSeen_ok
 ProvedCore.okC_sound
 ProvedCore.PEnv.scoped?
+# proved-core 0.4.0: ProvedCore/IndModel/
+ProvedCore.IndModel.indLibOfUnivLib
+ProvedCore.IndModel.indLibOfUnivLib_toUnivLib
+ProvedCore.IndModel.univLibOfSetTheory
+ProvedCore.IndModel.univ_not_mem_self
+ProvedCore.IndModel.univ_injective
+ProvedCore.IndModel.run_model_of_univLib
+ProvedCore.IndModel.run_model_of_setTheory
