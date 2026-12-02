@@ -11,4 +11,5 @@ import Checker.Emit
 import Checker.Core
 import Checker.Reduce
 import Checker.Typing
+import Checker.Induct
 import Checker.Check

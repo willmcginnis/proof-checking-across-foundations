@@ -4,8 +4,9 @@ Part of the small checker. The record grammar follows the
 lean4export 3.1 dialect as con-leche reads it
 (`ConLeche/Frontend/Scan/Naive.lean` and `ConLeche/Frontend/ExportC.lean`
 at commit 4d39834, Apache-2.0): the same required and optional keys per
-record kind, the header only first, no blank lines, no forward
-references, no rebinding of an index. The code is our own.
+record kind, the header only first (its value only balanced, not read:
+`Json.skipHeader`), no blank lines, no forward references, no rebinding
+of an index, a `quot` record's kind one of four. The code is our own.
 -/
 import Std.Data.HashMap
 import Checker.Json
@@ -364,6 +365,10 @@ def indRecOf (st : St) (v : Value) : M IndRec := do
     numParams := ← natField kvs "numParams"
     rules := ← (← asList (← get kvs "rules")).mapM (ruleOf st) }
 
+/-- The kinds a `quot` record may name, as con-leche's decoder accepts
+them (`ConLeche/Frontend/ExportC.lean`). -/
+def quotKinds : List String := ["type", "ctor", "lift", "ind"]
+
 def declRec (st : St) (key : String) (v : Value) : M DeclEnt := do
   if key == "axiom" then
     let kvs ← members v ["isUnsafe", "levelParams", "name", "type"] []
@@ -384,7 +389,9 @@ def declRec (st : St) (key : String) (v : Value) : M DeclEnt := do
       (st.allList (← optNats kvs "all")))
   else if key == "quot" then
     let kvs ← members v ["kind", "levelParams", "name", "type"] []
-    pure (.quotD (← st.cv kvs) (← strField kvs "kind"))
+    let kind ← strField kvs "kind"
+    unless quotKinds.contains kind do throw s!"unknown quotient kind {kind}"
+    pure (.quotD (← st.cv kvs) kind)
   else
     let kvs ← members v ["recs", "types"] ["all", "ctors", "isUnsafe"]
     let ctors ← match kvs.lookup "ctors" with
@@ -429,7 +436,7 @@ def applyLine (st : St) (lineNo : Nat) (lineText : String) (v : Value) : M St :=
     if key == "meta" then
       unless idx.isEmpty do throw "keys of two different record kinds in one line"
       unless first do throw "a meta line after the first line"
-      let .obj _ := pv | throw "expected a JSON object"
+      let .skipped := pv | throw "the header's value was not skipped as the top-level meta"
       pure { st with file := { st.file with header := some lineText } }
     else if first then throw "the first line is not the meta header"
     else if declKeys.contains key then

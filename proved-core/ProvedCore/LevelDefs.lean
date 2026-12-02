@@ -133,4 +133,61 @@ def eqList : List Level → List Level → Bool
   | a :: as, b :: bs => eq a b && eqList as bs
   | _, _ => false
 
+/-! ## The comparisons with checker 0.3.2's cap (`checker/Checker/Level.lean` at 65a990d, 128-194)
+
+0.3.2 declines a comparison that splits on more than `splitCap`
+parameters: `leD`/`eqD`/`eqListD` answer `none` there, with its
+condition and precedence copied here; inside the cap the answer is our
+`le`/`eq` (the same Boolean: both read every branch, and a branch is
+read only through `contains`). The capped Booleans `leC`/`eqC`/`eqListC`
+are 0.3.2's `le`/`eq`/`eqList` (`== some true`): false above the cap.
+The test of the cap comes first, so above it no branch is built. -/
+
+/-- The most split parameters a comparison walks; above it, a decline. -/
+def splitCap : Nat := 16
+
+/-- `le a b`, or `none` when the comparison splits on more than
+`splitCap` parameters. -/
+def leD (a b : Level) : Option Bool :=
+  if (splitParams a b).length > splitCap then none else some (le a b)
+
+/-- `eq a b`, or `none` above the cap (0.3.2's order: `a ≤ b` first). -/
+def eqD (a b : Level) : Option Bool :=
+  match leD a b with
+  | some true => leD b a
+  | r => r
+
+/-- Pairwise `eqD` of two level lists: `some false` when the lengths
+differ or some decided pair differs, `none` when no pair is known to
+differ and some pair was declined. -/
+def eqListD : List Level → List Level → Option Bool
+  | [], [] => some true
+  | a :: as, b :: bs =>
+    match eqD a b with
+    | some true => eqListD as bs
+    | some false => some false
+    | none =>
+      match eqListD as bs with
+      | some false => some false
+      | _ => none
+  | _, _ => some false
+
+/-- 0.3.2's Boolean `le`: false also above the cap. -/
+def leC (a b : Level) : Bool :=
+  match leD a b with
+  | some true => true
+  | _ => false
+
+/-- 0.3.2's Boolean `eq`. -/
+def eqC (a b : Level) : Bool :=
+  match eqD a b with
+  | some true => true
+  | _ => false
+
+/-- 0.3.2's Boolean `eqList`. -/
+def eqListC (as bs : List Level) : Bool :=
+  match eqListD as bs with
+  | some true => true
+  | _ => false
+
 end ProvedCore.Level

@@ -1,9 +1,12 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.2.0 (2026-11-29). Run with `lake env lean ProvedCoreTests/Axioms.lean`
+Part of proved-core 0.3.3 (2026-11-30). Run with `lake env lean ProvedCoreTests/Axioms.lean`
 after `lake build`.
 -/
 import ProvedCore
+
+-- One line per result where Lean allows it (the build script also reads wrapped lists).
+set_option format.width 100000
 
 #print axioms ProvedCore.Level.le_sound
 #print axioms ProvedCore.Level.eq_sound
@@ -21,9 +24,108 @@ import ProvedCore
 #print axioms ProvedCore.run_items
 #print axioms ProvedCore.run_all_items
 #print axioms ProvedCore.run_checks
+#print axioms ProvedCore.run_blocks_faithful
 #print axioms ProvedCore.run_accepts
 #print axioms ProvedCore.run_model
 #print axioms ProvedCore.run_model_solution
 #print axioms ProvedCore.ChecksH.toChallenge
 #print axioms Fragment.model_exists
 #print axioms Fragment.solution_model_exists
+#print axioms ProvedCore.LevelFacts.oracle_le
+#print axioms ProvedCore.distinct_nodup
+#print axioms ProvedCore.PEnv.addInd_env
+#print axioms ProvedCore.PEnv.addCtorList_env
+#print axioms ProvedCore.PEnv.addCtors_env
+#print axioms ProvedCore.PEnv.installInd_env
+#print axioms ProvedCore.piResidual
+#print axioms ProvedCore.piDomains
+#print axioms ProvedCore.allMem
+#print axioms ProvedCore.allMem?
+#print axioms ProvedCore.allIdx
+#print axioms ProvedCore.allIdx?
+#print axioms ProvedCore.collect
+#print axioms ProvedCore.forall_zip_cons
+#print axioms ProvedCore.forall_zip_cons_iff
+#print axioms ProvedCore.oracle_zip_cons
+#print axioms ProvedCore.oracle_pairs_cons
+#print axioms ProvedCore.Forall2.forall_zip
+#print axioms ProvedCore.Forall2.of_forall_zip
+#print axioms ProvedCore.LevelFacts.leD_sound
+#print axioms ProvedCore.LevelFacts.eqD_sound
+#print axioms ProvedCore.LevelFacts.eqListD_sound
+#print axioms ProvedCore.LevelFacts.leC_sound
+#print axioms ProvedCore.LevelFacts.eqC_sound
+#print axioms ProvedCore.LevelFacts.eqListC_sound
+#print axioms ProvedCore.whnfCore
+#print axioms ProvedCore.headStep
+#print axioms ProvedCore.headEq?
+#print axioms ProvedCore.InductSpec.map_eq_of_zip
+#print axioms ProvedCore.InductSpec.rules_length
+#print axioms ProvedCore.specOfE
+#print axioms ProvedCore.specOfE_nest
+#print axioms ProvedCore.compareRecords
+#print axioms ProvedCore.fuel
+#print axioms ProvedCore.Induct.levelLeP
+#print axioms ProvedCore.Induct.levelEqP
+#print axioms ProvedCore.Induct.fieldBoundP
+#print axioms ProvedCore.Induct.subOf
+#print axioms ProvedCore.Induct.subsingleton_of
+#print axioms ProvedCore.Induct.scopedOr
+#print axioms ProvedCore.Induct.fieldScopedP
+#print axioms ProvedCore.Induct.idxAllB
+#print axioms ProvedCore.Induct.idxAllB_sound
+#print axioms ProvedCore.Induct.noRecDepB
+#print axioms ProvedCore.Induct.noRecDepB_sound
+#print axioms ProvedCore.Induct.CtorScope
+#print axioms ProvedCore.Induct.ctorScopeP
+#print axioms ProvedCore.Induct.sizeLe
+#print axioms ProvedCore.Induct.specSizeOk
+#print axioms ProvedCore.Induct.SortBound
+#print axioms ProvedCore.Induct.FieldConj
+#print axioms ProvedCore.Induct.TeleConj
+#print axioms ProvedCore.Induct.CtorConj
+#print axioms ProvedCore.Induct.fieldStep
+#print axioms ProvedCore.Induct.teleBoundsP
+#print axioms ProvedCore.Induct.allIdxB
+#print axioms ProvedCore.Induct.allMemB
+#print axioms ProvedCore.Induct.ctorStep
+#print axioms ProvedCore.Induct.scoped_of
+#print axioms ProvedCore.Induct.indOk_of
+#print axioms ProvedCore.checkIndOk
+#print axioms ProvedCore.checkBlockP
+#print axioms ProvedCore.declinedRecScan
+#print axioms ProvedCore.toDecls_ind
+#print axioms ProvedCore.Judged.ind
+#print axioms ProvedCore.Judged.assume
+#print axioms ProvedCore.accepted_block_ok
+#print axioms ProvedCore.fragDecls_no_hole
+#print axioms ProvedCore.isOneCtorType
+#print axioms ProvedCore.stuck?
+#print axioms ProvedCore.derRed_iotaSlot
+#print axioms ProvedCore.derRed_iotaStrict
+#print axioms ProvedCore.derRed_iotaSlot_all
+#print axioms ProvedCore.derRed_iotaStrict_all
+#print axioms ProvedCore.derRed_extra
+#print axioms ProvedCore.CtorCert.of_inferAll
+#print axioms ProvedCore.ThreeCmp.of_spine
+#print axioms ProvedCore.getD_take
+#print axioms ProvedCore.RecUse.append_drop
+#print axioms ProvedCore.CtorPre.find?
+#print axioms ProvedCore.CtorPre.toUse
+#print axioms ProvedCore.ResidualOk.of_spine
+#print axioms ProvedCore.inferAll
+#print axioms ProvedCore.iota
+#print axioms ProvedCore.iotaRec
+#print axioms ProvedCore.iotaUse
+#print axioms ProvedCore.iotaCtor
+#print axioms ProvedCore.iotaSlot
+#print axioms ProvedCore.ctorCert
+#print axioms ProvedCore.threeComparisons
+#print axioms ProvedCore.residualIdx
+#print axioms ProvedCore.residualAt
+#print axioms ProvedCore.defEqPairs
+-- the scope decision on shared terms (`Env.lean`)
+#print axioms ProvedCore.okAt_scoped
+#print axioms ProvedCore.memoSeen_ok
+#print axioms ProvedCore.okC_sound
+#print axioms ProvedCore.PEnv.scoped?

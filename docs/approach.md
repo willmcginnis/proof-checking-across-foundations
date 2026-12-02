@@ -25,7 +25,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
 | Z | Soundness against plain ZF, stated in Lean. Its riskiest step is gate U: building the fragment's types and universes from the plain ZF axioms alone | U, Z |
 | S | The same kind of result in Metamath's set.mm, so that Lean is not in the trust chain at all | S1, S2 |
-| P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1 |
+| P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1, P |
 
 ## The order of work
 
@@ -40,6 +40,77 @@ Grothendieck universes, stated in Lean
 ([docs/upstream.md](upstream.md)), because that is the shortest route to a first result.
 Plain ZF, set.mm and the ramified theory are separate goals of equal standing, worked
 beside it; none of them waits on another.
+
+## Proposed pass conditions for gate U, lane Z and lane P
+
+Proposed on 2026-11-30 and published here on 2026-12-02 as proposed wording: none of the
+three milestones is started, and the wording can still change before one is. Each names
+the theory in which a model that makes the checker's verdicts true would be built. What
+exists so far (milestone PC2) is conditional: a model in any `V` equipped with con-leche's
+`IndLib V`, of which neither con-leche's fragment at the pinned commit nor this project
+supplies an instance. The subject in each is the first subject, the 399-declaration slice of ✱1 to
+✱5, named by its sha256. Each wording fixes the claim, the evidence, and what counts as an
+honest negative result.
+
+**Gate U: the subject's types and universes built from plain ZF.** One of:
+
+1. a written set interface whose every law is a theorem of ZF (stages of the cumulative
+   hierarchy in place of universes; no inaccessible cardinal; no choice), together with a
+   proof checked by Lean, with no `sorry` and no axiom beyond Lean's standard three, that
+   each type the subject reaches has a value in it: the sorts at levels 0 to 3, the six
+   inductive types, and `List` eliminated at levels 1 and 2; or
+2. a located failure: one named declaration of the subject and one named rule, with a
+   written, reviewed argument that no such interface can give that declaration's type a
+   value.
+
+An instance of con-leche's own interface does not count, since its laws include the strong
+ones; nor does a claim about Lean in general.
+
+**Lane Z: soundness against plain ZF.** First stage: a Lean development with no `sorry` and
+no axiom declaration, its printed axioms limited to Lean's standard three, proves that,
+for the first subject, in any structure satisfying the gate-U interface, the declarations
+the checker accepts have a model, so the file does not prove `False`. The result is
+labelled "ZF-style axioms stated in Lean", not "plain ZF". The goal is the same statement
+strengthened in three ways, each reported separately when it lands: every accepted theorem
+is true in the model (the subject's theorems have the form `PM.Thm φ`; when the model
+interprets `PM.Thm` as derivability in Principia's system, truth of an accepted `PM.Thm φ`
+gives a derivation of φ); the
+accepted file is shown to hold exactly the pinned Principia statements, unchanged; and
+every use of Separation and Replacement in the Lean proof is a listed first-order
+instance, with the interface's laws each proved in set.mm, where the full axiom list of
+each proof is read by two programs that agree. If gate U ends in a located failure, lane Z
+closes as "not possible for this subject as stated", with that failure as its evidence.
+The checker that does the accepting is the one the proof is about; while that is a
+re-implementation and not the checker in `checker/`, the label says so.
+
+**Lane P (milestone P): soundness against the ramified theory of Principia.** With
+reducibility, all of:
+
+1. Principia's primitive propositions (those of ✱1, then ✱9's or ✱10 and ✱11's, then
+   ✱12·1 and ✱12·11) and identity (✱13) exist as a formal system that six Metamath
+   verifiers accept, with ✱12·1 and ✱12·11 each separately named. The wording names which
+   quantifier base is used and which reading of orders. The axiom of infinity is not among
+   Principia's primitive propositions: it is carried as a named hypothesis, or as a named
+   added axiom in a separate, labelled file.
+2. A machine-checked proof, whose only assumptions are that system's primitive
+   propositions and the listed hypotheses, through an encoding that is written down and
+   reviewed, that the first subject's accepted declarations have a model: first that the
+   file does not prove `False`, then, with `PM.Thm` interpreted as derivability, that an
+   accepted `PM.Thm φ` gives a derivation of φ.
+3. An audit printed as three lists, read from the proof by a program: Principia's
+   primitive propositions used (✱12·1 and ✱12·11 shown separately), hypotheses added to
+   Principia used, and definitions used.
+
+Without reducibility: the same three points with ✱12·1 and ✱12·11 absent from the audit,
+or a located failure (the named declaration and rule at which the construction needs
+reducibility, with a reviewed argument), labelled with the reading of orders it is for. A
+located failure counts as meeting the condition. The third fork (without reducibility,
+with the second edition's extensionality) is not worded yet.
+
+What is not known: whether Principia's theory is strong enough to hold the model at all.
+Any subject with an infinite inductive type forces the axiom of infinity into the audit,
+and the first result may be a located failure for the full subject, or a pass for a
+smaller one; the board will say which.
 
 ## Where trust stops
 
@@ -58,3 +129,4 @@ options run from "never accepts a proof of False", through "everything accepted 
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;
 code for one may come earlier, as the checker's did ([docs/progress.md](progress.md)).
+The wordings proposed for gate U, lane Z and lane P are [above](#proposed-pass-conditions-for-gate-u-lane-z-and-lane-p).

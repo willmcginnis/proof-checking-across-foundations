@@ -67,6 +67,10 @@ def attempt {α : Type} (x : CM α) : CM (Except Fail α) :=
 /-- The bound on the depth of every walk over a term. -/
 def termDepth : Nat := 3000
 
+/-- The bound on the depth of a derivation (and on the steps of one head
+reduction). -/
+def fuel : Nat := 4000
+
 /-! ## The environment
 
 The fragment's `Env` (`Env.lean`) is a list of named `ConstInfo`s; this
@@ -80,16 +84,21 @@ inductive Role where
   | defn
   /-- A theorem, stored as its statement, `ConstKind.assumed` (`ThmOk`). -/
   | thm
-  /-- Until inductive blocks are checked: a type former of an inductive block, taken as an
-  assumption (`ConstKind.assumed`, a hole of `Modular.lean`), NOT
-  checked. `oneCtor` says whether the block's record lists one
-  constructor. -/
-  | blockType (oneCtor : Bool) (numParams numIndices : Nat) (ctors : List Name)
-  /-- Until inductive blocks are checked: a constructor, assumed (a hole), NOT checked. -/
-  | blockCtor (induct : Name) (numParams : Nat)
-  /-- Until inductive blocks are checked: a recursor, assumed (a hole), NOT checked; it would
-  fire by ι (not yet implemented) once applied to `arity` arguments. -/
-  | blockRec (arity : Nat)
+  /-- A member of an accepted inductive block, stored as the fragment
+  stores it (`IndSpec.install`, `Decl.lean`): the type former as
+  `ConstKind.induct`, a constructor as `.ctor`, the recursor as
+  `.recursor` with its generated rules, which ι fires. -/
+  | block
+  /-- A type former of a block whose check was declined, taken as an
+  assumption (`ConstKind.assumed`, a hole of `Modular.lean`). The
+  record's own claims (`oneCtor`, the counts, the constructor list) are
+  read only to decline more often. -/
+  | assumedType (oneCtor : Bool) (numParams numIndices : Nat) (ctors : List Name)
+  /-- A constructor of such a block, assumed (a hole). -/
+  | assumedCtor (induct : Name) (numParams : Nat)
+  /-- A recursor of such a block, assumed (a hole): it never fires, and
+  a comparison that meets it applied to `arity` arguments declines. -/
+  | assumedRec (arity : Nat)
   /-- A definition whose check was declined: its type assumed
   (`ConstKind.assumed`), its value never unfolded. -/
   | declined
@@ -238,5 +247,84 @@ def usesVar (i : Nat) (e : Expr) : CM Bool := usesVarGo termDepth i e
 def distinct : List Name → Bool
   | [] => true
   | x :: xs => !xs.contains x && distinct xs
+
+/-- A level comparison whose `false` would reject: `none` (more split
+parameters than the level procedure's cap) is a decline. -/
+def decided : Option Bool → CM Bool
+  | some b => pure b
+  | none => decline "levels: a comparison with more split parameters than the level procedure's cap"
+
+/-! ## Scope walks and telescope walks, budgeted
+
+Each computes the fragment function it names, line for line, with a
+tick per node and the depth bound; the ones the fragment states as a
+property (`constsStored`, `mentions`) say which. -/
+
+/-- `Expr.closedAt k e` (`Scope.lean`), line for line. -/
+def closedAtGo : Nat → Nat → Expr → CM Bool
+  | 0, _, _ => outOfDepth
+  | _ + 1, k, .bvar i => do tick; pure (decide (i < k))
+  | _ + 1, _, .sort _ => do tick; pure true
+  | _ + 1, _, .const _ _ => do tick; pure true
+  | d + 1, k, .app f a => do tick; pure ((← closedAtGo d k f) && (← closedAtGo d k a))
+  | d + 1, k, .lam A b => do tick; pure ((← closedAtGo d k A) && (← closedAtGo d (k + 1) b))
+  | d + 1, k, .pi A B => do tick; pure ((← closedAtGo d k A) && (← closedAtGo d (k + 1) B))
+  | d + 1, k, .letE T v b => do
+    tick
+    pure ((← closedAtGo d k T) && (← closedAtGo d k v) && (← closedAtGo d (k + 1) b))
+
+def closedAt (k : Nat) (e : Expr) : CM Bool := closedAtGo termDepth k e
+
+/-- `∀ c ∈ Expr.consts e, (env.find? c).isSome` (`Scope.lean`, the
+second conjunct of `Expr.Scoped`, `Decl.lean`): every constant the term
+mentions is stored. -/
+def constsStoredGo (env : CEnv) : Nat → Expr → CM Bool
+  | 0, _ => outOfDepth
+  | _ + 1, .bvar _ => do tick; pure true
+  | _ + 1, .sort _ => do tick; pure true
+  | _ + 1, .const c _ => do tick; pure (env.find? c).isSome
+  | d + 1, .app f a => do tick; pure ((← constsStoredGo env d f) && (← constsStoredGo env d a))
+  | d + 1, .lam A b => do tick; pure ((← constsStoredGo env d A) && (← constsStoredGo env d b))
+  | d + 1, .pi A B => do tick; pure ((← constsStoredGo env d A) && (← constsStoredGo env d B))
+  | d + 1, .letE T v b => do
+    tick
+    pure ((← constsStoredGo env d T) && (← constsStoredGo env d v) && (← constsStoredGo env d b))
+
+def constsStored (env : CEnv) (e : Expr) : CM Bool := constsStoredGo env termDepth e
+
+/-- `c ∈ Expr.consts e`: does the term mention the constant `c`? -/
+def mentionsGo (c : Name) : Nat → Expr → CM Bool
+  | 0, _ => outOfDepth
+  | _ + 1, .bvar _ => do tick; pure false
+  | _ + 1, .sort _ => do tick; pure false
+  | _ + 1, .const c' _ => do tick; pure (c' == c)
+  | d + 1, .app f a => do tick; pure ((← mentionsGo c d f) || (← mentionsGo c d a))
+  | d + 1, .lam A b => do tick; pure ((← mentionsGo c d A) || (← mentionsGo c d b))
+  | d + 1, .pi A B => do tick; pure ((← mentionsGo c d A) || (← mentionsGo c d B))
+  | d + 1, .letE T v b => do
+    tick
+    pure ((← mentionsGo c d T) || (← mentionsGo c d v) || (← mentionsGo c d b))
+
+def mentions (c : Name) (e : Expr) : CM Bool := mentionsGo c termDepth e
+
+/-- Pairwise `decide (a = b)` of two lists, `false` at unequal lengths. -/
+def synEqList : List Expr → List Expr → CM Bool
+  | [], [] => pure true
+  | a :: as, b :: bs => do if ← synEq a b then synEqList as bs else pure false
+  | _, _ => pure false
+
+/-- `Expr.piResidual T args` (`Syntax.lean`), line for line, with the
+budgeted `inst`. -/
+def piResidual : Expr → List Expr → CM (Option Expr)
+  | T, [] => pure (some T)
+  | .pi _ B, a :: as => do piResidual (← inst B a) as
+  | _, _ :: _ => pure none
+
+/-- `Expr.piDomains T args` (`Syntax.lean`), line for line, with the
+budgeted `inst`. -/
+def piDomains : Expr → List Expr → CM (Option (List Expr))
+  | _, [] => pure (some [])
+  | .pi A B, a :: as => do pure ((← piDomains (← inst B a) as).map (A :: ·))
+  | _, _ :: _ => pure none
 
 end Checker.Core

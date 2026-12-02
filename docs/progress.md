@@ -9,17 +9,20 @@ directory is first published ([docs/maintaining.md](maintaining.md)).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 23 milestones in the order set, by its state now (8 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 25 milestones in the order set, by its state now (9 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
-As of **2026-11-29**. Dates from release 0.5.0 on are California dates, with the UTC date
+As of **2026-12-02**. Dates from release 0.5.0 on are California dates, with the UTC date
 beside them where it differs; earlier entries are UTC dates. The small
-checker is published as alpha code, version 0.3.2; no
-soundness proof of it exists. A re-implementation of checker 0.2.0's definition and
-theorem checks is proved against con-leche's proof fragment (milestone PC1). The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
+checker is published as alpha code, version 0.3.2; this project has no
+soundness proof of it. A re-implementation of its checks, inductive blocks and ι
+included, is proved against con-leche's proof fragment (milestone PC2); its statement that
+a model exists assumes an instance of con-leche's set-theory interface that neither con-leche's fragment
+at the pinned commit nor this project supplies.
+The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
 choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
 
@@ -76,22 +79,23 @@ and the third for the case found; a review of it found the first two fixed and t
 routes to the third, on which one declaration's own verdict could be wrong while the file
 still exited 2. Version 0.3.2 closes both routes, and a review of it found them closed and
 reported no new finding. Each fix has a test (the
-checker's README). No soundness proof of the checker exists. The checker implements parts of K.1
+checker's README). This project has no soundness proof of the checker. The checker implements parts of K.1
 (Π types, β-reduction), K.2 (proof irrelevance), K.3 (structures: projections), K.4
 (inductive types: single blocks, not mutual, nested or reflexive, and ι) and K.5
 (universe levels). K.1 to K.6 are recorded as "not started". Each needs a written pass
 condition before it can be marked started.
 
 Done 2026-11-29: milestone PC1, a re-implementation of checker 0.2.0's definition and
-theorem checks, proved against con-leche's fragment
-([proved-core/](../proved-core/README.md)). For any declaration list the trusted reader
-produces, every definition and theorem the re-implementation marks accepted satisfies
+theorem checks, proved against con-leche's fragment, met by proved-core 0.2.0 (published
+in tracker release 0.5.0, replaced in release 0.6.0 by version 0.3.3; the 0.2.0 copy and
+its README are in this repository's history). For any declaration list the trusted reader
+produced, every definition and theorem that version marked accepted satisfied
 con-leche's `DefOk`/`ThmOk` against the declarations before it; inductive-block members and
-declined declarations are unchecked assumptions. The proof is not about checker 0.3.2.
-On the first subject it accepts 367 of the 372 definitions and theorems, 192 of the 195
-theorems, and exits 2. Its agreement with checker 0.2.0's core was measured, not proved:
-on the subject the 399 per-declaration lines are identical, and on 11 altered and control
-files the output and exit code are identical. Its statement
+declined declarations were unchecked assumptions. That proof was not about checker 0.3.2.
+On the first subject it accepted 367 of the 372 definitions and theorems, 192 of the 195
+theorems, and exited 2. Its agreement with checker 0.2.0's core was measured, not proved:
+on the subject the 399 per-declaration lines were identical, and on 11 altered and control
+files the output and exit code were identical. Its statement
 that a model exists needs an instance of con-leche's `IndLib` that neither con-leche's
 fragment at the pinned commit nor this development supplies.
 
@@ -108,6 +112,37 @@ commit `4aae893`, gave the same verdicts; outside comments the two files are the
 shows that each proof follows from the database's assumptions, not that the statements are
 PM's as printed. Details: [metamath-harness/](../metamath-harness/README.md).
 
+Done 2026-11-30: milestone PC2, a re-implementation of checker 0.3.2's checks, proved
+against con-leche's fragment ([proved-core/](../proved-core/README.md), version 0.3.3). It
+is separate code, not checker 0.3.2, and not a proof about checker 0.3.2. For any
+declaration list the trusted reader produces, every definition, theorem and inductive
+block the re-implementation marks accepted satisfies con-leche's `DefOk`, `ThmOk` or
+`IndOk` against the declarations before it (for a block: the specification read off its
+records satisfies `IndOk`, and the records are proved to agree with the block generated
+from it on the fields its README names, not on every field), and ι reduces by rules of
+the fragment. On the
+first subject it accepts all 399 declarations and exits 0. What that rests on:
+
+- its statement that a model exists needs an instance of con-leche's `IndLib` that
+  neither con-leche's fragment at the pinned commit nor this development supplies, so it
+  says nothing yet about any particular set theory;
+- the reader, the projection rewrite, the report and Lean's compiled code are trusted,
+  outside every theorem;
+- mutual and nested inductive blocks are declined, not covered;
+- its agreement with checker 0.3.2 was measured, not proved: output identical on the
+  subject, on the subject at 7 small work budgets and on 22 altered copies; on 329 rows of
+  con-leche's test corpus, 320 identical, 1 identical once an escape of a line break in a
+  name is undone, and 8 where it rejects and checker 0.3.2 declines; on none of these files does
+  it accept a file or a declaration that checker 0.3.2 does not.
+
+The figures are in [proved-core/README.md](../proved-core/README.md#what-was-measured);
+the run was repeated on 2026-12-02 on the published copy, with the same results.
+
+Added 2026-12-02: milestone P, the end goal of lane P (soundness against the ramified
+theory of Principia), and proposed pass conditions for it, for gate U and for lane Z
+([docs/approach.md](approach.md#proposed-pass-conditions-for-gate-u-lane-z-and-lane-p)).
+They are proposed wording; none of the three is started.
+
 In progress: running each of the three checkers on the Principia export
 ([docs/verification.md](verification.md)).
 
@@ -123,11 +158,11 @@ Not decided yet: the exact statement the checker's soundness theorem will prove
 ## Summary
 
 <!-- generated:progress-status:start -->
-As of **2026-11-29**.
+As of **2026-12-02**.
 
 | What | Count | Breakdown | Detail |
 |---|---|---|---|
-| Milestones | 23 | 8 done, 1 in progress, 14 not started | [docs/progress.md](progress.md#milestones) |
+| Milestones | 25 | 9 done, 1 in progress, 15 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 3 pending, 8 pass, 1 differs | [docs/verification.md](verification.md) |
 | Related projects followed | 9 | 1 build on, 4 compare against, 4 background | [docs/upstream.md](upstream.md) |
 | Lean Kernel Arena checkers | 36 | 5 with a proof about the checker, 1 partial verification, 30 differential only | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
@@ -159,13 +194,15 @@ Milestones, in the order they were set. A date in First met is when the pass con
 | K.4 | Checker coverage: inductive families | Not worded yet | not started | - | - | not measured | - |
 | K.5 | Checker coverage: universe levels | Not worded yet | not started | - | - | not measured | - |
 | K.6 | Checker coverage: literals | Not worded yet | not started | - | - | not measured | - |
-| U | Gate U: the fragment's types and universes built from plain ZF | Not worded yet | not started | - | - | not measured | The plan's riskiest step. The models stated by con-leche, con-agua and metalean assume more than plain ZF: a chain of universes or of inaccessible cardinals (docs/upstream.md). |
-| Z | Lane Z: soundness against plain ZF | Not worded yet | not started | - | - | not measured | - |
+| U | Gate U: the fragment's types and universes built from plain ZF | Proposed wording (2026-11-30), not final. For the first subject, one of: (1) a written set interface whose every law is a theorem of ZF (stages of the cumulative hierarchy in place of universes; no inaccessible cardinal; no choice), with a proof checked by Lean, with no sorry and no axiom beyond Lean's standard three, that each type the subject reaches has a value in it; or (2) a located failure: one named declaration of the subject and one named rule, with a written, reviewed argument that no such interface can give that declaration's type a value. An instance of con-leche's own interface does not count. docs/approach.md. | not started | - | - | not measured | The plan's riskiest step. The models stated by con-leche, con-agua and metalean assume more than plain ZF: a chain of universes or of inaccessible cardinals (docs/upstream.md). |
+| Z | Lane Z: soundness against plain ZF | Proposed wording (2026-11-30), not final. First stage: a Lean development with no sorry and no axiom declaration, its printed axioms limited to Lean's standard three, proves that, for the first subject, in any structure satisfying the gate-U interface, the declarations the checker accepts have a model, so the file does not prove False; the result is labelled 'ZF-style axioms stated in Lean', not 'plain ZF'. Goal: the same with every accepted theorem true in the model, the accepted file shown to hold the pinned Principia statements unchanged, and the interface's laws proved in set.mm. If gate U ends in a located failure, lane Z closes as not possible for this subject as stated. docs/approach.md. | not started | - | - | not measured | - |
 | S2 | Lane S: ✱1 to ✱5 certified in set.mm | Not worded yet | not started | - | - | not measured | - |
 | P1 | Lane P: boundary experiment at ✱13·101 | Not worded yet | not started | - | - | not measured | - |
 | B1 | Speed: the checkers timed on the same inputs | Not worded yet | not started | - | - | not measured | Beside the main work, not a gate. The aim is a checker that is both proved and fast. |
 | T1 | Long tail: a proof about nanoda itself | Not worded yet | not started | - | - | not measured | nanoda is the Rust checker used here as an independent referee; we know of no proof about nanoda itself. A goal for later, never a gate. |
-| PC1 | A re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.2.0's definition and theorem checks so that every definition and theorem it accepts is proved to satisfy con-leche's DefOk or ThmOk against the declarations before it, at every level oracle; and on the first subject and its altered copies it gives the same verdicts as the checker 0.2.0 core it re-implements | done | 2026-11-29 | - | measured | Met 2026-11-29 by proved-core 0.2.0, a re-implementation of checker 0.2.0's definition and theorem checks (not of checker 0.3.2), proved against con-leche's fragment. Inductive-block members and declined declarations are unchecked assumptions. On the first subject: exit 2; 367 of 372 definitions and theorems accepted, 192 of 195 theorems. Its agreement with checker 0.2.0's core was measured, not proved: on the subject all 399 per-declaration lines are identical, reasons included; on 11 altered and control files the output and exit code are identical. The model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies. The reader, the report and Lean's compiled code are trusted. proved-core/README.md. |
+| PC1 | A re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.2.0's definition and theorem checks so that every definition and theorem it accepts is proved to satisfy con-leche's DefOk or ThmOk against the declarations before it, at every level oracle; and on the first subject and its altered copies it gives the same verdicts as the checker 0.2.0 core it re-implements | done | 2026-11-29 | - | measured | Met 2026-11-29 by proved-core 0.2.0, a re-implementation of checker 0.2.0's definition and theorem checks (not of checker 0.3.2), proved against con-leche's fragment. Inductive-block members and declined declarations are unchecked assumptions. On the first subject: exit 2; 367 of 372 definitions and theorems accepted, 192 of 195 theorems. Its agreement with checker 0.2.0's core was measured, not proved: on the subject all 399 per-declaration lines are identical, reasons included; on 11 altered and control files the output and exit code are identical. The model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies. The reader, the report and Lean's compiled code are trusted. proved-core 0.2.0 was published in tracker release 0.5.0 and replaced in release 0.6.0 by version 0.3.3; its README, with these figures, is in this repository's history. |
+| PC2 | A re-implementation of checker 0.3.2's checks, inductive blocks and ι included, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.3.2's definition, theorem and inductive-block checks and its ι-reduction so that every definition, theorem and inductive block it accepts is proved to satisfy con-leche's DefOk, ThmOk or IndOk against the declarations before it, at every level oracle (for a block: the specification read off its records satisfies IndOk, and the records are proved to agree with the block generated from it on the fields proved-core/README.md names, not on every field); it accepts all 399 declarations of the first subject; and on the first subject, the 22 altered copies of it that checker 0.3.2's test tool generates and the rows of con-leche's test corpus that checker 0.3.2's own test script runs, it accepts no file and no declaration that checker 0.3.2 does not | done | 2026-11-30 | - | measured | Met 2026-11-30 by proved-core 0.3.3, a re-implementation of checker 0.3.2's checks, proved against con-leche's fragment. It is separate code: this project has no soundness proof of checker 0.3.2 itself. Conditions: the model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies, so it says nothing yet about any particular set theory; the reader, the projection rewrite, the report and Lean's compiled code are trusted, outside every theorem; mutual and nested inductive blocks are declined, not covered. On the first subject: exit 0, 399 of 399 accepted (195 theorems, 177 definitions, 27 members of six inductive blocks). Its agreement with checker 0.3.2 was measured, not proved: identical output on the subject (401 lines), on the subject at 7 small work budgets and on 22 altered copies; on 329 corpus rows, 320 identical, 1 identical once an escape of a line break in a name is undone, 8 where proved-core rejects and checker 0.3.2 declines; on none of these files does it accept a file or a declaration that checker 0.3.2 does not. Run again on 2026-12-02 on the published copy, with the same results. proved-core/README.md. |
+| P | Lane P: soundness against the ramified theory of Principia Mathematica | Proposed wording (2026-11-30), not final. With reducibility: (1) Principia's primitive propositions through ✱12, and identity (✱13), exist as a formal system that six Metamath verifiers accept, with ✱12·1 and ✱12·11 separately named, the quantifier base and the reading of orders named, and the axiom of infinity carried as a named hypothesis or a separately labelled added axiom, not among Principia's own; (2) a machine-checked proof, from that system's primitive propositions and the listed hypotheses only, through a written encoding, that the first subject's accepted declarations have a model; (3) an audit read from the proof by a program, printed as three lists: primitive propositions used, added hypotheses used, definitions used. Without reducibility: the same with ✱12·1 and ✱12·11 absent from the audit, or a located failure, labelled with the reading of orders it is for. docs/approach.md. | not started | - | - | not measured | Set 2026-12-02 as the end goal of lane P, of equal standing with lane Z; P1 is a step toward it. Whether Principia's theory is strong enough to hold the model is not known: the first result may be a located failure for the full subject, or a pass for a smaller one. |
 
 <sub>Generated from `data/milestones.json` by `scripts/render.py`.</sub>
 <!-- generated:progress-milestones:end -->
@@ -209,11 +246,11 @@ The tasks that reach it there:
 | Task | What | Subgroup there | State there at `e17bcd9` | Covered here by | Related here | Notes |
 |---|---|---|---|---|---|---|
 | `lk-consistency` | fragment consistent in ZF | Lean's own kernel | not started | - | U, Z | - |
-| `lk-checker` | our restricted checker | Lean's own kernel | not started | - | K.1, K.2, K.3, K.4, K.5, K.6, PC1 | This record's alpha checker, version 0.3.2, is in checker/; no soundness proof of it exists. PC1 is a re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment; its agreement with checker 0.2.0's core was measured on the first subject and on 11 altered and control files, not proved. |
+| `lk-checker` | our restricted checker | Lean's own kernel | not started | - | K.1, K.2, K.3, K.4, K.5, K.6, PC1, PC2 | This record's alpha checker, version 0.3.2, is in checker/; this project has no soundness proof of it. PC1 re-implemented checker 0.2.0's definition and theorem checks (proved-core 0.2.0; agreement with that core measured on the first subject and on 11 altered and control files). PC2 re-implements version 0.3.2's checks, inductive blocks and ι included (proved-core 0.3.3; the comparison sets and results are described under What was measured in proved-core/README.md). Both are proved against con-leche's fragment; agreement was measured, not proved; and the model statement assumes an instance of con-leche's IndLib that neither con-leche's fragment at 4d39834 nor this project supplies. |
 | `lk-zf-lean` | soundness in ZF, in Lean | Lean's own kernel | not started | - | Z, U | - |
 | `lk-zf-setmm` | soundness in ZF, in set.mm | Lean's own kernel | not started | - | S1, S2 | - |
-| `lk-ram-red` | soundness in PM, with reducibility | Lean's own kernel | not started | - | P1 | - |
-| `lk-ram-nored` | soundness in PM, without reducibility | Lean's own kernel | not started | - | P1 | - |
+| `lk-ram-red` | soundness in PM, with reducibility | Lean's own kernel | not started | - | P1, P | - |
+| `lk-ram-nored` | soundness in PM, without reducibility | Lean's own kernel | not started | - | P1, P | - |
 
 ### Other checking work
 

@@ -59,6 +59,10 @@ def attempt {α : Type} (x : CM α) : CM (Except Fail α) :=
 /-- Run with a budget. -/
 def runCM {α : Type} (budget : Nat) (x : CM α) : Except Fail α := (Id.run (x.run.run budget)).1
 
+/-- Run with a budget, returning also the budget it leaves (a block's
+check runs its parts on one budget, as 0.3.2's one `runCM`). -/
+def runCMLeft {α : Type} (budget : Nat) (x : CM α) : Except Fail α × Nat := Id.run (x.run.run budget)
+
 /-! ## The judgements, at every level oracle -/
 
 /-- `Infer env Γ e T` at every level oracle. -/

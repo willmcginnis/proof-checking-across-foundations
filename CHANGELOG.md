@@ -9,6 +9,38 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.6.0] - 2026-12-02
+
+### Added
+
+- Milestone PC2, met on 2026-11-30: a re-implementation of checker 0.3.2's checks,
+  inductive blocks and ι included, proved against con-leche's fragment. On the first
+  subject it accepts all 399 declarations. It is separate code, not a proof about checker
+  0.3.2; its model statement assumes an instance of con-leche's `IndLib` that neither
+  con-leche's fragment at the pinned commit nor this project supplies; the reader, the
+  projection rewrite, the report and Lean's compiled code are trusted; mutual and nested inductive blocks are declined; its agreement with checker
+  0.3.2 was measured, not proved.
+- Milestone P, the end goal of lane P (soundness against the ramified theory of
+  Principia), not started; the taken-in tasks `lk-ram-red` and `lk-ram-nored` now name it
+  as related.
+- In [docs/approach.md](docs/approach.md), proposed pass conditions for gate U, lane Z
+  and lane P, labelled as proposed wording; the milestone table's cells for U, Z and P
+  carry a short form.
+
+### Changed
+
+- [`proved-core/`](proved-core/README.md) replaced by version 0.3.3 (it was 0.2.0, a
+  re-implementation of checker 0.2.0's definition and theorem checks only). New files:
+  `ProvedCore/Induct.lean`, `InductSpec.lean`, `Iota.lean`, `Lists.lean`, `Proj.lean`,
+  and two lists under `ProvedCoreTests/`. Its vendored reader and comparison are now the
+  small checker 0.3.2 (`proved-core/vendor/small-checker-65a990d/`, the build files of
+  this repository's `checker/`); the vendored copy of checker 0.2.0 is removed. Its README
+  is rewritten, with figures from a run of the published copy on 2026-12-02.
+- [docs/progress.md](docs/progress.md): *Where it stands* updated for the above.
+- The README's sentence on `proved-core/` and its layout line; the sentence on
+  `proved-core/` in [checker/README.md](checker/README.md); the note on the taken-in task
+  `lk-checker`.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

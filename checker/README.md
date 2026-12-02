@@ -5,10 +5,10 @@
 **ALPHA: work in progress, published as it stands.** This is version 0.3.2 of a small
 checker for the part of Lean that the Principia Mathematica derivations use. It is not a
 verified checker, and nothing it prints should be relied on as a proof check.
-**No soundness proof of this checker exists.** [`proved-core/`](../proved-core/README.md)
-is a re-implementation of checker 0.2.0's definition and theorem checks, proved against
-con-leche's fragment; its agreement with the 0.2.0 core was measured on the first subject
-and on 11 altered and control files. It is not a proof about this version.
+**This project has no soundness proof of this checker.** [`proved-core/`](../proved-core/README.md)
+is a re-implementation of this version's checks, proved against con-leche's fragment; its
+agreement with this checker was measured on the comparison sets its README describes, not
+proved. It is separate code, and not a proof about this checker.
 
 ## What exists at this version
 

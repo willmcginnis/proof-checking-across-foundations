@@ -28,7 +28,11 @@ in every branch; `u = v` is `≤` both ways.
 
 The split is exponential in the number of parameters under `imax`
 second arguments (none in most declarations, at most three in the first
-subject). `splitParams` lets a caller see that number first.
+subject). The branches are walked one at a time, stopping at the first
+that fails, and a comparison that splits on more than `splitCap`
+parameters is declined: `leD`, `eqD` and `eqListD` say `none`. `le`, `eq`
+and `eqList` are the Boolean forms, true only for a comparison that was
+decided and holds.
 -/
 
 namespace Checker.Level
@@ -64,11 +68,6 @@ def imaxParamsInto : List Name → Level → List Name
 
 /-- The parameters the comparison of `a` and `b` splits on, each once. -/
 def splitParams (a b : Level) : List Name := imaxParamsInto (imaxParamsInto [] a) b
-
-/-- Every subset of a list (as the list of its members). -/
-def subsets : List Name → List (List Name)
-  | [] => [[]]
-  | x :: xs => let r := subsets xs; r ++ r.map (x :: ·)
 
 /-- A level in normal form: `max const (p + k) …`, one term per
 parameter. -/
@@ -124,23 +123,74 @@ def NF.le (a b : NF) : Bool :=
       | some k' => decide (k ≤ k')
       | none => false
 
-/-- The branches of a comparison and the normal forms of one level in
-each. -/
-def normalForms (sp : List Name) (l : Level) : List (List Name × NF) :=
-  (subsets sp).map fun zs => (zs, nf sp zs l)
+/-- The most split parameters a comparison walks; above it, a decline:
+`2 ^ splitCap` branches is the most work one comparison may take. -/
+def splitCap : Nat := 16
 
-/-- `le a b = true` exactly when `eval φ a ≤ eval φ b` for every `φ`. -/
-def le (a b : Level) : Bool :=
+/-- Walk the branches over the split parameters `rest` (the ones already
+read as zero are `zs`), stopping at the first where `p` fails: whether
+`p` held in every branch walked, and how many branches were walked. -/
+def walkBranches (p : List Name → Bool) : List Name → List Name → Bool × Nat
+  | [], zs => (p zs, 1)
+  | x :: xs, zs =>
+    let (ok, n) := walkBranches p xs zs
+    if ok then
+      let (ok', m) := walkBranches p xs (x :: zs)
+      (ok', n + m)
+    else (false, n)
+
+/-- `a ≤ b` in the branch where exactly `zs` are zero. -/
+def leIn (sp : List Name) (a b : Level) (zs : List Name) : Bool := (nf sp zs a).le (nf sp zs b)
+
+/-- How many branches `leD a b` walks, or `none` above the cap. -/
+def leVisits (a b : Level) : Option Nat :=
   let sp := splitParams a b
-  (subsets sp).all fun zs => (nf sp zs a).le (nf sp zs b)
+  if sp.length > splitCap then none else some (walkBranches (leIn sp a b) sp []).2
 
-/-- `eq a b = true` exactly when `eval φ a = eval φ b` for every `φ`. -/
-def eq (a b : Level) : Bool := le a b && le b a
+/-- `leD a b = some r` exactly when `r` says whether `eval φ a ≤ eval φ b`
+for every `φ`; `none` when the comparison splits on more than `splitCap`
+parameters (a decline). -/
+def leD (a b : Level) : Option Bool :=
+  let sp := splitParams a b
+  if sp.length > splitCap then none else some (walkBranches (leIn sp a b) sp []).1
 
-/-- Pairwise `eq` of two level lists. -/
-def eqList : List Level → List Level → Bool
-  | [], [] => true
-  | a :: as, b :: bs => eq a b && eqList as bs
-  | _, _ => false
+/-- `eqD a b = some r` exactly when `r` says whether `eval φ a = eval φ b`
+for every `φ`; `none` above the cap. -/
+def eqD (a b : Level) : Option Bool :=
+  match leD a b with
+  | some true => leD b a
+  | r => r
+
+/-- Pairwise `eqD` of two level lists: `some false` when the lengths
+differ or some decided pair differs, `none` when no pair is known to
+differ and some pair was declined. -/
+def eqListD : List Level → List Level → Option Bool
+  | [], [] => some true
+  | a :: as, b :: bs =>
+    match eqD a b with
+    | some true => eqListD as bs
+    | some false => some false
+    | none =>
+      match eqListD as bs with
+      | some false => some false
+      | _ => none
+  | _, _ => some false
+
+/-- The normal forms of a level in every branch, or `none` above the
+cap. For inspection only: the comparisons walk the branches lazily. -/
+def normalForms (sp : List Name) (l : Level) : Option (List (List Name × NF)) :=
+  if sp.length > splitCap then none
+  else some ((sp.foldr (fun x acc => acc ++ acc.map (x :: ·)) [[]]).map fun zs => (zs, nf sp zs l))
+
+/-- `le a b = true` only when `eval φ a ≤ eval φ b` for every `φ`; false
+also when the comparison was declined. -/
+def le (a b : Level) : Bool := leD a b == some true
+
+/-- `eq a b = true` only when `eval φ a = eval φ b` for every `φ`. -/
+def eq (a b : Level) : Bool := eqD a b == some true
+
+/-- `eqList as bs = true` only when the lists have one length and each
+pair is equal at every `φ`. -/
+def eqList (as bs : List Level) : Bool := eqListD as bs == some true
 
 end Checker.Level

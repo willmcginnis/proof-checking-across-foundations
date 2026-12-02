@@ -9,16 +9,14 @@ import Checker
 
 `checker check [--list] [--budget N] FILE` reads a lean4export 3.1
 stream, runs the front door, rewrites projections, and checks the
-definitions and theorems in file order with the trusted core
-(`Check.lean`), stopping at the first rejection. In this
-version inductive blocks are not checked: their constants are taken as
-assumptions, so a file with one is never accepted. `--list` prints a
-line for each declaration processed, except when the projection
-rewrite fails: then the earlier declarations are checked only if the
-rewrite reports a projection fault the core can judge; an earlier
-rejection prints the list through that declaration, and otherwise only
-the projection verdict is printed. `--budget` sets the
-work budget per declaration.
+definitions, theorems and inductive blocks in file order with the
+trusted core (`Check.lean`, `Induct.lean`), stopping at the first
+rejection. `--list` prints a line for each declaration processed, except
+when the projection rewrite fails: then the earlier declarations are
+checked only if the rewrite reports a projection fault the core can
+judge; an earlier rejection prints the list through that declaration,
+and otherwise only the projection verdict is printed. `--budget` sets
+the work budget per declaration.
 
 `checker parse FILE` reads, runs the front door and rewrites
 projections, and checks no proof. `checker translate FILE OUT` does the
@@ -32,7 +30,7 @@ not be read or written; 4 a usage error.
 
 open Checker
 
-def version : String := "checker 0.2.0 (released 2026-11-29)"
+def version : String := "checker 0.3.2 (released 2026-11-29)"
 
 def usage : String :=
   version ++ "\nusage: checker check [--list] [--budget N] FILE\n       checker parse FILE\n" ++

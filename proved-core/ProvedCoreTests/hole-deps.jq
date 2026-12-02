@@ -19,13 +19,6 @@
 # that hold a projection (the third MEASURE line), so where no accepted theorem reaches
 # any of those declarations (the fourth), the dependency counts hold for the rewritten
 # input too.
-#
-# What the counts count: each "projection nodes in a declaration's ..." line counts
-# declarations containing a projection there (and lists them), not projection nodes.
-# The last line, DEPENDENT-ON-HOLES N, is the number of accepted theorems (A) that reach a
-# declined declaration (T or D), directly or through other declarations. Its starting set
-# is the declined declarations only: the inductive-block members, which the proved core
-# stores as assumptions too, are not in it.
 
 def sid: tostring;
 

@@ -1,0 +1,9 @@
+# Allowlist for check comment-markers-in-strings (this project's build-and-test script).
+# That check is a text test: it fails on any line of our own sources with /- or -/ between two
+# double quotes, because such a marker inside a string literal or a string interpolation can open
+# or close a comment for the source scan's comment stripper and hide declarations from it.
+# A line that legitimately holds such a string is listed here instead of dropping the check:
+# one entry per line, TAB-separated: the file (as the script names it, relative to proved-core/,
+# for example ProvedCore/Report.lean), the whole source line exactly, the reason.
+# Lines starting with # and empty lines are ignored.
+# Empty since it was made (proved-core 0.3.3, 2026-11-30): no source line has such a string.

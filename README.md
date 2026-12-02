@@ -18,15 +18,16 @@ proved, and proved in more than one system, so that no single checker is the onl
 vouching for the result. The checking work of that formalization's roadmap is tracked here,
 on [docs/progress.md](docs/progress.md#checking-work-for-the-principia-formalization).
 
-**A first version of the checker is published as alpha code; no soundness proof of it exists yet.** This repository holds the plan's milestones, the
+**A first version of the checker is published as alpha code; this project has no soundness proof of it yet.** This repository holds the plan's milestones, the
 upstream projects the work builds on and compares against, and the record of checking
 upstream's claims for ourselves. It also holds alpha code, published as work in progress:
 the small checker in [`checker/`](checker/README.md); a small proof experiment in
 [`proof-slice/`](proof-slice/README.md); in [`proved-core/`](proved-core/README.md), a
-re-implementation of checker 0.2.0's definition and theorem checks, proved against
-con-leche's fragment (not a proof about the checker now in `checker/`; its agreement with
-the 0.2.0 core was measured on the first subject and on 11 altered and control files, not
-proved); and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
+re-implementation of the checker's checks, proved against con-leche's fragment (not a
+proof about the checker in `checker/`; its agreement with that checker was measured on
+the comparison sets its README describes, not proved; and its statement that a model exists assumes an
+instance of con-leche's set-theory interface that neither con-leche's fragment at the
+pinned commit nor this project supplies); and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
 None of it is a verified checker.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
 the tables and charts from the files under [`data/`](data).
@@ -34,25 +35,24 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 23 milestones in the order set, by its state now (8 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 25 milestones in the order set, by its state now (9 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**8 of the 23 milestones** set so far are met.
+**9 of the 25 milestones** set so far are met.
 
-The most recent, first met on 2026-11-29:
+The most recent, first met on 2026-11-30:
 
-- **N3**: The slicer
-- **PC1**: A re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment
+- **PC2**: A re-implementation of checker 0.3.2's checks, inductive blocks and ι included, proved against con-leche's fragment
 
 In progress:
 
 - **E2**: Upstream claims verified by build and axiom print
 
-Not started (14): A, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1.
+Not started (15): A, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1, P.
 
 Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 
@@ -92,7 +92,7 @@ docs/charts/       the charts, one SVG for GitHub's light theme and one for its 
 scripts/           render.py and charts.py, which build the tables and charts
 checker/           alpha: the small checker, in Lean
 proof-slice/       alpha: a small proof experiment over con-leche's proof fragment
-proved-core/       alpha: a re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment
+proved-core/       alpha: a re-implementation of the checker's checks, proved against con-leche's fragment
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
 ```
 

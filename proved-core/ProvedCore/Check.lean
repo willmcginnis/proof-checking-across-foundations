@@ -1,45 +1,55 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.2.0 (2026-11-29). Adapted from the small checker's
-`checker/Checker/Check.lean` at commit a87db5ac1 (`checkDefOk`, `runDecls`).
+Part of proved-core (2026-11-30). Adapted from the small checker's
+`checker/Checker/Check.lean` at 0.3.2 (65a990d): `checkDefOk`, `runDecls`
+and the declined-recursor scan (`assumedRecInGo`, `declinedRecScan`);
+first written (0.2.0, 2026-11-29) from the same file at a87db5ac1.
 -/
 import Checker.Translate
 import Fragment.Modular
-import ProvedCore.Typing
+import ProvedCore.Induct
 
 /-!
 # Checking declarations, and the run's judgement
 
 A definition is checked by the fragment's `DefOk`, a theorem by its
-`ThmOk` (`Decl.lean`), and `checkDefOk` returns the derivation of the one
-it checked. What is stored is what the fragment stores (`Decl.apply`).
+`ThmOk`, an inductive block by its `IndOk` (`Decl.lean`): `checkDefOk`
+and `checkIndOk` (`Induct.lean`) return the derivation of what they
+checked. What is stored is what the fragment stores (`Decl.apply`): an
+accepted block as the fragment generates it (`IndSpec.install`), and its
+records are shown to agree with those generated constants on the fields
+`BlockMatches` names (`compareRecords`; not every field: the type
+record's `numIndices` is never compared, as in 0.3.2 and Lean).
 
-**Holes.** An inductive block is not checked: each of its type formers,
-constructors and recursors is stored as an assumption of the type the
-file gives it, which is the fragment's hole (`Decl.hole`,
-`Modular.lean`). So is a definition or theorem whose check was declined.
-The fragment's `Checks` admits no hole (`Decl.Ok` of a hole is `False`);
-`ChecksH` below is `Checks` with a hole accepted when its name is fresh
-and its type in scope, which is exactly the premise the fragment's
-challenge check (`ChallengeChecks.hole`, `Compare.lean`) asks besides its
-justification.
+**Holes.** An inductive block whose check was declined is stored as
+assumptions: each of its type formers, constructors and recursors as an
+assumption of the type the file gives it, which is the fragment's hole
+(`Decl.hole`, `Modular.lean`). So is a definition or theorem whose check
+was declined. The fragment's `Checks` admits no hole (`Decl.Ok` of a hole
+is `False`); `ChecksH` below is `Checks` with a hole accepted when its
+name is fresh and its type in scope, which is exactly the premise the
+fragment's challenge check (`ChallengeChecks.hole`, `Compare.lean`) asks
+besides its justification.
+
+**The declined-recursor scan** (0.3.2's): a definition, theorem or block
+whose terms mention the recursor of a block that was not accepted
+(`Role.assumedRec`) is declined without a check, as 0.3.2 does.
 
 **The run** (`run`) checks the declarations in order, each against the
 environment the ones before it leave, and stops at the first reject. Its
 state carries, by construction, the fragment declarations so far
-(`decls`, a definition or theorem for each accepted declaration, a hole
-for each other stored constant), their derivation (`hok`), and that the
-environment is theirs (`henv`). `run_checksH` states that derivation for
-the whole run; `accepted_thm_ok` and `accepted_defn_ok` state it for one
-accepted theorem or definition, against the items before it.
+(`decls`: a definition, theorem or block for each accepted declaration,
+a hole for each other stored constant), their derivation (`hok`), that
+the environment is theirs (`henv`), and that every accepted block's
+records agree with the generated block on `BlockMatches`'s fields (`hfaith`). `run_checksH` states that
+derivation for the whole run; `accepted_thm_ok`, `accepted_defn_ok` and
+`accepted_block_ok` state it for one accepted theorem, definition or
+block, against the items before it.
 -/
 
 namespace ProvedCore
 
 open Fragment
-
-/-- The bound on the depth of a derivation. -/
-def fuel : Nat := 4000
 
 /-- `DefOk` at every level oracle. -/
 abbrev DefOkAll (env : Env) (c : Name) (ci : ConstInfo) : Prop := ∀ o : LevelOracle, @DefOk o env c ci
@@ -51,10 +61,12 @@ abbrev PropSortAll (env : Env) (T : Expr) : Prop :=
 
 /-- **`DefOk`** (`Decl.lean`), and with `isThm` the sort part of
 **`ThmOk`**: the name is fresh; both terms use only the declared universe
-parameters; the type's type reduces to a sort (for a theorem, `Prop`);
-the value's inferred type is definitionally the type. That the
-parameters are distinct is not a premise of the fragment's checks; Lean's
-kernel requires it, and it is kept as a guard. -/
+parameters; the type's type reduces to a sort (for a theorem, `Prop`,
+tested through the capped comparison as 0.3.2 does: above the level
+procedure's cap a decline); the value's inferred type is definitionally
+the type. That the parameters are distinct is not a premise of the
+fragment's checks; Lean's kernel requires it, and it is kept as a
+guard. -/
 def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : Bool) :
     CM (PLift (DefOkAll env.env c.name ⟨c.lparams, c.type, .defn v⟩ ∧
       (isThm = true → PropSortAll env.env c.type))) := do
@@ -66,9 +78,11 @@ def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : B
   let ⟨hlv'⟩ ← need lv "the value uses an undeclared universe parameter"
   let ⟨u, hu⟩ ← sortOf env fuel [] c.type
   let hthm : PLift (isThm = true → ProvedCore.Level.eq u .zero = true) ←
-    if hi : isThm = true then do
-      let ⟨h⟩ ← need (ProvedCore.Level.eq u .zero) "a theorem's statement is not a proposition"
-      pure ⟨fun _ => h⟩
+    if hi : isThm = true then
+      match h : ProvedCore.Level.eqD u .zero with
+      | some true => pure ⟨fun _ => LevelFacts.eqD_sound h⟩
+      | some false => reject "a theorem's statement is not a proposition"
+      | none => decline levelCapWhy
     else pure ⟨fun h => absurd h hi⟩
   let ⟨T, hT⟩ ← infer env fuel [] v
   match ← defEq env fuel [] T c.type false with
@@ -81,6 +95,84 @@ def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : B
         exact ⟨s, u, h1 o, h2 o, LevelFacts.oracle_eq (hthm.down hi)⟩⟩⟩
   | .no => reject "the value's type is not the declared type"
   | .unk why => decline why
+
+/-- 0.3.2's block check after the specification is read
+(`Induct.checkBlock`, `checker/Checker/Induct.lean` 429-438): `IndOk`
+(`checkIndOk`), then the records against the generated ones
+(`compareRecords`), each with its proof. -/
+def checkBlockP (env : PEnv) (S : IndSpec) (types : List Checker.Translate.FIndType)
+    (ctors : List Checker.Translate.FCtor) (recs : List Checker.Translate.FRec)
+    (hS : specOfE types ctors recs = .ok S) :
+    CM (PLift ((∀ o : LevelOracle, @IndOk o env.env S) ∧ BlockMatches types ctors recs S)) := do
+  let ⟨h1⟩ ← checkIndOk env S (specOfE_nest hS)
+  let ⟨h2⟩ ← compareRecords S types ctors recs hS
+  pure ⟨⟨h1, h2⟩⟩
+
+/-! ## The declined-recursor scan (0.3.2 `Check.lean` 104-168) -/
+
+/-- The first constant `e` mentions that is the recursor of a block that
+was not accepted (`Role.assumedRec`), looked up in the checker's own
+environment; a tick per node. -/
+def assumedRecInGo (env : PEnv) : Nat → Expr → CM (Option Name)
+  | 0, _ => outOfDepth
+  | _ + 1, .bvar _ => do tick; pure none
+  | _ + 1, .sort _ => do tick; pure none
+  | _ + 1, .const c _ => do
+    tick
+    match env.role? c with
+    | some ⟨_, .assumedRec _, _⟩ => pure (some c)
+    | _ => pure none
+  | d + 1, .app f a => do
+    tick
+    match ← assumedRecInGo env d f with
+    | some n => pure (some n)
+    | none => assumedRecInGo env d a
+  | d + 1, .lam A b => do
+    tick
+    match ← assumedRecInGo env d A with
+    | some n => pure (some n)
+    | none => assumedRecInGo env d b
+  | d + 1, .pi A B => do
+    tick
+    match ← assumedRecInGo env d A with
+    | some n => pure (some n)
+    | none => assumedRecInGo env d B
+  | d + 1, .letE T v b => do
+    tick
+    match ← assumedRecInGo env d T with
+    | some n => pure (some n)
+    | none =>
+      match ← assumedRecInGo env d v with
+      | some n => pure (some n)
+      | none => assumedRecInGo env d b
+
+/-- `assumedRecInGo` over each of the terms, in order. -/
+def assumedRecIn (env : PEnv) : List Expr → CM (Option Name)
+  | [] => pure none
+  | e :: es => do
+    match ← assumedRecInGo env termDepth e with
+    | some n => pure (some n)
+    | none => assumedRecIn env es
+
+def assumedRecWhy (n : Name) : String :=
+  s!"mentions the recursor of a block that was not accepted: {n} belongs to an inductive block whose check was declined, stored as an assumption; a projection out of that block is rewritten with it, and then does not stand for Lean's projection rule"
+
+/-- **The declined-recursor scan**: the reason to decline a declaration
+whose translated terms `es` mention the recursor of a block that was not
+accepted. It runs on its own `budget`; when it cannot finish (the budget
+or the depth bound), the declaration is declined, never checked without
+it. Read by no derivation: it only declines. -/
+def declinedRecScan (env : PEnv) (budget : Nat) (es : List Expr) : Option String :=
+  match runCM budget (assumedRecIn env es) with
+  | .ok none => none
+  | .ok (some n) => some (assumedRecWhy n)
+  | .error e => some e.msg
+
+/-- A block's terms: every member's type, and every rule's right-hand side. -/
+def blockTerms (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
+    (recs : List Checker.Translate.FRec) : List Expr :=
+  types.map (·.c.type) ++ ctors.map (·.c.type) ++ recs.map (·.c.type) ++
+    recs.foldr (fun r acc => r.rules.map (·.rhs) ++ acc) []
 
 /-! ## Declarations with holes -/
 
@@ -148,24 +240,27 @@ theorem ChecksH.mid (ds : List Decl) : ∀ (E : Env) (d : Decl) (ds' : List Decl
 
 end ChecksH
 
+
 /-! ## The run -/
 
 open Checker.Translate in
-/-- A block's members, in the order they are stored: type formers,
-constructors, recursors; each with its role. -/
+/-- A block's members, in the order they are stored when its check is
+declined: type formers, constructors, recursors; each with its role
+(0.3.2's `assumeBlock`). -/
 def blockMembers (types : List FIndType) (ctors : List FCtor) (recs : List FRec) :
     List (FConst × Role) :=
-  types.map (fun t => (t.c, Role.blockType (t.ctors.length == 1) t.numParams t.numIndices t.ctors)) ++
-  ctors.map (fun k => (k.c, Role.blockCtor k.induct k.numParams)) ++
-  recs.map (fun r => (r.c, Role.blockRec (r.numParams + r.numMotives + r.numMinors + r.numIndices + 1)))
+  types.map (fun t => (t.c, Role.assumedType (t.ctors.length == 1) t.numParams t.numIndices t.ctors)) ++
+  ctors.map (fun k => (k.c, Role.assumedCtor k.induct k.numParams)) ++
+  recs.map (fun r => (r.c, Role.assumedRec (r.numParams + r.numMotives + r.numMinors + r.numIndices + 1)))
 
 def holeOf (m : Checker.Translate.FConst × Role) : Decl := .hole m.1.name m.1.lparams m.1.type
 
-/-- What became of a declaration. -/
+/-- What became of a declaration. A block is `assumed` when its check was
+declined (its members stored as holes), with the reason. -/
 inductive Outcome where
   | accepted
   | declined (why : String)
-  | assumed
+  | assumed (why : String)
   | rejected (who : String) (why : String)
 
 def Outcome.isRejected : Outcome → Bool
@@ -173,16 +268,37 @@ def Outcome.isRejected : Outcome → Bool
   | _ => false
 
 /-- **The fragment declarations a declaration stands for, given what
-became of it**: an accepted definition or theorem itself; a declined one
-a hole of its declared type; an assumed block a hole for each member; a
-rejected declaration nothing. -/
+became of it**: an accepted definition or theorem itself; an accepted
+block the specification read off its records (`Decl.ind`); a declined
+definition or theorem a hole of its declared type; an assumed block a
+hole for each member; a rejected declaration nothing. -/
 def toDecls : Checker.Translate.FDecl → Outcome → List Decl
   | .defn c v, .accepted => [.defn c.name ⟨c.lparams, c.type, .defn v⟩]
   | .thm c v, .accepted => [.thm c.name ⟨c.lparams, c.type, .assumed⟩ v]
+  | .induct types ctors recs, .accepted =>
+    match specOfE types ctors recs with
+    | .ok S => [.ind S]
+    | .error _ => []
   | .defn c _, .declined _ => [.hole c.name c.lparams c.type]
   | .thm c _, .declined _ => [.hole c.name c.lparams c.type]
-  | .induct types ctors recs, .assumed => (blockMembers types ctors recs).map holeOf
+  | .induct types ctors recs, .assumed _ => (blockMembers types ctors recs).map holeOf
   | _, _ => []
+
+theorem toDecls_ind {types : List Checker.Translate.FIndType} {ctors : List Checker.Translate.FCtor}
+    {recs : List Checker.Translate.FRec} {S : IndSpec} (hS : specOfE types ctors recs = .ok S) :
+    toDecls (.induct types ctors recs) .accepted = [.ind S] := by
+  simp only [toDecls, hS]
+
+/-- **What an accepted declaration's records are**: for an accepted
+block, the specification read off its records exists, and the records
+agree with the constants the fragment generates from it on the fields `BlockMatches` names;
+nothing for anything else. -/
+def Faithful (d : Checker.Translate.FDecl) : Outcome → Prop
+  | .accepted =>
+    match d with
+    | .induct types ctors recs => ∃ S, specOfE types ctors recs = .ok S ∧ BlockMatches types ctors recs S
+    | _ => True
+  | _ => True
 
 structure Item where
   src : Checker.Translate.FDecl
@@ -200,6 +316,7 @@ structure St where
   henv : env.env = applyAll decls Env.empty
   hok : ∀ o : LevelOracle, @ChecksH o Env.empty decls
   hrej : rejected = true → ∃ it ∈ items, it.outcome.isRejected = true
+  hfaith : ∀ it ∈ items, Faithful it.src it.outcome
 
 def St.empty : St where
   env := PEnv.empty
@@ -210,6 +327,7 @@ def St.empty : St where
   henv := rfl
   hok := fun _ => .nil
   hrej := fun h => absurd h Bool.false_ne_true
+  hfaith := fun _ h => by simp at h
 
 /-- One declaration judged against the state: what became of it, the
 environment after it, and the judgement for the declarations so far and
@@ -219,6 +337,7 @@ structure Judged (st : St) (d : Checker.Translate.FDecl) where
   env : PEnv
   henv : env.env = applyAll (st.decls ++ toDecls d outcome) Env.empty
   hok : ∀ o : LevelOracle, @ChecksH o Env.empty (st.decls ++ toDecls d outcome)
+  hfaith : Faithful d outcome
 
 def St.step (st : St) (d : Checker.Translate.FDecl) (j : Judged st d) : St where
   env := j.env
@@ -229,6 +348,12 @@ def St.step (st : St) (d : Checker.Translate.FDecl) (j : Judged st d) : St where
   henv := j.henv
   hok := j.hok
   hrej := fun h => ⟨⟨d, j.outcome⟩, by simp, h⟩
+  hfaith := fun it hit => by
+    rcases List.mem_append.mp hit with h | h
+    · exact st.hfaith it h
+    · rw [List.mem_singleton] at h
+      subst h
+      exact j.hfaith
 
 /-- A rejected declaration: nothing is stored. -/
 def Judged.reject (st : St) (d : Checker.Translate.FDecl) (who why : String)
@@ -237,11 +362,13 @@ def Judged.reject (st : St) (d : Checker.Translate.FDecl) (who why : String)
   env := st.env
   henv := by rw [hd, List.append_nil]; exact st.henv
   hok := by rw [hd, List.append_nil]; exact st.hok
+  hfaith := trivial
 
 /-- One declaration stored, with its check. -/
 def Judged.store (st : St) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Decl)
     (hd : toDecls d oc = [x]) (ci : ConstInfo) (c : Name) (role : Role)
-    (hap : ∀ E, x.apply E = E.add c ci) (hx : ∀ o : LevelOracle, @OkH o st.env.env x) : Judged st d where
+    (hap : ∀ E, x.apply E = E.add c ci) (hx : ∀ o : LevelOracle, @OkH o st.env.env x)
+    (hf : Faithful d oc) : Judged st d where
   outcome := oc
   env := st.env.add c ci role
   henv := by
@@ -250,6 +377,7 @@ def Judged.store (st : St) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Dec
   hok := fun o => by
     rw [hd]
     exact (st.hok o).snoc (by rw [← st.henv]; exact hx o)
+  hfaith := hf
 
 /-- A declaration whose check was declined, stored as a hole of its type
 (an assumption, `Decl.hole`), or rejected if that type is not in scope. -/
@@ -260,8 +388,25 @@ def Judged.hole (st : St) (d : Checker.Translate.FDecl) (c : Checker.Translate.F
   match st.env.isFresh c.name, st.env.scoped? c.lparams 0 c.type with
   | some ⟨hf⟩, some ⟨hs⟩ =>
     Judged.store st d (.declined why) (.hole c.name c.lparams c.type) hd ⟨c.lparams, c.type, .assumed⟩
-      c.name role (fun _ => rfl) (fun _ => ⟨hf, hs⟩)
+      c.name role (fun _ => rfl) (fun _ => ⟨hf, hs⟩) trivial
   | _, _ => Judged.reject st d c.name "the type of a declaration stored as an assumption is not in scope" hr
+
+/-- An accepted block, stored as the fragment stores it
+(`IndSpec.install`, through `PEnv.installInd`), with its `IndOk` and
+the fact that its records agree with the generated block on `BlockMatches`'s fields. -/
+def Judged.ind (st : St) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
+    (recs : List Checker.Translate.FRec) (S : IndSpec) (hS : specOfE types ctors recs = .ok S)
+    (hok : ∀ o : LevelOracle, @IndOk o st.env.env S) (hm : BlockMatches types ctors recs S) :
+    Judged st (.induct types ctors recs) where
+  outcome := .accepted
+  env := st.env.installInd S
+  henv := by
+    rw [toDecls_ind hS, applyAll_append, PEnv.installInd_env _ _ (specOfE_nest hS), st.henv]
+    rfl
+  hok := fun o => by
+    rw [toDecls_ind hS]
+    exact (st.hok o).snoc (by rw [← st.henv]; exact hok o)
+  hfaith := ⟨S, hS, hm⟩
 
 /-- Store a block's members as holes, one after another, each with its
 check (a fresh name, a type in scope). -/
@@ -289,27 +434,51 @@ def addHoles : (E : PEnv) → (ds : List Decl) → E.env = applyAll ds Env.empty
     | none, _ => .error (m.1.name, s!"{m.1.name} is declared twice")
     | _, none => .error (m.1.name, "the type of an inductive block's member is not in scope")
 
+/-- A block whose check was declined (`why`): its members stored as
+holes (0.3.2's `assumeBlock`), or a reject if one cannot be. -/
+def Judged.assume (st : St) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
+    (recs : List Checker.Translate.FRec) (why : String) : Judged st (.induct types ctors recs) :=
+  match addHoles st.env st.decls st.henv st.hok (blockMembers types ctors recs) with
+  | .ok ⟨E', h1, h2⟩ => ⟨.assumed why, E', h1, h2, trivial⟩
+  | .error (n, m) => Judged.reject st (.induct types ctors recs) n m rfl
+
 /-- The block's names: fresh, and distinct. -/
 def blockNames (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) : List Name :=
   types.map (·.c.name) ++ ctors.map (·.c.name) ++ recs.map (·.c.name)
 
-/-- **One declaration**, checked against the state. -/
+/-- **One declaration**, checked against the state, in 0.3.2's order
+(`runDecls`, `checker/Checker/Check.lean` 176-240). A definition or
+theorem with a fresh name is first scanned for a declined block's
+recursor (a decline), then checked (`checkDefOk`). A block: its names
+fresh and distinct (rejects), the scan (a decline), its specification
+read off its records (`specOfE`), `IndOk` (`checkIndOk`) and the records
+against the generated block (`compareRecords`); accepted, it is stored
+as `IndSpec.install`; declined anywhere, its members are stored as holes
+with the reason; a reject ends the run. -/
 def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st d
   | .defn c v =>
-    match runCM budget (checkDefOk st.env c v false) with
-    | .ok ⟨h⟩ =>
-      Judged.store st (.defn c v) .accepted (.defn c.name ⟨c.lparams, c.type, .defn v⟩) rfl
-        ⟨c.lparams, c.type, .defn v⟩ c.name .defn (fun _ => rfl) (fun o => h.1 o)
-    | .error (.reject m) => Judged.reject st (.defn c v) c.name m rfl
-    | .error e => Judged.hole st (.defn c v) c e.msg .declined rfl rfl
+    let scan := if (st.env.lookup c.name).1.isNone then declinedRecScan st.env budget [c.type, v] else none
+    match scan with
+    | some why => Judged.hole st (.defn c v) c why .declined rfl rfl
+    | none =>
+      match runCM budget (checkDefOk st.env c v false) with
+      | .ok ⟨h⟩ =>
+        Judged.store st (.defn c v) .accepted (.defn c.name ⟨c.lparams, c.type, .defn v⟩) rfl
+          ⟨c.lparams, c.type, .defn v⟩ c.name .defn (fun _ => rfl) (fun o => h.1 o) trivial
+      | .error (.reject m) => Judged.reject st (.defn c v) c.name m rfl
+      | .error e => Judged.hole st (.defn c v) c e.msg .declined rfl rfl
   | .thm c v =>
-    match runCM budget (checkDefOk st.env c v true) with
-    | .ok ⟨h⟩ =>
-      Judged.store st (.thm c v) .accepted (.thm c.name ⟨c.lparams, c.type, .assumed⟩ v) rfl
-        ⟨c.lparams, c.type, .assumed⟩ c.name .thm (fun _ => rfl) (fun o => ⟨rfl, h.1 o, h.2 rfl o⟩)
-    | .error (.reject m) => Judged.reject st (.thm c v) c.name m rfl
-    | .error e => Judged.hole st (.thm c v) c e.msg .thm rfl rfl
+    let scan := if (st.env.lookup c.name).1.isNone then declinedRecScan st.env budget [c.type, v] else none
+    match scan with
+    | some why => Judged.hole st (.thm c v) c why .thm rfl rfl
+    | none =>
+      match runCM budget (checkDefOk st.env c v true) with
+      | .ok ⟨h⟩ =>
+        Judged.store st (.thm c v) .accepted (.thm c.name ⟨c.lparams, c.type, .assumed⟩ v) rfl
+          ⟨c.lparams, c.type, .assumed⟩ c.name .thm (fun _ => rfl) (fun o => ⟨rfl, h.1 o, h.2 rfl o⟩) trivial
+      | .error (.reject m) => Judged.reject st (.thm c v) c.name m rfl
+      | .error e => Judged.hole st (.thm c v) c e.msg .thm rfl rfl
   | .induct types ctors recs =>
     let ns := blockNames types ctors recs
     match ns.find? (fun n => (st.env.lookup n).1.isSome), distinct ns with
@@ -317,9 +486,25 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
     | none, false =>
       Judged.reject st (.induct types ctors recs) (ns.headD "") "an inductive block names one constant twice" rfl
     | none, true =>
-      match addHoles st.env st.decls st.henv st.hok (blockMembers types ctors recs) with
-      | .ok ⟨E', h1, h2⟩ => ⟨.assumed, E', h1, h2⟩
-      | .error (n, m) => Judged.reject st (.induct types ctors recs) n m rfl
+      match declinedRecScan st.env budget (blockTerms types ctors recs) with
+      | some why => Judged.assume st types ctors recs why
+      | none =>
+        -- the specification read on the declaration's budget, as 0.3.2's
+        -- `blockSpec` (`specTicked`): its failure is the block's outcome, and
+        -- `IndOk` and the records get the budget it leaves; the specification
+        -- the proofs name and the run stores is the pure `specOfE`
+        match runCMLeft budget (specTicked types ctors recs) with
+        | (.error (.reject m), _) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
+        | (.error e, _) => Judged.assume st types ctors recs e.msg
+        | (.ok _, left) =>
+          match hS : specOfE types ctors recs with
+          | .error (.reject m) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
+          | .error e => Judged.assume st types ctors recs e.msg
+          | .ok S =>
+            match runCM left (checkBlockP st.env S types ctors recs hS) with
+            | .ok ⟨⟨hok, hm⟩⟩ => Judged.ind st types ctors recs S hS hok hm
+            | .error (.reject m) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
+            | .error e => Judged.assume st types ctors recs e.msg
 
 /-- Check the declarations in order, each with `budget` ticks, stopping
 at the first reject. -/
@@ -394,6 +579,37 @@ theorem accepted_defn_ok (decls : List Checker.Translate.FDecl) (budget : Nat)
   have hi : itemDecls it = [.defn c.name ⟨c.lparams, c.type, .defn v⟩] := by
     unfold itemDecls
     rw [hsrc, hacc] <;> rfl
+  unfold St.fragDecls at hc
+  rw [hitems, List.flatMap_append, List.flatMap_cons, hi, List.singleton_append] at hc
+  have h := @ChecksH.mid o _ _ _ _ hc
+  exact h
+
+/-- **An accepted block is the fragment's `IndOk`, and its records agree
+with the generated block.** If the run's items are `pre ++ it :: post` and
+`it` is an inductive block the run accepted, then its specification
+read off its records (`specOfE`) exists, the records agree with the
+constants the fragment generates from it on the fields `BlockMatches`
+names (not every field: see `BlockMatches`), and at every level
+oracle it passes the fragment's `IndOk` (`Decl.lean`) in the
+environment the fragment declarations of the items before it (`pre`)
+leave. -/
+theorem accepted_block_ok (decls : List Checker.Translate.FDecl) (budget : Nat)
+    {pre post : List Item} {it : Item} {types : List Checker.Translate.FIndType}
+    {ctors : List Checker.Translate.FCtor} {recs : List Checker.Translate.FRec}
+    (hitems : (run decls budget).items = pre ++ it :: post)
+    (hsrc : it.src = .induct types ctors recs) (hacc : it.outcome = .accepted) (o : LevelOracle) :
+    ∃ S, specOfE types ctors recs = .ok S ∧ BlockMatches types ctors recs S ∧
+      @IndOk o (applyAll (pre.flatMap itemDecls) Env.empty) S := by
+  have hf := (run decls budget).hfaith it (by rw [hitems]; simp)
+  rw [hsrc, hacc] at hf
+  have hf' : ∃ S, specOfE types ctors recs = .ok S ∧ BlockMatches types ctors recs S := hf
+  obtain ⟨S, hS, hm⟩ := hf'
+  refine ⟨S, hS, hm, ?_⟩
+  have hc := run_checksH decls budget o
+  have hi : itemDecls it = [.ind S] := by
+    unfold itemDecls
+    rw [hsrc, hacc]
+    exact toDecls_ind hS
   unfold St.fragDecls at hc
   rw [hitems, List.flatMap_append, List.flatMap_cons, hi, List.singleton_append] at hc
   have h := @ChecksH.mid o _ _ _ _ hc

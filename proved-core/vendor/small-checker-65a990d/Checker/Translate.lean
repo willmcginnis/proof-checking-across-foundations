@@ -28,14 +28,19 @@ Building all this needs the type of `s`, so this pass carries a small
 type inference and head reduction (beta, delta, zeta, iota on the file's
 own recursor rules).
 
-**None of that is trusted.** What the rewrite produces is the input the
-checker, con-leche and nanoda then check; a wrong `params` or `Fᵢ`
-makes the result ill-typed, and they reject it. When the pass cannot
+**The core checks the rewritten declarations.** What the rewrite
+produces is the input the checker, con-leche and nanoda then check; a
+wrong `params` or `Fᵢ` that makes the result ill-typed is rejected where the core establishes the mismatch, and can be declined where a comparison is inconclusive.
+Applying that verdict to the original file also relies on the rewrite
+preserving each projection's meaning: a well-typed rewrite that meant
+something else would not be caught by checking it. When the pass cannot
 build a projection, `parse` and `translate` decline; `check` hands the
 kinds of failure Lean's projection rule may reject to the trusted core
 (`Check.judgeProj`), which rejects only what it finds invalid itself.
-The pass has a depth bound and a work budget (term nodes built or
-visited).
+The pass has a work budget (term nodes built or visited) and, apart
+from it, a depth bound on every recursion (`depthBound`): a term deeper
+than that is declined, never a stack overflow. The rewrite of a node is
+remembered per context (`TS.memo`), so a shared node is rewritten once.
 
 Each rewritten node is added to the expression table (hash-consed), so
 the result can be written back out as a stream (`Emit.lean`) holding
@@ -67,9 +72,13 @@ structure FIndType where
 
 structure FCtor where
   c : FConst
+  /-- The type record that lists the constructor (`""` when none does). -/
   induct : Name
   numParams : Nat
   numFields : Nat
+  /-- The record's own `cidx` and `induct` claims, where it makes them. -/
+  cidx : Option Nat := none
+  claimedInduct : Option Name := none
 
 structure FRec where
   c : FConst
@@ -105,6 +114,13 @@ structure LocalDecl where
   type : Expr
   value : Option Expr
 
+/-- The deepest any recursion of this pass goes: the rewrite's walk of
+a term (`trans`), the building of table nodes, and the inference that
+types one projection's structure, each on its own counter. -/
+def depthBound : Nat := 3000
+
+def depthMsg : String := "translation depth bound reached: a term is deeper than the rewrite's bound"
+
 /-- The rewrite's work runs on a budget: the state is the number of
 term nodes it may still build or visit. Running out is a decline. -/
 abbrev E := StateT Nat (Except String)
@@ -116,43 +132,48 @@ def tick : E Unit := do
 
 /-! The term operations, counted. They compute what the fragment's
 `Expr.liftN`, `Expr.inst` and `Expr.instL` compute (`Syntax.lean`); a
-lift by zero returns its argument without walking it. -/
+lift by zero returns its argument without walking it. The first `Nat`
+of each is the depth left. -/
 
-def liftGo (n : Nat) : Expr → Nat → E Expr
-  | .bvar i, k => do tick; pure (.bvar (if i < k then i else i + n))
-  | .sort u, _ => do tick; pure (.sort u)
-  | .const c ls, _ => do tick; pure (.const c ls)
-  | .app f a, k => do tick; pure (.app (← liftGo n f k) (← liftGo n a k))
-  | .lam A b, k => do tick; pure (.lam (← liftGo n A k) (← liftGo n b (k + 1)))
-  | .pi A B, k => do tick; pure (.pi (← liftGo n A k) (← liftGo n B (k + 1)))
-  | .letE T v b, k => do
-    tick; pure (.letE (← liftGo n T k) (← liftGo n v k) (← liftGo n b (k + 1)))
+def liftGo (n : Nat) : Nat → Expr → Nat → E Expr
+  | 0, _, _ => throw depthMsg
+  | _ + 1, .bvar i, k => do tick; pure (.bvar (if i < k then i else i + n))
+  | _ + 1, .sort u, _ => do tick; pure (.sort u)
+  | _ + 1, .const c ls, _ => do tick; pure (.const c ls)
+  | d + 1, .app f a, k => do tick; pure (.app (← liftGo n d f k) (← liftGo n d a k))
+  | d + 1, .lam A b, k => do tick; pure (.lam (← liftGo n d A k) (← liftGo n d b (k + 1)))
+  | d + 1, .pi A B, k => do tick; pure (.pi (← liftGo n d A k) (← liftGo n d B (k + 1)))
+  | d + 1, .letE T v b, k => do
+    tick; pure (.letE (← liftGo n d T k) (← liftGo n d v k) (← liftGo n d b (k + 1)))
 
-def liftC (n : Nat) (e : Expr) (k : Nat := 0) : E Expr :=
-  if n == 0 then pure e else liftGo n e k
+def liftC (d n : Nat) (e : Expr) (k : Nat := 0) : E Expr :=
+  if n == 0 then pure e else liftGo n d e k
 
-def instGo (a : Expr) : Expr → Nat → E Expr
-  | .bvar i, k => do
+def instGo (a : Expr) : Nat → Expr → Nat → E Expr
+  | 0, _, _ => throw depthMsg
+  | d + 1, .bvar i, k => do
     tick
-    if i < k then pure (.bvar i) else if i == k then liftC k a else pure (.bvar (i - 1))
-  | .sort u, _ => do tick; pure (.sort u)
-  | .const c ls, _ => do tick; pure (.const c ls)
-  | .app f b, k => do tick; pure (.app (← instGo a f k) (← instGo a b k))
-  | .lam A b, k => do tick; pure (.lam (← instGo a A k) (← instGo a b (k + 1)))
-  | .pi A B, k => do tick; pure (.pi (← instGo a A k) (← instGo a B (k + 1)))
-  | .letE T v b, k => do
-    tick; pure (.letE (← instGo a T k) (← instGo a v k) (← instGo a b (k + 1)))
+    if i < k then pure (.bvar i) else if i == k then liftC d k a else pure (.bvar (i - 1))
+  | _ + 1, .sort u, _ => do tick; pure (.sort u)
+  | _ + 1, .const c ls, _ => do tick; pure (.const c ls)
+  | d + 1, .app f b, k => do tick; pure (.app (← instGo a d f k) (← instGo a d b k))
+  | d + 1, .lam A b, k => do tick; pure (.lam (← instGo a d A k) (← instGo a d b (k + 1)))
+  | d + 1, .pi A B, k => do tick; pure (.pi (← instGo a d A k) (← instGo a d B (k + 1)))
+  | d + 1, .letE T v b, k => do
+    tick; pure (.letE (← instGo a d T k) (← instGo a d v k) (← instGo a d b (k + 1)))
 
-def instC (e a : Expr) : E Expr := instGo a e 0
+def instC (d : Nat) (e a : Expr) : E Expr := instGo a d e 0
 
-def instLC (ps : List Name) (ls : List Level) : Expr → E Expr
-  | .bvar i => do tick; pure (.bvar i)
-  | .sort u => do tick; pure (.sort (u.subst ps ls))
-  | .const c us => do tick; pure (.const c (us.map (Level.subst ps ls)))
-  | .app f a => do tick; pure (.app (← instLC ps ls f) (← instLC ps ls a))
-  | .lam A b => do tick; pure (.lam (← instLC ps ls A) (← instLC ps ls b))
-  | .pi A B => do tick; pure (.pi (← instLC ps ls A) (← instLC ps ls B))
-  | .letE T v b => do tick; pure (.letE (← instLC ps ls T) (← instLC ps ls v) (← instLC ps ls b))
+def instLC (ps : List Name) (ls : List Level) : Nat → Expr → E Expr
+  | 0, _ => throw depthMsg
+  | _ + 1, .bvar i => do tick; pure (.bvar i)
+  | _ + 1, .sort u => do tick; pure (.sort (u.subst ps ls))
+  | _ + 1, .const c us => do tick; pure (.const c (us.map (Level.subst ps ls)))
+  | d + 1, .app f a => do tick; pure (.app (← instLC ps ls d f) (← instLC ps ls d a))
+  | d + 1, .lam A b => do tick; pure (.lam (← instLC ps ls d A) (← instLC ps ls d b))
+  | d + 1, .pi A B => do tick; pure (.pi (← instLC ps ls d A) (← instLC ps ls d B))
+  | d + 1, .letE T v b => do
+    tick; pure (.letE (← instLC ps ls d T) (← instLC ps ls d v) (← instLC ps ls d b))
 
 def spineAux : Expr → List Expr → Expr × List Expr
   | .app f a, acc => spineAux f (a :: acc)
@@ -164,23 +185,23 @@ def spine (e : Expr) : Expr × List Expr := spineAux e []
 delta (definitions; theorems are never unfolded) and iota (a recursor
 on a constructor, by the file's rule). The `Nat` bounds the depth. -/
 def whnf (env : Env) : Nat → List LocalDecl → Expr → E Expr
-  | 0, _, _ => throw "translation depth budget exhausted"
+  | 0, _, _ => throw depthMsg
   | f + 1, ctx, e => do
     tick
     let (h, args) := spine e
     match h with
     | .lam _ b =>
       match args with
-      | a :: rest => whnf env f ctx (Expr.mkAppN (← instC b a) rest)
+      | a :: rest => whnf env f ctx (Expr.mkAppN (← instC f b a) rest)
       | [] => pure e
-    | .letE _ v b => whnf env f ctx (Expr.mkAppN (← instC b v) args)
+    | .letE _ v b => whnf env f ctx (Expr.mkAppN (← instC f b v) args)
     | .bvar i =>
       match ctx[i]? with
-      | some ⟨_, some v⟩ => whnf env f ctx (Expr.mkAppN (← liftC (i + 1) v) args)
+      | some ⟨_, some v⟩ => whnf env f ctx (Expr.mkAppN (← liftC f (i + 1) v) args)
       | _ => pure e
     | .const c ls =>
       match env[c]? with
-      | some ⟨lps, _, .defn v⟩ => whnf env f ctx (Expr.mkAppN (← instLC lps ls v) args)
+      | some ⟨lps, _, .defn v⟩ => whnf env f ctx (Expr.mkAppN (← instLC lps ls f v) args)
       | some ⟨lps, _, .recr r⟩ =>
         let nPre := r.numParams + r.numMotives + r.numMinors
         let majorIx := nPre + r.numIndices
@@ -196,7 +217,7 @@ def whnf (env : Env) : Nat → List LocalDecl → Expr → E Expr
               let fields := margs.drop np
               if fields.length != rule.nfields then pure e
               else
-                let rhs := Expr.mkAppN (← instLC lps ls rule.rhs) (args.take nPre)
+                let rhs := Expr.mkAppN (← instLC lps ls f rule.rhs) (args.take nPre)
                 whnf env f ctx (Expr.mkAppN (Expr.mkAppN rhs fields) (args.drop (majorIx + 1)))
             | _, _ => pure e
           | _ => pure e
@@ -205,22 +226,22 @@ def whnf (env : Env) : Nat → List LocalDecl → Expr → E Expr
 
 /-- Type inference, enough to type a projection's structure. -/
 def infer (env : Env) : Nat → List LocalDecl → Expr → E Expr
-  | 0, _, _ => throw "translation depth budget exhausted"
+  | 0, _, _ => throw depthMsg
   | f + 1, ctx, e => do
     tick
     match e with
     | .bvar i =>
       match ctx[i]? with
-      | some d => liftC (i + 1) d.type
+      | some d => liftC f (i + 1) d.type
       | none => throw "loose bound variable"
     | .sort l => pure (.sort (.succ l))
     | .const c ls =>
       match env[c]? with
-      | some ci => instLC ci.lparams ls ci.type
+      | some ci => instLC ci.lparams ls f ci.type
       | none => throw s!"unknown constant {c}"
     | .app fn a =>
       match ← whnf env f ctx (← infer env f ctx fn) with
-      | .pi _ B => instC B a
+      | .pi _ B => instC f B a
       | _ => throw "an application whose function's type is not a Π"
     | .lam A b => pure (.pi A (← infer env f (⟨A, none⟩ :: ctx) b))
     | .pi A B =>
@@ -229,12 +250,13 @@ def infer (env : Env) : Nat → List LocalDecl → Expr → E Expr
       match ta, tb with
       | .sort l1, .sort l2 => pure (.sort (.imax l1 l2))
       | _, _ => throw "a Π whose domain or codomain is not a type"
-    | .letE T v b => instC (← infer env f (⟨T, some v⟩ :: ctx) b) v
+    | .letE T v b => instC f (← infer env f (⟨T, some v⟩ :: ctx) b) v
 
-def instPis : Expr → List Expr → E (Option Expr)
-  | e, [] => pure (some e)
-  | .pi _ B, a :: as => do instPis (← instC B a) as
-  | _, _ :: _ => pure none
+def instPis : Nat → Expr → List Expr → E (Option Expr)
+  | _, e, [] => pure (some e)
+  | 0, _, _ :: _ => throw depthMsg
+  | d + 1, .pi _ B, a :: as => do instPis d (← instC d B a) as
+  | _ + 1, _, _ :: _ => pure none
 
 def piDoms : Nat → Expr → Option (List Expr)
   | 0, _ => some []
@@ -242,28 +264,32 @@ def piDoms : Nat → Expr → Option (List Expr)
   | _ + 1, _ => none
 
 /-- Does `e` (under `d` binders) mention one of the `k` innermost
-variables outside it? -/
-def mentionsBelow : Expr → Nat → Nat → E Bool
-  | .bvar i, k, d => do tick; pure (d ≤ i && i < d + k)
-  | .sort _, _, _ => do tick; pure false
-  | .const .., _, _ => do tick; pure false
-  | .app f a, k, d => do tick; pure ((← mentionsBelow f k d) || (← mentionsBelow a k d))
-  | .lam A b, k, d => do tick; pure ((← mentionsBelow A k d) || (← mentionsBelow b k (d + 1)))
-  | .pi A B, k, d => do tick; pure ((← mentionsBelow A k d) || (← mentionsBelow B k (d + 1)))
-  | .letE T v b, k, d => do
+variables outside it? The first `Nat` is the depth left. -/
+def mentionsBelow : Nat → Expr → Nat → Nat → E Bool
+  | 0, _, _, _ => throw depthMsg
+  | _ + 1, .bvar i, k, d => do tick; pure (d ≤ i && i < d + k)
+  | _ + 1, .sort _, _, _ => do tick; pure false
+  | _ + 1, .const .., _, _ => do tick; pure false
+  | n + 1, .app f a, k, d => do tick; pure ((← mentionsBelow n f k d) || (← mentionsBelow n a k d))
+  | n + 1, .lam A b, k, d => do
+    tick; pure ((← mentionsBelow n A k d) || (← mentionsBelow n b k (d + 1)))
+  | n + 1, .pi A B, k, d => do
+    tick; pure ((← mentionsBelow n A k d) || (← mentionsBelow n B k (d + 1)))
+  | n + 1, .letE T v b, k, d => do
     tick
-    pure ((← mentionsBelow T k d) || (← mentionsBelow v k d) || (← mentionsBelow b k (d + 1)))
+    pure ((← mentionsBelow n T k d) || (← mentionsBelow n v k d) || (← mentionsBelow n b k (d + 1)))
 
 /-- Remove `n` unused innermost variables. -/
-def lowerGo (n : Nat) : Expr → Nat → E Expr
-  | .bvar i, d => do tick; pure (.bvar (if i < d then i else i - n))
-  | .sort l, _ => do tick; pure (.sort l)
-  | .const c ls, _ => do tick; pure (.const c ls)
-  | .app f a, d => do tick; pure (.app (← lowerGo n f d) (← lowerGo n a d))
-  | .lam A b, d => do tick; pure (.lam (← lowerGo n A d) (← lowerGo n b (d + 1)))
-  | .pi A B, d => do tick; pure (.pi (← lowerGo n A d) (← lowerGo n B (d + 1)))
-  | .letE T v b, d => do
-    tick; pure (.letE (← lowerGo n T d) (← lowerGo n v d) (← lowerGo n b (d + 1)))
+def lowerGo (n : Nat) : Nat → Expr → Nat → E Expr
+  | 0, _, _ => throw depthMsg
+  | _ + 1, .bvar i, d => do tick; pure (.bvar (if i < d then i else i - n))
+  | _ + 1, .sort l, _ => do tick; pure (.sort l)
+  | _ + 1, .const c ls, _ => do tick; pure (.const c ls)
+  | m + 1, .app f a, d => do tick; pure (.app (← lowerGo n m f d) (← lowerGo n m a d))
+  | m + 1, .lam A b, d => do tick; pure (.lam (← lowerGo n m A d) (← lowerGo n m b (d + 1)))
+  | m + 1, .pi A B, d => do tick; pure (.pi (← lowerGo n m A d) (← lowerGo n m B (d + 1)))
+  | m + 1, .letE T v b, d => do
+    tick; pure (.letE (← lowerGo n m T d) (← lowerGo n m v d) (← lowerGo n m b (d + 1)))
 
 /-- Why a projection could not be rewritten. All but `unsupported` are
 kinds Lean's projection rule may reject, as this pass's (untrusted)
@@ -293,12 +319,41 @@ def ProjProblem.judgeable : ProjProblem → Bool
   | .unsupported _ => false
   | _ => true
 
+/-- The field the rewrite takes for projection `idx` of `nfields`: `idx`
+itself, or with `swap` (a test-only mutation, `run`'s `swapField`) the
+next one round, so that a two-field structure gives the other field. -/
+def fieldTaken (swap : Bool) (idx nfields : Nat) : Nat :=
+  if swap && nfields ≥ 2 then (if idx + 1 < nfields then idx + 1 else 0) else idx
+
+/-- Lean's projection guard (`infer_proj`), as this pass's untrusted
+typing sees it: is there a field before field `idx` that a later
+field's domain mentions and whose own sort is not shown to be `Prop`?
+Out of a proof, Lean's projection rule rejects such a projection, while
+the recursor application this pass builds would be well-typed; so the
+projection goes to the trusted core (`Check.projGuard`), which decides.
+`doms` are the field domains, outermost first, each under the fields
+before it. -/
+def guardHit (env : Env) (d : Nat) (ctx : List LocalDecl) (doms : List Expr) (idx : Nat) : E Bool := do
+  let mut fctx := ctx
+  for i in [0:idx] do
+    let some A := doms[i]? | return true
+    let mut used := false
+    for j in [i + 1:doms.length] do
+      let some B := doms[j]? | return true
+      if ← mentionsBelow d B 1 (j - 1 - i) then used := true
+    if used then
+      match ← whnf env d fctx (← infer env d fctx A) with
+      | .sort l => unless Checker.Level.eq l .zero do return true
+      | _ => return true
+    fctx := ⟨A, none⟩ :: fctx
+  return false
+
 /-- The pieces of the recursor application that replaces `s.idx`:
 the recursor constant, the parameters, the motive and the minor; or why
-there are none. -/
-def projPieces (env : Env) (fuel : Nat) (ctx : List LocalDecl) (tn : Name) (idx : Nat)
-    (s : Expr) : E (Except ProjProblem (Expr × List Expr × Expr × Expr)) := do
-  let sty ← whnf env fuel ctx (← infer env fuel ctx s)
+there are none. `d` is the depth the inference may use. -/
+def projPieces (env : Env) (d : Nat) (ctx : List LocalDecl) (tn : Name) (idx : Nat)
+    (s : Expr) (swap : Bool := false) : E (Except ProjProblem (Expr × List Expr × Expr × Expr)) := do
+  let sty ← whnf env d ctx (← infer env d ctx s)
   let (h, args) := spine sty
   let .const I ls := h | return .error (.notInductive "the structure's type is not an inductive type")
   unless I == tn do return .error (.wrongName tn I)
@@ -310,24 +365,38 @@ def projPieces (env : Env) (fuel : Nat) (ctx : List LocalDecl) (tn : Name) (idx 
   let some ⟨clps, cty, .ctor _ nfields⟩ := env[cn]? |
     return .error (.unsupported s!"{cn} is not a constructor")
   unless idx < nfields do return .error (.outOfRange idx I)
+  let fidx := fieldTaken swap idx nfields
   let large := r.c.lparams.length == tlps.length + 1 && r.c.lparams.drop 1 == tlps
   unless large || r.c.lparams == tlps do
     return .error (.unsupported s!"{I}'s recursor has level parameters the rewrite does not recognise")
-  let some tele ← instPis (← instLC clps ls cty) args |
+  let some tele ← instPis d (← instLC clps ls d cty) args |
     return .error (.unsupported s!"{cn}'s type has too few binders")
   let some doms := piDoms nfields tele | return .error (.unsupported s!"{cn}'s type has too few fields")
-  let some fi := doms[idx]? | return .error (.unsupported "field out of range")
-  if idx > 0 && (← mentionsBelow fi idx 0) then
-    return .error (.unsupported s!"field {idx} of {I} depends on an earlier field")
-  let fi' ← if idx == 0 then pure fi else lowerGo idx fi 0
-  let fieldSort ← match ← whnf env fuel ctx (← infer env fuel ctx fi') with
+  let some fi := doms[fidx]? | return .error (.unsupported "field out of range")
+  if fidx > 0 && (← mentionsBelow d fi fidx 0) then
+    return .error (.unsupported s!"field {fidx} of {I} depends on an earlier field")
+  let fi' ← if fidx == 0 then pure fi else lowerGo fidx d fi 0
+  let fieldSort ← match ← whnf env d ctx (← infer env d ctx fi') with
     | .sort l => pure l
     | _ => throw "a field type that is not a type"
   unless large || Checker.Level.eq fieldSort .zero do
-    return .error (.propData s!"field {idx} of {I} may not be a proposition, and {I} eliminates only into Prop")
+    return .error (.propData s!"field {fidx} of {I} may not be a proposition, and {I} eliminates only into Prop")
+  let structSort ← match ← whnf env d ctx (← infer env d ctx sty) with
+    | .sort l => pure l
+    | _ => throw "a structure type that is not a type"
+  -- three-valued: when the level procedure cannot say whether the
+  -- structure is a proof (past its split cap), the guard cannot be
+  -- skipped, so the projection is not rewritten (a decline)
+  match Checker.Level.eqD structSort .zero with
+  | some true =>
+    if ← guardHit env d ctx doms idx then
+      return .error (.propData s!"a field before field {idx} of {I}, which a later field depends on, may be data, and the structure is a proof (Lean's infer_proj guard)")
+  | some false => pure ()
+  | none =>
+    return .error (.unsupported s!"levels: whether {I}'s sort is Prop needs a comparison with more split parameters than the level procedure's cap, so Lean's projection guard (infer_proj) cannot be checked")
   let recLevels := if large then fieldSort :: ls else ls
-  let motive := Expr.lam sty (← liftC 1 fi')
-  let minor := doms.foldr (fun A b => Expr.lam A b) (.bvar (nfields - 1 - idx))
+  let motive := Expr.lam sty (← liftC d 1 fi')
+  let minor := doms.foldr (fun A b => Expr.lam A b) (.bvar (nfields - 1 - fidx))
   pure (.ok (.const r.c.name recLevels, args, motive, minor))
 
 
@@ -340,7 +409,10 @@ structure RC where
   orig : Array ExprEnt
   proj : Array Bool
   exprF : Array (Option Expr)
-  fuel : Nat
+  depth : Nat
+  /-- A test-only mutation: take another field than the projection
+  names (`fieldTaken`). -/
+  swap : Bool := false
 
 /-- A projection the rewrite could not build, for a kind of problem
 Lean's projection rule rejects: what the trusted core needs to judge it
@@ -365,6 +437,14 @@ structure TS where
   /-- Is the declaration being rewritten an inductive block? -/
   inBlock : Bool := false
   fault : Option ProjFault := none
+  /-- The rewrite of a node above a projection, by the node and the id
+  of the context it was rewritten under; cleared at each declaration,
+  whose constants the environment then gains. A memo is safe here
+  because nothing this pass computes is trusted: the core re-checks the
+  result. -/
+  memo : Std.HashMap (Nat × Nat) (Expr × Nat) := {}
+  /-- The next context id; `0` is the empty context. -/
+  nextCtx : Nat := 1
 
 /-- The state survives a failure, so a failed run still reports the
 declarations before the one that failed and the projection fault. -/
@@ -379,6 +459,9 @@ def liftE {α : Type} (x : E α) : TM α := do
   | .error msg => throw msg
 
 def tickT : TM Unit := liftE tick
+
+/-- A fresh context id, for a context one binder longer. -/
+def freshCtx : TM Nat := modifyGet fun s => (s.nextCtx, { s with nextCtx := s.nextCtx + 1 })
 
 def addLevel (e : LevelEnt) : TM Nat := do
   let s ← get
@@ -404,75 +487,83 @@ def nameIdOf (rc : RC) (n : Name) : TM Nat :=
     | some i => pure i
     | none => throw s!"name {n} is not in the name table"
 
-def internLevel (rc : RC) : Level → TM Nat
-  | .zero => pure 0
-  | .succ l => do addLevel (.succ (← internLevel rc l))
-  | .max a b => do addLevel (.max (← internLevel rc a) (← internLevel rc b))
-  | .imax a b => do addLevel (.imax (← internLevel rc a) (← internLevel rc b))
-  | .param n => do addLevel (.param (← nameIdOf rc n))
+def internLevel (rc : RC) : Nat → Level → TM Nat
+  | 0, _ => throw depthMsg
+  | _ + 1, .zero => pure 0
+  | d + 1, .succ l => do addLevel (.succ (← internLevel rc d l))
+  | d + 1, .max a b => do addLevel (.max (← internLevel rc d a) (← internLevel rc d b))
+  | d + 1, .imax a b => do addLevel (.imax (← internLevel rc d a) (← internLevel rc d b))
+  | _ + 1, .param n => do addLevel (.param (← nameIdOf rc n))
 
 /-- A term built by the rewrite, as table nodes (anonymous binders,
 default binder kind). -/
-def internExpr (rc : RC) : Expr → TM Nat
-  | .bvar i => do tickT; addExpr (.bvar i)
-  | .sort l => do tickT; addExpr (.sort (← internLevel rc l))
-  | .const c ls => do tickT; addExpr (.const (← nameIdOf rc c) (← ls.mapM (internLevel rc)))
-  | .app f a => do tickT; addExpr (.app (← internExpr rc f) (← internExpr rc a))
-  | .lam A b => do tickT; addExpr (.lam 0 .default (← internExpr rc A) (← internExpr rc b))
-  | .pi A B => do tickT; addExpr (.forallE 0 .default (← internExpr rc A) (← internExpr rc B))
-  | .letE T v b => do
+def internExpr (rc : RC) : Nat → Expr → TM Nat
+  | 0, _ => throw depthMsg
+  | _ + 1, .bvar i => do tickT; addExpr (.bvar i)
+  | d + 1, .sort l => do tickT; addExpr (.sort (← internLevel rc d l))
+  | d + 1, .const c ls => do tickT; addExpr (.const (← nameIdOf rc c) (← ls.mapM (internLevel rc d)))
+  | d + 1, .app f a => do tickT; addExpr (.app (← internExpr rc d f) (← internExpr rc d a))
+  | d + 1, .lam A b => do
+    tickT; addExpr (.lam 0 .default (← internExpr rc d A) (← internExpr rc d b))
+  | d + 1, .pi A B => do
+    tickT; addExpr (.forallE 0 .default (← internExpr rc d A) (← internExpr rc d B))
+  | d + 1, .letE T v b => do
     tickT
-    addExpr (.letE 0 false (← internExpr rc T) (← internExpr rc v) (← internExpr rc b))
+    addExpr (.letE 0 false (← internExpr rc d T) (← internExpr rc d v) (← internExpr rc d b))
 
-/-- The term of node `i` under `ctx`, with every projection below it
-rewritten, and the node that holds it. Nodes above no projection are
-returned as they are. -/
-def trans (rc : RC) (env : Env) : Nat → List LocalDecl → Nat → TM (Expr × Nat)
-  | 0, _, _ => throw "translation step budget exhausted"
-  | f + 1, ctx, i => do
+/-- The term of node `i` under `ctx` (whose id is `cid`), with every
+projection below it rewritten, and the node that holds it. Nodes above
+no projection are returned as they are. The first `Nat` is the depth
+left. -/
+def trans (rc : RC) (env : Env) : Nat → Nat → List LocalDecl → Nat → TM (Expr × Nat)
+  | 0, _, _, _ => throw depthMsg
+  | f + 1, cid, ctx, i => do
     tickT
     if !rc.proj.getD i false then
       match rc.exprF.getD i none with
       | some e => pure (e, i)
       | none => throw s!"expression {i} has no term"
     else
-      match rc.orig.getD i (.bvar 0) with
-      | .app a b => do
-        let (fa, ia) ← trans rc env f ctx a
-        let (fb, ib) ← trans rc env f ctx b
-        pure (.app fa fb, ← addExpr (.app ia ib))
-      | .lam nm bi t b => do
-        let (ft, it) ← trans rc env f ctx t
-        let (fb, ib) ← trans rc env f (⟨ft, none⟩ :: ctx) b
-        pure (.lam ft fb, ← addExpr (.lam nm bi it ib))
-      | .forallE nm bi t b => do
-        let (ft, it) ← trans rc env f ctx t
-        let (fb, ib) ← trans rc env f (⟨ft, none⟩ :: ctx) b
-        pure (.pi ft fb, ← addExpr (.forallE nm bi it ib))
-      | .letE nm nd t v b => do
-        let (ft, it) ← trans rc env f ctx t
-        let (fv, iv) ← trans rc env f ctx v
-        let (fb, ib) ← trans rc env f (⟨ft, some fv⟩ :: ctx) b
-        pure (.letE ft fv fb, ← addExpr (.letE nm nd it iv ib))
-      | .proj tn idx s => do
-        let (fs, is) ← trans rc env f ctx s
-        let tnName := rc.names.getD tn ""
-        let pieces ← liftE (projPieces env rc.fuel ctx tnName idx fs)
-        if let .error p := pieces then
-          if p.judgeable then
-            modify fun st => { st with fault := some ⟨ctx, fs, tnName, idx, p.msg⟩ }
-          throw p.msg
-        let .ok (rc0, params, motive, minor) := pieces | throw "internal: no projection pieces"
-        let mut node ← internExpr rc rc0
-        for p in params ++ [motive, minor] do
-          node ← addExpr (.app node (← internExpr rc p))
-        node ← addExpr (.app node is)
-        modify fun st => { st with rewritten := st.rewritten + 1 }
-        pure (Expr.mkAppN rc0 (params ++ [motive, minor, fs]), node)
-      | _ => throw s!"expression {i} cannot be rewritten"
+      if let some r := (← get).memo[(i, cid)]? then return r
+      let r ← match rc.orig.getD i (.bvar 0) with
+        | .app a b => do
+          let (fa, ia) ← trans rc env f cid ctx a
+          let (fb, ib) ← trans rc env f cid ctx b
+          pure (.app fa fb, ← addExpr (.app ia ib))
+        | .lam nm bi t b => do
+          let (ft, it) ← trans rc env f cid ctx t
+          let (fb, ib) ← trans rc env f (← freshCtx) (⟨ft, none⟩ :: ctx) b
+          pure (.lam ft fb, ← addExpr (.lam nm bi it ib))
+        | .forallE nm bi t b => do
+          let (ft, it) ← trans rc env f cid ctx t
+          let (fb, ib) ← trans rc env f (← freshCtx) (⟨ft, none⟩ :: ctx) b
+          pure (.pi ft fb, ← addExpr (.forallE nm bi it ib))
+        | .letE nm nd t v b => do
+          let (ft, it) ← trans rc env f cid ctx t
+          let (fv, iv) ← trans rc env f cid ctx v
+          let (fb, ib) ← trans rc env f (← freshCtx) (⟨ft, some fv⟩ :: ctx) b
+          pure (.letE ft fv fb, ← addExpr (.letE nm nd it iv ib))
+        | .proj tn idx s => do
+          let (fs, is) ← trans rc env f cid ctx s
+          let tnName := rc.names.getD tn ""
+          let pieces ← liftE (projPieces env rc.depth ctx tnName idx fs rc.swap)
+          if let .error p := pieces then
+            if p.judgeable then
+              modify fun st => { st with fault := some ⟨ctx, fs, tnName, idx, p.msg⟩ }
+            throw p.msg
+          let .ok (rc0, params, motive, minor) := pieces | throw "internal: no projection pieces"
+          let mut node ← internExpr rc rc.depth rc0
+          for p in params ++ [motive, minor] do
+            node ← addExpr (.app node (← internExpr rc rc.depth p))
+          node ← addExpr (.app node is)
+          modify fun st => { st with rewritten := st.rewritten + 1 }
+          pure (Expr.mkAppN rc0 (params ++ [motive, minor, fs]), node)
+        | _ => throw s!"expression {i} cannot be rewritten"
+      modify fun st => { st with memo := st.memo.insert (i, cid) r }
+      pure r
 
 def transRoot (rc : RC) (env : Env) (i : Nat) : TM (Expr × Nat) :=
-  trans rc env rc.fuel [] i
+  trans rc env rc.depth 0 [] i
 
 def fconst (rc : RC) (env : Env) (cv : CV) : TM (FConst × CV) := do
   let (ty, tid) ← transRoot rc env cv.type
@@ -506,7 +597,8 @@ def transDecl (rc : RC) (env : Env) : DeclEnt → TM (FDecl × DeclEnt × Env)
     for ct in b.ctors do
       let (c, cv') ← fconst rc env ct.cv
       let owner := (fts.find? fun t => t.ctors.contains c.name).map (·.c.name)
-      fcs := fcs ++ [⟨c, owner.getD "", ct.numParams, ct.numFields⟩]
+      fcs := fcs ++ [⟨c, owner.getD "", ct.numParams, ct.numFields, ct.cidx,
+        ct.induct.map (rc.names.getD · "")⟩]
       cts := cts ++ [{ ct with cv := cv' }]
     let mut frs : List FRec := []
     let mut rcs : List IndRec := []
@@ -555,14 +647,17 @@ structure Failure where
   fault : Option ProjFault
   done : Array FDecl
 
-/-- The whole file. The front door has already passed it. -/
-def run (f : File) (names : Array String) (fuel : Nat := 100000) (budget : Nat := 10000000) :
-    Except Failure Result :=
+/-- The whole file. The front door has already passed it. `swapField`
+is a test-only mutation (`fieldTaken`): every projection is rewritten to
+take another field than it names, so a test can see a wrong rewrite
+rejected. -/
+def run (f : File) (names : Array String) (depth : Nat := depthBound) (budget : Nat := 10000000)
+    (swapField : Bool := false) : Except Failure Result :=
   let nameId := firstIndex names
   let levelF := Read.levelTerms names f.levels
   let proj := Read.hasProj f.exprs
   let exprF := Read.exprTerms names levelF f.exprs proj
-  let rc : RC := ⟨names, nameId, levelF, f.exprs, proj, exprF, fuel⟩
+  let rc : RC := ⟨names, nameId, levelF, f.exprs, proj, exprF, depth, swapField⟩
   let exprId := firstIndex f.exprs
   let levelId := firstIndex f.levels
   let s0 : TS := { exprs := f.exprs, levels := f.levels, exprId, levelId, budget }
@@ -574,7 +669,7 @@ def run (f : File) (names : Array String) (fuel : Nat := 100000) (budget : Nat :
       let isBlock := match d with
         | .indD _ => true
         | _ => false
-      modify fun st => { st with done := ds, inBlock := isBlock }
+      modify fun st => { st with done := ds, inBlock := isBlock, memo := {} }
       let (fd, r, env') ← transDecl rc env d
       env := env'
       ds := ds.push fd

@@ -1,53 +1,31 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core 0.1.0 (2026-11-29). Adapted from the small checker's
-`checker/Checker/Reduce.lean` at commit a87db5ac1.
+`checker/Checker/Reduce.lean` at commit a87db5ac1; since 0.3.0, as in
+checker 0.3.2 (65a990d), β, ζ and the head-reduction loops are in
+`Typing.lean`.
 -/
 import ProvedCore.Env
 import ProvedCore.Term
 
 /-!
-# Head reduction: β, ζ and δ, each with its `Red` chain
+# δ at the head, and what a stuck head is waiting for
 
-`Red.beta` and `Red.zeta` at the head, `Red.delta` at the head, each
-under `Red.appFn` for the arguments around it (`red_mkAppN`), chained by
-`Red.trans`, `Red.refl` when nothing fires. β and ζ need no environment,
-so `whnfCore`'s chain holds in every environment and context; δ's holds
-in the environment it read. ι is not here: a recursor applied to a
-constructor stays as it is, and `stuck?` reports such a head so that a
-failure there becomes a decline, not a reject.
+`Red.delta` at the head of a spine, under `Red.appFn` for the arguments
+around it (`red_mkAppN`); its chain holds in the environment it read and
+in every context. β, ζ and the head-reduction loops `whnfCore`/`whnf`
+are in `Typing.lean`, in the mutual block with `infer` and `defEq`, as
+in checker 0.3.2: they take the derivation depth and the context, which
+ι's certificates need. ι is not in this file either: `Typing.lean`
+performs an ι step when it establishes the premises of
+`Red.iotaStrict` or `Red.iotaSlot`. `stuck?` reports a head that stays stuck (for example a fully
+applied recursor that did not reduce), so that a failure there becomes
+a decline, not a reject.
 -/
 
 namespace ProvedCore
 
 open Fragment
-
-/-- The bound on the number of steps of one reduction. -/
-def stepBound : Nat := 4096
-
-/-- β and ζ at the head, repeated. -/
-def whnfCoreGo : Nat → (e : Expr) → CM {e' : Expr // ∀ env Γ, DerRed env Γ e e'}
-  | 0, _ => outOfDepth
-  | n + 1, e => do
-    tick
-    match hs : spine e with
-    | (.lam _ b, a :: rest) =>
-      let ⟨b', hb⟩ ← inst b a
-      let ⟨r, hr⟩ ← whnfCoreGo n (Expr.mkAppN b' rest)
-      pure ⟨r, fun env Γ o => by
-        rw [eq_of_spine hs, Expr.mkAppN_cons]
-        subst hb
-        exact .trans (red_mkAppN rest .beta) (hr env Γ o)⟩
-    | (.letE _ v b, args) =>
-      let ⟨b', hb⟩ ← inst b v
-      let ⟨r, hr⟩ ← whnfCoreGo n (Expr.mkAppN b' args)
-      pure ⟨r, fun env Γ o => by
-        rw [eq_of_spine hs]
-        subst hb
-        exact .trans (red_mkAppN args .zeta) (hr env Γ o)⟩
-    | _ => pure ⟨e, fun _ _ _ => .refl⟩
-
-def whnfCore (e : Expr) : CM {e' : Expr // ∀ env Γ, DerRed env Γ e e'} := whnfCoreGo stepBound e
 
 /-- The definition at the head of `e`, if δ applies there: its name, its
 levels and its position. -/
@@ -77,31 +55,23 @@ def unfold? (env : PEnv) (e : Expr) : CM (Option {e' : Expr // ∀ Γ, DerRed en
     | _ => pure none
   | _ => pure none
 
-/-- Full head reduction: β, ζ, then δ at the head, repeated. -/
-def whnfGo (env : PEnv) : Nat → (e : Expr) → CM {e' : Expr // ∀ Γ, DerRed env.env Γ e e'}
-  | 0, _ => outOfDepth
-  | n + 1, e => do
-    let ⟨e1, h1⟩ ← whnfCore e
-    match ← unfold? env e1 with
-    | some ⟨e2, h2⟩ =>
-      let ⟨e3, h3⟩ ← whnfGo env n e2
-      pure ⟨e3, fun Γ => DerRed.trans (DerRed.trans (h1 env.env Γ) (h2 Γ)) (h3 Γ)⟩
-    | none => pure ⟨e1, fun Γ => h1 env.env Γ⟩
-
-def whnf (env : PEnv) (e : Expr) : CM {e' : Expr // ∀ Γ, DerRed env.env Γ e e'} :=
-  whnfGo env stepBound e
-
 /-- Why a head-normal term might still reduce by a rule this core leaves
-out: a recursor applied to all its arguments (ι), or a definition whose
-own check was declined (its δ is withheld), or a definition used at the
-wrong number of levels. `none` when the head is rigid. Read by no
+out (0.3.2's `stuck?`, `Reduce.lean` 60-75): a stored recursor applied
+to its whole telescope that ι did not reduce, a recursor of a declined
+block applied to all its arguments, a definition whose own check was
+declined (its δ is withheld), or a definition used at the wrong number
+of levels. `none` when the head is rigid. Read by no
 derivation: it only turns a failure into a decline. -/
 def stuck? (env : PEnv) (e : Expr) : Option String :=
   match spine e with
   | (.const c ls, args) =>
     match env.role? c with
-    | some ⟨_, .blockRec arity, _⟩ =>
-      if args.length ≥ arity then some s!"needs ι (step 6): {c} applied to all its arguments" else none
+    | some ⟨⟨_, _, .recursor nP nMot nMin nI _⟩, _, _⟩ =>
+      if args.length ≥ nP + nMot + nMin + nI + 1 then
+        some s!"ι did not fire: {c} applied to its whole telescope (its major is not a constructor application, or a certificate of the fragment's ι was not shown; structure η or K might still reduce it)"
+      else none
+    | some ⟨_, .assumedRec arity, _⟩ =>
+      if args.length ≥ arity then some s!"depends on a declined inductive block: {c} applied to all its arguments" else none
     | some ⟨_, .declined, _⟩ => some s!"depends on a declined definition: {c}"
     | some ⟨⟨lps, _, .defn _⟩, _, _⟩ =>
       if ls.length != lps.length then some s!"wrong number of levels: {c}" else none

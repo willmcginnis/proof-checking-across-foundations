@@ -1,8 +1,9 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.2.0 (2026-11-29). Test tooling, not part of the core.
+Part of proved-core 0.3.3 (2026-11-30). Test tooling, not part of the core.
 -/
 import Checker.Level
+import Checker.Check
 import ProvedCore
 
 /-!
@@ -11,15 +12,41 @@ import ProvedCore
 1. The level procedure is the small checker's: on hand-written and
    pseudo-random pairs our `le`/`eq` give the vendored `Checker.Level`'s
    answers, and every `true` is confirmed by evaluating both levels at
-   every small valuation.
-2. The budgeted term operations compute the fragment's functions.
+   every small valuation. (0.3.0) The capped forms `leD`/`eqD`/`eqListD`
+   (and the Booleans `leC`/`eqC`/`eqListC`) give checker 0.3.2's
+   `Checker.Level` answers on the same pairs and on pairs at and above
+   its 16-parameter split cap.
+2. The budgeted term operations compute the fragment's functions;
+   `PEnv.scoped?` gives the three walks' answer on small terms and
+   finishes on 60-level doubling towers (2^60 nodes as a tree).
 3. Declaration lists through `run`, the proof slice's cases: three that
-   must be accepted, six that must be rejected, a block stored as holes.
+   must be accepted, six that must be rejected; and (0.3.0) blocks: one
+   built from the fragment's generated terms, accepted as one `Decl.ind`
+   with ACCEPTED member lines; the same with a rule changed, rejected; one
+   whose recursor eliminates into `Prop` where Lean's would not, rejected
+   (0.3.2's verdicts); a mutual block, declined and stored as holes, and a
+   theorem naming its recursor, declined by the scan; ι: a
+   theorem that type-checks only by `B.rec`'s rule on `B.mk`, accepted,
+   and the same with the major a variable, declined with 0.3.2's text.
 4. An inductive block with no members (the reader allows one): it is
    stored as assumed but gives no report line, and the exit code must
    still be 2, never 0.
+5. (0.3.2) Rendering: a name holding a line feed
+   or a carriage return gives one physical line per report line, with
+   `\n`/`\r` written out; a line with neither prints unchanged.
+6. (0.3.2) The work budget: on small files (blocks with parameters,
+   fields, a recursive field and an index; ι; definitions), every budget
+   from 0 until 50 past the first at which checker 0.3.2 gives its full
+   verdict gives the proved core the same exit code, first line and
+   listed lines as the vendored 0.3.2 (`Checker.Check.runDecls`/
+   `summarize`); controls show each case reaches its expected verdict
+   and declines for its budget on the way.
+7. (0.3.2) Which ι rule is taken: on a block in `Type` the proved step
+   is `Red.iotaStrict`, on the block in `Prop` `Red.iotaSlot` (read
+   through `ProvedCore.iotaRule`), and a theorem that checks only by
+   `Red.iotaStrict` is accepted.
 
-Exit code: the number of failures.
+Exit code: 0 when every test passes, else 1.
 -/
 
 open Fragment
@@ -84,6 +111,53 @@ def levelFailures : List String := Id.run do
     if mine != Checker.Level.le a b then fails := fails ++ [s!"le differs from the small checker's on {repr a} {repr b}"]
     if ProvedCore.Level.eq a b != Checker.Level.eq a b then fails := fails ++ [s!"eq differs on {repr a} {repr b}"]
     if mine && !bruteLe a b then fails := fails ++ [s!"le says true, a valuation says no: {repr a} {repr b}"]
+    -- the capped forms against checker 0.3.2's (`Checker.Level.leD`/`eqD`, 65a990d)
+    if ProvedCore.Level.leD a b != Checker.Level.leD a b then fails := fails ++ [s!"leD differs from 0.3.2's on {repr a} {repr b}"]
+    if ProvedCore.Level.eqD a b != Checker.Level.eqD a b then fails := fails ++ [s!"eqD differs from 0.3.2's on {repr a} {repr b}"]
+  -- pairwise lists: consecutive pairs taken three at a time, and with one list a level short
+  for i in [0:pairs.length / 3] do
+    let (as, bs) := ((pairs.drop (3 * i)).take 3).unzip
+    for (xs, ys) in [(as, bs), (as, bs.drop 1)] do
+      if ProvedCore.Level.eqListD xs ys != Checker.Level.eqListD xs ys then
+        fails := fails ++ [s!"eqListD differs from 0.3.2's on {repr xs} {repr ys}"]
+  return fails
+
+/-- `imax 0 (max (max 0 pre0) … pre(n-1))`: a level whose comparison splits
+on its `n` parameters (each is in the second argument of an `imax`). -/
+def wide (n : Nat) (pre : String) : Level :=
+  .imax .zero ((List.range n).foldl (fun acc i => .max acc (.param s!"{pre}{i}")) .zero)
+
+/-- Pairs at and above 0.3.2's split cap (16 parameters, counted over both
+levels together). -/
+def capPairs : List (Level × Level) :=
+  [(wide 17 "p", u), (u, wide 17 "p"), (wide 17 "p", wide 17 "p"), (wide 9 "p", wide 8 "q"),
+   (wide 16 "p", wide 16 "p"), (wide 8 "p", wide 8 "q"), (wide 16 "p", .max (wide 16 "p") u)]
+
+/-- Level lists where a declined pair meets a decided one, and lengths differ. -/
+def capLists : List (List Level × List Level) :=
+  [([wide 17 "p", u], [wide 17 "p", v]), ([wide 17 "p", u], [wide 17 "p", u]),
+   ([u, wide 17 "p"], [v, wide 17 "p"]), ([wide 17 "p"], []), ([u], [u, v]),
+   ([wide 9 "p", u], [wide 8 "q", u])]
+
+/-- The capped comparisons (`leD`/`eqD`/`eqListD` and the Booleans
+`leC`/`eqC`/`eqListC`) give checker 0.3.2's answers at and above the cap,
+and the cap really declines (a control that the pairs reach it). -/
+def capFailures : List String := Id.run do
+  let mut fails : List String := []
+  let mut declined := 0
+  for (a, b) in capPairs do
+    let d := ProvedCore.Level.leD a b
+    if d == none then declined := declined + 1
+    if d != Checker.Level.leD a b then fails := fails ++ [s!"leD differs from 0.3.2's at the cap: {repr a} {repr b}"]
+    if ProvedCore.Level.eqD a b != Checker.Level.eqD a b then fails := fails ++ [s!"eqD differs at the cap: {repr a} {repr b}"]
+    if ProvedCore.Level.leC a b != Checker.Level.le a b then fails := fails ++ [s!"leC differs from 0.3.2's le: {repr a} {repr b}"]
+    if ProvedCore.Level.eqC a b != Checker.Level.eq a b then fails := fails ++ [s!"eqC differs from 0.3.2's eq: {repr a} {repr b}"]
+  for (xs, ys) in capLists do
+    if ProvedCore.Level.eqListD xs ys != Checker.Level.eqListD xs ys then
+      fails := fails ++ [s!"eqListD differs at the cap: {repr xs} {repr ys}"]
+    if ProvedCore.Level.eqListC xs ys != Checker.Level.eqList xs ys then
+      fails := fails ++ [s!"eqListC differs from 0.3.2's eqList: {repr xs} {repr ys}"]
+  if declined != 4 then fails := fails ++ [s!"cap control: {declined} of the pairs declined by leD, want 4"]
   return fails
 
 def ok {α : Type} (x : ProvedCore.CM α) : Option α :=
@@ -107,6 +181,40 @@ def termFailures : List String := Id.run do
       fails := fails ++ ["instL"]
   return fails
 
+/-! ## The scope decision on shared terms -/
+
+/-- `fun _ _ => #0`, no constants. -/
+def towerK : Expr := .lam (.sort .zero) (.lam (.sort .zero) (.bvar 0))
+/-- A doubling tower `K t t`, `n` times over the base: as a tree `2^n`
+copies of the base, as stored about `2n` nodes (each level's `t` is one
+object, used twice). -/
+def tower : Nat → Expr → Expr
+  | 0, e => e
+  | n + 1, e => let t := tower n e; .app (.app towerK t) t
+
+def scopedSome (ps : List Name) (k : Nat) (e : Expr) : Bool :=
+  (ProvedCore.PEnv.empty.scoped? ps k e).isSome
+
+/-- `PEnv.scoped?` gives the three walks' answer on small terms, and
+finishes on 60-level towers (`2^60` copies as a tree): in scope, not
+closed, an undeclared level parameter. -/
+def scopeFailures : List String := Id.run do
+  let mut fails : List String := []
+  for (e, i) in termSamples.zip (List.range termSamples.length) do
+    for k in [0, 1, 2] do
+      let want := e.closedAt k && e.consts.isEmpty && e.lparamsIn ["u", "v"]
+      if scopedSome ["u", "v"] k e != want then fails := fails ++ [s!"scoped? on term sample {i} at depth {k}: want {want}"]
+  let cases : List (String × List Name × Nat × Expr × Bool) :=
+    [("tower in scope", [], 0, tower 60 (.sort .zero), true),
+     ("tower over #0 at depth 0", [], 0, tower 60 (.bvar 0), false),
+     ("tower over #0 at depth 1", [], 1, tower 60 (.bvar 0), true),
+     ("tower over Sort u, u undeclared", [], 0, tower 60 (.sort (.param "u")), false),
+     ("tower over Sort u, u declared", ["u"], 0, tower 60 (.sort (.param "u")), true),
+     ("tower over a constant not stored", [], 0, tower 60 (.const "c" []), false)]
+  for (name, ps, k, e, want) in cases do
+    if scopedSome ps k e != want then fails := fails ++ [s!"scoped?: {name}: want {want}"]
+  return fails
+
 /-! ## Declarations -/
 
 def fc (n : Name) (lps : List Name) (T : Expr) : Checker.Translate.FConst := ⟨n, lps, T⟩
@@ -115,12 +223,57 @@ def T0 : Checker.Translate.FDecl := .defn (fc "T0" [] (.sort (.succ .zero))) (.s
 def pidTy : Expr := .pi (.sort .zero) (.pi (.bvar 0) (.bvar 1))
 def pid : Checker.Translate.FDecl := .thm (fc "pid" [] pidTy) (.lam (.sort .zero) (.lam (.bvar 0) (.bvar 0)))
 def k : Checker.Translate.FDecl := .defn (fc "k" [] (.const "T0" [])) (.pi (.sort .zero) (.bvar 0))
-/-- `B : Prop` with one constructor `B.mk : B` and a recursor, stored as holes. -/
+/-- `B : Prop` with one constructor `B.mk : B` and a recursor that
+eliminates into `Prop` only. 0.3.2 rejects it: a proposition
+with one constructor and no fields is a subsingleton, so Lean's kernel
+generates a recursor that eliminates into any sort (`B.rec.{u}`); the
+file's says `Prop` only (`indOk`'s last test, 0.3.2 `Induct.lean`
+396-399). Before 0.3.0 it was stored as holes (exit 2). -/
 def blk : Checker.Translate.FDecl :=
-  .induct [⟨fc "B" [] (.sort .zero), 0, 0, ["B.mk"]⟩] [⟨fc "B.mk" [] (.const "B" []), "B", 0, 0⟩]
+  .induct [⟨fc "B" [] (.sort .zero), 0, 0, ["B.mk"]⟩] [{ c := fc "B.mk" [] (.const "B" []), induct := "B", numParams := 0, numFields := 0 }]
     [⟨fc "B.rec" [] (.pi (.pi (.const "B" []) (.sort .zero)) (.pi (.app (.bvar 0) (.const "B.mk" []))
       (.pi (.const "B" []) (.app (.bvar 2) (.bvar 0))))), 0, 1, 1, 0, false, []⟩]
 def useB : Checker.Translate.FDecl := .thm (fc "useB" [] (.const "B" [])) (.const "B.mk" [])
+
+/-- The same block as Lean generates it, its records built from the
+fragment's own generated terms: `B : Prop`, `B.mk : B`, `B.rec.{u}`
+eliminating into any sort, K-like. -/
+def mkB : CtorSpec := ⟨"B.mk", [], []⟩
+def specB : IndSpec :=
+  { name := "B", lparams := [], params := [], indices := [], sort := .zero, ctors := [mkB],
+    recName := "B.rec", large := true, elim := "u" }
+def genRules : List Checker.Translate.FRule := specB.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩
+def blkGen (rules : List Checker.Translate.FRule) : Checker.Translate.FDecl :=
+  .induct [⟨fc "B" [] specB.indType, 0, 0, ["B.mk"]⟩]
+    [{ c := fc "B.mk" [] (specB.ctorType mkB), induct := "B", numParams := 0, numFields := 0 }]
+    [⟨fc "B.rec" ["u"] specB.recType, 0, 1, 1, 0, specB.isK, rules⟩]
+/-- The generated block with its rule's right-hand side changed. -/
+def blkBadRule : Checker.Translate.FDecl := blkGen (genRules.map fun r => { r with rhs := .sort .zero })
+
+/-- A block with two type formers (a mutual block): declined, its members
+stored as holes; its recursor `X.rec` is then an assumption, and a
+theorem that mentions it is declined by the scan, unchecked. -/
+def mutualBlk : Checker.Translate.FDecl :=
+  .induct [⟨fc "X" [] (.sort .zero), 0, 0, []⟩, ⟨fc "Y" [] (.sort .zero), 0, 0, []⟩] []
+    [⟨fc "X.rec" [] (.sort .zero), 0, 1, 0, 0, false, []⟩]
+def useXrec : Checker.Translate.FDecl := .thm (fc "useXrec" [] (.const "X.rec" [])) (.const "X.rec" [])
+
+/-- ι: `B.rec.{1} (fun _ => Prop) B major`, a type whose
+value is `B` when `major` is the constructor. -/
+def recAt (major : Expr) : Expr :=
+  Expr.mkAppN (.const "B.rec" [one]) [.lam (.const "B" []) (.sort .zero), .const "B" [], major]
+/-- A theorem whose proof type-checks only by ι on the generated block:
+`(fun (y : B.rec.{1} (fun _ => Prop) B B.mk) => y) B.mk : B`; the
+binder's type and the inferred type reduce to `B` by `B.rec`'s rule for
+`B.mk`. `B` is in `Prop`, so the strict case does not hold and the step
+is `Red.iotaSlot` with its certificate on `B.mk`'s (empty) telescope. -/
+def iotaThm : Checker.Translate.FDecl :=
+  .thm (fc "iotaThm" [] (.const "B" [])) (.app (.lam (recAt (.const "B.mk" [])) (.bvar 0)) (.const "B.mk" []))
+/-- The same with the major a variable: ι does not fire, declined (0.3.2's
+`stuck?` text). -/
+def iotaStuck : Checker.Translate.FDecl :=
+  .thm (fc "iotaStuck" [] (.pi (.const "B" []) (.const "B" [])))
+    (.lam (.const "B" []) (.app (.lam (recAt (.bvar 0)) (.bvar 0)) (.const "B.mk" [])))
 
 /-- (name, declarations, expected exit code of the summary) -/
 def declCases : List (String × List Checker.Translate.FDecl × UInt32) := [
@@ -131,16 +284,56 @@ def declCases : List (String × List Checker.Translate.FDecl × UInt32) := [
   ("reject-undeclared-level-parameter", [.defn (fc "lp" [] (.sort (.succ (.param "u")))) (.sort (.param "u"))], 1),
   ("reject-use-before-declaration", [k, T0], 1),
   ("reject-unbound-variable", [.defn (fc "ub" [] (.sort (.succ .zero))) (.bvar 0)], 1),
-  ("block-as-holes-then-theorem", [blk, useB], 2)
+  ("reject-block-elimination-level", [blk, useB], 1),
+  ("block-accepted-then-theorem", [blkGen genRules, useB], 0),
+  ("reject-block-rule-differs", [blkBadRule, useB], 1),
+  ("mutual-block-assumed-then-scan", [mutualBlk, useXrec], 2),
+  ("iota-fires-on-constructor", [blkGen genRules, iotaThm], 0),
+  ("iota-major-not-a-constructor", [blkGen genRules, iotaStuck], 2)
 ]
+
+def hasSub (s pat : String) : Bool := (s.splitOn pat).length > 1
 
 def declFailures : List String := Id.run do
   let mut fails : List String := []
   for (name, ds, want) in declCases do
     let got := (ProvedCore.summarize (ProvedCore.run ds 1000000) false).code
     if got != want then fails := fails ++ [s!"{name}: exit {got}, want {want}"]
-  let st := ProvedCore.run [blk, useB] 1000000
-  if st.fragDecls.length != 4 then fails := fails ++ [s!"block-as-holes: {st.fragDecls.length} fragment declarations, want 4"]
+  -- the elimination-level reject is 0.3.2's
+  let f1 := (ProvedCore.summarize (ProvedCore.run [blk, useB] 1000000) false).first
+  unless hasSub f1 "REJECTED: inductive block B: B.rec eliminates into Prop only; Lean's kernel generates one that eliminates into any sort" do
+    fails := fails ++ [s!"reject-block-elimination-level: first line {f1}"]
+  -- an accepted block is one `Decl.ind`, and its members are ACCEPTED lines
+  let st := ProvedCore.run [blkGen genRules, useB] 1000000
+  match st.fragDecls with
+  | [.ind _, .thm "useB" _ _] => pure ()
+  | ds => fails := fails ++ [s!"block-accepted: {ds.length} fragment declarations, want [ind, thm]"]
+  let s2 := ProvedCore.summarize st true
+  for l in ["ACCEPTED inductive type B", "ACCEPTED constructor B.mk", "ACCEPTED recursor B.rec", "ACCEPTED theorem useB"] do
+    unless s2.detail.contains l do fails := fails ++ [s!"block-accepted: no line {l}"]
+  -- 0.3.2's first line counts every declaration, members included
+  unless s2.first == "ACCEPTED: all 4 declarations (1 definitions and theorems, 3 members of 1 inductive blocks; theorems accepted: 1 of 1)" do
+    fails := fails ++ [s!"block-accepted: first line {s2.first}"]
+  -- a rule that is not the generated one rejects (0.3.2 `compareRecords`)
+  let f3 := (ProvedCore.summarize (ProvedCore.run [blkBadRule, useB] 1000000) false).first
+  unless hasSub f3 "REJECTED: inductive block B: the rule of B.rec for B.mk is not the generated one" do
+    fails := fails ++ [s!"reject-block-rule-differs: first line {f3}"]
+  -- the mutual block: three holes, the theorem declined by the scan (a hole)
+  let st4 := ProvedCore.run [mutualBlk, useXrec] 1000000
+  if st4.fragDecls.length != 4 then fails := fails ++ [s!"mutual-block: {st4.fragDecls.length} fragment declarations, want 4"]
+  let s4 := ProvedCore.summarize st4 true
+  unless s4.detail.any (hasSub · "ASSUMED recursor X.rec (a member of a declined block: a block with 2 type formers") do
+    fails := fails ++ ["mutual-block: no ASSUMED line for X.rec with the block's reason"]
+  unless s4.detail.any (hasSub · "DECLINED theorem useXrec: mentions the recursor of a block that was not accepted: X.rec") do
+    fails := fails ++ ["mutual-block: useXrec not declined by the scan"]
+  unless hasSub s4.first "members of 1 declined inductive blocks assumed" do
+    fails := fails ++ [s!"mutual-block: first line {s4.first}"]
+  -- ι: accepted when the major is the constructor, declined (0.3.2's text) when it is a variable
+  let s5 := ProvedCore.summarize (ProvedCore.run [blkGen genRules, iotaThm] 1000000) true
+  unless s5.detail.contains "ACCEPTED theorem iotaThm" do fails := fails ++ ["iota-fires: no ACCEPTED line for iotaThm"]
+  let s6 := ProvedCore.summarize (ProvedCore.run [blkGen genRules, iotaStuck] 1000000) true
+  unless s6.detail.any (hasSub · "DECLINED theorem iotaStuck: ι did not fire: B.rec applied to its whole telescope") do
+    fails := fails ++ [s!"iota-stuck: no DECLINED line with ι's text; lines {s6.detail}"]
   return fails
 
 /-- An empty inductive block between two accepted declarations: exit 2. -/
@@ -148,17 +341,194 @@ def emptyBlockFailures : List String :=
   let got := (ProvedCore.summarize (ProvedCore.run [T0, .induct [] [] [], pid] 1000000) false).code
   if got != 2 then [s!"empty-block: exit {got}, want 2"] else []
 
+/-! ## (0.3.2) Rendering: one report line is one physical line -/
+
+def hasBreak (s : String) : Bool := s.any fun c => c == '\n' || c == '\r'
+
+def renderFailures : List String := Id.run do
+  let mut fails : List String := []
+  let nl : Checker.Translate.FDecl := .defn (fc "lemma\nhelper" [] (.sort (.succ .zero))) (.sort .zero)
+  let cr : Checker.Translate.FDecl := .thm (fc "p\rq" [] pidTy) (.lam (.sort .zero) (.lam (.bvar 0) (.bvar 0)))
+  let s := ProvedCore.summarize (ProvedCore.run [nl, cr] 1000000) true
+  -- control: the summary's own lines carry the raw characters (so the test can fail)
+  unless s.detail.any hasBreak do fails := fails ++ ["render control: no raw line break in the summary"]
+  let ls := ProvedCore.renderLines s
+  if ls.any hasBreak then fails := fails ++ [s!"render: a rendered line holds a line break: {ls}"]
+  for l in ["ACCEPTED definition lemma\\nhelper", "ACCEPTED theorem p\\rq"] do
+    unless ls.contains l do fails := fails ++ [s!"render: no line {l}"]
+  -- the printed text has exactly one physical line per report line
+  let out := "\n".intercalate ls
+  unless (out.splitOn "\n").length == s.detail.length + 1 do
+    fails := fails ++ [s!"render: {(out.splitOn "\n").length} physical lines for {s.detail.length + 1} report lines"]
+  -- a rejected name with a line feed, in the first line
+  let d2 : Checker.Translate.FDecl := .defn (fc "a\nb" [] (.sort (.succ .zero))) (.sort .zero)
+  let s2 := ProvedCore.summarize (ProvedCore.run [d2, d2] 1000000) false
+  let f2 := ProvedCore.escapeLine s2.first
+  unless hasBreak s2.first && !hasBreak f2 && hasSub f2 "REJECTED: definition a\\nb: " do
+    fails := fails ++ [s!"render: first line of the duplicate {f2}"]
+  -- a line with no line break and no backslash prints unchanged
+  for l in ["ACCEPTED theorem PM.Thm.x", "DECLINED theorem t: ι did not fire",
+      "ACCEPTED: all 399 declarations (372 definitions and theorems, 27 members of 6 inductive blocks; theorems accepted: 195 of 195)"] do
+    unless ProvedCore.escapeLine l == l do fails := fails ++ [s!"render: changed a line with no break: {l}"]
+  -- (0.3.3) a backslash is escaped on a line with no break too
+  unless ProvedCore.escapeLine "ACCEPTED definition a\\b" == "ACCEPTED definition a\\\\b" do
+    fails := fails ++ [s!"render: a backslash on a line with no break: {ProvedCore.escapeLine "ACCEPTED definition a\\b"}"]
+  -- (0.3.3) one-to-one: a theorem named a LF b and one named with the two characters backslash, n
+  -- (between a and b) print differently, through the whole run and rendering, and unescaping
+  -- each printed line gives back the line before rendering
+  let tLF : Checker.Translate.FDecl := .thm (fc "a\nb" [] pidTy) (.lam (.sort .zero) (.lam (.bvar 0) (.bvar 0)))
+  let tBS : Checker.Translate.FDecl := .thm (fc "a\\nb" [] pidTy) (.lam (.sort .zero) (.lam (.bvar 0) (.bvar 0)))
+  let sLF := ProvedCore.summarize (ProvedCore.run [tLF] 1000000) true
+  let sBS := ProvedCore.summarize (ProvedCore.run [tBS] 1000000) true
+  let lLF := ProvedCore.renderLines sLF
+  let lBS := ProvedCore.renderLines sBS
+  -- controls: both are accepted, so a difference is in the name only
+  unless sLF.code == 0 && sBS.code == 0 do fails := fails ++ [s!"render one-to-one: exit {sLF.code} and {sBS.code}, want 0 and 0"]
+  unless lLF.contains "ACCEPTED theorem a\\nb" do fails := fails ++ [s!"render one-to-one: the LF name printed {lLF}"]
+  unless lBS.contains "ACCEPTED theorem a\\\\nb" do fails := fails ++ [s!"render one-to-one: the backslash-n name printed {lBS}"]
+  let aLF := lLF.filter (·.startsWith "ACCEPTED theorem ")
+  let aBS := lBS.filter (·.startsWith "ACCEPTED theorem ")
+  if aLF.isEmpty || aBS.isEmpty || aLF.any (aBS.contains ·) then
+    fails := fails ++ [s!"render one-to-one: the LF name and the backslash-n name print the same ACCEPTED line, or none: {aLF} {aBS}"]
+  unless lLF.map ProvedCore.unescapeLine == sLF.first :: sLF.detail do
+    fails := fails ++ ["render one-to-one: unescaping the LF name's lines does not give them back"]
+  unless lBS.map ProvedCore.unescapeLine == sBS.first :: sBS.detail do
+    fails := fails ++ ["render one-to-one: unescaping the backslash-n name's lines does not give them back"]
+  unless ProvedCore.unescapeLine "ACCEPTED theorem a\\nb" == "ACCEPTED theorem a\nb" &&
+      ProvedCore.unescapeLine "ACCEPTED theorem a\\\\nb" == "ACCEPTED theorem a\\nb" do
+    fails := fails ++ ["render one-to-one: unescapeLine is not left to right"]
+  return fails
+
+/-! ## (0.3.2) ι in `Type`: `Red.iotaStrict` -/
+
+/-- `T : Type` with one constructor `T.mk : T` and `T.rec.{u}`
+eliminating into any sort, as the fragment generates them. -/
+def mkT : CtorSpec := ⟨"T.mk", [], []⟩
+def specT : IndSpec :=
+  { name := "T", lparams := [], params := [], indices := [], sort := .succ .zero, ctors := [mkT],
+    recName := "T.rec", large := true, elim := "u" }
+def blkT : Checker.Translate.FDecl :=
+  .induct [⟨fc "T" [] specT.indType, 0, 0, ["T.mk"]⟩]
+    [{ c := fc "T.mk" [] (specT.ctorType mkT), induct := "T", numParams := 0, numFields := 0 }]
+    [⟨fc "T.rec" ["u"] specT.recType, 0, 1, 1, 0, specT.isK, specT.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩⟩]
+/-- `T.rec.{1} (fun _ => Prop) B major`: `B` when `major` is `T.mk`. -/
+def recTAt (major : Expr) : Expr :=
+  Expr.mkAppN (.const "T.rec" [one]) [.lam (.const "T" []) (.sort .zero), .const "B" [], major]
+/-- A theorem that checks only by `T.rec`'s rule on `T.mk`; `T` is never
+`Prop`, so the step is `Red.iotaStrict`. -/
+def iotaStrictThm : Checker.Translate.FDecl :=
+  .thm (fc "iotaStrictThm" [] (.const "B" [])) (.app (.lam (recTAt (.const "T.mk" [])) (.bvar 0)) (.const "B.mk" []))
+
+def iotaRuleFailures : List String := Id.run do
+  let mut fails : List String := []
+  let st := ProvedCore.run [blkGen genRules, blkT] 1000000
+  unless (ProvedCore.summarize st false).code == 0 do
+    fails := fails ++ [s!"iota-rule: the two blocks are not accepted: {(ProvedCore.summarize st false).first}"]
+  let rule (c : Name) (Γ : List Expr) (args : List Expr) : Option (Option Bool) :=
+    match ProvedCore.runCM 1000000 (ProvedCore.iotaRule st.env ProvedCore.fuel Γ c [one] args) with
+    | .ok r => some r
+    | .error _ => none
+  let strict := rule "T.rec" [] [.lam (.const "T" []) (.sort .zero), .const "B" [], .const "T.mk" []]
+  unless strict == some (some true) do fails := fails ++ [s!"iota-rule: T.rec on T.mk took {strict}, want Red.iotaStrict (some (some true))"]
+  let slot := rule "B.rec" [] [.lam (.const "B" []) (.sort .zero), .const "B" [], .const "B.mk" []]
+  unless slot == some (some false) do fails := fails ++ [s!"iota-rule: B.rec on B.mk took {slot}, want Red.iotaSlot (some (some false))"]
+  -- control: a variable major, no step
+  let none' := rule "T.rec" [.const "T" []] [.lam (.const "T" []) (.sort .zero), .const "B" [], .bvar 0]
+  unless none' == some none do fails := fails ++ [s!"iota-rule: T.rec on a variable gave {none'}, want no step"]
+  -- the theorem that needs Red.iotaStrict is accepted, as by 0.3.2
+  let s := ProvedCore.summarize (ProvedCore.run [blkGen genRules, blkT, iotaStrictThm] 1000000) true
+  unless s.code == 0 && s.detail.contains "ACCEPTED theorem iotaStrictThm" do
+    fails := fails ++ [s!"iota-strict theorem: {s.code} {s.first}"]
+  return fails
+
+/-! ## (0.3.2) The work budget, against checker 0.3.2 -/
+
+/-- `L (α : Type) : Type` with `L.nil : L α` and `L.cons : L α → α → L α`
+(the recursive field first, so the later field's domain is tested
+against it: 0.3.2's `noRecDep` walks it), as the fragment generates
+them: a parameter, fields, a recursive field; its specification and
+scope walks spend budget. -/
+def nilL : CtorSpec := ⟨"L.nil", [], []⟩
+def consL : CtorSpec := ⟨"L.cons", [.ordinary (.bvar 1), .reflexive [] []], []⟩
+def specL : IndSpec :=
+  { name := "L", lparams := [], params := [.sort (.succ .zero)], indices := [], sort := .succ .zero,
+    ctors := [nilL, consL], recName := "L.rec", large := true, elim := "u" }
+def blkL : Checker.Translate.FDecl :=
+  .induct [⟨fc "L" [] specL.indType, 1, 0, ["L.nil", "L.cons"]⟩]
+    [{ c := fc "L.nil" [] (specL.ctorType nilL), induct := "L", numParams := 1, numFields := 0 },
+     { c := fc "L.cons" [] (specL.ctorType consL), induct := "L", numParams := 1, numFields := 2 }]
+    [⟨fc "L.rec" ["u"] specL.recType, 1, 1, 2, 0, specL.isK, specL.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩⟩]
+
+/-- `E (α : Type) (a : α) : α → Prop` with `E.refl : E α a a` (an index,
+as `Eq`), as the fragment generates them. -/
+def reflE : CtorSpec := ⟨"E.refl", [], [.bvar 0]⟩
+def specE : IndSpec :=
+  { name := "E", lparams := [], params := [.bvar 0, .sort (.succ .zero)], indices := [.bvar 1], sort := .zero,
+    ctors := [reflE], recName := "E.rec", large := true, elim := "u" }
+def blkE : Checker.Translate.FDecl :=
+  .induct [⟨fc "E" [] specE.indType, 2, 1, ["E.refl"]⟩]
+    [{ c := fc "E.refl" [] (specE.ctorType reflE), induct := "E", numParams := 2, numFields := 0 }]
+    [⟨fc "E.rec" ["u"] specE.recType, 2, 1, 1, 1, specE.isK, specE.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩⟩]
+
+/-- (name, declarations, the full verdict's exit code) -/
+def budgetCases : List (String × List Checker.Translate.FDecl × UInt32) :=
+  [("definitions", [T0, pid, k], 0), ("block then theorem", [blkGen genRules, useB], 0),
+   ("block rule differs", [blkBadRule, useB], 1), ("iota slot", [blkGen genRules, iotaThm], 0),
+   ("iota strict", [blkGen genRules, blkT, iotaStrictThm], 0), ("iota stuck", [blkGen genRules, iotaStuck], 2),
+   ("mutual block", [mutualBlk, useXrec], 2), ("list block", [blkL], 0), ("indexed block", [blkE], 0),
+   ("both blocks", [blkL, blkE], 0)]
+
+/-- The sweep stops 50 budgets after 0.3.2 first gives the full verdict,
+and fails a case that has not reached it by this budget. -/
+def maxBudget : Nat := 50000
+
+/-- At every budget from 0 until 50 past the one where 0.3.2 first gives
+its full verdict, the proved core's summary (exit code, first line,
+listed lines) is checker 0.3.2's; each case reaches its expected full
+verdict; and each case but the mutual block declines for its budget on
+the way (the sweep crosses the threshold). -/
+def budgetFailures : List String := Id.run do
+  let mut fails : List String := []
+  for (name, ds, wantCode) in budgetCases do
+    let full := Checker.Check.summarize (Checker.Check.runDecls ds.toArray 1000000) true
+    unless full.code == wantCode do
+      fails := fails ++ [s!"budget case {name}: 0.3.2's full verdict is {full.code} {full.first}, want exit {wantCode}"]
+    let mut nBudget := 0
+    let mut after := 0
+    let mut b := 0
+    let mut nDiff := 0
+    while after < 50 && b ≤ maxBudget do
+      let ours := ProvedCore.summarize (ProvedCore.run ds b) true
+      let ref := Checker.Check.summarize (Checker.Check.runDecls ds.toArray b) true
+      if ours.code != ref.code || ours.first != ref.first || ours.detail != ref.detail then
+        nDiff := nDiff + 1
+        if nDiff ≤ 5 then
+          fails := fails ++ [s!"budget {b}, {name}: proved {ours.code} {ours.first}; 0.3.2 {ref.code} {ref.first}"]
+      if ref.detail.any (hasSub · "budget: the work budget") then nBudget := nBudget + 1
+      if ref.code == full.code && ref.first == full.first && ref.detail == full.detail then after := after + 1
+      else after := 0
+      b := b + 1
+    if nDiff > 5 then fails := fails ++ [s!"budget, {name}: {nDiff} budgets differ in all"]
+    if after < 50 then
+      fails := fails ++ [s!"budget control, {name}: no full verdict by budget {maxBudget}"]
+    if name != "mutual block" && nBudget == 0 then
+      fails := fails ++ [s!"budget control, {name}: 0.3.2 never declined for its budget on the way (to {b})"]
+  return fails
+
 end UnitTests
 
 open UnitTests in
 def main : IO UInt32 := do
-  IO.println "proved-core-tests 0.2.0 (released 2026-11-29)"
-  let groups := [("levels", levelFailures), ("terms", termFailures), ("declarations", declFailures),
-    ("empty-block", emptyBlockFailures)]
-  let mut n : UInt32 := 0
+  IO.println "proved-core-tests 0.3.3 (released 2026-11-30)"
+  let groups := [("levels", levelFailures), ("capped levels", capFailures), ("terms", termFailures),
+    ("scope", scopeFailures), ("declarations", declFailures),
+    ("empty-block", emptyBlockFailures), ("render", renderFailures), ("iota rules", iotaRuleFailures),
+    ("budget against 0.3.2", budgetFailures)]
+  let mut n : Nat := 0
   for (g, fs) in groups do
     IO.println s!"{g}: {fs.length} failures"
     for f in fs.take 10 do IO.println s!"  FAIL {f}"
-    n := n + fs.length.toUInt32
+    n := n + fs.length
   IO.println s!"unit tests: {if n == 0 then "PASS" else "FAIL"} ({n} failures)"
-  return n
+  -- an exit status keeps only the low 8 bits, so the failure count itself could read 0
+  return (if n == 0 then 0 else 1)

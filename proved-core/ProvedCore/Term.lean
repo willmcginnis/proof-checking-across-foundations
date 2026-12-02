@@ -275,6 +275,41 @@ def lparamsInGo (ps : List Name) : Nat → (e : Expr) → CM {r : Bool // r = tr
 def lparamsIn (ps : List Name) (e : Expr) : CM {r : Bool // r = true → e.lparamsIn ps = true} :=
   lparamsInGo ps termDepth e
 
+/-- `Expr.piResidual T as` (`Syntax.lean`): what is left of a syntactic
+Π-telescope once each argument has met its binder and been substituted
+in; `none` when the telescope is too short. No tick of its own (0.3.2's
+`piResidual`, `Core.lean` 318-321, ticks only in `inst`; the tick per
+binder this had until proved-core 0.3.2 made ι cost 0.3.2 more). -/
+def piResidual : (T : Expr) → (as : List Expr) → CM {r : Option Expr // r = Expr.piResidual T as}
+  | T, [] => pure ⟨some T, by cases T <;> rfl⟩
+  | .pi _ B, a :: as => do
+    let ⟨B', hB⟩ ← inst B a
+    let ⟨r, hr⟩ ← piResidual B' as
+    pure ⟨r, by subst hB; subst hr; rfl⟩
+  | .bvar _, _ :: _ => pure ⟨none, rfl⟩
+  | .sort _, _ :: _ => pure ⟨none, rfl⟩
+  | .const _ _, _ :: _ => pure ⟨none, rfl⟩
+  | .app _ _, _ :: _ => pure ⟨none, rfl⟩
+  | .lam _ _, _ :: _ => pure ⟨none, rfl⟩
+  | .letE _ _ _, _ :: _ => pure ⟨none, rfl⟩
+
+/-- `Expr.piDomains T as` (`Syntax.lean`): the binder domains the
+arguments meet along a syntactic Π-telescope, each instantiated with the
+arguments before it; `none` when the telescope is too short. No tick of
+its own, as 0.3.2's `piDomains` (until proved-core 0.3.2, one per binder). -/
+def piDomains : (T : Expr) → (as : List Expr) → CM {r : Option (List Expr) // r = Expr.piDomains T as}
+  | T, [] => pure ⟨some [], by cases T <;> rfl⟩
+  | .pi A B, a :: as => do
+    let ⟨B', hB⟩ ← inst B a
+    let ⟨r, hr⟩ ← piDomains B' as
+    pure ⟨r.map (A :: ·), by subst hB; subst hr; rfl⟩
+  | .bvar _, _ :: _ => pure ⟨none, rfl⟩
+  | .sort _, _ :: _ => pure ⟨none, rfl⟩
+  | .const _ _, _ :: _ => pure ⟨none, rfl⟩
+  | .app _ _, _ :: _ => pure ⟨none, rfl⟩
+  | .lam _ _, _ :: _ => pure ⟨none, rfl⟩
+  | .letE _ _ _, _ :: _ => pure ⟨none, rfl⟩
+
 /-- A test that must pass, with its fact. -/
 def need (b : Bool) (msg : String) : CM (PLift (b = true)) :=
   if h : b = true then pure ⟨h⟩ else reject msg
