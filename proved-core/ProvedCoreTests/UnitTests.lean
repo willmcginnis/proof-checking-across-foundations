@@ -519,7 +519,7 @@ end UnitTests
 
 open UnitTests in
 def main : IO UInt32 := do
-  IO.println "proved-core-tests 0.4.0 (released 2026-12-02)"
+  IO.println "proved-core-tests 0.4.1 (released 2026-12-02)"
   let groups := [("levels", levelFailures), ("capped levels", capFailures), ("terms", termFailures),
     ("scope", scopeFailures), ("declarations", declFailures),
     ("empty-block", emptyBlockFailures), ("render", renderFailures), ("iota rules", iotaRuleFailures),

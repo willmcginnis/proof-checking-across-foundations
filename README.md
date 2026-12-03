@@ -27,26 +27,31 @@ re-implementation of the checker's checks, proved against con-leche's fragment (
 proof about the checker in `checker/`; its agreement with that checker was measured on
 the comparison sets its README describes, not proved; and its statement that a model exists assumes an
 instance of con-leche's set-theory interface that neither con-leche's fragment at the
-pinned commit nor this project supplies); and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
-None of it is a verified checker.
+pinned commit nor this project supplies); in
+[`derivation-certificates/`](derivation-certificates/README.md), a small checker for
+derivation certificates, proved sound, and with it the first subject's 195 theorem
+statements proved with no axiom (193 from certificates, 2 by induction from those; a result about those statements, not about the checker
+in `checker/`); and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
+None of it is a verified checker for Lean.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
 the tables and charts from the files under [`data/`](data).
 
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 26 milestones in the order set, by its state now (10 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 27 milestones in the order set, by its state now (11 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**10 of the 26 milestones** set so far are met.
+**11 of the 27 milestones** set so far are met.
 
 The most recent, first met on 2026-12-02:
 
 - **PC3**: The model statement's assumption reduced to con-leche's set-theory class
+- **DC1**: The first subject's 195 theorem statements proved with no axiom: 193 from checked derivation certificates, 2 by induction from those
 
 In progress:
 
@@ -81,7 +86,9 @@ major milestone, or when a code directory is first published
   [docs/upstream.md](docs/upstream.md). What those projects prove is stated as their
   repositories state it, until the rows of [docs/verification.md](docs/verification.md)
   are filled in from our own runs.
-- It is not a verified checker, and nothing here should be relied on as one.
+- It is not a verified checker for Lean, and nothing here should be relied on as one. (The
+  certificate checker in `derivation-certificates/` is proved sound for its own small
+  certificate format; milestone DC1 uses neither `checker/` nor `proved-core/`.)
 
 ## Repository layout
 
@@ -93,6 +100,7 @@ scripts/           render.py and charts.py, which build the tables and charts
 checker/           alpha: the small checker, in Lean
 proof-slice/       alpha: a small proof experiment over con-leche's proof fragment
 proved-core/       alpha: a re-implementation of the checker's checks, proved against con-leche's fragment
+derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
 ```
 
@@ -108,6 +116,12 @@ Apache-2.0, not under the MIT option. The file names of its `arena` rows come or
 from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena)'s tutorial
 tests, which con-leche vendors.
 
-The code in `checker/`, `proof-slice/` and `proved-core/` imports con-leche, which is fetched when the
-code is built, not included here. This project is not affiliated with or endorsed by
-con-leche's authors.
+The code in `checker/` and `proof-slice/` imports con-leche; their builds fetch it at the
+pinned commit. `proved-core/` builds from an unchanged copy of the part
+of con-leche it uses, at con-leche's commit `4d39834`, in
+`proved-core/vendor/con-leche-fragment-4d39834/`: those 74 files are con-leche's, under
+its licence, Apache-2.0, not under the MIT option, with its `LICENSE` file beside them
+(the separate package `proved-core/bridge-mathlib/` still fetches con-leche when built).
+con-leche's `whitepaper/Fragment` has no stability guarantee upstream; what this project
+builds on is that pinned commit. This project is not affiliated with or endorsed by
+con-leche's authors, who do not maintain that copy.

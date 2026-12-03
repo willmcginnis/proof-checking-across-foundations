@@ -15,7 +15,9 @@ proved. It is separate code, and not a proof about this checker.
 Every step the trusted core takes is meant to be a step of a rule of the proof fragment
 that [con-leche](https://github.com/leanprover/con-leche) publishes (its
 `whitepaper/Fragment/`, imported unchanged at commit `4d39834`); each function names the
-rule it computes. No proof connects the two.
+rule it computes. No proof connects the two. con-leche gives that fragment no stability
+guarantee ([its maintainer's answer](https://github.com/leanprover/con-leche/issues/29)):
+the target is the fragment at that pinned commit, not con-leche as it stands today.
 
 | Part | Files |
 |---|---|

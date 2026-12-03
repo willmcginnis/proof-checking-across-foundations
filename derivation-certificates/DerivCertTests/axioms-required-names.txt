@@ -1,0 +1,60 @@
+# derivation-certificates: every name DerivCertTests/Axioms.lean must print
+# `#print axioms` for (the build script's axioms gate compares this list with what Lean printed;
+# kept apart from Axioms.lean so that a directive dropped from it is caught).
+# the reading surface and the soundness theorems
+DerivCert.Formula.subst
+DerivCert.Entry.Valid
+DerivCert.check_sound
+DerivCert.check_sound_get
+# the checker
+DerivCert.check
+DerivCert.checkEntry
+DerivCert.checkFrom
+DerivCert.runLines
+DerivCert.stepLine
+DerivCert.matchPrems
+DerivCert.mpResult
+DerivCert.mpNeg
+DerivCert.lookup
+DerivCert.listGetD
+DerivCert.instOf
+# the Bool equality and its correctness lemma
+DerivCert.Formula.beq
+DerivCert.Formula.beq_iff
+# substitution
+DerivCert.Formula.subst_subst
+DerivCert.ctxF_subst
+DerivCert.Deriv.subst
+# semantics
+DerivCert.Formula.eval
+DerivCert.deriv_sound_eval
+DerivCert.not_deriv_var
+# helpers of the closed theorems
+DerivCert.allDeriv_mem
+DerivCert.sigmaOf
+# the tests: the library check, its soundness, closed theorems, controls
+DerivCertTests.testLib_check
+DerivCertTests.testLib_valid
+DerivCertTests.c_t2_01
+DerivCertTests.c_t2_02
+DerivCertTests.c_t2_04
+DerivCertTests.c_t2_05
+DerivCertTests.c_t2_06
+DerivCertTests.c_syl
+DerivCertTests.c_sylMid
+DerivCertTests.c_t2_06_id
+DerivCertTests.ctl_corruptAxiom
+DerivCertTests.ctl_wrongGoal
+DerivCertTests.ctl_forwardMp
+DerivCertTests.ctl_selfMp
+DerivCertTests.ctl_hypRange
+DerivCertTests.ctl_lemLater
+DerivCertTests.ctl_lemSelf
+DerivCertTests.ctl_lemMissing
+DerivCertTests.ctl_lemSigma
+DerivCertTests.ctl_lemPremsOrder
+DerivCertTests.ctl_lemPremsCount
+DerivCertTests.ctl_mpMinor
+DerivCertTests.ctl_var0
+DerivCertTests.ctl_noSteps
+DerivCertTests.ctl_positive

@@ -8,13 +8,15 @@ open Lake DSL
 -- unchanged from git at the pinned commit. It depends on Mathlib (../README.md).
 package «proved-core-bridge-mathlib» where
 
--- TWO «con-leche» SOURCES. The proved core requires «con-leche» from git at 4d39834; the bridge
+-- TWO «con-leche» SOURCES. The proved core (since 0.4.1) requires «con-leche» from its vendored
+-- copy, ../vendor/con-leche-fragment-4d39834 (files of commit 4d39834, unchanged); the bridge
 -- requires it by `path = "../.."`, i.e. the root of the bridge's own clone of con-leche, which
--- Lake checks out at the same commit 4d39834. Measured with Lake 5.0.0 (Lean
--- 4.36.0), in two runs with the requires below in this order and in the reverse order: both
--- times the manifest has ONE «con-leche», the bridge's path entry (the clone's root at
--- 4d39834, no modified tracked files), so the require order does not decide it here. Either
--- way it is the same repository at the same commit.
+-- Lake checks out at the same commit 4d39834. Measured with Lake 5.0.0 (Lean 4.36.0): the
+-- manifest has ONE «con-leche», the bridge's path entry (the clone's root at 4d39834, no
+-- modified tracked files). So in this package's build the fragment comes from that clone, not
+-- from the vendored copy; the two hold the same files of the same commit. (With proved core
+-- 0.4.0, which required «con-leche» from git, two runs with the requires below in this order
+-- and in the reverse order gave the same single entry.)
 
 -- Mathlib first, as con-leche's bridge lakefile does (Lake resolves a shared transitive
 -- dependency to the first pin it meets), at the rev the bridge pins (its lake-manifest.json:

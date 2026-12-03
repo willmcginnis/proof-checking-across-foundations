@@ -89,10 +89,15 @@ Principia's system. That an accepted `PM.Thm φ` is true in a model does not by 
 a derivation of φ: that needs a further lemma, taking an element of the model's
 interpretation of `PM.Thm φ` back to a derivation, and this project has not proved one,
 for any model. So "every accepted theorem is true in the model", here and in lane P
-below, is a statement about the model only until that lemma exists. Another possible
-route, not built here and with no result: a certificate per theorem, in which the accepted
-proof is reduced to a tree of `PM.Thm`'s constructors and that tree is checked by a small
-checker, with no model of the type theory involved.
+below, is a statement about the model only until that lemma exists. Another
+route to the same conclusion needs no model: for the first subject's 195 theorems,
+[`derivation-certificates/`](../derivation-certificates/README.md) proves each of the
+195 statements (171 derivable formulas, 22 derived rules, 2 statements about every list of
+hypotheses) in a hand-written copy of `PM.Thm`'s system, 193 of them from
+certificates checked by a small checker that is proved sound and 2 by induction from
+those, and proves that copy equivalent to `PM.Thm`. For those
+195 statements that gives what the model route lacks, checked by Lean's kernel. It says nothing about the proof
+checker: it is not the missing lemma, which stays unproved.
 
 **Lane P (milestone P): soundness against the ramified theory of Principia.** With
 reducibility, all of:

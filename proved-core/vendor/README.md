@@ -31,5 +31,7 @@ The package has no `lake-manifest.json` (none was committed at `65a990d`); on th
 build Lake printed one warning about it, `small-checker: ignoring missing manifest`.
 
 Licence: MIT OR Apache-2.0, at your option, as for all material written for this project;
-it imports con-leche (Apache-2.0), which Lake fetches; see the
+it imports con-leche (Apache-2.0). Built on its own it fetches con-leche, as its
+`lakefile.lean` says; built as part of `proved-core` it uses the copy in
+[`con-leche-fragment-4d39834/`](con-leche-fragment-4d39834/README.md). See the
 [checker's README](../../checker/README.md#credit-and-licence).

@@ -9,7 +9,7 @@ directory is first published ([docs/maintaining.md](maintaining.md)).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 26 milestones in the order set, by its state now (10 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 27 milestones in the order set, by its state now (11 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
@@ -22,6 +22,9 @@ included, is proved against con-leche's proof fragment (milestone PC2). Its stat
 a model exists is conditional: it assumes an instance of con-leche's set-theory class, or
 of a chain of universes (milestone PC3 reduced the assumption to these; it did not remove
 it), and neither con-leche's fragment at the pinned commit nor this project supplies one.
+Separately, and without any model, each of the first subject's 195 theorem statements is
+proved in Lean with no axiom, 193 from certificates checked by a small checker that is
+proved sound and 2 by induction from those (milestone DC1); that is a result about those statements, not about the proof checker.
 The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
 choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
@@ -175,6 +178,44 @@ The full run on the published copy of version 0.4.0 gave the same verdicts and c
 the first subject, its altered copies and the corpus rows as the runs for PC2
 ([proved-core/README.md](../proved-core/README.md#what-was-measured)).
 
+Version 0.4.1 of proved-core changes no Lean statement and no check. It builds con-leche's
+proof fragment from an unchanged copy of the part it uses, at con-leche's commit `4d39834`,
+kept in [proved-core/vendor/](../proved-core/vendor/con-leche-fragment-4d39834/README.md),
+where until 0.4.0 it fetched that commit when built. con-leche's maintainer, asked whether
+`whitepaper/Fragment` is meant to stay usable as a library
+([leanprover/con-leche#29](https://github.com/leanprover/con-leche/issues/29)), answered
+that it has no stability guarantee and serves to check the whitepaper's prose, and
+suggested copying it. So what proved-core is proved against is that pinned copy; con-leche's
+authors do not maintain it and have not endorsed this use. The full run on the published
+copy of 0.4.1 again gave the same verdicts and counts.
+
+Milestone DC1, met by [derivation-certificates/](../derivation-certificates/README.md)
+version 0.1.2: for each of the first subject's 195 theorems, a Lean theorem whose statement
+is the subject theorem's own declared type, proved with no axiom and without citing any
+theorem of the subject (the certificates were extracted from the subject's exported proof
+terms; the Lean proofs do not depend on them). It goes through a hand-written copy of the subject's propositional derivation
+system (modus ponens and the five axiom schemes ✱1·2 to ✱1·6), proved equivalent to the
+subject's `PM.Thm`; a boolean checker for derivation certificates, proved sound; and 193
+certificates that the checker accepts by evaluation in Lean's kernel. Of the 195, 171
+state that a formula is derivable, 22 are derived rules, and 2 speak of every list of
+hypotheses and are proved by induction from certified results, with no certificate. What that does and does not give:
+
+- it is the conclusion the model statement above does not reach, for these 195 statements
+  only: each of the 171 formulas has a derivation in the system as the subject defines it,
+  each of the 22 rules holds in it, and so do the 2 statements about every list of
+  hypotheses;
+- it is not a result about this project's proof checker. Nothing in it shows that
+  `checker/` or `proved-core/` is sound, and it uses neither;
+- the certificates were extracted from the subject's exported proof terms by a program
+  that is not trusted and not published; Lean checks them. That the Lean proofs cite no
+  theorem of the subject is checked by a program run in Lean, with controls, not by a
+  theorem;
+- taken by inspection: that commit `6b95af9` of the Principia formalization is the subject
+  and the 195 names are the theorems selected from its ✱1 to ✱5 as the first subject; the
+  link between the subject's source and
+  the export file the certificates were made from; and the statements of the translation
+  between the two formula types.
+
 Two smaller measurements. con-leche at its commit `f619b39` gave the same
 verdicts on the first subject and its 22 altered copies as at the pinned `4d39834`
 ([docs/upstream.md](upstream.md)). And Rocq, through the importer rocq-lean-import,
@@ -203,7 +244,7 @@ Not decided yet: the exact statement the checker's soundness theorem will prove
 <!-- generated:progress-status:start -->
 | What | Count | Breakdown | Detail |
 |---|---|---|---|
-| Milestones | 26 | 10 done, 1 in progress, 15 not started | [docs/progress.md](progress.md#milestones) |
+| Milestones | 27 | 11 done, 1 in progress, 15 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 3 pending, 8 pass, 1 differs | [docs/verification.md](verification.md) |
 | Related projects followed | 9 | 1 build on, 4 compare against, 4 background | [docs/upstream.md](upstream.md) |
 | Lean Kernel Arena checkers | 36 | 5 with a proof about the checker, 1 partial verification, 30 differential only | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
@@ -245,6 +286,7 @@ Milestones, in the order they were set. A date in First met is when the pass con
 | PC2 | A re-implementation of checker 0.3.2's checks, inductive blocks and ι included, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.3.2's definition, theorem and inductive-block checks and its ι-reduction so that every definition, theorem and inductive block it accepts is proved to satisfy con-leche's DefOk, ThmOk or IndOk against the declarations before it, at every level oracle (for a block: the specification read off its records satisfies IndOk, and the records are proved to agree with the block generated from it on the fields proved-core/README.md names, not on every field); it accepts all 399 declarations of the first subject; and on the first subject, the 22 altered copies of it that checker 0.3.2's test tool generates and the rows of con-leche's test corpus that checker 0.3.2's own test script runs, it accepts no file and no declaration that checker 0.3.2 does not | done | 2026-11-30 | - | measured | Met 2026-11-30 by proved-core 0.3.3, a re-implementation of checker 0.3.2's checks, proved against con-leche's fragment. It is separate code: this project has no soundness proof of checker 0.3.2 itself. Conditions: the model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies, so it says nothing yet about any particular set theory; the reader, the projection rewrite, the report and Lean's compiled code are trusted, outside every theorem; mutual and nested inductive blocks are declined, not covered. On the first subject: exit 0, 399 of 399 accepted (195 theorems, 177 definitions, 27 members of six inductive blocks). Its agreement with checker 0.3.2 was measured, not proved: identical output on the subject (401 lines), on the subject at 7 small work budgets and on 22 altered copies; on 329 corpus rows, 320 identical, 1 identical once an escape of a line break in a name is undone, 8 where proved-core rejects and checker 0.3.2 declines; on none of these files does it accept a file or a declaration that checker 0.3.2 does not. Run again on 2026-12-02 on the published copy, with the same results. Milestone PC3 later replaced the model statement's assumption by others (an instance of UnivLib, which it and IndLib each give; an instance of con-leche's set-theory class, or ω inaccessible cardinals on Mathlib's ZFSet, which suffice), without removing it. proved-core/README.md. |
 | P | Lane P: soundness against the ramified theory of Principia Mathematica | Proposed wording (2026-11-30), not final. With reducibility: (1) Principia's primitive propositions through ✱12, and identity (✱13), exist as a formal system that six Metamath verifiers accept, with ✱12·1 and ✱12·11 separately named, the quantifier base and the reading of orders named, and the axiom of infinity carried as a named hypothesis or a separately labelled added axiom, not among Principia's own; (2) a machine-checked proof, from that system's primitive propositions and the listed hypotheses only, through a written encoding, that the first subject's accepted declarations have a model: first that the file does not prove False, then that every accepted theorem is true in the model; (3) an audit read from the proof by a program, printed as three lists: primitive propositions used, added hypotheses used, definitions used. Without reducibility: the same with ✱12·1 and ✱12·11 absent from the audit, or a located failure, labelled with the reading of orders it is for. docs/approach.md. | not started | - | - | not measured | Set 2026-12-02 as the end goal of lane P, of equal standing with lane Z; P1 is a step toward it. Whether Principia's theory is strong enough to hold the model is not known: the first result may be a located failure for the full subject, or a pass for a smaller one. |
 | PC3 | The model statement's assumption reduced to con-leche's set-theory class | A Lean development with no sorry and no axiom declaration, its printed axioms within Lean's standard three, builds con-leche's IndLib from any instance of its UnivLib, builds UnivLib from any instance of con-leche's ConLeche.SetTheory class, and restates the model theorem of milestone PC2 under each of those two hypotheses with its conclusion unchanged; and the run of milestone PC2 on the first subject, its altered copies and the corpus rows gives the same verdicts as before | done | 2026-12-02 | - | measured | Met 2026-12-02 by proved-core 0.4.0. A reduction, not a removal: the model theorem's assumption (an instance of con-leche's IndLib) is replaced by an instance of UnivLib (UnivLib and IndLib each give the other) or by a hypothesis that suffices for it, and no hypothesis is shown to hold. New in ProvedCore/IndModel/: indLibOfUnivLib (IndLib from any UnivLib, a chain of universes), univLibOfSetTheory (UnivLib from con-leche's ConLeche.SetTheory class), run_model_of_univLib and run_model_of_setTheory. In a separate package that depends on Mathlib (built from source in our run): run_model_of_omegaInaccessibles, a model in Mathlib's ZFSet assuming ω strongly inaccessible cardinals, through con-leche's bridge package. A written argument, not machine-checked and resting on two named premises, says Lean 4 cannot prove that any V carries an instance of the full UnivLib interface (its infinite chain of universes with its operations and their membership laws); it gives no obstruction to a finite chain. None of this is a result about plain ZF. The conditions of PC2 on the reader, the projection rewrite, the report, mutual and nested blocks and the measured agreement with checker 0.3.2 are unchanged. Also not proved: that truth of an accepted `PM.Thm φ` in such a model gives a derivation of φ (docs/approach.md). proved-core/README.md. |
+| DC1 | The first subject's 195 theorem statements proved with no axiom: 193 from checked derivation certificates, 2 by induction from those | A Lean development with no sorry and no axiom declaration holds (a) a hand-written copy of the subject's propositional derivation system, proved equivalent to the subject's own `PM.Thm` through a translation of formulas proved to be a bijection; (b) a boolean checker for derivation certificates, proved sound: every entry of a library it accepts is derivable from its premises in that system; (c) a library of certificates that the checker accepts by evaluation in Lean's kernel; and (d) for each of the 195 theorems of the first subject, a theorem whose statement is the subject theorem's own declared type, proved from (a) to (c), citing no theorem of the subject; and Lean prints no axiom for any of them | done | 2026-12-02 | - | measured | Met 2026-12-02 by derivation-certificates 0.1.2. Not a result about this project's proof checker: nothing here shows that checker/ or proved-core/ is sound. It reaches the 195 conclusions by another road, with no model of Lean's type theory: what is trusted is Lean's kernel on these files. Of the 195, 171 state that a formula is derivable, 22 are derived rules (the conclusion is derivable when the premises are), and 2 speak of every list of hypotheses and are proved by induction from certified results, with no certificate. The 193 certificates were extracted from the subject's exported proof terms by a program that is not trusted and not published; Lean checks them (`check lib = true` by kernel evaluation) and checks each written-out statement against the subject's declared type. That the Lean proofs cite no theorem of the subject is checked by a program run in Lean, with controls, not by a theorem. Taken by inspection: that commit 6b95af9 of the Principia formalization is the subject and the 195 names are the theorems selected from its ✱1 to ✱5 as the first subject; the link between the subject's source and the export file the certificates were made from; the statements of the translation. derivation-certificates/README.md. |
 
 <sub>Generated from `data/milestones.json` by `scripts/render.py`.</sub>
 <!-- generated:progress-milestones:end -->

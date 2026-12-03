@@ -9,6 +9,39 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.8.0] - 2026-12-02
+
+### Added
+
+- Milestone DC1: for each of the first subject's 195 theorems, a Lean theorem whose
+  statement is the subject theorem's own declared type, proved with no axiom
+  and without citing any theorem of the subject: 193 from derivation certificates checked
+  by a small checker that is proved sound (the certificates were extracted from the
+  subject's exported proof terms), 2 by induction from those. A result about those 195 statements, not about this project's proof checker.
+- [`derivation-certificates/`](derivation-certificates/README.md), version 0.1.2: the
+  hand-written derivation system (`Deriv`), the certificate checker and `check_sound`, the
+  193 certificates and `lib_check`, the closed theorems, the two theorems about contexts,
+  the tests and must-fail files, and the package `fidelity/` (`thm_iff_deriv`, and the 195
+  results at the subject's own types).
+- In [`proved-core/`](proved-core/README.md), version 0.4.1:
+  `vendor/con-leche-fragment-4d39834/`, an unchanged copy of the 74 files of con-leche
+  that the package uses, at con-leche's commit `4d39834`, with its `LICENSE`.
+
+### Changed
+
+- `proved-core/` builds con-leche's proof fragment from that copy; until 0.4.0 it fetched
+  the same commit when built. No Lean statement and no check changed. Its README, the
+  repository README's *Licence* section and con-leche's row of
+  [docs/upstream.md](docs/upstream.md) now say that the target is a pinned, unchanged copy,
+  that upstream gives the fragment no stability guarantee, and that con-leche's authors
+  do not maintain the copy and have not endorsed this project's use of it.
+- [docs/approach.md](docs/approach.md): the paragraph on the unproved step from truth in a
+  model to a derivation now names what exists for the first subject's 195 statements (the
+  certificates above), and says it is not that step.
+- [docs/progress.md](docs/progress.md): *Where it stands* updated for the above.
+- `checker/README.md` and `proof-slice/README.md`: one sentence each on the pinned commit
+  being the target.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added

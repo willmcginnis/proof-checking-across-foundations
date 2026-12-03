@@ -12,7 +12,8 @@ constructed here.
 A deliberately tiny type inference, a definitional-equality test, head reduction and a
 declaration check, written over the term type of the proof fragment that
 [con-leche](https://github.com/leanprover/con-leche) publishes (`Fragment.Expr`, at commit
-`4d39834`). Each is machine-checked in Lean to yield that fragment's own judgement
+`4d39834`; con-leche gives that fragment no stability guarantee, so the pinned commit is
+the target, not con-leche as it stands today). Each is machine-checked in Lean to yield that fragment's own judgement
 (`Infer`, `DefEq`, `Red`, and for declarations `Checks`), at every level oracle. The point
 is to compare two ways of writing such a proof:
 

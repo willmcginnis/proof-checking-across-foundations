@@ -2,9 +2,13 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** This is version 0.4.0 of a Lean
+**ALPHA: work in progress, published as it stands.** This is version 0.4.1 of a Lean
 development: a re-implementation of the checks of the small checker 0.3.2, proved against
-con-leche's fragment. Every definition, theorem or inductive block the logical run accepts
+con-leche's fragment: precisely, against a pinned, unchanged copy of con-leche's
+`whitepaper/Fragment` at its commit `4d39834`, kept in
+[`vendor/`](vendor/con-leche-fragment-4d39834/README.md). Upstream gives that fragment no
+stability guarantee; con-leche's authors do not maintain the copy and have not
+endorsed this project's use of it. Every definition, theorem or inductive block the logical run accepts
 has a derivation in con-leche's proof fragment, relative to the preceding environment; a
 rejection or a decline carries no derivation. **It is not the small checker in
 [`checker/`](../checker/README.md), and it is not a proof about that checker**: this
@@ -55,6 +59,18 @@ definitions and theorems and exited 2. Since version 0.3.0:
 
 Version 0.4.0 changes none of the checks. It adds `ProvedCore/IndModel/` and the package
 `bridge-mathlib/`: the model statement restated under other hypotheses (next section).
+
+Version 0.4.1 changes two version strings, the dependency line of `lakefile.lean` and a
+comment in the Mathlib package's lakefile; no Lean statement and no check changes. It
+changes where con-leche's fragment comes from. Until 0.4.0, `lake build` fetched con-leche
+at commit `4d39834` from GitHub; from 0.4.1 the part `proved-core` uses (74 files) is
+copied unchanged from that commit into
+[`vendor/con-leche-fragment-4d39834/`](vendor/con-leche-fragment-4d39834/README.md) and
+built from there. The reason is the answer con-leche's maintainer gave when asked whether
+the fragment is meant to stay usable as a library
+([leanprover/con-leche#29](https://github.com/leanprover/con-leche/issues/29)): "The
+fragment lean has no stability guarantee, it serves only to check the prose in the white
+paper. If you want to build on top of it, I suggest you copy it and use it as you see fit."
 
 ## What is proved
 
@@ -156,15 +172,25 @@ tested. The 8 `IndLib` fields are written against the `UnivLib` interface alone.
 
 ## What was measured
 
-The figures below are from a run of the copy published here, version 0.4.0 (whose
+The figures below are from a run of the copy published here, version 0.4.1 (whose
 comment lines differ from the work copy), by this project, in a throwaway Linux
-container. The verdicts and counts on the subject, the altered copies and the corpus are
-the same as in the runs of version 0.3.3. They are entered by hand from that run's log
-(not published), with the name of each check beside it. All 29 checks of the run passed.
+container with con-leche's fragment built from the vendored copy. The verdicts and counts
+on the subject, the altered copies and the corpus are the same as in the runs of versions
+0.3.3 and 0.4.0. They are entered by hand from that run's log (not published), with the
+name of each check beside it. All 37 checks of the run passed (the 29 of the run for
+version 0.4.0, and 8 added to the script since: four about the vendored copy, and four
+tests of the script's own scans and gates).
+
+- **The vendored copy** (`vendored-fragment`, `fragment-from-vendor`): before the build,
+  `sha256sum -c --strict SHA256SUMS` passed for all 74 files, no file was missing or
+  added, and `SHA256SUMS` itself had the digest the script pins; after it, Lake's manifest
+  named con-leche as a local path package at `vendor/con-leche-fragment-4d39834`. A
+  control showed the check failing on a one-byte change, an added file, a removed file,
+  and a changed file with its `SHA256SUMS` row updated to match.
 
 - **Build** (`build`, `no-warnings`, `no-sorry`, `no-axiom-declarations`,
   `no-unsafe-escapes`): `lake build` succeeded with no Lean source warnings (Lake printed
-  one warning of its own, about the vendored copy's missing `lake-manifest.json`); the 26 source files
+  one warning of its own, about the vendored small checker's missing `lake-manifest.json`); the 26 source files
   contain no `sorry`, declare no axiom, and use none of `native_decide`,
   `implemented_by`, `extern`, `unsafe`, `partial`, `opaque` or `admit` outside comments.
   That scan is a text test and has limits; the axiom print below is what shows the axioms
@@ -189,7 +215,7 @@ the same as in the runs of version 0.3.3. They are entered by hand from that run
 - **The subject** (`ours-subject`): the first subject (the slice of ✱1 to ✱5 described in
   the [checker's README](../checker/README.md#what-was-measured), 399 declarations): exit
   0; 399 of 399 accepted (195 theorems, 177 definitions, the 27 members of six inductive
-  blocks); none assumed, declined or rejected. It was checked in 120 ms.
+  blocks); none assumed, declined or rejected. It was checked in 107 ms.
 - **22 altered copies** (`mutants-ours`): of the 22 copies of the subject that checker
   0.3.2's own tool makes, the 19 that must be rejected give exit 1, and the 3 that must be
   accepted give exit 0 (one with an extra correct theorem, one with an extra correct
@@ -239,6 +265,7 @@ proofs, and what is proved is what Lean checked, stated above.
 | `ProvedCore/Proj.lean`, `Report.lean`, `ProvedCoreMain.lean` | the projection judge, the report (the small checker's, copied, plus the escape) and the command line |
 | `ProvedCoreTests/` | unit tests, the axiom print with the list of names it must cover, `IndModelAudit.lean` (which laws each field of the instances reaches), and `hole-deps.jq`, a dependency measurement |
 | `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and the unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
+| `vendor/con-leche-fragment-4d39834/` | con-leche's files, unchanged: the modules of its proof fragment and of `ConLeche.SetTheory` that this package and the vendored small checker import, at con-leche's commit `4d39834`, with its `LICENSE` ([its README](vendor/con-leche-fragment-4d39834/README.md)) |
 
 `ProvedCore/` is adapted from the small checker's `Checker/Core.lean`, `Reduce.lean`,
 `Typing.lean`, `Check.lean`, `Induct.lean` and `Level.lean`, and follows checker 0.3.2's
@@ -255,7 +282,7 @@ The Lean toolchain is the one named in [`lean-toolchain`](lean-toolchain) (insta
 [elan](https://github.com/leanprover/elan)). Then, in this directory:
 
 ```sh
-lake build                                # fetches con-leche at the commit pinned in lakefile.lean
+lake build                                # builds con-leche's fragment from the copy in vendor/; nothing of con-leche is fetched
 lake exe proved-core-tests                # the unit tests: exit 0 when every group passes
 lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of 127 declarations
 lake env lean ProvedCoreTests/IndModelAudit.lean # prints which laws each field reaches
@@ -276,15 +303,17 @@ ran the checks named above, are not published in this repository.
 
 This code is licensed under MIT OR Apache-2.0, at your option, as is all material written
 for this project (the repository README's *Licence* section). It imports con-leche's proof
-fragment (`whitepaper/Fragment`, library `WhitepaperFragment`) unchanged: `lake build`
-fetches con-leche from <https://github.com/leanprover/con-leche> at commit
-`4d3983423b57b7aa127118e1677517e5b40b959e`. con-leche is licensed under Apache-2.0; no
-con-leche source is copied into this directory. `ProvedCore/IndModel/FromConLeche.lean`
-imports con-leche's `ConLeche.SetTheory`; the pair in `ProvedCore/IndModel/TupleTag.lean`
+fragment (`whitepaper/Fragment`, library `WhitepaperFragment`) unchanged. The files under
+`vendor/con-leche-fragment-4d39834/`, except its `README.md` and `SHA256SUMS`, are
+con-leche's own, copied from <https://github.com/leanprover/con-leche> at commit
+`4d3983423b57b7aa127118e1677517e5b40b959e` without change; they are licensed under
+Apache-2.0 only (con-leche's `LICENSE` is beside them), not under the MIT option.
+`ProvedCore/IndModel/FromConLeche.lean` imports con-leche's `ConLeche.SetTheory`, from
+that copy; the pair in `ProvedCore/IndModel/TupleTag.lean`
 follows con-leche's `kpair` (`ConLeche/SetTheory/Derive/Pair.lean`), written anew against
 the fragment's interface.
-`bridge-mathlib/` also imports con-leche's bridge package
-(`bridge/lean4lean-model`, at the same commit) and
+`bridge-mathlib/` does not use the vendored copy: it imports con-leche's bridge package
+(`bridge/lean4lean-model`, at the same commit, with the fragment that commit holds) and
 [Mathlib](https://github.com/leanprover-community/mathlib4) (Apache-2.0), both fetched by
 Lake when that package is built. This project is not affiliated with or
 endorsed by con-leche's authors or the Lean FRO.
