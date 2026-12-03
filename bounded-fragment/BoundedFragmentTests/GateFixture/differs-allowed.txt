@@ -1,0 +1,5 @@
+# Fixture: target declarations allowed to read DIFFERS, pinned by the sha256 of their text (format:
+# <target name> <sha256> <reason>).
+GateTgt.SetLib 388ca138185f51085fc4a706869f8cadabbb9e0fa979bb3d19cfd1570d9218aa the class carries bound as a field
+GateTgt.PropT 12f211e3c01c3bc10d1847f020d473b26906c14d0d4e96a7bf1a34b6bc7031a5 gate 0.3.0 fixture: a restatement that gains a constant's name and reads it under adm (as upstream PropType), allowed by hash
+GateTgt.PropT.congr c8c41a7a93b411079ccf35c25c4b509623f444c83005db4cd48c94874edd8a1a gate 0.6.0 fixture: as upstream PropType.congr, the implicit binders adm and c the restated PropT needs (c a dependent binder no pinned shape covers), allowed by hash

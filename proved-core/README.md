@@ -152,8 +152,11 @@ Its limits:
   such chains: "For every concrete `k` we can prove their existence in lean without
   further assumptions, just not for all `k`." Bounded versions of the fragment's three
   classes, with instances for the bounds 3 and 4, are in
-  [`bounded-chain/`](../bounded-chain/README.md); no bounded version of the model
-  statement, and no soundness theorem over the bounded classes, exists here.
+  [`bounded-chain/`](../bounded-chain/README.md). Over them,
+  [`bounded-fragment/`](../bounded-fragment/README.md) proves a model of the first subject
+  in `ZFSet.{3}`, given its acceptance by this proved core, at listed level valuations;
+  this directory's own model statement is unchanged and still assumes an instance of
+  con-leche's unbounded classes.
 - ω inaccessible cardinals are sufficient for the Mathlib form. That they are necessary is
   not shown.
 - Whether Lean can refute these hypotheses is argued only for one statement (that some

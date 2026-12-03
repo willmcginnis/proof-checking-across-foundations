@@ -49,7 +49,10 @@ the theory in which a model that makes the checker's verdicts true would be buil
 exists so far (milestones PC2 and PC3) is conditional: a model in any `V` equipped with an
 instance of con-leche's set-theory class `ConLeche.SetTheory`, or of its chain of
 universes `UnivLib`, of which neither con-leche's fragment at the pinned commit nor this
-project supplies one. The subject in each is the first subject, the 399-declaration slice of ✱1 to
+project supplies one. Milestone BF1 adds, for the first subject only, a model in Mathlib's
+`ZFSet.{3}` at bound 3 with no assumed instance, given acceptance by the proved core, its
+level-generic constants only at listed valuations; it is built in Lean's type theory and
+is not a result about plain ZF. The subject in each is the first subject, the 399-declaration slice of ✱1 to
 ✱5, named by its sha256. Each wording fixes the claim, the evidence, and what counts as an
 honest negative result.
 

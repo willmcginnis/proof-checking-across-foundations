@@ -9,6 +9,43 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.10.0] - 2026-12-03
+
+### Added
+
+- Milestone BF1: if the proved core (`proved-core/`, a re-implementation of the checker's
+  checks, not checker 0.3.2) accepts every declaration of the first subject, the subject's
+  stored constants have a model in Mathlib's `ZFSet.{3}`, using the bounded classes of
+  milestone BC1 at bound 3, with no assumed universe structure. Acceptance is established
+  by running the compiled proved core, outside Lean, and the tie of the theorem's Lean term
+  to the subject's export file is checked outside Lean (regeneration, byte comparison, a
+  round trip). The 382 constants without level parameters get con-leche's unrestricted
+  model clause; the 17 level-generic ones are modelled only at 32 listed valuations. A
+  model, not a derivation; not about plain ZF. The edited copy of con-leche's fragment is
+  this project's; con-leche's authors do not maintain it and have not endorsed this use.
+- [`bounded-fragment/`](bounded-fragment/README.md), version 0.1.0, with its link package
+  `bounded-fragment/link/` 0.1.0: an edited copy of con-leche's proof fragment whose
+  universe laws hold only up to a bound, the fragment's soundness and model theorem
+  restated over bounded level valuations, a level census, the link to `proved-core/` and
+  `bounded-chain/`, the first subject as a Lean term, the end theorems, the comparison of
+  the copied modules' declarations with con-leche's, the tests and must-fail files.
+
+### Changed
+
+- [docs/progress.md](docs/progress.md): *Where it stands* updated for the above; the BC1
+  paragraph no longer says that no soundness theorem over the bounded classes exists, and
+  the PC3 paragraph no longer says that no model statement over them exists.
+- [docs/approach.md](docs/approach.md): the introduction to the proposed pass conditions
+  mentions BF1.
+- Milestone BC1: its title no longer says that no soundness theorem over the bounded
+  classes exists, and its note points to BF1.
+- `README.md`: `bounded-chain/` and `bounded-fragment/` in the paragraph on alpha code and
+  in *Repository layout*.
+- `bounded-chain/README.md` and `proved-core/README.md`: the sentences saying that no
+  soundness or model theorem over the bounded classes exists now point to
+  `bounded-fragment/`.
+- [docs/maintaining.md](docs/maintaining.md): the list of code directories.
+
 ## [0.9.0] - 2026-12-03
 
 ### Added

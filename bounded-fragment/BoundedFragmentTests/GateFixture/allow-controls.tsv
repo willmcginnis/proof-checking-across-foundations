@@ -1,0 +1,10 @@
+# Allow-file controls of the patch gate (gate 0.7.0), run by
+# this project's unpublished gate script and the build script on the twin (GateFixture/Tgt.lean unchanged): each is the fixture's
+# differs-allowed.txt or dropped-allowed.txt with ONE line added (tab-separated: control, file (differs|dropped),
+# where (append|prepend), the line). PD: a differs pin keyed by a name dropped-allowed lists (gate 0.6.0 marked it used
+# through the drop entry, so the unused-pin check passed); PK: a stale digest for GateTgt.SetLib before the right one (gate
+# 0.6.0 kept the last row, so it passed); DK: one dropped-allowed name listed twice. Expectations: GateFixture/expected.txt,
+# run names allow-<id>.
+PD	differs	append	GateSrc.nestOnly 0000000000000000000000000000000000000000000000000000000000000000 a differs pin keyed by a name dropped-allowed lists
+PK	differs	prepend	GateTgt.SetLib ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff a stale digest listed before the right one
+DK	dropped	append	name GateSrc.nestOnly the same name listed a second time

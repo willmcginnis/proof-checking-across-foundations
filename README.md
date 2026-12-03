@@ -31,7 +31,9 @@ pinned commit nor this project supplies); in
 [`derivation-certificates/`](derivation-certificates/README.md), a small checker for
 derivation certificates, proved sound, and with it the first subject's 195 theorem
 statements proved with no axiom (193 from certificates, 2 by induction from those; a result about those statements, not about the checker
-in `checker/`); and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
+in `checker/`); in [`bounded-chain/`](bounded-chain/README.md), bounded versions of con-leche's set-theory classes, with instances in Mathlib's `ZFSet` for the bounds 3 and 4;
+in [`bounded-fragment/`](bounded-fragment/README.md), an edited copy of con-leche's proof fragment over those classes and, given the first subject's acceptance by the proved core (established by running it, outside Lean; outside Lean, the build also regenerates the theorem's Lean term from the subject's file, rewrites its generated header comment, compares the result byte for byte with the committed file, and checks a serialization round trip), a model of that subject in `ZFSet.{3}`, on the bound-3 instance built in Lean (a model, not a derivation; its 382 constants without level parameters get the unrestricted clause, the 17 others only 32 listed valuations; not about the checker in `checker/`, and not about plain ZF; the edited copy is this project's, without upstream endorsement);
+and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
 None of it is a verified checker for Lean.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
 the tables and charts from the files under [`data/`](data).
@@ -39,21 +41,18 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 29 milestones in the order set, by its state now (13 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 30 milestones in the order set, by its state now (14 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**13 of the 29 milestones** set so far are met.
+**14 of the 30 milestones** set so far are met.
 
-The most recent, first met on 2026-12-02:
+The most recent, first met on 2026-12-03:
 
-- **PC3**: The model statement's assumption reduced to con-leche's set-theory class
-- **DC1**: The first subject's 195 theorem statements proved with no axiom: 193 from checked derivation certificates, 2 by induction from those
-- **DC2**: ✱9, 28 of 28: each numbered proposition of ✱9 re-derived under reading A from a checked derivation certificate, one direction
-- **BC1**: Bounded versions of con-leche's three classes and hypothesis-free instances for bounds 3 and 4; no soundness theorem over them yet
+- **BF1**: The first subject has a model in ZFSet.{3} at bounded level valuations, given its acceptance by the compiled proved core
 
 In progress:
 
@@ -103,6 +102,8 @@ checker/           alpha: the small checker, in Lean
 proof-slice/       alpha: a small proof experiment over con-leche's proof fragment
 proved-core/       alpha: a re-implementation of the checker's checks, proved against con-leche's fragment
 derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
+bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
+bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, and a model of the first subject given its acceptance by the proved core
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
 ```
 

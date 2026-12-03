@@ -1,0 +1,273 @@
+# What the patch gate must print on the fixture (twin) and on each control (ctl-<id>), checked by
+# this project's unpublished gate script and the build script. Lines: <run> want <VERDICT> <name> [substring]: some gate line
+# has these first two words and contains the substring; <run> absent <VERDICT> <name>: no such line;
+# <run> failed <n> / failed-min <n>: the PATCH-SUMMARY failed count.
+twin want SHA256-SELFTEST ok
+twin want IDENTICAL GateSrc.typeU
+twin want IDENTICAL GateSrc.mkUniv
+twin want IDENTICAL GateSrc.pick
+twin want IDENTICAL GateSrc.classFree
+twin want IDENTICAL GateSrc.SetLib.Mem
+twin want IDENTICAL GateSrc.UnivLib.toSetLib
+twin want BOUNDED GateSrc.typeU_mem type:bound(hn
+twin want BOUNDED GateSrc.sort_sound type:bound(hu
+twin want BOUNDED GateSrc.trans_mem type:bound(hb
+twin want BOUNDED GateSrc.sort_sound2 type:below(hb
+twin want BOUNDED GateSrc.Law value:adm-premise(
+twin want BOUNDED GateSrc.Model ctor GateTgt.Model.mk:adm(
+twin want BOUNDED GateSrc.Model.ok type:adm(
+twin want BOUNDED GateSrc.Model.M type:adm(
+twin want BOUNDED GateSrc.IsModel value:adm(adm
+twin want BOUNDED GateSrc.model_exists type:plain(hplain
+twin want BOUNDED GateSrc.SetLib.univ_mem_succ type:bound(
+twin want BOUNDED GateSrc.UnivLib.univ_trans type:bound(
+twin want DIFFERS GateSrc.SetLib allowed
+twin want NEW GateTgt.SetLib.bound
+twin want NEW GateTgt.BelowL
+twin want DROPPED GateSrc.nestOnly listed by name
+twin want DROPPED GateSrc.nestLaw listed by module
+twin want DROPPED GateSrc.Infer auto
+twin want DROPPED GateSrc.Level.eval auto
+twin want CLASS-FREE-COPIED GateSrc.classFree WARN
+twin want SCAN GateTgt.model_exists ok
+twin want CONFIG GateTgt.Law ok
+twin want CONFIG GateTgt.Model.ok ok
+twin absent JUDGMENT-COPY GateTgt.Infer
+twin want BOUNDED GateSrc.fam_mem type:bound-family(hbd
+twin want BOUNDED GateSrc.fam_map type:bound-family(hbd
+twin want DROPPED GateSrc.Spec.u₀ auto
+twin want ADM-BINDERS GateTgt.Law ok positions [2]
+twin want ADM-BINDERS GateTgt.Model.mk ok positions [2]
+twin want PATCH-DETAIL differs-failed=0 adm-binders-warned=2
+twin want BOUNDED GateSrc.Model.shift type:adm(
+twin want BOUNDED GateSrc.Model.shift value:bound(hn
+twin want BOUNDED GateSrc.Model.shift_M type:bound(hn
+twin want ADDED-ARGS GateTgt.Model.shift ok positions [2, 5]
+twin want ADDED-ARGS GateTgt.Law ok positions [2]
+twin want CONFIG GateTgt.Model.shift ok positions adm [2] proof [5]
+twin want PATCH-SUMMARY identical=19 bounded=24 differs-allowed=3 dropped=20 new=4 class-free-copied=3 failed=0
+twin absent ALLOW-UNUSED GateTgt.SetLib
+twin failed 0
+ctl-A want DIFFERS GateSrc.typeU_mem FAIL not listed
+ctl-A failed 1
+ctl-B want DIFFERS GateSrc.typeU_mem FAIL not listed
+ctl-B failed 1
+ctl-C want DROPPED GateSrc.pick FAIL unlisted
+ctl-C want NEW GateTgt.pick2
+ctl-C failed 1
+ctl-D want JUDGMENT-COPY GateTgt.Infer FAIL
+ctl-D want DIFFERS GateSrc.Infer FAIL
+ctl-D failed-min 2
+ctl-E want DIFFERS GateSrc.typeU_mem FAIL not listed
+ctl-E failed 1
+ctl-F want DIFFERS GateSrc.mkUniv FAIL not listed
+ctl-F failed 1
+ctl-G want DIFFERS GateSrc.SetLib FAIL hash-mismatch
+ctl-G failed 1
+ctl-H want DIFFERS GateSrc.IsModel not the declaration's own adm
+ctl-H failed 1
+ctl-I want DIFFERS GateSrc.fam_mem FAIL not listed
+ctl-I absent BOUNDED GateSrc.fam_mem
+ctl-I failed 1
+ctl-J want DIFFERS GateSrc.fam_mem FAIL not listed
+ctl-J absent BOUNDED GateSrc.fam_mem
+ctl-J failed 1
+ctl-K want DIFFERS GateSrc.fam_mem FAIL not listed
+ctl-K absent BOUNDED GateSrc.fam_mem
+ctl-K failed 1
+ctl-L want DIFFERS GateSrc.fam_mem FAIL not listed
+ctl-L absent BOUNDED GateSrc.fam_mem
+ctl-L failed 1
+ctl-M want DIFFERS GateSrc.Model.shift_M dependent binder
+ctl-M want DIFFERS GateSrc.Model.shift_M FAIL not listed
+ctl-M failed 1
+ctl-S want SCAN GateTgt.model_exists FAIL
+ctl-S absent JUDGMENT-COPY GateTgt.Other.Infer
+ctl-S failed-min 1
+# gate 0.3.0: the plain-block, bound-level and length shapes, and their controls N, O, P, Q, R, T
+twin want BOUNDED GateSrc.sort_at type:bound-level(hsort
+twin want BOUNDED GateSrc.sort_at_lt type:bound-level(hsort
+twin want BOUNDED GateSrc.plain_at type:plain-block(hpl
+twin want BOUNDED GateSrc.LenLaw value:length(
+twin want BOUNDED GateSrc.LenLaw value:adm-premise(
+twin want BOUNDED GateSrc.LenLaw type:adm(adm
+twin want DROPPED GateSrc.Spec.sort auto
+twin want DROPPED GateSrc.CI auto
+twin want CONFIG GateTgt.LenLaw ok
+ctl-N want DIFFERS GateSrc.plain_at FAIL not listed
+ctl-N absent BOUNDED GateSrc.plain_at
+ctl-N failed 1
+ctl-O want DIFFERS GateSrc.plain_at FAIL not listed
+ctl-O absent BOUNDED GateSrc.plain_at
+ctl-O failed 1
+ctl-P want DIFFERS GateSrc.sort_at FAIL not listed
+ctl-P absent BOUNDED GateSrc.sort_at
+ctl-P failed 1
+ctl-Q want DIFFERS GateSrc.sort_at FAIL not listed
+ctl-Q absent BOUNDED GateSrc.sort_at
+ctl-Q failed 1
+ctl-R want DIFFERS GateSrc.LenLaw no admission premise
+ctl-R absent BOUNDED GateSrc.LenLaw
+ctl-R failed 1
+ctl-T want DIFFERS GateSrc.LenLaw FAIL not listed
+ctl-T absent BOUNDED GateSrc.LenLaw
+ctl-T failed 1
+twin want DIFFERS GateSrc.PropT allowed
+twin want BOUNDED GateSrc.propT_use type:adm(adm
+twin want CONFIG-NAME GateTgt.PropT ok positions [4]
+twin want CONFIG GateTgt.PropT ok positions adm [2]
+# gate 0.4.0: the SHADOW check and the configured pairs, controls U, V, W, X.
+# The twin gained two new declarations in GateFixture/Tgt.lean (the pairs' targets LenLawAll, evalAll), so its
+# PATCH-SUMMARY reads new=4 (was 2); GateFixture/TgtBelow.lean and GateFixture/SrcBase.lean lie outside the
+# configured modules and change no count.
+twin want NEW GateTgt.LenLawAll
+twin want NEW GateTgt.evalAll
+twin want PAIR-IDENTICAL GateTgt.LenLawAll GateSrc.LenLaw
+twin want PAIR-IDENTICAL GateTgt.evalAll GateSrc.Level.eval
+twin want SHADOW GateTgt.valOf_eq WARN theorem shadows GateSrc.valOf_eq
+twin absent SHADOW GateTgt.valOf
+twin absent SHADOW GateTgt.belowNat
+twin absent SHADOW GateTgt.classFree
+twin absent PAIR-DIFFERS GateTgt.LenLawAll
+twin absent PAIR-DIFFERS GateTgt.evalAll
+twin want PATCH-DETAIL differs-failed=0 shadow-failed=0 shadow-warned=2 pair-differs=0 pairs=2
+ctl-U want SHADOW GateTgt.valOf FAIL def shadows GateSrc.valOf: never compared: its counterpart lies outside the source modules
+ctl-U want SHADOW GateTgt.valOf_eq WARN
+ctl-U failed 1
+# gate 0.6.0: control V's copy GateTgt.Spec.nest is a def while upstream's is a
+# projection, whose value the gate does not compare; it read IDENTICAL on the source's projection status alone (any
+# body would have), and now reads DIFFERS FAIL (one is a projection function and the other is not) beside its SHADOW
+# FAIL, so failed=2 (was 1).
+ctl-V want SHADOW GateTgt.Spec.nest FAIL def shadows GateSrc.Spec.nest: its counterpart is class-free and this copy lies outside the target modules
+ctl-V want DIFFERS GateSrc.Spec.nest GateTgt.Spec.nest FAIL not listed
+ctl-V want DIFFERS GateSrc.Spec.nest one is a projection function and the other is not
+ctl-V want CLASS-FREE-COPIED GateSrc.Spec.nest WARN
+ctl-V failed 2
+ctl-W want PAIR-DIFFERS GateTgt.LenLawAll GateSrc.LenLaw FAIL reason:
+ctl-W absent PAIR-IDENTICAL GateTgt.LenLawAll
+ctl-W want PAIR-IDENTICAL GateTgt.evalAll
+ctl-W failed 1
+ctl-X want PAIR-DIFFERS GateTgt.LenLawAll GateSrc.LenLaw FAIL equal only once binders are deleted: type:adm(adm
+ctl-X absent PAIR-IDENTICAL GateTgt.LenLawAll
+ctl-X failed 1
+# gate 0.5.0: the AUX check. Src.lean and Tgt.lean gained GateSrc.pickB /
+# GateTgt.pickB, a class-dependent definition with a `match` (so the twin's PATCH-SUMMARY reads identical=9, was 8);
+# its matcher pickB.match_1 is mapped by name and must be compared (AUX-IDENTICAL on the twin). Control Y swaps the
+# pattern constructors in the target (`| false => x | true => y`) while the alternatives' text stays the same: the
+# enclosing definition still reads IDENTICAL (the name mapping alone would hide the change), the matchers read
+# AUX-DIFFERS FAIL.
+twin want IDENTICAL GateSrc.pickB GateTgt.pickB
+twin want AUX-IDENTICAL GateSrc.pickB.match_1 GateTgt.pickB.match_1 (matcher; met in GateTgt.pickB)
+twin absent AUX-DIFFERS GateSrc.pickB.match_1
+twin want PATCH-DETAIL differs-failed=0 pairs=2 aux-compared=1 aux-differs=0
+ctl-Y want IDENTICAL GateSrc.pickB GateTgt.pickB
+ctl-Y want AUX-DIFFERS GateSrc.pickB.match_1 GateTgt.pickB.match_1 FAIL matcher (met in GateTgt.pickB) reason:
+ctl-Y absent AUX-IDENTICAL GateSrc.pickB.match_1
+ctl-Y want PATCH-DETAIL differs-failed=0 aux-compared=1 aux-differs=1
+ctl-Y failed 1
+# gate 0.5.0 (theorem namesakes): loading BoundedFragment.Census in the real run met
+# BoundedFragment.lookup_zip_map, a Census THEOREM sharing the suffix of upstream's class-free theorem
+# Fragment.lookup_zip_map (a source module's) with another statement. Fixture: GateSrc.classFree_succ (Src.lean)
+# and its theorem namesake GateTgt.classFree_succ in GateFixture/TgtBelow.lean (outside the target modules): a
+# shadow, not a copy, read DIFFERS … WARN beside SHADOW … WARN (so the twin's shadow-warned=2, was 1, and
+# class-free-copied=2, was 1). Control Z: the namesake a definition: DIFFERS FAIL and SHADOW FAIL.
+twin want DIFFERS GateSrc.classFree_succ GateTgt.classFree_succ WARN a theorem namesake outside the target modules
+twin want SHADOW GateTgt.classFree_succ WARN theorem shadows GateSrc.classFree_succ
+twin want CLASS-FREE-COPIED GateSrc.classFree_succ WARN
+twin want PATCH-DETAIL differs-failed=0 aux-differs=0 differs-shadow-warned=1
+ctl-Z want DIFFERS GateSrc.classFree_succ GateTgt.classFree_succ FAIL not listed
+ctl-Z absent DIFFERS GateSrc.classFree_succ WARN a theorem namesake
+ctl-Z want SHADOW GateTgt.classFree_succ FAIL def shadows GateSrc.classFree_succ
+ctl-Z want PATCH-DETAIL differs-failed=1 differs-shadow-warned=0
+ctl-Z failed 2
+# gate 0.6.0: Src.lean and Tgt.lean gained max_mem (BOUNDED: a bound on
+# `max n m` at Nat's own Max instance, and on `Nat.max n m`), PropT.congr (DIFFERS, allowed by hash), Flag.below (an
+# ordinary definition spelled like a generated one: skipped by the declaration loop, compared when a compared part names
+# it, the AUX line), useBelow, Two, Two.a, Two.b, twoA (IDENTICAL). So the twin's PATCH-SUMMARY reads identical=14 (was 9),
+# bounded=23 (was 22), differs-allowed=3 (was 2), and aux-compared=2 (was 1; ctl-Y too). Controls: MX: a bound premise on
+# @Max.max at a made-up instance; PN: the pinned PropT.congr specialized to "x" (reads BOUNDED, so its pin
+# FAILS: DIFFERS-PIN); PU: the pinned PropT.congr renamed (its pin matches nothing: ALLOW-UNUSED FAIL);
+# GB: Flag.below negated; PJ: Two's fields swapped.
+twin want INFO max-const Max.max
+twin want BOUNDED GateSrc.max_mem type:bound(hm :
+twin want BOUNDED GateSrc.max_mem type:bound(hm2 :
+twin want DIFFERS GateSrc.PropT.congr allowed
+twin absent DIFFERS-PIN GateSrc.PropT.congr
+twin absent ALLOW-UNUSED GateTgt.PropT.congr
+twin want IDENTICAL GateSrc.useBelow GateTgt.useBelow
+twin want IDENTICAL GateSrc.Flag.below GateTgt.Flag.below
+twin want IDENTICAL GateSrc.Two GateTgt.Two
+twin want IDENTICAL GateSrc.Two.a GateTgt.Two.a
+twin want IDENTICAL GateSrc.Two.b GateTgt.Two.b
+twin want IDENTICAL GateSrc.twoA GateTgt.twoA
+twin want PATCH-DETAIL differs-failed=0 aux-differs=0 differs-shadow-warned=1 pins-stale=0 pins-unused=0
+ctl-MX want DIFFERS GateSrc.typeU_mem FAIL not listed
+ctl-MX absent BOUNDED GateSrc.typeU_mem
+ctl-MX failed 1
+ctl-PN want BOUNDED GateSrc.PropT.congr GateTgt.PropT.congr deleted: type:adm(adm
+ctl-PN want DIFFERS-PIN GateSrc.PropT.congr GateTgt.PropT.congr FAIL
+ctl-PN want PATCH-DETAIL differs-failed=0 aux-differs=0 differs-shadow-warned=1 pins-stale=1 pins-unused=0
+ctl-PN failed 1
+ctl-PU want DROPPED GateSrc.PropT.congr FAIL unlisted
+ctl-PU want NEW GateTgt.PropT.congr2
+ctl-PU want ALLOW-UNUSED GateTgt.PropT.congr FAIL
+ctl-PU want PATCH-DETAIL differs-failed=0 aux-differs=0 differs-shadow-warned=1 pins-stale=0 pins-unused=1
+ctl-PU failed 2
+ctl-GB want IDENTICAL GateSrc.useBelow GateTgt.useBelow
+ctl-GB want DIFFERS GateSrc.Flag.below GateTgt.Flag.below FAIL not listed
+ctl-GB absent AUX-IDENTICAL GateSrc.Flag.below
+ctl-GB failed 1
+ctl-PJ want DIFFERS GateSrc.Two GateTgt.Two FAIL not listed
+ctl-PJ want IDENTICAL GateSrc.Two.a GateTgt.Two.a
+ctl-PJ want IDENTICAL GateSrc.twoA GateTgt.twoA
+ctl-PJ failed 1
+# gate 0.7.0. A non-theorem spelled like a generated
+# declaration with no generated provenance (`generated-name`) is compared by the declaration loop, not only when a
+# compared part names it (AUX): so GateTgt.Flag.below now reads IDENTICAL in the declaration loop (was AUX-IDENTICAL)
+# and leaves the AUX queue (twin and ctl-Y aux-compared=1, was 2), control GB reads DIFFERS … FAIL not listed (was
+# AUX-DIFFERS … FAIL; failed=1 either way), and Src.lean/Tgt.lean gained Unused.below (no caller), so the twin's
+# PATCH-SUMMARY reads identical=16 (was 14: Flag.below and Unused.below). Tgt.lean's typeU_mem moved last, after the
+# slot line CTL:max_inst (no count changes). Max.max is pinned to the constant Nat.instMax, and Max Nat
+# synthesizing to anything else is a GATE-ERROR. Allow lists (runs allow-<id>, GateFixture/allow-controls.tsv): pins
+# are counted used only by a compared declaration, and a key listed twice in either allow file is a GATE-ERROR.
+twin want INFO max-const Max.max 4: leading arguments pinned to Nat and the constant Nat.instMax
+twin absent GATE-ERROR max-const
+twin absent GATE-ERROR duplicate
+twin want IDENTICAL GateSrc.Unused.below GateTgt.Unused.below
+twin want INFO generated-name GateSrc.Unused.below
+twin want INFO generated-name GateSrc.Flag.below
+twin absent AUX-IDENTICAL GateSrc.Flag.below
+ctl-MI want DIFFERS GateSrc.typeU_mem FAIL not listed
+ctl-MI absent BOUNDED GateSrc.typeU_mem
+ctl-MI want GATE-ERROR max-const Max.max 4: Max Nat synthesizes to GateTgt.badMax
+ctl-MI want NEW GateTgt.badMax
+ctl-MI failed 2
+ctl-GU want DIFFERS GateSrc.Unused.below GateTgt.Unused.below FAIL not listed
+ctl-GU failed 1
+allow-PD want DROPPED GateSrc.nestOnly listed by name
+allow-PD want ALLOW-UNUSED GateSrc.nestOnly FAIL (differs-allowed
+allow-PD want PATCH-DETAIL differs-failed=0 pins-stale=0 pins-unused=1
+allow-PD failed 1
+allow-PK want GATE-ERROR duplicate differs-allowed key GateTgt.SetLib
+allow-PK want DIFFERS GateSrc.SetLib FAIL hash-mismatch
+allow-PK failed 2
+allow-DK want GATE-ERROR duplicate dropped-allowed key name GateSrc.nestOnly
+allow-DK want DROPPED GateSrc.nestOnly listed by name
+allow-DK failed 1
+# gate 0.7.0, measured on the fixed gate (one run): Lean 4.36 also generates, with none of
+# the provenance tags gate 0.6.0 tests, `<I>.ctorIdx` (structures and Type-valued inductives), `<I>.ctorElimType` and
+# `<I>.brecOn.go`; they are generated-name, so the declaration loop now compares them too (13 generated-name
+# declarations in all: Flag.below, Unused.below and 11 of Lean's). So the twin's PATCH-SUMMARY reads identical=19 (was
+# 14: Flag.below, Unused.below, SetLib.ctorIdx, UnivLib.ctorIdx, Two.ctorIdx), bounded=24 (was 23: Model.ctorIdx, its
+# adm deleted), dropped=20 (was 13: CI, Decl, Level, Spec ctorIdx; Decl and Level ctorElimType; Level.brecOn.go, all
+# class-free, reused by import), class-free-copied=3 (was 2: Flag.below, class-free, now compared by the declaration
+# loop); and adm-binders-warned=2 (was 0: GateTgt.Model.ctorIdx gained adm and has no erase line, reported by
+# ADM-BINDERS and ADDED-ARGS as information; an application of it in a compared term would read DIFFERS anyway).
+twin want PATCH-DETAIL differs-failed=0 dropped-auto=18 dropped-unlisted=0
+twin want PATCH-DETAIL differs-failed=0 aux-differs=0 differs-shadow-warned=1 pins-stale=0 pins-unused=0 allow-duplicates=0 generated-name-compared=13
+twin want ADM-BINDERS GateTgt.Model.ctorIdx WARN positions [2]
+twin want ADDED-ARGS GateTgt.Model.ctorIdx WARN positions [2]
+twin want BOUNDED GateSrc.Model.ctorIdx GateTgt.Model.ctorIdx deleted: type:adm(adm
+twin want IDENTICAL GateSrc.SetLib.ctorIdx GateTgt.SetLib.ctorIdx
+twin want DROPPED GateSrc.Level.brecOn.go auto
+twin want CLASS-FREE-COPIED GateSrc.Flag.below GateTgt.Flag.below WARN

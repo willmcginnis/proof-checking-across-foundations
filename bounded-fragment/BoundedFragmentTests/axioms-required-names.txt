@@ -1,0 +1,30 @@
+# bounded-fragment axioms gate: the required names (read by this project's unpublished build script;
+# the installation and modular-model names added later). Each must be printed exactly once by `#print axioms`, within propext, Classical.choice,
+# Quot.sound. A name not defined in the core package is a FAIL (RESULT axioms-required-defined, build script
+# 0.4.0, after a review; before that it read NOT YET, a WARN).
+# One name per line; # comments and blank lines are ignored.
+# the bounded master induction and its corollaries (BoundedFragment/Sound.lean)
+BoundedFragment.red_sound
+BoundedFragment.defeq_sound
+BoundedFragment.defeqLams_sound
+BoundedFragment.defeqIn_sound
+BoundedFragment.infer_sound
+BoundedFragment.soundness
+BoundedFragment.closed_infer
+# the first installation (BoundedFragment/InstallDef.lean)
+BoundedFragment.install_def
+# the inductive installation and the block installations (InstallInd/Install, BlockModel, Holds)
+BoundedFragment.install_ind
+BoundedFragment.install_def'
+BoundedFragment.install_ind'
+BoundedFragment.install_ind_holds
+# theorems (InstallThm) and the plain-path modular model (ModularModel)
+BoundedFragment.install_thm
+BoundedFragment.defVal_eq_pt
+BoundedFragment.Checks.blockModel
+# what the restriction to adm costs for a closed constant (IsModel)
+BoundedFragment.ModelOf_iff_of_closed
+# the decidable level census (BoundedFragment/Census.lean)
+BoundedFragment.levelCensus_sound
+# the bounded model_exists (BoundedFragment/Main.lean)
+BoundedFragment.model_exists

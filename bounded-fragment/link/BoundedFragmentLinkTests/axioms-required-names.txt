@@ -1,0 +1,25 @@
+# bounded-fragment link package, axioms gate for the end theorems: the
+# required names, read by this project's unpublished build script (full mode, check link-axioms),
+# the one source of these names. That check GENERATES LinkAxioms.lean in its work directory (one
+# `#print axioms` line per name below) and requires each name printed exactly once, with no axioms or
+# within propext, Classical.choice, Quot.sound. (The test file
+# BoundedFragmentLinkTests/EndToEndAxioms.lean is a separate test module, which an earlier
+# version of this check elaborated; the full build generates its axiom-print file from this list.)
+# One name per line; # comments and blank lines are ignored.
+# The end theorems (the first four)
+BoundedFragmentLink.run_model_bounded
+BoundedFragmentLink.run_model_bounded_of
+BoundedFragmentLink.firstSubject_model
+BoundedFragmentLink.firstSubject_every_constant_admitted
+# The variant with coverage (added after a review)
+BoundedFragmentLink.run_model_bounded_covered
+# The closed-constant statements
+BoundedFragmentLink.firstSubject_closed_admitted
+BoundedFragmentLink.firstSubject_closed_iff
+BoundedFragmentLink.firstSubject_model_closed
+# The lemmas they rest on
+BoundedFragmentLink.toDecls_accepted_plain
+BoundedFragmentLink.firstSubject_census
+BoundedFragmentLink.firstSubject_covers
+# The bounded main theorem of the core package (its statement is the one the link instantiates)
+BoundedFragment.model_exists

@@ -1,0 +1,3 @@
+# Fixture: upstream declarations with no copy, by name or by module (format: name|module <N> <reason>).
+name GateSrc.nestOnly fixture: dropped by name (as upstream's nested installation is)
+module BoundedFragmentTests.GateFixture.SrcNest fixture: dropped by module

@@ -10,11 +10,11 @@ about the universe `univ n` is asked only up to a bound `N`, and it builds them 
 
 **What this is not, which matters as much as the result:**
 
-1. **There is no soundness theorem and no model theorem over these classes yet.** The model
+1. **This directory holds no soundness theorem and no model theorem.** The model
    statement of [`proved-core/`](../proved-core/README.md) still assumes an instance of
    con-leche's unbounded `IndLib` (or of a hypothesis that gives one), and nothing here
-   changes that. Restating that statement over the bounded classes is a next step; it does
-   not exist in this repository.
+   changes that. A model theorem over these classes, for the first subject at bound 3 and
+   under the conditions it states, is in [`bounded-fragment/`](../bounded-fragment/README.md).
 2. **It is not a result about this project's proof checker**, about Lean in general, or
    about plain ZF. The instances are built in Mathlib's `ZFSet`, inside Lean's own type
    theory, one Lean universe per stage of the chain.

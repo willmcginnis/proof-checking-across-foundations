@@ -1,0 +1,139 @@
+# Patch gate config for the real run: upstream con-leche fragment (Fragment, the unchanged vendored copy)
+# against its bounded copy (BoundedFragment). Read by BoundedFragmentTests/PatchGate.lean (format in its
+# header); the run's allow lists and texts dir are appended by the script.
+# Lines: source-prefix/target-prefix N; source-module/target-module M (the copied upstream modules and
+# their copies; the script imports them); source-class/target-class C; parent-proj P (stripped from a
+# bound's instance); bound-const; eval-const; max-const C arity; family-level-const C arity (gate 0.2.0: the
+# left side C S x… of a family-level bound, S a statement variable); below-const C (optional shapes);
+# judgment J (never copied); scan-decl D; adm-type-def / plain-template-def (driver constants, defined by
+# the driver-line lines); erase C p... (a restated constant and the 0-based argument positions it gained,
+# each checked to be a binder of the adm type, or (gate 0.2.0) a proof binder: an added premise argument);
+# (gate 0.3.0) plain-block-template-def (a driver constant: `fun S => S.nest = none`); name-type T and
+# erase-name C p... (positions of a restated constant that gained a binder of type T, a constant's name).
+source-prefix Fragment
+target-prefix BoundedFragment
+source-module Fragment.Lib
+source-module Fragment.Univ
+source-module Fragment.IndLib
+source-module Fragment.Interp
+source-module Fragment.WellDenoted
+source-module Fragment.EnvModel
+source-module Fragment.IsModel
+source-module Fragment.Motive
+source-module Fragment.Tele
+source-module Fragment.Hygiene
+source-module Fragment.Ctx
+target-module BoundedFragment.Lib
+target-module BoundedFragment.Univ
+target-module BoundedFragment.IndLib
+target-module BoundedFragment.Interp
+target-module BoundedFragment.WellDenoted
+target-module BoundedFragment.EnvModel
+target-module BoundedFragment.IsModel
+target-module BoundedFragment.Motive
+target-module BoundedFragment.Tele
+target-module BoundedFragment.Hygiene
+target-module BoundedFragment.Ctx
+source-class Fragment.SetLib
+source-class Fragment.UnivLib
+source-class Fragment.IndLib
+target-class BoundedFragment.SetLib
+target-class BoundedFragment.UnivLib
+target-class BoundedFragment.IndLib
+parent-proj BoundedFragment.UnivLib.toSetLib
+parent-proj BoundedFragment.IndLib.toUnivLib
+bound-const BoundedFragment.SetLib.bound
+eval-const Fragment.Level.eval
+max-const Nat.max 2
+max-const Max.max 4
+max-const Fragment.Level.imaxNat 2
+family-level-const Fragment.IndSpec.u₀ 2
+below-const BoundedFragment.Below
+below-const BoundedFragment.BelowTy
+below-const BoundedFragment.CtxBelow
+below-const BoundedFragment.CIBelow
+below-const BoundedFragment.EnvBelow
+below-const BoundedFragment.DeclBelow
+below-const BoundedFragment.DeclsBelow
+judgment Level
+judgment LevelOracle
+judgment Expr
+judgment Env
+judgment ConstInfo
+judgment RecRule
+judgment IndSpec
+judgment Red
+judgment DefEq
+judgment DefEqLams
+judgment DefEqIn
+judgment Infer
+judgment DefOk
+judgment ThmOk
+judgment IndOk
+judgment Decl
+judgment Checks
+judgment applyAll
+judgment constantsOf
+scan-decl BoundedFragment.EnvModel.type_ok
+scan-decl BoundedFragment.ModelOf
+scan-decl BoundedFragment.IsModel
+driver-import Fragment.Modular
+# gate 0.5.0: BoundedFragment.Census is imported by no module the
+# gate otherwise loads (only BoundedFragmentTests.CensusTests imports it), so the SHADOW check never saw its
+# declarations; loaded here, every Census declaration with an upstream namesake is checked (a non-theorem
+# shadow FAILS, a theorem is a WARN).
+driver-import BoundedFragment.Census
+adm-type-def PatchGateDriver.admTy
+plain-template-def PatchGateDriver.plainTmpl
+plain-block-template-def PatchGateDriver.plainBlockTmpl
+driver-line def admTy : Type := Fragment.Name → List Nat → Prop
+driver-line def plainTmpl (ds : List Fragment.Decl) : Prop := ∀ S, Fragment.Decl.ind S ∈ ds → S.nest = none
+driver-line def plainBlockTmpl (S : Fragment.IndSpec) : Prop := S.nest = none
+erase BoundedFragment.RecRuleLaw 2
+erase BoundedFragment.RecRuleLawK 2
+erase BoundedFragment.RecRuleLawN 2
+erase BoundedFragment.RecRuleSlotLaw 2
+erase BoundedFragment.IndFibLaw 2
+erase BoundedFragment.EnvModel 2
+erase BoundedFragment.EnvModel.mk 2
+erase BoundedFragment.EnvModel.M 2
+erase BoundedFragment.EnvModel.type_ok 2
+erase BoundedFragment.EnvModel.unfold 2
+erase BoundedFragment.EnvModel.rec_rules 2
+erase BoundedFragment.EnvModel.rec_rules_nested 2
+erase BoundedFragment.EnvModel.ind_fib 2
+erase BoundedFragment.EnvModel.rec_rules_slot 2
+erase BoundedFragment.EnvModel.rec_rules_k 2
+erase BoundedFragment.EnvModel.empty 2
+erase BoundedFragment.EnvModel.transport 2
+erase BoundedFragment.IndSpec.m₃ 5
+erase BoundedFragment.IndSpec.mIndF 5 6 10 11
+erase BoundedFragment.IndSpec.mInd 5 10 11
+erase BoundedFragment.IndSpec.mCtors 5 10 11
+erase BoundedFragment.IndSpec.mInstall 5 10 11
+erase BoundedFragment.ModelOf 2
+erase BoundedFragment.IsModel 2
+erase BoundedFragment.RedSem 2
+erase BoundedFragment.LamsSem 2
+erase BoundedFragment.DefEqSem 2
+erase BoundedFragment.DefEqInSem 2
+erase BoundedFragment.InferSem 2
+# gate 0.3.0: the restated constants of the modular-model modules (BlockModel over EnvModel V adm, BlockLaw,
+# Holds, ProofsPt, PropType with the constant's name)
+erase BoundedFragment.IndSpec.BlockLaw 3
+erase BoundedFragment.BlockModel 2
+erase BoundedFragment.BlockModel.mk 2
+erase BoundedFragment.BlockModel.toEnvModel 2
+erase BoundedFragment.BlockModel.blocks 2
+erase BoundedFragment.BlockModel.empty 2
+erase BoundedFragment.BlockModel.congr 2
+erase BoundedFragment.BlockModel.hide 2
+erase BoundedFragment.Holds 2
+erase BoundedFragment.ProofsPt 2
+erase BoundedFragment.PropType 2
+name-type Fragment.Name
+erase-name BoundedFragment.PropType 4
+# gate 0.4.0 (configured pairs): BoundedFragment.ModelOfAll is NEW (no upstream namesake), and
+# the end statement firstSubject_model_closed rests on it being upstream's clause: compared with Fragment.ModelOf
+# as IDENTICAL compares (must read PAIR-IDENTICAL).
+pair BoundedFragment.ModelOfAll Fragment.ModelOf

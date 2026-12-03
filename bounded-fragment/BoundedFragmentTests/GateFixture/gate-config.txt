@@ -1,0 +1,44 @@
+# Patch gate config for the fixture (BoundedFragmentTests/PatchGate.lean; format in its header and in
+# ../patch-gate-config.txt). The run's allow lists and texts dir are appended by
+# this project's unpublished gate script and the build script.
+source-prefix GateSrc
+target-prefix GateTgt
+source-module BoundedFragmentTests.GateFixture.Src
+source-module BoundedFragmentTests.GateFixture.SrcNest
+target-module BoundedFragmentTests.GateFixture.Tgt
+source-class GateSrc.SetLib
+source-class GateSrc.UnivLib
+target-class GateTgt.SetLib
+target-class GateTgt.UnivLib
+parent-proj GateTgt.UnivLib.toSetLib
+bound-const GateTgt.SetLib.bound
+eval-const GateSrc.Level.eval
+max-const Nat.max 2
+max-const Max.max 4
+family-level-const GateSrc.Spec.u₀ 2
+below-const GateTgt.BelowL
+judgment Level
+judgment Infer
+judgment Decl
+judgment Spec
+scan-decl GateTgt.model_exists
+adm-type-def PatchGateDriver.admTy
+plain-template-def PatchGateDriver.plainTmpl
+plain-block-template-def PatchGateDriver.plainBlockTmpl
+driver-line def admTy : Type := GateSrc.Name → List Nat → Prop
+driver-line def plainTmpl (ds : List GateSrc.Decl) : Prop := ∀ S, GateSrc.Decl.ind S ∈ ds → S.nest = none
+driver-line def plainBlockTmpl (S : GateSrc.Spec) : Prop := S.nest = none
+erase GateTgt.Law 2
+erase GateTgt.Model 2
+erase GateTgt.Model.mk 2
+erase GateTgt.Model.M 2
+erase GateTgt.Model.ok 2
+erase GateTgt.IsModel 2
+erase GateTgt.Model.shift 2 5
+erase GateTgt.LenLaw 2
+erase GateTgt.PropT 2
+name-type GateSrc.Name
+erase-name GateTgt.PropT 4
+# gate 0.4.0 (configured pairs): new declarations compared with named upstream ones (PAIR-IDENTICAL)
+pair GateTgt.LenLawAll GateSrc.LenLaw
+pair GateTgt.evalAll GateSrc.Level.eval

@@ -1,0 +1,13 @@
+# Real run: upstream declarations of the copied modules with no copy (format: name|module <N> <reason>).
+# A class-free one needs no entry: the gate reads it as DROPPED auto (reused by import, by design).
+# Added with gate 0.3.0: the drops of the modular-model modules, each read in the copy's
+# header and against the design's scope and restatements.
+name Fragment.glueM the modular development (glueing models of modules) is out of scope; not on model_exists's path
+name Fragment.Assembled.model Assembled dropped: the modular development
+name Fragment.Assembled.proofsPt Assembled dropped: the modular development
+name Fragment.ProofIn.eq_dflt ProofIn dropped: the modular development
+name Fragment.ProofBy.eq_dflt ProofBy dropped: the modular development
+name Fragment.PropType.of_infer used upstream only by ProofIn.eq_dflt and ProofBy.eq_dflt (ModularModel.lean 730, 752), the modular development; not on model_exists's path
+name Fragment.IsModel.no_false the consistency corollaries are not kept in this package
+name Fragment.no_false_constant the consistency corollaries are not kept in this package
+name Fragment.no_empty_prop_inhabitant the consistency corollaries are not kept in this package
