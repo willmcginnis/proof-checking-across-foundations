@@ -1,0 +1,23 @@
+# star9-certificates: the must-fail pairs of Star9CertTests/MustFail/, one base name
+# per line (X: X.lean must fail, XTwin.lean must compile). this project's unpublished build script
+# compares this list with the directory both ways (before, a pair
+# removed whole passed the count check). Kept apart from the directory so a pair removed is caught.
+CorruptStep
+Eigen
+Empty
+ForwardMp
+GenLine
+LcEx1
+LcGen
+LemLater
+LemMissing
+LemSelf
+LemSigma
+PropPremises
+PropRange
+PropSigma
+ScopeFv
+ScopeLc
+SubstImage
+Undeclared
+WrongGoal

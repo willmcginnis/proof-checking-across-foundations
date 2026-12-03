@@ -222,6 +222,7 @@ above.
 | `fidelity/Fidelity/Rederive.lean` | generated: the 195 results at the subject's own types |
 | `fidelity/Fidelity/NoSubjectWalk.lean`, `NoSubjectGate.lean`, `NoSubjectProof.lean` | the gate that the re-derivations do not use the subject's proofs |
 | `fidelity/FidelityTests/` | the gate's controls, the axiom print, and `MustFail/` |
+| `star9/` | separate packages, not part of the result above: the certificates for ✱9 ([star9/README.md](star9/README.md)) |
 
 ## Building
 

@@ -39,19 +39,21 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 27 milestones in the order set, by its state now (11 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 29 milestones in the order set, by its state now (13 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**11 of the 27 milestones** set so far are met.
+**13 of the 29 milestones** set so far are met.
 
 The most recent, first met on 2026-12-02:
 
 - **PC3**: The model statement's assumption reduced to con-leche's set-theory class
 - **DC1**: The first subject's 195 theorem statements proved with no axiom: 193 from checked derivation certificates, 2 by induction from those
+- **DC2**: ✱9, 28 of 28: each numbered proposition of ✱9 re-derived under reading A from a checked derivation certificate, one direction
+- **BC1**: Bounded versions of con-leche's three classes and hypothesis-free instances for bounds 3 and 4; no soundness theorem over them yet
 
 In progress:
 

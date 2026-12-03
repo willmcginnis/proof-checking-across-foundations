@@ -1,0 +1,85 @@
+# bounded-chain: the names whose printed axioms this project's unpublished build script (full mode)
+# requires. One fully qualified Lean name per line; lines starting with # and blank lines are ignored.
+# The script generates a file (in its work directory, printed into its log) that imports every module
+# under BoundedChain/ and BoundedChainTests/Controls/ and holds `#print axioms <name>` for each name
+# below, in this order; it reads only `lake env lean`'s standard output on that file. Every name must
+# be printed exactly once, with "does not depend on any axioms" or an axioms list within propext,
+# Classical.choice, Quot.sound.
+#
+# The three classes first; then
+# the names that carry the milestone and the negative controls' theorems.
+
+# the classes (BoundedChain/Classes.lean)
+BoundedChain.SetLibB
+BoundedChain.UnivLibB
+BoundedChain.IndLibB
+
+# what soundness reads off the chain (BoundedChain/Facts.lean)
+BoundedChain.SetLibB.univ_not_mem_self
+BoundedChain.SetLibB.univ_mem_univ
+BoundedChain.SetLibB.univ_ne_of_lt
+BoundedChain.SetLibB.univ_injOn
+BoundedChain.UnivLibB.mem_univ_of_mem_of_mem_univ
+
+# weakening the bound (BoundedChain/Facts.lean)
+BoundedChain.SetLibB.ofLe
+BoundedChain.UnivLibB.ofLe
+BoundedChain.IndLibB.ofLe
+
+# IndLibB from UnivLibB (BoundedChain/IndB.lean)
+BoundedChain.indLibBOfUnivLibB
+BoundedChain.indLibBOfUnivLibB_toUnivLibB
+
+# the link to the unchanged upstream classes (BoundedChain/Link.lean)
+BoundedChain.setLibBOfSetLib
+BoundedChain.univLibBOfUnivLib
+BoundedChain.indLibBOfIndLib
+BoundedChain.univLibBOfUnivLib_toSetLibB
+BoundedChain.indLibBOfIndLib_toUnivLibB
+BoundedChain.Link.univ_not_mem_self
+BoundedChain.Link.univ_ne_of_lt
+BoundedChain.Link.univ_injective
+BoundedChain.Link.mem_univ_of_mem_of_mem_univ
+
+# the chains (BoundedChain/ZF/Chain.lean)
+Route3.isChain_zero
+Route3.isChain_lift
+Route3.isChain_chain3
+Route3.isChain_chain4
+
+# the instance in ZFSet (BoundedChain/ZF/Instance.lean)
+BoundedChain.zfUnivLibB
+BoundedChain.instUnivLibB3
+BoundedChain.instUnivLibB4
+BoundedChain.instIndLibB3
+BoundedChain.instIndLibB4
+
+# the function-space laws and the numerals in ZFSet (BoundedChain/ZF/Graph.lean)
+Route3.appS_pt3
+Route3.appS_graphS
+Route3.graphS_ne_pt3
+Route3.graphS_congr
+Route3.piSetS_congr
+Route3.graphS_mem_piSetS
+Route3.appS_mem_piSetS
+Route3.graphS_appS_eq
+Route3.graphS_dom_unique
+Route3.pt3_subsingleton
+Route3.graphS_not_mem_pt3
+Route3.vnat_inj
+
+# the negative controls, parts (c) and (d) (BoundedChainTests/Controls/)
+BoundedChainTests.Controls.MemUnivZero.wrong_fails
+BoundedChainTests.Controls.MemUnivZero.right_holds
+BoundedChainTests.Controls.GraphNePt.wrong_fails
+BoundedChainTests.Controls.GraphNePt.right_holds
+BoundedChainTests.Controls.UnivMemSucc.wrong_fails
+BoundedChainTests.Controls.UnivMemSucc.right_holds
+BoundedChainTests.Controls.GraphDomUnique.wrong_fails
+BoundedChainTests.Controls.GraphDomUnique.right_holds
+BoundedChainTests.Controls.AppGraph.wrong_fails
+BoundedChainTests.Controls.AppGraph.right_holds
+BoundedChainTests.Controls.NatInj.wrong_fails
+BoundedChainTests.Controls.NatInj.right_holds
+BoundedChainTests.Controls.UnivTrans.wrong_fails
+BoundedChainTests.Controls.UnivTrans.right_holds

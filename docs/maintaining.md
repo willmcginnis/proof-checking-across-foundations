@@ -73,7 +73,8 @@ is a file of its own, so it follows every update without `README.md` changing.
 
 ## The code directories
 
-`checker/`, `proof-slice/`, `proved-core/`, `derivation-certificates/` and `metamath-harness/` hold alpha code, each
+`checker/`, `proof-slice/`, `proved-core/`, `derivation-certificates/` (with
+`derivation-certificates/star9/`), `bounded-chain/` and `metamath-harness/` hold alpha code, each
 with a README of its own. They are not drawn from `data/`, and `scripts/render.py` neither renders nor
 checks them. A figure stated in one of those READMEs names the run it came from; when the
 code changes, its README changes in the same update, and so does any page under `docs/`

@@ -9,6 +9,39 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.9.0] - 2026-12-03
+
+### Added
+
+- Milestone DC2: each of the 28 numbered propositions of ✱9 in the Principia formalization
+  (release 2.0.0, commit `757ca2d`) re-derived in Lean from a checked derivation
+  certificate under reading A (`Reading.printed`), at the formalization's own declared
+  type, with no axiom. One direction only: a certificate the checker accepts yields the
+  formalization's theorem; no equivalence is claimed. Not a result about this project's
+  proof checker.
+- [`derivation-certificates/star9/`](derivation-certificates/star9/README.md), version
+  0.3.0, with its fidelity package 0.1.3: the first-order system `Deriv9` (the primitive
+  propositions ✱9 uses, as rules),
+  the certificate checker `check9` and `check9_sound`, the 28 certificates and the
+  derivation of the tautology ✱9·31 uses, the closed theorems, the scope test, the link
+  `link` to the formalization's `Thm9`, the 28 restatements, the checks on them, the tests
+  and must-fail files.
+- Milestone BC1: bounded versions of con-leche's three set-theory classes, and instances of
+  them for the bounds 3 and 4 in Mathlib's `ZFSet` with no hypothesis. No soundness theorem
+  and no model theorem over the bounded classes exist yet.
+- [`bounded-chain/`](bounded-chain/README.md), version 0.1.1: the three bounded classes,
+  their link to con-leche's classes, facts read off the chain, the instances, the
+  class-shape check, the audit of the instances and the negative controls.
+
+### Changed
+
+- [docs/progress.md](docs/progress.md): *Where it stands* updated for the above; the
+  paragraph on milestone PC3 no longer says that no bounded construction exists here.
+- `proved-core/README.md`: the sentence saying that no bounded version of the fragment's
+  statements exists here now points to `bounded-chain/` and says what does not exist yet.
+- `derivation-certificates/README.md`: a row for `star9/` in its table of files.
+- [docs/maintaining.md](docs/maintaining.md): the list of code directories.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added

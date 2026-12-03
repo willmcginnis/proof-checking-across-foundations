@@ -9,7 +9,7 @@ directory is first published ([docs/maintaining.md](maintaining.md)).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 27 milestones in the order set, by its state now (11 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 29 milestones in the order set, by its state now (13 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
@@ -25,6 +25,11 @@ it), and neither con-leche's fragment at the pinned commit nor this project supp
 Separately, and without any model, each of the first subject's 195 theorem statements is
 proved in Lean with no axiom, 193 from certificates checked by a small checker that is
 proved sound and 2 by induction from those (milestone DC1); that is a result about those statements, not about the proof checker.
+In the same way, each of the 28 numbered propositions of ✱9 is re-derived at the Principia
+formalization's own declared type under one reading of ✱9's definitions, in one direction
+only (milestone DC2). And bounded versions of con-leche's three set-theory classes now have
+instances with no hypothesis for the bounds 3 and 4 (milestone BC1); no soundness theorem
+over them exists yet, so the model statement above is still conditional.
 The first proof is planned on the base that con-leche's proof uses (ZF without infinity and
 choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
@@ -164,8 +169,10 @@ suffice on `ZFSet`. What that does and does not give:
   together with its operations and their membership laws). It rests on two premises: that Lean 4 is
   consistent, and a consistency comparison that Carneiro's *The Type Theory of Lean*
   establishes for the Lean 3-era theory and that is assumed here for Lean 4. It gives no
-  obstruction to a finite chain, and no bounded construction exists here
-  ([proved-core/README.md](../proved-core/README.md#why-the-assumption-is-not-removed));
+  obstruction to a finite chain
+  ([proved-core/README.md](../proved-core/README.md#why-the-assumption-is-not-removed)).
+  Bounded classes, with instances for the bounds 3 and 4, are milestone BC1, below; no model
+  statement over them exists yet;
 - none of it is a result about plain ZF: the hypotheses ask for an ω-chain of
   Grothendieck universes;
 - the model statement says a model exists. It does not say that an accepted
@@ -216,6 +223,45 @@ hypotheses and are proved by induction from certified results, with no certifica
   the export file the certificates were made from; and the statements of the translation
   between the two formula types.
 
+Milestone DC2, met by
+[derivation-certificates/star9/](../derivation-certificates/star9/README.md) version 0.3.0
+with its fidelity package 0.1.3:
+
+✱9, 28 of 28. Each of the 28 numbered propositions of ✱9 in the Principia Mathematica formalization (release 2.0.0, commit `757ca2d`) is re-derived in Lean from a checked derivation certificate, under reading A (the definitions ✱9·01–✱9·08 as printed, no exchange rule; `Reading.printed`). Each result is a closed Lean theorem at the formalization's own declared type, and Lean reports no axioms for any of them. The link runs one way: a certificate the checker accepts yields the formalization's theorem. No equivalence is claimed, because over a type with no variable, the formalization's ✱9·13 proves every universally quantified statement over that type, and the certificate system does not. The propositional step in ✱9·31 comes from a checked certificate for the one tautology that proof uses. Nothing is claimed about other readings or about ✱10.
+
+What that does and does not give:
+
+- it is not a result about this project's proof checker. Nothing in it shows that
+  `checker/` or `proved-core/` is sound, and it uses neither;
+- the certificates are derivations in a small first-order system that takes the primitive
+  propositions ✱9 uses as rules (the formalization's opt-in comprehension and reducibility
+  rules are not among them); they are not the book's printed proofs and are not claimed to
+  follow them;
+- the certificates and the tautology's derivation were written by programs that are not
+  trusted and not published; Lean checks them. That the 28 restatements cite no theorem of
+  the formalization is checked by a program run in Lean, with controls, not by a theorem;
+- taken by inspection: that commit `757ca2d` of the formalization is the subject meant;
+  that `Reading.printed` is reading A; Lean's kernel.
+
+Milestone BC1, met by [bounded-chain/](../bounded-chain/README.md) version 0.1.1:
+bounded versions of con-leche's three set-theory classes (`SetLib`, `UnivLib`, `IndLib`),
+in which each law about the universe `univ n` at a variable index is asked only up to a
+bound `N`, and instances of them in Mathlib's `ZFSet` for the bounds 3 and 4 with no
+hypothesis, every field proved; Lean prints no axiom for them beyond its standard three.
+Every instance of con-leche's classes gives one of the bounded classes, at every bound, on
+the same data (proved). What that does and does not give:
+
+- **there is no soundness theorem and no model theorem over the bounded classes yet.** The
+  model statement of PC2 and PC3 still assumes an instance of con-leche's unbounded
+  classes, or a hypothesis that gives one;
+- that the bounded classes are strictly weaker than con-leche's is not proved: it rests on
+  the written argument above, which is not machine-checked;
+- the instances are built in Mathlib's `ZFSet`, inside Lean's own type theory, one Lean
+  universe per stage of the chain; none of it is a result about plain ZF;
+- that each bounded class keeps con-leche's fields, with a bound added only where a law
+  names `univ` at a variable index, is checked by a program run in Lean, with controls,
+  not by a theorem.
+
 Two smaller measurements. con-leche at its commit `f619b39` gave the same
 verdicts on the first subject and its 22 altered copies as at the pinned `4d39834`
 ([docs/upstream.md](upstream.md)). And Rocq, through the importer rocq-lean-import,
@@ -244,7 +290,7 @@ Not decided yet: the exact statement the checker's soundness theorem will prove
 <!-- generated:progress-status:start -->
 | What | Count | Breakdown | Detail |
 |---|---|---|---|
-| Milestones | 27 | 11 done, 1 in progress, 15 not started | [docs/progress.md](progress.md#milestones) |
+| Milestones | 29 | 13 done, 1 in progress, 15 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 3 pending, 8 pass, 1 differs | [docs/verification.md](verification.md) |
 | Related projects followed | 9 | 1 build on, 4 compare against, 4 background | [docs/upstream.md](upstream.md) |
 | Lean Kernel Arena checkers | 36 | 5 with a proof about the checker, 1 partial verification, 30 differential only | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
@@ -287,6 +333,8 @@ Milestones, in the order they were set. A date in First met is when the pass con
 | P | Lane P: soundness against the ramified theory of Principia Mathematica | Proposed wording (2026-11-30), not final. With reducibility: (1) Principia's primitive propositions through ✱12, and identity (✱13), exist as a formal system that six Metamath verifiers accept, with ✱12·1 and ✱12·11 separately named, the quantifier base and the reading of orders named, and the axiom of infinity carried as a named hypothesis or a separately labelled added axiom, not among Principia's own; (2) a machine-checked proof, from that system's primitive propositions and the listed hypotheses only, through a written encoding, that the first subject's accepted declarations have a model: first that the file does not prove False, then that every accepted theorem is true in the model; (3) an audit read from the proof by a program, printed as three lists: primitive propositions used, added hypotheses used, definitions used. Without reducibility: the same with ✱12·1 and ✱12·11 absent from the audit, or a located failure, labelled with the reading of orders it is for. docs/approach.md. | not started | - | - | not measured | Set 2026-12-02 as the end goal of lane P, of equal standing with lane Z; P1 is a step toward it. Whether Principia's theory is strong enough to hold the model is not known: the first result may be a located failure for the full subject, or a pass for a smaller one. |
 | PC3 | The model statement's assumption reduced to con-leche's set-theory class | A Lean development with no sorry and no axiom declaration, its printed axioms within Lean's standard three, builds con-leche's IndLib from any instance of its UnivLib, builds UnivLib from any instance of con-leche's ConLeche.SetTheory class, and restates the model theorem of milestone PC2 under each of those two hypotheses with its conclusion unchanged; and the run of milestone PC2 on the first subject, its altered copies and the corpus rows gives the same verdicts as before | done | 2026-12-02 | - | measured | Met 2026-12-02 by proved-core 0.4.0. A reduction, not a removal: the model theorem's assumption (an instance of con-leche's IndLib) is replaced by an instance of UnivLib (UnivLib and IndLib each give the other) or by a hypothesis that suffices for it, and no hypothesis is shown to hold. New in ProvedCore/IndModel/: indLibOfUnivLib (IndLib from any UnivLib, a chain of universes), univLibOfSetTheory (UnivLib from con-leche's ConLeche.SetTheory class), run_model_of_univLib and run_model_of_setTheory. In a separate package that depends on Mathlib (built from source in our run): run_model_of_omegaInaccessibles, a model in Mathlib's ZFSet assuming ω strongly inaccessible cardinals, through con-leche's bridge package. A written argument, not machine-checked and resting on two named premises, says Lean 4 cannot prove that any V carries an instance of the full UnivLib interface (its infinite chain of universes with its operations and their membership laws); it gives no obstruction to a finite chain. None of this is a result about plain ZF. The conditions of PC2 on the reader, the projection rewrite, the report, mutual and nested blocks and the measured agreement with checker 0.3.2 are unchanged. Also not proved: that truth of an accepted `PM.Thm φ` in such a model gives a derivation of φ (docs/approach.md). proved-core/README.md. |
 | DC1 | The first subject's 195 theorem statements proved with no axiom: 193 from checked derivation certificates, 2 by induction from those | A Lean development with no sorry and no axiom declaration holds (a) a hand-written copy of the subject's propositional derivation system, proved equivalent to the subject's own `PM.Thm` through a translation of formulas proved to be a bijection; (b) a boolean checker for derivation certificates, proved sound: every entry of a library it accepts is derivable from its premises in that system; (c) a library of certificates that the checker accepts by evaluation in Lean's kernel; and (d) for each of the 195 theorems of the first subject, a theorem whose statement is the subject theorem's own declared type, proved from (a) to (c), citing no theorem of the subject; and Lean prints no axiom for any of them | done | 2026-12-02 | - | measured | Met 2026-12-02 by derivation-certificates 0.1.2. Not a result about this project's proof checker: nothing here shows that checker/ or proved-core/ is sound. It reaches the 195 conclusions by another road, with no model of Lean's type theory: what is trusted is Lean's kernel on these files. Of the 195, 171 state that a formula is derivable, 22 are derived rules (the conclusion is derivable when the premises are), and 2 speak of every list of hypotheses and are proved by induction from certified results, with no certificate. The 193 certificates were extracted from the subject's exported proof terms by a program that is not trusted and not published; Lean checks them (`check lib = true` by kernel evaluation) and checks each written-out statement against the subject's declared type. That the Lean proofs cite no theorem of the subject is checked by a program run in Lean, with controls, not by a theorem. Taken by inspection: that commit 6b95af9 of the Principia formalization is the subject and the 195 names are the theorems selected from its ✱1 to ✱5 as the first subject; the link between the subject's source and the export file the certificates were made from; the statements of the translation. derivation-certificates/README.md. |
+| DC2 | ✱9, 28 of 28: each numbered proposition of ✱9 re-derived under reading A from a checked derivation certificate, one direction | A Lean development with no sorry and no axiom declaration holds (a) a first-order system whose rules are the primitive propositions ✱9 uses (✱1·2 to ✱1·6, ✱9·1, ✱9·11, ✱9·12, ✱9·13) as the Principia formalization's system `Thm9` states them under reading A (the definitions ✱9·01 to ✱9·08 as printed, no exchange rule), without its opt-in comprehension and reducibility rules; (b) a boolean checker for certificates in that copy, proved sound; (c) a library of 28 certificates that the checker accepts by evaluation in Lean's kernel; (d) a proof that a derivation in the copy yields the formalization's theorem under `Reading.printed`; and (e) for each of the 28 numbered propositions of ✱9 at the formalization's commit 757ca2d, a theorem whose statement is that proposition's declared type at `Reading.printed`, proved from (a) to (d), citing no theorem of the formalization; and Lean prints no axiom for any of them | done | 2026-12-02 | - | measured | Met 2026-12-02; the version published is star9-certificates 0.3.0, with its fidelity package 0.1.3. ✱9, 28 of 28. Each of the 28 numbered propositions of ✱9 in the Principia Mathematica formalization (release 2.0.0, commit `757ca2d`) is re-derived in Lean from a checked derivation certificate, under reading A (the definitions ✱9·01–✱9·08 as printed, no exchange rule; `Reading.printed`). Each result is a closed Lean theorem at the formalization's own declared type, and Lean reports no axioms for any of them. The link runs one way: a certificate the checker accepts yields the formalization's theorem. No equivalence is claimed, because over a type with no variable, the formalization's ✱9·13 proves every universally quantified statement over that type, and the certificate system does not. The propositional step in ✱9·31 comes from a checked certificate for the one tautology that proof uses. Nothing is claimed about other readings or about ✱10. Not a result about this project's proof checker: nothing here shows that checker/ or proved-core/ is sound, and it uses neither. The certificates are derivations in the copy's rules, not the book's printed proofs. That the restatements cite no theorem of the formalization is checked by a program run in Lean, with controls, not by a theorem. Taken by inspection: that commit 757ca2d is the subject meant; that `Reading.printed` is reading A; Lean's kernel. derivation-certificates/star9/README.md. |
+| BC1 | Bounded versions of con-leche's three classes and hypothesis-free instances for bounds 3 and 4; no soundness theorem over them yet | A Lean development with no sorry and no axiom declaration, its printed axioms within Lean's standard three, states versions of con-leche's SetLib, UnivLib and IndLib in which each law about `univ n` at a variable index is asked only for n up to a bound N, every other field as con-leche's fragment states it; proves that every instance of con-leche's classes gives an instance of the bounded ones, at every N, on the same data; and builds instances of the bounded classes for N = 3 and N = 4 in Mathlib's ZFSet with no hypothesis | done | 2026-12-02 | - | measured | Met 2026-12-02 by bounded-chain 0.1.1. No soundness theorem and no model theorem over the bounded classes exist yet: the model statement of PC2 and PC3 still assumes an instance of con-leche's unbounded classes, or a hypothesis that gives one. Twelve of the 54 fields are bounded; a check run by Lean (a program, not a theorem) compares every field with con-leche's. The instances are in Mathlib's ZFSet, one Lean universe per stage of the chain (at u = 0, ZFSet.{3} and ZFSet.{4}); none of this is a result about plain ZF. That the bounded classes are strictly weaker than con-leche's is not proved here: it rests on the written argument recorded under PC3, which is not machine-checked. bounded-chain/README.md. |
 
 <sub>Generated from `data/milestones.json` by `scripts/render.py`.</sub>
 <!-- generated:progress-milestones:end -->

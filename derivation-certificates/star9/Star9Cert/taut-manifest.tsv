@@ -1,0 +1,12 @@
+index	name	letters	premises	lines	refs
+193	Star9Cert.Taut.andIntroUnder	3	2	5	19,69
+194	Star9Cert.Taut.norUnder	3	2	6	18,38,131,193
+195	Star9Cert.Taut.cases	2	2	5	51
+196	Star9Cert.Taut.casesUnder	3	2	7	39,195
+197	Star9Cert.Taut.tautF_case_v2	4	0	6	1,38,83
+198	Star9Cert.Taut.tautF_case_nv2_v0	4	0	18	12,16,34,38,83,194
+199	Star9Cert.Taut.tautF_case_nv2_nv0_v1	4	0	20	12,16,34,38,83,194
+200	Star9Cert.Taut.tautF_case_nv2_nv0_nv1	4	0	11	16,34,38,83,194
+201	Star9Cert.Taut.tautF_case_nv2_nv0	4	0	3	196,199,200
+202	Star9Cert.Taut.tautF_case_nv2	4	0	3	196,198,201
+203	PM.F9.Star9_31Printed.tautF_thm	4	0	3	195,197,202

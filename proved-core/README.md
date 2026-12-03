@@ -150,8 +150,10 @@ Its limits:
   length, and the first subject's sorts are at levels 0 to 3 (the fragment's `univ 0` to
   `univ 3`). con-leche's README says of
   such chains: "For every concrete `k` we can prove their existence in lean without
-  further assumptions, just not for all `k`." No bounded version of the fragment's
-  statements, and no model for one, exists here.
+  further assumptions, just not for all `k`." Bounded versions of the fragment's three
+  classes, with instances for the bounds 3 and 4, are in
+  [`bounded-chain/`](../bounded-chain/README.md); no bounded version of the model
+  statement, and no soundness theorem over the bounded classes, exists here.
 - ω inaccessible cardinals are sufficient for the Mathlib form. That they are necessary is
   not shown.
 - Whether Lean can refute these hypotheses is argued only for one statement (that some

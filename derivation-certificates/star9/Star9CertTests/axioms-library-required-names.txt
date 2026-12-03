@@ -1,0 +1,39 @@
+# star9-certificates: every name Star9CertTests/AxiomsLibrary.lean must print
+# `#print axioms` for (mode library of this project's unpublished build script compares this list with
+# what Lean printed). A hand part (the two library checks and the length fact), then one closed
+# theorem per row of Star9Cert/library9-manifest.tsv; the build script checks that part against the
+# manifest (compared sorted, so the order here is the gate's, not the manifest's). The target
+# is "does not depend on any axioms" for every name.
+Star9Cert.libP_check
+Star9Cert.lib9_length
+Star9Cert.lib9_check
+# BEGIN CLOSED THEOREMS
+Star9Cert.Closed.PM.F9.f9_2
+Star9Cert.Closed.PM.F9.f9_21
+Star9Cert.Closed.PM.F9.f9_22
+Star9Cert.Closed.PM.F9.f9_23
+Star9Cert.Closed.PM.F9.f9_24
+Star9Cert.Closed.PM.F9.f9_25
+Star9Cert.Closed.PM.F9.f9_3
+Star9Cert.Closed.PM.F9.f9_32
+Star9Cert.Closed.PM.F9.f9_33
+Star9Cert.Closed.PM.F9.f9_34
+Star9Cert.Closed.PM.F9.f9_35
+Star9Cert.Closed.PM.F9.f9_36
+Star9Cert.Closed.PM.F9.f9_361
+Star9Cert.Closed.PM.F9.f9_37
+Star9Cert.Closed.PM.F9.f9_371
+Star9Cert.Closed.PM.F9.f9_4
+Star9Cert.Closed.PM.F9.f9_401
+Star9Cert.Closed.PM.F9.f9_41
+Star9Cert.Closed.PM.F9.f9_411
+Star9Cert.Closed.PM.F9.f9_42
+Star9Cert.Closed.PM.F9.f9_421
+Star9Cert.Closed.PM.F9.f9_5
+Star9Cert.Closed.PM.F9.f9_501
+Star9Cert.Closed.PM.F9.f9_51
+Star9Cert.Closed.PM.F9.f9_511
+Star9Cert.Closed.PM.F9.f9_52
+Star9Cert.Closed.PM.F9.f9_521
+Star9Cert.Closed.PM.F9.f9_31_printed
+# END CLOSED THEOREMS
