@@ -9,6 +9,43 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.12.0] - 2026-12-22
+
+The theorems about three files are now also proved without assuming that a program accepts
+the file. The files are the first subject (195 of the 218 theorems of ✱1 to ✱5 on this project's list,
+with `String` swapped for `Nat`), the same with `String` kept, and ✱9 without ✱9·31 (27 of its 28
+propositions, ✱9·31 absent in every form, with the swap). The model theorem and the "no proof of `False`" theorems had one condition that was met
+outside Lean, by running a program: that the compiled proved core accepts the file. **For the first
+subject, the first subject with `String` kept, and ✱9 without ✱9·31, Lean now proves what that
+condition was used for: the file's declarations follow the rules of con-leche's fragment, and its
+inductive types' records agree with the generated ones on named fields (with `String` kept, for six
+types only after Lean's binder annotation `outParam` is removed).** It is not proved that the
+proved core accepts the files, and nothing here is about the checker in `checker/`, which still has no
+soundness proof. The other limits stand: a model, not a derivation; constants with level parameters
+only at listed level values; "no proof of `False`" only for closed terms whose sorts are below 3 and whose
+constants occur at those values; and what the files leave out, as above. The model goes
+through this project's edited copy of con-leche's proofs, which its authors have not endorsed. Still outside Lean: that each Lean term is what its file says, how the files were
+cut and `String` swapped, and that the reader's terms for projections and number literals mean what they replace.
+
+### Added
+
+- Milestone BF4, met: [`kernel-acceptance/`](kernel-acceptance/README.md), a new directory. For
+  each of the three files, derivations by con-leche's rules for every declaration, written by an
+  untrusted program and checked by Lean's kernel; and from them the 19 theorems of
+  `bounded-fragment/link/` 0.4.3 about these files that had the condition, proved without it and with
+  nothing else changed (one of the 19 comes from a separate evaluation by Lean's kernel). nanoda, a separate checker,
+  accepted the two facts of each file with everything they depend on; it was not run on the 19 theorems.
+- [docs/progress.md](docs/progress.md#new-in-release-0120): what is new, with the limits.
+
+### Changed
+
+- `README.md`, [docs/progress.md](docs/progress.md), [docs/approach.md](docs/approach.md), the
+  notes of milestones A and BF1 to BF3, and the READMEs of `bounded-fragment/`, `bounded-chain/` and
+  `proved-core/`: the condition is stated where it still holds, and its removal where it does not.
+- `bounded-fragment/link/` 0.4.3: its generators no longer write the path of an unpublished design
+  record into the header of the files they generate. The four `Decls.lean` files changed in that comment only;
+  no theorem changed.
+
 ## [0.11.0] - 2026-12-22
 
 The two programs cover more of Lean, and the model theorem now holds for two more files:

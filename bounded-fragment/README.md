@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 **ALPHA: work in progress, published as it stands.** Version 0.1.0 of a Lean development,
-with its link package `link/` 0.4.2. It edits a copy of
+with its link package `link/` 0.4.3. It edits a copy of
 [con-leche](https://github.com/leanprover/con-leche)'s proof fragment so that its
 universe laws are asked only up to a bound, and restates the fragment's soundness and model
 theorem over bounded level values. For three files it then proves, **given that the proved
@@ -12,9 +12,13 @@ core accepts the file**:
 - a model of the file in Mathlib's `ZFSet.{3}`, with no assumed universe structure;
 - that after the file no closed term within a stated bound proves `False`.
 
+[`kernel-acceptance/`](../kernel-acceptance/README.md) proves each of these theorems about the first
+three files below again, without the condition that the proved core accepts the file. The theorems in this
+directory keep it.
+
 | File | What it holds | Declarations |
 |---|---|---|
-| the first subject (`FirstSubject`) | the 195 theorems of ✱1 to ✱5 whose slice does not reach the hypothesis rule, with everything they use, `String` swapped for `Nat` | 399 |
+| the first subject (`FirstSubject`) | 195 of the 218 theorems of ✱1 to ✱5 on this project's list, those whose slice does not reach the hypothesis rule, with everything they use, `String` swapped for `Nat` | 399 |
 | the first subject with `String` kept (`StringKept`) | the same slice without the swap | 726 |
 | the ✱9 file (`Star9`) | ✱9 without ✱9·31: 27 of its 28 propositions, with ✱9·31 absent in every form; each stated for every reading of the text, with everything they use, `String` swapped for `Nat` | 361 |
 
@@ -29,7 +33,7 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
    about checker 0.6.0 in [`checker/`](../checker/README.md); the agreement
    of the two was measured, not proved: of 1,012 files they gave the same output on 1,004; on
    the other 8 the checker declined and the proved core rejected.
-2. **The hypothesis is met outside Lean,** by running the compiled proved core on the file.
+2. **The hypothesis of the theorems here is met outside Lean,** by running the compiled proved core on the file.
    Version 0.7.0 accepts all four files (*What was measured*). The ✱9
    file was run at a work budget of 200,000,000 steps a declaration, which is not a measured
    minimum; the others at the default of 20,000,000. Acceptance by another version does not meet the hypothesis.
@@ -274,7 +278,7 @@ statements against con-leche's; they are not proofs.
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. The name of each check is
-beside its figure. The build run (2026-12-22, link 0.4.2 with proved-core 0.7.0) made 431 checks, its
+beside its figure. The build run (2026-12-22, link 0.4.3 with proved-core 0.7.0) made 431 checks, its
 own self-tests and planted controls among them, and all passed.
 
 - **Same code as the work copy**: 129 published files equal the project's own copy with comments
@@ -366,8 +370,9 @@ The comments of the published files were rewritten from the project's work copy,
 were the reason fields of the four `*-allowed.txt` lists (the check prints a reason and
 never compares it); the code is the same (*What was measured*). The generators'
 header strings are code and were left as written: run here, they write a header comment
-that names this project's unpublished design record and a date, so their output differs
-from the committed `Decls.lean` and `A.lean` files in that comment only.
+with version numbers and dates, and in `Decls.lean` the input's name as the caller gives it, so their output differs
+from the committed `Decls.lean` and `A.lean` files in that comment only. (In link 0.4.2 that
+comment also named an unpublished design record.)
 
 ## Licence
 

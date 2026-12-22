@@ -65,7 +65,8 @@ the next section names). Before committing,
 The README's hand-written text changes only at a major milestone, to correct an error (as in 0.10.1), or when a
 code directory is first published (as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
 the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Release 0.11.0 changed it for a major milestone, the wider
-proved core and the theorems for three files. Its generated milestone block shows how
+proved core and the theorems for three files, and release 0.12.0 for another, those theorems without their
+acceptance condition, with the new directory `kernel-acceptance/`. Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
 those changes in `data/milestones.json`.
@@ -75,7 +76,7 @@ is a file of its own, so it follows every update without `README.md` changing.
 ## The code directories
 
 `checker/`, `proof-slice/`, `proved-core/`, `derivation-certificates/` (with
-`derivation-certificates/star9/`), `bounded-chain/`, `bounded-fragment/` (with `bounded-fragment/link/`) and `metamath-harness/` hold alpha code, each
+`derivation-certificates/star9/`), `bounded-chain/`, `bounded-fragment/` (with `bounded-fragment/link/`), `kernel-acceptance/` (with `kernel-acceptance/link/`) and `metamath-harness/` hold alpha code, each
 with a README of its own. They are not drawn from `data/`, and `scripts/render.py` neither renders nor
 checks them. A figure stated in one of those READMEs names the run it came from; when the
 code changes, its README changes in the same update, and so does any page under `docs/`

@@ -27,17 +27,27 @@ proved: the same output on 1,004 of 1,012 files; on the other 8 neither program 
 For three files cut from the Principia derivations (195 of the 218 theorems of ✱1 to ✱5,
 once with `String` swapped for `Nat` and once with `String` kept; and 27 of ✱9's 28
 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat`), Lean also
-proves two statements, **on condition that the compiled re-implementation accepts the file,
-which is established by running it, outside Lean**:
+proves two statements:
 
 - the file has a model in Mathlib's `ZFSet.{3}`, in which constants with level parameters are
   covered only at listed level values;
 - after the file, no closed term within a stated bound (sorts below 3, constants only at those listed
   values) proves `False`.
 
+In releases up to 0.11.0 both had a condition: that the compiled re-implementation accepts the
+file, which was established by running it, outside Lean. **Since release 0.12.0 they are also
+proved without that condition.** In its place Lean proves, for each file, that its declarations
+follow the rules of con-leche's fragment, and that the file's records of every inductive type
+agree with the ones generated from its description, on the fields listed in [`proved-core/`](proved-core/README.md) (in the
+file with `String` kept, for six types only after Lean's binder annotation `outParam` is
+removed). It is **not** proved that the re-implementation, or the checker, accepts the files.
+Still outside Lean: that the Lean term is the file's content; how the files were cut from the
+Principia derivations, and the swap of `String`; and that what the reader puts in place of
+projections and number literals means the same. Lean's own kernel is trusted.
+
 A model is not a derivation: these results do not show that a statement in the file can be
 derived in Principia's system. They are not about plain ZF or about Lean as a whole.
-Exact statements and limits: [docs/progress.md](docs/progress.md#new-in-release-0110).
+Exact statements and limits: [docs/progress.md](docs/progress.md#new-in-release-0120).
 
 This repository holds the plan's milestones, the upstream projects the work builds on and
 compares against, the record of checking upstream's claims for ourselves, and alpha code,
@@ -51,8 +61,10 @@ published as work in progress:
 - [`bounded-chain/`](bounded-chain/README.md): bounded versions of con-leche's set-theory
   classes, with instances in Mathlib's `ZFSet` for the bounds 3 and 4;
 - [`bounded-fragment/`](bounded-fragment/README.md): an edited copy of con-leche's proof
-  fragment over those classes, and the theorems for the three files. The edited copy is this
+  fragment over those classes, and the theorems for the three files, each on condition that
+  the re-implementation accepts the file. The edited copy is this
   project's, without upstream endorsement;
+- [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition;
 - [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
   derivation certificates, proved sound, and with it 195 theorem statements from ✱1 to ✱5
   proved with no axiom (193 from certificates, 2 by induction from those), and the 28
@@ -70,20 +82,21 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 33 milestones in the order set, by its state now (18 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 34 milestones in the order set, by its state now (19 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**18 of the 33 milestones** set so far are met.
+**19 of the 34 milestones** set so far are met.
 
 The most recent, first met on 2026-12-22:
 
 - **PC4**: The re-implementation covers more of Lean: K-like reduction, recursors without Lean's binder annotations, function-valued recursive fields, number literals
 - **BF2**: The first subject with String kept, and ✱9 without ✱9·31, each have a model in ZFSet.{3} at listed level values, given acceptance by the compiled proved core
 - **BF3**: No proof of False within a stated bound, for three files, given their acceptance by the compiled proved core
+- **BF4**: The theorems of BF1 to BF3 about three files, proved with no assumption about a program: Lean's kernel checks that the files follow con-leche's rules
 
 In progress:
 
@@ -137,6 +150,7 @@ proved-core/       alpha: a re-implementation of the checker's checks, proved ag
 derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
 bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
 bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, and the theorems for three files, given their acceptance by the proved core
+kernel-acceptance/ alpha: those theorems without that condition, from derivations that Lean's kernel checks
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
 ```
 

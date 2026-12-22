@@ -31,10 +31,15 @@ relied on as a proof check.
    ([both below](#why-the-assumption-is-not-removed)). None of this is a result about plain
    ZF. And a model existing does not by itself give a derivation of the formula an
    accepted `PM.Thm φ` is about: that step is not proved here.
-   For three named files a model with no such assumption is proved in
+   For three named files (195 of the
+   218 theorems of ✱1 to ✱5 on this project's list, with `String` swapped for `Nat` and with `String` kept, and 27 of ✱9's 28
+   propositions, ✱9·31 absent in every form, with the swap)
+   a model with no such assumption is proved in
    [`bounded-fragment/`](../bounded-fragment/README.md), given that this core, compiled,
    accepts the file (established by running it, outside Lean), and with constants that have
    level parameters covered only at listed level values.
+   [`kernel-acceptance/`](../kernel-acceptance/README.md) proves the same without assuming that
+   acceptance; the limit on level values stays. It does not prove that this core accepts the files.
 2. **The reader and the projection rewrite are trusted**, outside every theorem: the
    theorems are about the declarations the reader produces, not about the file. The reader
    also decides what a number literal means ([below](#number-literals)). So are the
@@ -249,7 +254,9 @@ Its limits:
   classes, with instances for the bounds 3 and 4, are in
   [`bounded-chain/`](../bounded-chain/README.md). Over them,
   [`bounded-fragment/`](../bounded-fragment/README.md) proves models of the first subject and
-  of two more files in `ZFSet.{3}`, given their acceptance by this proved core, at listed level valuations;
+  of two more files in `ZFSet.{3}`, given their acceptance by this proved core, at listed level valuations
+  ([`kernel-acceptance/`](../kernel-acceptance/README.md) proves them without assuming that acceptance; the limit
+  on level values stays);
   this directory's own model statement is unchanged and still assumes an instance of
   con-leche's unbounded classes.
 - ω inaccessible cardinals are sufficient for the Mathlib form. That they are necessary is
