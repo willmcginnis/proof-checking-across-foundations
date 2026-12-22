@@ -49,7 +49,8 @@ attribute [local instance] univLibOfSetTheory
 there are ω strongly inaccessible cardinals (Carneiro's `OmegaInaccessibles`, as transcribed in
 con-leche's bridge), a run that accepts every declaration has a model in Mathlib's `ZFSet.{u}`
 (membership Mathlib's, universes con-leche's tower `tg` over the bridge's chain `V_ (κ n).ord`),
-and every inductive block is stored faithfully. The conclusion is
+and every inductive block's records agree with the generated block that is stored, the recursor up
+to the consumed annotations (`BlockMatches`). The conclusion is
 `run_model_of_setTheory`'s (so `run_model`'s), verbatim, with `V := ZFSet.{u}` and the set-theory
 instance `ConLecheBridge.setTheoryOfCarneiro h`. -/
 theorem run_model_of_omegaInaccessibles (h : ConLecheBridge.OmegaInaccessibles.{u})

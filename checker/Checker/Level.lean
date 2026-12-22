@@ -10,8 +10,8 @@ import Fragment.Level
 The fragment (`whitepaper/Fragment/Level.lean` in con-leche) leaves level
 comparison as an interface, `LevelOracle`: two Boolean functions that
 must be sound and complete for `Level.eval` at every valuation of the
-parameters. These are our functions for it. The proof that they meet
-the interface is not written yet; nothing here assumes it.
+parameters. These are our functions for it. No proof that they meet
+the interface is in this package, and nothing here assumes it (proved-core proves a copy of them sound).
 
 **The method.** A level's value is a maximum of terms `p + k` and a
 constant, except where `imax a b` makes the value depend on whether `b`

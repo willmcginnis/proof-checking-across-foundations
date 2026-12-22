@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
--- bounded-fragment-link 0.1.0: the link between
+-- bounded-fragment-link 0.4.2: the link between
 -- bounded-fragment/ (con-leche's fragment with its universe-chain laws bounded by a `bound` field) and
 -- the rest: the bridge from bounded-chain's classes `SetLibB N V`, `UnivLibB N V`, `IndLibB N V` to
 -- ours (`BoundedFragmentLink/Bridge.lean`, every field the given instance's, `bound := N`), and the
@@ -12,6 +12,39 @@ open Lake DSL
 -- (`run_model_bounded`, the closed corollary) are in
 -- `BoundedFragmentLink/EndToEnd.lean`.
 -- This project builds it inside throwaway containers, with its unpublished link harness.
+-- 0.2.0 (the no-proof-of-False corollary): `BoundedFragmentLink/NoProofOfFalseModel.lean` (no closed term
+-- below the bound has a type definitionally equal to `∀ p : Prop, p` in an environment with a model) and
+-- `BoundedFragmentLink/NoProofOfFalse.lean` (so, given acceptance, none in the first subject's environment),
+-- the control `BoundedFragmentLinkTests/NoProofOfFalseControls.lean`, the control pair
+-- `MustFail/NoProofOfFalseMockProof.lean` and its twin, and `README.md`; the end-theorem scan and the axioms
+-- list cover the new theorems; nothing else changed (files not changed keep their 0.1.0 header line).
+-- 0.3.0:
+-- the bounded model theorem for the first subject with String kept. New: the executable `subject-gen`
+-- (SubjectGen.lean: any subject's declarations as Lean source, read with proved-core 0.5.0's reader layer
+-- `ProvedCore.Reader.readBytes`); BoundedFragmentLink/StringKept/{Decls,A}.lean (generated);
+-- BoundedFragmentLink/SubjectAGen.lean (the general A generator and a counts report), BlockAnns.lean (each
+-- block's consumed annotation names), StringKeptCensus.lean, StringKeptEnd.lean, NoProofOfFalseRun.lean,
+-- StringKeptNoProofOfFalse.lean, FirstSubjectExact.lean; tests and controls in BoundedFragmentLinkTests/.
+-- first-subject-gen, FirstSubject/* and every existing theorem statement are unchanged.
+-- 0.4.0: the bounded model theorem over a
+-- reflexive block (BoundedFragmentLink/QF/{Decls,A}.lean, generated from a small test file, d-qf.ndjson;
+-- QFCensus.lean, QFEnd.lean) and for ✱9 without ✱9·31 (BoundedFragmentLink/Star9/{Decls,A}.lean,
+-- generated from star9-27.string-as-nat.ndjson; Star9Census.lean, Star9End.lean,
+-- Star9NoProofOfFalse.lean); tests QFControls, Star9Controls, Star9NoProofOfFalseControls. subject-gen 0.2.0
+-- (its generated header no longer names proved-core 0.5.0; StringKept/Decls.lean regenerated, header only).
+-- Every existing theorem statement is unchanged; the targets below are unchanged (new modules join the globs).
+-- 0.4.1: `stringKept_annotations_identity` (StringKeptEnd.lean:
+-- proved-core's `run_blocks_annotations` at the String-kept subject); docstrings and README on what `BlockMatches`
+-- does and does not say. No existing statement or generated file changed (their headers still say 0.4.0).
+-- 0.4.2: the no-proof statement for the constant `False` of the
+-- two subjects that declare one (new BoundedFragmentLink/NoProofOfFalseConstant.lean, no Mathlib;
+-- `run_no_proof_of_False_constant_bounded`, `stringKept_no_proof_of_False_constant`,
+-- `star9_no_proof_of_False_constant`; lookups and admitted pairs in StringKeptCensus.lean and Star9Census.lean;
+-- witnesses and count theorems in the controls); docstrings and README on what is checked outside Lean (rewritten
+-- projections, what the literal pins compare, which program and budget acceptance is about) and on what the first
+-- subject's exactness covers. No existing statement or generated file changed.
+-- Also in 0.4.2: comments and docstrings corrected, and
+-- BoundedFragmentLinkTests/EndToEndAxioms.lean prints all 59 names of the axioms list (it printed 12).
 package «bounded-fragment-link» where
 
 -- Mathlib first (Lake resolves a shared transitive dependency to the first pin it meets), at the rev
@@ -47,6 +80,13 @@ lean_lib BoundedFragmentLinkTests where
   allowNonModules := true
 
 -- The generator of BoundedFragmentLink/FirstSubject/Decls.lean: reads a lean4export file with the
--- vendored reader exactly as proved-core's `check` does and prints the declarations as Lean source.
+-- vendored reader, as proved-core 0.4.1's `check` read it (since 0.5.0 `check` reads through proved-core's own
+-- reader layer), and prints the declarations as Lean source.
 lean_exe «first-subject-gen» where
   root := `FirstSubjectGen
+
+-- (0.3.0) The general generator of a subject's Decls.lean (BoundedFragmentLink/<NAMESPACE>/Decls.lean): reads a
+-- lean4export file with proved-core 0.5.0's reader layer (`ProvedCore.Reader.readBytes`, as `proved-core check`
+-- reads it since 0.5.0) and prints the declarations as Lean source through the same renderer.
+lean_exe «subject-gen» where
+  root := `SubjectGen

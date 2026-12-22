@@ -16,11 +16,10 @@ around it (`red_mkAppN`); its chain holds in the environment it read and
 in every context. β, ζ and the head-reduction loops `whnfCore`/`whnf`
 are in `Typing.lean`, in the mutual block with `infer` and `defEq`, as
 in checker 0.3.2: they take the derivation depth and the context, which
-ι's certificates need. ι is not in this file either: `Typing.lean`
-performs an ι step when it establishes the premises of
-`Red.iotaStrict` or `Red.iotaSlot`. `stuck?` reports a head that stays stuck (for example a fully
-applied recursor that did not reduce), so that a failure there becomes
-a decline, not a reject.
+ι's certificates need. ι is not in this file either: `Typing.lean` performs an ι step when it establishes the
+premises of `Red.iotaStrict`, `Red.iotaSlot` or, since 0.5.0, `Red.iotaK` (bundles in `Iota.lean`). `stuck?` reports a
+head that stays stuck (for example a fully applied recursor that did not reduce), so that a failure there becomes a
+decline, not a reject.
 -/
 
 namespace ProvedCore

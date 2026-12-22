@@ -9,6 +9,78 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.11.0] - 2026-12-22
+
+The two programs cover more of Lean, and the model theorem now holds for two more files:
+the first subject (195 of the 218 theorems of ✱1 to ✱5) with its `String` kept, and ✱9
+without ✱9·31 (27 of its 28 propositions; ✱9·31 is absent in every form), with `String`
+swapped for `Nat`. For those two and the first subject as it was there is also a "no proof of
+`False`" theorem within a stated bound. **All of these theorems have a
+condition that is met outside Lean: that the compiled proved core accepts the file.** The
+checker in `checker/` still has no soundness proof.
+
+### Added
+
+- Milestone PC4, met: `proved-core/`
+  0.7.0 and `checker/` 0.6.0 check K-like reduction, recursors from which Lean removed its
+  binder annotations (`outParam` and three others), function-valued recursive fields, and
+  number literals. A file with a number literal is accepted only if its `Nat` and its listed
+  `Nat` operations have the text of Lean 4.34.1's own; that check is in the reader, outside
+  the proofs, and it declines many genuine files too.
+- Milestone BF2, met: given acceptance, the first subject
+  with `String` kept (726 declarations) and the ✱9 file (361) each have a model in Mathlib's
+  `ZFSet.{3}`. Constants with level parameters are covered only at listed level values: 165
+  constants at 244 entries, and 103 at 197. The ✱9 file has 27 of ✱9's 28 propositions, each
+  stated for every reading; ✱9·31 is not in it in any form. A model, not a derivation.
+- Milestone BF3, met: given acceptance, after each of the
+  three files no closed term whose sorts are below 3 and whose constants occur only at the
+  listed level values has a type equal, in con-leche's typing rules, to `∀ p : Prop, p`. It
+  does not say that Lean is consistent.
+- `bounded-fragment/link/` 0.4.2: the two new files as Lean terms, a small test file, and the
+  theorems above.
+- [docs/upstream.md](docs/upstream.md): con-leche-hol, a HOL4 version of the con-leche
+  theorem that the model statement of `proved-core/` uses, built and checked by us on
+  2026-12-21.
+- [docs/progress.md](docs/progress.md#new-in-release-0110): what is new, with the limits.
+
+### Changed
+
+- **`BlockMatches` means something else than in the versions published before**, and the
+  published theorems `run_accepts`, `run_model`, `run_blocks_faithful`, `run_model_bounded`
+  and `firstSubject_model` use it. It now compares a file's recursor with the generated one
+  after Lean's binder annotations are removed from the generated one (with one exception, in
+  [proved-core/README.md](proved-core/README.md)). Where nothing is
+  removed, which includes every inductive type of the first subject, it means what it meant
+  (proved). The hypothesis of these theorems is now acceptance by proved-core 0.7.0.
+- Milestone E2 is met: con-leche, con-ron and con-agua each accepted the export of the
+  Principia formalization's release 3.0.0 and rejected two bad files, and the axioms of all
+  their main theorems were printed ([docs/verification.md](docs/verification.md)).
+- `README.md`: the paragraph on alpha code is now a short account of what is proved, on what
+  condition, and a list of the directories.
+- `checker/README.md`: a list of valid files that both programs wrongly refuse, and of files
+  on which they differ from official Lean.
+- `checker/Checker/Induct.lean`, `proved-core/ProvedCore/InductSpec.lean` and the two new
+  `NatPin.lean` files are under Apache-2.0 only: the first two now hold three functions adapted
+  from con-leche, the others text of Lean's own library.
+- The published copy of checker 0.3.2 stays in `proved-core/vendor/`, where the proved core
+  reads and compares with it; `checker/` is now 0.6.0.
+
+### Fixed
+
+- Files that declare `outParam`, `semiOutParam`, `optParam` or `autoParam` as something other
+  than the plain identity function are no longer accepted. Official Lean removes these names
+  without looking at their definitions ([lean4 issue 15704](https://github.com/leanprover/lean4/issues/15704), closed: the kernel assumes the official prelude),
+  so it refused test files that unpublished versions of our two programs, con-leche (`4d39834`)
+  and nanoda (`0da9f98`) accepted. We found no false statement accepted this way. The versions
+  published before have no such check.
+- `bounded-fragment/`: the check that compares our edited copy with con-leche's
+  original allowed any extra premise of certain shapes. A review found that a wrong one would
+  have passed. It now compares each with a list read by hand. The reviews found no theorem made empty by such a premise.
+- The note on milestone C1 said that this project's own run on the Principia export was still
+  pending.
+- `README.md` and [docs/verification.md](docs/verification.md) described the runs of
+  upstream's checkers as still to be done.
+
 ## [0.10.1] - 2026-12-21
 
 Corrections only. No code changed. The two that matter most: several statements about other

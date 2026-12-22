@@ -4,6 +4,10 @@ Part of proved-core (2026-11-30). Adapted from the small checker's
 `checker/Checker/Check.lean` at 0.3.2 (65a990d): `checkDefOk`, `runDecls`
 and the declined-recursor scan (`assumedRecInGo`, `declinedRecScan`);
 first written (0.2.0, 2026-11-29) from the same file at a87db5ac1.
+0.5.0 (2026-12-03): the run's state also records each accepted block's
+consumed annotations as identities in the environment before it.
+0.7.0 (2026-12-21): a declaration of one of Lean's four annotation names that is not the identity is
+declined (`annNameWhy`, InductSpec.lean), and the state records that no accepted declaration is one.
 -/
 import Checker.Translate
 import Fragment.Modular
@@ -18,8 +22,10 @@ and `checkIndOk` (`Induct.lean`) return the derivation of what they
 checked. What is stored is what the fragment stores (`Decl.apply`): an
 accepted block as the fragment generates it (`IndSpec.install`), and its
 records are shown to agree with those generated constants on the fields
-`BlockMatches` names (`compareRecords`; not every field: the type
-record's `numIndices` is never compared, as in 0.3.2 and Lean).
+`BlockMatches` names, the recursor's type and rules only after the
+consumed annotations are removed from the generated ones
+(`compareRecords`; not every field: the type record's `numIndices` is
+never compared, as in 0.3.2 and Lean).
 
 **Holes.** An inductive block whose check was declined is stored as
 assumptions: each of its type formers, constructors and recursors as an
@@ -41,10 +47,20 @@ state carries, by construction, the fragment declarations so far
 (`decls`: a definition, theorem or block for each accepted declaration,
 a hole for each other stored constant), their derivation (`hok`), that
 the environment is theirs (`henv`), and that every accepted block's
-records agree with the generated block on `BlockMatches`'s fields (`hfaith`). `run_checksH` states that
+records agree with the generated block on `BlockMatches`'s fields, the recursor up to the consumed
+annotations (`hfaith`). `run_checksH` states that
 derivation for the whole run; `accepted_thm_ok`, `accepted_defn_ok` and
 `accepted_block_ok` state it for one accepted theorem, definition or
 block, against the items before it.
+
+(0.5.0) The state also carries, for every item, the fact `AnnOk` in the
+environment of the items before it (`hann`): for an accepted block,
+every annotation its comparison consumed (`annConsumedRec`) is stored
+there as the identity on its type argument (`annIdentB`).
+`accepted_block_annotations` states it for one accepted block.
+(0.7.0) `AnnOk` also says that an accepted declaration of one of the four
+annotation names is a definition with the identity's value;
+`accepted_annotation_names` states it for one accepted declaration.
 -/
 
 namespace ProvedCore
@@ -59,6 +75,14 @@ is `0`. -/
 abbrev PropSortAll (env : Env) (T : Expr) : Prop :=
   ∀ o : LevelOracle, ∃ s u, @Infer o env [] T s ∧ @Red o env [] s (.sort u) ∧ @LevelOracle.eq o u .zero = true
 
+/-- (0.7.0) Declines with `annNameWhy`'s reason when it gives one; otherwise the proof that it gives none. Spends no
+work budget. -/
+def notAnnName (find? : Name → Option ConstInfo) (n : Name) (lps : List Name) (v : Option Expr) :
+    CM (PLift (annNameWhy find? n lps v = none)) :=
+  match annNameWhy find? n lps v with
+  | some why => decline why
+  | none => pure ⟨rfl⟩
+
 /-- **`DefOk`** (`Decl.lean`), and with `isThm` the sort part of
 **`ThmOk`**: the name is fresh; both terms use only the declared universe
 parameters; the type's type reduces to a sort (for a theorem, `Prop`,
@@ -66,10 +90,13 @@ tested through the capped comparison as 0.3.2 does: above the level
 procedure's cap a decline); the value's inferred type is definitionally
 the type. That the parameters are distinct is not a premise of the
 fragment's checks; Lean's kernel requires it, and it is kept as a
-guard. -/
+guard. Last (0.7.0), once all that has succeeded, a definition or theorem
+of one of Lean's four annotation names is declined unless it is a
+definition with the identity's value (`annNameWhy`). -/
 def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : Bool) :
     CM (PLift (DefOkAll env.env c.name ⟨c.lparams, c.type, .defn v⟩ ∧
-      (isThm = true → PropSortAll env.env c.type))) := do
+      (isThm = true → PropSortAll env.env c.type) ∧
+      annNameWhy env.env.find? c.name c.lparams (bif isThm then none else some v) = none)) := do
   let some ⟨hfresh⟩ := env.isFresh c.name | reject s!"{c.name} is declared twice"
   unless distinct c.lparams do reject "a universe parameter is named twice"
   let ⟨lt, hlt⟩ ← lparamsIn c.lparams c.type
@@ -87,26 +114,42 @@ def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : B
   let ⟨T, hT⟩ ← infer env fuel [] v
   match ← defEq env fuel [] T c.type false with
   | .yes hd =>
+    let ⟨hn⟩ ← notAnnName env.env.find? c.name c.lparams (bif isThm then none else some v)
     pure ⟨⟨fun o => by
         obtain ⟨s, h1, h2⟩ := hu
         exact ⟨hfresh, ⟨s, u, h1 o, h2 o⟩, ⟨v, T, rfl, hT o, hd o, hlv hlv'⟩, hlt hlt'⟩,
       fun hi o => by
         obtain ⟨s, h1, h2⟩ := hu
-        exact ⟨s, u, h1 o, h2 o, LevelFacts.oracle_eq (hthm.down hi)⟩⟩⟩
+        exact ⟨s, u, h1 o, h2 o, LevelFacts.oracle_eq (hthm.down hi)⟩, hn⟩⟩
   | .no => reject "the value's type is not the declared type"
   | .unk why => decline why
 
+/-- The block's names (`judge` requires them fresh and distinct). -/
+def blockNames (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
+    (recs : List Checker.Translate.FRec) : List Name :=
+  types.map (·.c.name) ++ ctors.map (·.c.name) ++ recs.map (·.c.name)
+
 /-- 0.3.2's block check after the specification is read
 (`Induct.checkBlock`, `checker/Checker/Induct.lean` 429-438): `IndOk`
-(`checkIndOk`), then the records against the generated ones
-(`compareRecords`), each with its proof. -/
+(`checkIndOk`), then the records against the generated ones, the recursor
+up to the consumed annotations (`compareRecords`), each with its proof;
+(0.5.0) with the fact that every
+annotation the comparison consumes is stored in `env` as the identity.
+Last (0.7.0), once both have succeeded, a block that declares one of
+Lean's four annotation names (its type former, a constructor or its
+recursor) is declined (`annNameWhy`); the first in `blockNames`' order is
+the reason. -/
 def checkBlockP (env : PEnv) (S : IndSpec) (types : List Checker.Translate.FIndType)
     (ctors : List Checker.Translate.FCtor) (recs : List Checker.Translate.FRec)
     (hS : specOfE types ctors recs = .ok S) :
-    CM (PLift ((∀ o : LevelOracle, @IndOk o env.env S) ∧ BlockMatches types ctors recs S)) := do
+    CM (PLift ((∀ o : LevelOracle, @IndOk o env.env S) ∧ BlockMatches types ctors recs S ∧
+      (∀ n ∈ annConsumedRec S, annIdentB env.env.find? n = true) ∧
+      ∀ n ∈ blockNames types ctors recs, annNameWhy env.env.find? n [] none = none)) := do
   let ⟨h1⟩ ← checkIndOk env S (specOfE_nest hS)
-  let ⟨h2⟩ ← compareRecords S types ctors recs hS
-  pure ⟨⟨h1, h2⟩⟩
+  let ⟨⟨h2, h3⟩⟩ ← compareRecords env S types ctors recs hS
+  let ⟨h4⟩ ← allMem (P := fun n => annNameWhy env.env.find? n [] none = none) (blockNames types ctors recs)
+    (fun n _ => notAnnName env.env.find? n [] none)
+  pure ⟨⟨h1, h2, h3, h4⟩⟩
 
 /-! ## The declined-recursor scan (0.3.2 `Check.lean` 104-168) -/
 
@@ -291,8 +334,9 @@ theorem toDecls_ind {types : List Checker.Translate.FIndType} {ctors : List Chec
 
 /-- **What an accepted declaration's records are**: for an accepted
 block, the specification read off its records exists, and the records
-agree with the constants the fragment generates from it on the fields `BlockMatches` names;
-nothing for anything else. -/
+agree with the constants the fragment generates from it on the fields `BlockMatches` names,
+the recursor's type and rules only after the consumed annotations are removed from the
+generated ones; nothing for anything else. -/
 def Faithful (d : Checker.Translate.FDecl) : Outcome → Prop
   | .accepted =>
     match d with
@@ -306,6 +350,47 @@ structure Item where
 
 def itemDecls (it : Item) : List Decl := toDecls it.src it.outcome
 
+/-- **What an accepted declaration's annotations are**, in the
+environment `E` the declarations before it leave. (0.5.0) For a block,
+every annotation its records' comparison consumes (`annConsumedRec`) is
+stored there as the identity on its type argument (`annIdentB`). (0.7.0)
+For every declaration, no constant it declares is one that `annNameWhy`
+declines: one of the four annotation names, and not a definition with the
+identity's value. Nothing is said for a declaration not accepted. -/
+def AnnOk (E : Env) (d : Checker.Translate.FDecl) : Outcome → Prop
+  | .accepted =>
+    match d with
+    | .defn c v => annNameWhy E.find? c.name c.lparams (some v) = none
+    | .thm c _ => annNameWhy E.find? c.name c.lparams none = none
+    | .induct types ctors recs =>
+      (∃ S, specOfE types ctors recs = .ok S ∧ ∀ n ∈ annConsumedRec S, annIdentB E.find? n = true) ∧
+        ∀ n ∈ blockNames types ctors recs, annNameWhy E.find? n [] none = none
+  | _ => True
+
+/-- The names a declaration declares. -/
+def declaredNames : Checker.Translate.FDecl → List Name
+  | .defn c _ => [c.name]
+  | .thm c _ => [c.name]
+  | .induct types ctors recs => blockNames types ctors recs
+
+/-- Where an item of `xs ++ [x]` sits: the new last one, or one of `xs`. -/
+theorem split_snoc_eq {α : Type} : ∀ {xs : List α} {x : α} {pre post : List α} {it : α},
+    xs ++ [x] = pre ++ it :: post → (pre = xs ∧ it = x) ∨ ∃ post', xs = pre ++ it :: post'
+  | [], _, [], _, _, h => by
+    simp only [List.nil_append, List.cons.injEq] at h
+    exact Or.inl ⟨rfl, h.1.symm⟩
+  | a :: xs, _, [], _, _, h => by
+    simp only [List.nil_append, List.cons_append, List.cons.injEq] at h
+    exact Or.inr ⟨xs, by simp [h.1]⟩
+  | [], _, _ :: _, _, _, h => by
+    simp at h
+  | a :: xs, _, p :: pre, _, _, h => by
+    simp only [List.cons_append, List.cons.injEq] at h
+    obtain ⟨h1, h2⟩ := h
+    rcases split_snoc_eq h2 with ⟨h3, h4⟩ | ⟨post', h3⟩
+    · exact Or.inl ⟨by rw [h1, h3], h4⟩
+    · exact Or.inr ⟨post', by simp [h1, h3]⟩
+
 /-- The run's state, with its judgement. -/
 structure St where
   env : PEnv
@@ -317,6 +402,9 @@ structure St where
   hok : ∀ o : LevelOracle, @ChecksH o Env.empty decls
   hrej : rejected = true → ∃ it ∈ items, it.outcome.isRejected = true
   hfaith : ∀ it ∈ items, Faithful it.src it.outcome
+  /-- (0.5.0) Each item's annotations (`AnnOk`), in the environment of the items before it. -/
+  hann : ∀ (pre : List Item) (it : Item) (post : List Item), items = pre ++ it :: post →
+    AnnOk (applyAll (pre.flatMap itemDecls) Env.empty) it.src it.outcome
 
 def St.empty : St where
   env := PEnv.empty
@@ -328,6 +416,7 @@ def St.empty : St where
   hok := fun _ => .nil
   hrej := fun h => absurd h Bool.false_ne_true
   hfaith := fun _ h => by simp at h
+  hann := fun pre _ _ h => by cases pre <;> simp at h
 
 /-- One declaration judged against the state: what became of it, the
 environment after it, and the judgement for the declarations so far and
@@ -338,6 +427,8 @@ structure Judged (st : St) (d : Checker.Translate.FDecl) where
   henv : env.env = applyAll (st.decls ++ toDecls d outcome) Env.empty
   hok : ∀ o : LevelOracle, @ChecksH o Env.empty (st.decls ++ toDecls d outcome)
   hfaith : Faithful d outcome
+  /-- (0.5.0) Its annotations, in the state's environment (the one before it). -/
+  hann : AnnOk st.env.env d outcome
 
 def St.step (st : St) (d : Checker.Translate.FDecl) (j : Judged st d) : St where
   env := j.env
@@ -354,6 +445,12 @@ def St.step (st : St) (d : Checker.Translate.FDecl) (j : Judged st d) : St where
     · rw [List.mem_singleton] at h
       subst h
       exact j.hfaith
+  hann := fun pre it post h => by
+    rcases split_snoc_eq h with ⟨h1, h2⟩ | ⟨post', h1⟩
+    · subst h1 h2
+      rw [← st.hdecls, ← st.henv]
+      exact j.hann
+    · exact st.hann pre it post' h1
 
 /-- A rejected declaration: nothing is stored. -/
 def Judged.reject (st : St) (d : Checker.Translate.FDecl) (who why : String)
@@ -363,12 +460,13 @@ def Judged.reject (st : St) (d : Checker.Translate.FDecl) (who why : String)
   henv := by rw [hd, List.append_nil]; exact st.henv
   hok := by rw [hd, List.append_nil]; exact st.hok
   hfaith := trivial
+  hann := trivial
 
 /-- One declaration stored, with its check. -/
 def Judged.store (st : St) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Decl)
     (hd : toDecls d oc = [x]) (ci : ConstInfo) (c : Name) (role : Role)
     (hap : ∀ E, x.apply E = E.add c ci) (hx : ∀ o : LevelOracle, @OkH o st.env.env x)
-    (hf : Faithful d oc) : Judged st d where
+    (hf : Faithful d oc) (ha : AnnOk st.env.env d oc) : Judged st d where
   outcome := oc
   env := st.env.add c ci role
   henv := by
@@ -378,6 +476,7 @@ def Judged.store (st : St) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Dec
     rw [hd]
     exact (st.hok o).snoc (by rw [← st.henv]; exact hx o)
   hfaith := hf
+  hann := ha
 
 /-- A declaration whose check was declined, stored as a hole of its type
 (an assumption, `Decl.hole`), or rejected if that type is not in scope. -/
@@ -388,15 +487,21 @@ def Judged.hole (st : St) (d : Checker.Translate.FDecl) (c : Checker.Translate.F
   match st.env.isFresh c.name, st.env.scoped? c.lparams 0 c.type with
   | some ⟨hf⟩, some ⟨hs⟩ =>
     Judged.store st d (.declined why) (.hole c.name c.lparams c.type) hd ⟨c.lparams, c.type, .assumed⟩
-      c.name role (fun _ => rfl) (fun _ => ⟨hf, hs⟩) trivial
+      c.name role (fun _ => rfl) (fun _ => ⟨hf, hs⟩) trivial trivial
   | _, _ => Judged.reject st d c.name "the type of a declaration stored as an assumption is not in scope" hr
 
 /-- An accepted block, stored as the fragment stores it
 (`IndSpec.install`, through `PEnv.installInd`), with its `IndOk` and
-the fact that its records agree with the generated block on `BlockMatches`'s fields. -/
+the fact that its records agree with the generated block on `BlockMatches`'s fields,
+the recursor up to the consumed annotations;
+(0.5.0) and that the annotations the comparison consumed are stored, in
+the state's environment, as the identity; (0.7.0) and that it declares
+none of the four annotation names. -/
 def Judged.ind (st : St) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) (S : IndSpec) (hS : specOfE types ctors recs = .ok S)
-    (hok : ∀ o : LevelOracle, @IndOk o st.env.env S) (hm : BlockMatches types ctors recs S) :
+    (hok : ∀ o : LevelOracle, @IndOk o st.env.env S) (hm : BlockMatches types ctors recs S)
+    (ha : ∀ n ∈ annConsumedRec S, annIdentB st.env.env.find? n = true)
+    (hb : ∀ n ∈ blockNames types ctors recs, annNameWhy st.env.env.find? n [] none = none) :
     Judged st (.induct types ctors recs) where
   outcome := .accepted
   env := st.env.installInd S
@@ -407,6 +512,7 @@ def Judged.ind (st : St) (types : List Checker.Translate.FIndType) (ctors : List
     rw [toDecls_ind hS]
     exact (st.hok o).snoc (by rw [← st.henv]; exact hok o)
   hfaith := ⟨S, hS, hm⟩
+  hann := ⟨⟨S, hS, ha⟩, hb⟩
 
 /-- Store a block's members as holes, one after another, each with its
 check (a fresh name, a type in scope). -/
@@ -439,13 +545,8 @@ holes (0.3.2's `assumeBlock`), or a reject if one cannot be. -/
 def Judged.assume (st : St) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) (why : String) : Judged st (.induct types ctors recs) :=
   match addHoles st.env st.decls st.henv st.hok (blockMembers types ctors recs) with
-  | .ok ⟨E', h1, h2⟩ => ⟨.assumed why, E', h1, h2, trivial⟩
+  | .ok ⟨E', h1, h2⟩ => ⟨.assumed why, E', h1, h2, trivial, trivial⟩
   | .error (n, m) => Judged.reject st (.induct types ctors recs) n m rfl
-
-/-- The block's names: fresh, and distinct. -/
-def blockNames (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
-    (recs : List Checker.Translate.FRec) : List Name :=
-  types.map (·.c.name) ++ ctors.map (·.c.name) ++ recs.map (·.c.name)
 
 /-- **One declaration**, checked against the state, in 0.3.2's order
 (`runDecls`, `checker/Checker/Check.lean` 176-240). A definition or
@@ -453,9 +554,13 @@ theorem with a fresh name is first scanned for a declined block's
 recursor (a decline), then checked (`checkDefOk`). A block: its names
 fresh and distinct (rejects), the scan (a decline), its specification
 read off its records (`specOfE`), `IndOk` (`checkIndOk`) and the records
-against the generated block (`compareRecords`); accepted, it is stored
+against the generated block, the recursor up to the consumed annotations
+(`compareRecords`); accepted, it is stored
 as `IndSpec.install`; declined anywhere, its members are stored as holes
-with the reason; a reject ends the run. -/
+with the reason; a reject ends the run. (0.7.0) Each of the three checks
+ends with `annNameWhy`: a declaration that passed everything else is
+declined when it declares one of Lean's four annotation names as anything
+but the identity. -/
 def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st d
   | .defn c v =>
     let scan := if (st.env.lookup c.name).1.isNone then declinedRecScan st.env budget [c.type, v] else none
@@ -465,7 +570,7 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
       match runCM budget (checkDefOk st.env c v false) with
       | .ok ⟨h⟩ =>
         Judged.store st (.defn c v) .accepted (.defn c.name ⟨c.lparams, c.type, .defn v⟩) rfl
-          ⟨c.lparams, c.type, .defn v⟩ c.name .defn (fun _ => rfl) (fun o => h.1 o) trivial
+          ⟨c.lparams, c.type, .defn v⟩ c.name .defn (fun _ => rfl) (fun o => h.1 o) trivial h.2.2
       | .error (.reject m) => Judged.reject st (.defn c v) c.name m rfl
       | .error e => Judged.hole st (.defn c v) c e.msg .declined rfl rfl
   | .thm c v =>
@@ -476,7 +581,7 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
       match runCM budget (checkDefOk st.env c v true) with
       | .ok ⟨h⟩ =>
         Judged.store st (.thm c v) .accepted (.thm c.name ⟨c.lparams, c.type, .assumed⟩ v) rfl
-          ⟨c.lparams, c.type, .assumed⟩ c.name .thm (fun _ => rfl) (fun o => ⟨rfl, h.1 o, h.2 rfl o⟩) trivial
+          ⟨c.lparams, c.type, .assumed⟩ c.name .thm (fun _ => rfl) (fun o => ⟨rfl, h.1 o, h.2.1 rfl o⟩) trivial h.2.2
       | .error (.reject m) => Judged.reject st (.thm c v) c.name m rfl
       | .error e => Judged.hole st (.thm c v) c e.msg .thm rfl rfl
   | .induct types ctors recs =>
@@ -502,7 +607,7 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
           | .error e => Judged.assume st types ctors recs e.msg
           | .ok S =>
             match runCM left (checkBlockP st.env S types ctors recs hS) with
-            | .ok ⟨⟨hok, hm⟩⟩ => Judged.ind st types ctors recs S hS hok hm
+            | .ok ⟨⟨hok, hm, ha, hb⟩⟩ => Judged.ind st types ctors recs S hS hok hm ha hb
             | .error (.reject m) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
             | .error e => Judged.assume st types ctors recs e.msg
 
@@ -585,11 +690,14 @@ theorem accepted_defn_ok (decls : List Checker.Translate.FDecl) (budget : Nat)
   exact h
 
 /-- **An accepted block is the fragment's `IndOk`, and its records agree
-with the generated block.** If the run's items are `pre ++ it :: post` and
+with the generated block, the recursor up to the consumed annotations.**
+If the run's items are `pre ++ it :: post` and
 `it` is an inductive block the run accepted, then its specification
 read off its records (`specOfE`) exists, the records agree with the
 constants the fragment generates from it on the fields `BlockMatches`
-names (not every field: see `BlockMatches`), and at every level
+names (not every field, and the recursor's type and rules only after the
+consumed annotations are removed from the generated ones: see
+`BlockMatches`), and at every level
 oracle it passes the fragment's `IndOk` (`Decl.lean`) in the
 environment the fragment declarations of the items before it (`pre`)
 leave. -/
@@ -614,6 +722,47 @@ theorem accepted_block_ok (decls : List Checker.Translate.FDecl) (budget : Nat)
   rw [hitems, List.flatMap_append, List.flatMap_cons, hi, List.singleton_append] at hc
   have h := @ChecksH.mid o _ _ _ _ hc
   exact h
+
+/-- (Check.lean) An accepted block's consumed annotations are identities in the environment before it.
+Not part of `BlockMatches`, and not said by `accepted_block_ok`. -/
+theorem accepted_block_annotations (decls : List Checker.Translate.FDecl) (budget : Nat)
+    {pre post : List Item} {it : Item} {types ctors recs}
+    (hitems : (run decls budget).items = pre ++ it :: post)
+    (hsrc : it.src = .induct types ctors recs) (hacc : it.outcome = .accepted) :
+    ∃ S, specOfE types ctors recs = .ok S ∧
+      ∀ n ∈ annConsumedRec S, annIdentB (applyAll (pre.flatMap itemDecls) Env.empty).find? n = true := by
+  have ha := (run decls budget).hann pre it post hitems
+  rw [hsrc, hacc] at ha
+  exact And.left ha
+
+/-- (0.7.0) **An accepted declaration declares an annotation name only as the identity.** If the run's items are
+`pre ++ it :: post`, `it` was accepted, and one of the names it declares (`declaredNames`: its own, or for a block its
+type former's, constructors' and recursor's) is one of Lean's four annotation names (`annArity`), then `it` is a
+definition of that name, and its value is the identity `annIdentValB` admits, at its own level parameters, in the
+environment the fragment declarations of the items before it (`pre`) leave. -/
+theorem accepted_annotation_names (decls : List Checker.Translate.FDecl) (budget : Nat)
+    {pre post : List Item} {it : Item} (hitems : (run decls budget).items = pre ++ it :: post)
+    (hacc : it.outcome = .accepted) :
+    ∀ n ∈ declaredNames it.src, ∀ a, annArity n = some a →
+      ∃ c v, it.src = .defn c v ∧ c.name = n ∧
+        annIdentValB (applyAll (pre.flatMap itemDecls) Env.empty).find? c.lparams a v = true := by
+  intro n hn a hna
+  have ha := (run decls budget).hann pre it post hitems
+  rw [hacc] at ha
+  cases hs : it.src with
+  | defn c v =>
+    rw [hs] at ha hn
+    have h1 : n = c.name := List.mem_singleton.mp hn
+    rw [h1] at hna
+    exact ⟨c, v, rfl, h1.symm, annNameWhy_defn hna ha⟩
+  | thm c v =>
+    rw [hs] at ha hn
+    have h1 : n = c.name := List.mem_singleton.mp hn
+    rw [h1] at hna
+    exact absurd ha (annNameWhy_other hna)
+  | induct types ctors recs =>
+    rw [hs] at ha hn
+    exact absurd (And.right ha n hn) (annNameWhy_other hna)
 
 /-- The run's items are the input's first declarations, in order, and
 all of them unless the run stopped at a reject. -/

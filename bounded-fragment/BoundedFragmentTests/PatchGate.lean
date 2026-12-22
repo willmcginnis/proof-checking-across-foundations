@@ -11,7 +11,7 @@ Gate 0.3.0: the shapes `plain-block` (`S.nest = none` on a statement variable S,
 `plain-block-template-def`), `bound-level` (`Level.eval φ t` with t a level term over statement
 variables, `< B` or `≤ B`) and `length` (`x.length = y.lparams.length`, accepted only beside an
 admission premise on the same x); `name-type` / `erase-name` positions; the CONFIG-NAME report.
-Gate 0.4.0 (after a review): the SHADOW check
+Gate 0.4.0: the SHADOW check
 (a target-prefix non-theorem in any loaded module whose source counterpart was never compared, or is
 class-free with the copy outside the target modules, FAILS: the name mapping would otherwise map
 upstream's constant to it unreported; a theorem is a WARN), and the `pair <target> <source>` config line
@@ -61,6 +61,20 @@ generated provenances (`generated-name`) is compared by the declaration loop as 
 with no counterpart, and seen by the SHADOW check), printed `INFO generated-name <src> …`; gate 0.6.0 compared it only
 when a compared part named it (the AUX check), so one no compared declaration names was skipped unseen. The AUX check
 still takes a `generated-name` auxiliary that the declaration loop did not compare.
+Gate 0.8.0
+(after a review): the shapes alone let through a premise of a pinned shape about any closed term
+(`DeclBelow adm bound (.hole "x" [] (.sort .zero))`, which is false, so the theorem became vacuous and still read
+BOUNDED) and a `length` premise on any function whose last name component is `lparams`. Now EVERY patched place (each
+deleted binder, each argument erased as a name) is compared with a committed list, `patched-pins <file>`: declaration,
+part, position, kind, binder, full text; and so is the definition of every target constant those texts rest on that has no
+compared counterpart (`Below`, `DeclBelow`, …, by the sha256 of its text). A new, a changed and a missing entry FAIL
+(`PIN-NEW`, `PIN-CHANGED`, `PIN-MISSING`) until someone reads it and pins it again. And `inventory-dir <root> <module>`:
+the gate lists the .lean files itself, and one whose module is not loaded is a GATE-ERROR (a new module that nothing
+imports was invisible to the NEW and SHADOW checks).
+Gate 0.8.1 (after another review): a pinned text printed the variable `ds` as
+`ds!3`, as it printed a global constant of that name, so `def «ds!3»` in place of the variable left the pin equal. Now the
+texts, and the texts under a definition's hash, are printed by `tagExpr`, which marks every kind of term with a sign no name
+can contain. The same 555 (and 42) places are pinned; without the signs their texts are the ones pinned before.
 -/
 import Lean
 
@@ -183,6 +197,33 @@ declaration of the source modules (internal and generated ones skipped and count
   generated-name …`), and the AUX check takes one only when the declaration loop did not compare it
   (`AUX-… (generated-name; …)`).
 
+* `PIN-NEW <tgt> FAIL <entry>`, `PIN-CHANGED <tgt> FAIL <entry> …`, `PIN-MISSING <tgt> FAIL <entry>` (gate 0.8.0): the
+  patched places against the `patched-pins` file, whose entries are the six tab-separated fields: target declaration;
+  part (`type`, `value`, `ctor <C>`; `aux:` before an auxiliary's part, `pair:` before a configured pair's); position; kind (a pinned shape above, or `erased-name`:
+  the argument an `erase-name` position dropped); binder name; full text. The position is the path from the part's root in OUR
+  term: `b` into a binder's body, `d` into its domain, `aN` into argument N of an application (`f` its head; N counted
+  after erasure, but an `erased-name` entry's own N is the position in our term), `t`/`v`/`u` a `let`'s type, value and
+  body, `p` under a projection, `T`/`V` an unfolded auxiliary's type and value, a number a repetition (`b5.d` is the
+  domain of the binder under five others, `a1*2` argument 1 of argument 1; `.` the root). In a text (gate 0.8.1) a constant reads `@name`, a variable of the statement `%name!k`, a variable bound inside the text
+  `^d:name` (d the binders around it), a number `#n`, a string `$"…"`, a universe parameter `~u`; any other character of a
+  name is written `\{code}`. k is the variable's number
+  in the order the comparison met the part's binders, so two variables of one type cannot be swapped by renaming; inner binder names lose
+  their macro scopes. An entry of kind `definition` (part `definition`, position `-`) pins the sha256 of the text of a target constant
+  that a place's text or a declaration allowed to read DIFFERS names, or that such a definition names in turn, where that constant is no theorem and was not
+  compared with an upstream namesake: a premise's text says nothing if `DeclBelow` itself may change. `PIN-UNREAD`: the
+  entries of a declaration that already FAILs (it reads DIFFERS, or is gone), not counted a second time. `PIN-SUMMARY
+  ok|FAIL …` closes them. `PREMISE-UNUSED <tgt> WARN …`: a premise added to a theorem's outermost chain that its proof term
+  does not use (information for the reader). No `patched-pins` file, an empty one, a malformed or a doubled entry is a GATE-ERROR. The places of
+  the run are written to `texts-dir/patched-places.txt` in the file's format, so the script compares them with cmp too.
+* `INVENTORY <module> ok|FAIL modules=… …` (gate 0.8.0): the .lean files under each `inventory-dir`, all loaded; those
+  that are no target module are named.
+
+THE PINNED LIST OF THE REAL RUN HAS BEEN READ, all 555 entries: 207 are the `adm` parameter,
+12 are definitions (`Below`, `DeclBelow` and their kin, `SetLib.bound`: read in Below.lean and Lib.lean), and each of the other 336
+is about the statement's own variables (no closed term anywhere), can hold (each on its own), and is used: 262 by the theorem's proof term,
+none unused, and 74 judged by reading, the main ones in the source (inside a statement; in a definition; a law of a class or structure; one proof by
+recursion, `Checks.blockModel`; one lemma Lean generates, `mIndF.congr_simp`).
+
 Then `PATCH-SUMMARY identical=… bounded=… differs-allowed=… dropped=… new=… class-free-copied=… failed=…`.
 
 What this does not check: theorem proofs; projection functions' values (since gate 0.6.0 the field a
@@ -195,9 +236,9 @@ declarations on their own (`proof_`, equation lemmas, `rec`, `casesOn`, `noConfu
 well-founded definition's body in `_unary` is compared too; an auxiliary named only inside a theorem's
 proof, or only by a declaration that was not compared, is not); attributes, docstrings,
 reducibility and instance priorities; `numParams` of inductives (constructors' types are compared);
-whether an argument of an `adm` premise is the "right" constant (only that it is a term over the
-statement's variables); deletions inside a hypothesis are allowed like any other (their polarity is
-not judged). The comparison runs on a work list bounded by a fuel of steps.
+whether an argument of an `adm` premise is the "right" constant, whether a deleted premise can hold and whether a
+deletion inside a hypothesis goes the right way: the shapes do not judge these, the reading of the pinned list does
+(gate 0.8.0). The comparison runs on a work list bounded by a fuel of steps.
 -/
 
 namespace BoundedFragmentTests.PatchGate
@@ -233,6 +274,10 @@ structure Cfg where
   /-- (gate 0.4.0) `pair <target> <source>`: a named target declaration compared with a named source one. -/
   pairs : Array (Name × Name) := #[]
   differsAllowed : String := ""
+  /-- (gate 0.8.0) `patched-pins <file>`: every patched place, compared exactly. -/
+  patchedPins : String := ""
+  /-- (gate 0.8.0) `inventory-dir <root> <module>`: every .lean file under it must be loaded. -/
+  inventoryDirs : Array (String × String) := #[]
   droppedAllowed : String := ""
   textsDir : String := ""
   errors : Array String := #[]
@@ -289,6 +334,8 @@ def parseCfg (lines : Array String) : Cfg := Id.run do
       | ["differs-allowed", p] => c := { c with differsAllowed := p }
       | ["dropped-allowed", p] => c := { c with droppedAllowed := p }
       | ["texts-dir", p] => c := { c with textsDir := p }
+      | ["patched-pins", p] => c := { c with patchedPins := p }
+      | ["inventory-dir", r, m] => c := { c with inventoryDirs := c.inventoryDirs.push (r, m) }
       | "erase" :: n :: ps =>
         let nums := ps.filterMap String.toNat?
         if nums.length != ps.length || ps.isEmpty then
@@ -392,6 +439,18 @@ structure Bnd where
   fv : FVarId
   name : Name
   ty : Expr
+  /-- (gate 0.8.0) Its number in the order the comparison met the binders, for the pinned texts (`name!k`). -/
+  num : Nat := 0
+
+/-- (gate 0.8.0) A patched place: a deleted binder, or an argument erased as a name. -/
+structure Place where
+  pos : String
+  kind : String
+  binder : Name
+  text : String
+  consts : Array Name
+  /-- Its position on the outermost chain, if it stands there. -/
+  top : Option Nat := none
 
 structure St where
   next : Nat := 0
@@ -399,6 +458,8 @@ structure St where
   adm : Array Bnd := #[]
   /-- (shape, binder name, binder type with free variables) -/
   deleted : Array (String × Name × Expr) := #[]
+  /-- (gate 0.8.0) Every patched place with its position and its full text. -/
+  places : Array Place := #[]
   /-- Deleted premise binders a body depends on (gate 0.2.0): fresh variables no upstream term has, so
   any occurrence outside a proof or an erased argument reads as a difference. -/
   del : Array Bnd := #[]
@@ -472,6 +533,111 @@ def clipN (n : Nat) (s : String) : String :=
   if cs.length > n then body ++ "..." else body
 
 def showE (s : St) (e : Expr) : String := clipN 300 (toString (named s e))
+
+/-- One line, no tab. -/
+def oneLine (s : String) : String :=
+  s.foldl (fun acc c => if c == '\n' then acc ++ "\\n" else if c == '\t' then acc ++ "\\t" else acc.push c) ""
+
+/-- (gate 0.8.1) One component of a name: identifier characters as they are, any other character `\{code}`, so no name
+holds a sign, a dot, a blank or a bracket of the printed text. -/
+def tagStr (s : String) : String :=
+  if s.isEmpty then "\\{}"
+  else s.foldl (fun acc c => if isIdRest c then acc.push c else acc ++ "\\{" ++ toString c.toNat ++ "}") ""
+
+/-- (gate 0.8.1) A name, its components joined by dots; a numeric component `#k`. -/
+def tagName : Name → String
+  | .anonymous => "\\{anonymous}"
+  | .str .anonymous s => tagStr s
+  | .str p s => tagName p ++ "." ++ tagStr s
+  | .num p k => tagName p ++ ".#" ++ toString k
+
+def levelNum? : Level → Option Nat
+  | .zero => some 0
+  | .succ l => (levelNum? l).map (· + 1)
+  | _ => none
+
+/-- (gate 0.8.1) A universe level: numerals in digits, a parameter `~u`. -/
+def tagLevel : Level → String
+  | .zero => "0"
+  | .succ l => match levelNum? l with
+    | some n => toString (n + 1)
+    | none => "(" ++ tagLevel l ++ "+1)"
+  | .max a b => "(max " ++ tagLevel a ++ " " ++ tagLevel b ++ ")"
+  | .imax a b => "(imax " ++ tagLevel a ++ " " ++ tagLevel b ++ ")"
+  | .param n => "~" ++ tagName n
+  | .mvar m => "~?" ++ tagName m.name
+
+/-- Printed without brackets as an argument. -/
+def tagAtom : Expr → Bool
+  | .const .. | .sort .. | .bvar .. | .lit .. | .fvar .. | .mvar .. => true
+  | .mdata _ e => tagAtom e
+  | _ => false
+
+/-- An arrow (a ∀ of default binder kind whose body does not use the variable). -/
+def tagArrow : Expr → Bool
+  | .forallE _ _ b .default => !b.hasLooseBVar 0
+  | .mdata _ e => tagArrow e
+  | _ => false
+
+def tagPar (bare : Bool) (s : String) : String := if bare then s else "(" ++ s ++ ")"
+
+def tagBinder (bi : BinderInfo) (s : String) : String := match bi with
+  | .default => "(" ++ s ++ ")"
+  | .implicit => "{" ++ s ++ "}"
+  | .strictImplicit => "{{" ++ s ++ "}}"
+  | .instImplicit => "[" ++ s ++ "]"
+
+/-- (gate 0.8.1) A term printed so that two different terms never print the same (up to metadata, the names of
+bound variables no body uses and macro scopes): every kind has its own sign, and no name can hold one (`tagStr`).
+`fv` prints a free variable; `bs` the binders passed, the innermost first. -/
+def tagExpr (fv : FVarId → String) : List String → Expr → String
+  | bs, .bvar i => (bs[i]?).getD ("^?" ++ toString i)
+  | _, .fvar id => fv id
+  | _, .mvar m => "%?" ++ tagName m.name
+  | _, .sort l => match l with
+    | .zero => "Prop"
+    | l => "Sort.{" ++ tagLevel l ++ "}"
+  | _, .const c ls =>
+    "@" ++ tagName c ++ (if ls.isEmpty then "" else ".{" ++ ", ".intercalate (ls.map tagLevel) ++ "}")
+  | _, .lit (.natVal n) => "#" ++ toString n
+  | _, .lit (.strVal s) => "$\"" ++ tagStr s ++ "\""
+  | bs, .app f a => tagPar (tagAtom f || f.consumeMData.isApp) (tagExpr fv bs f) ++ " " ++ tagPar (tagAtom a) (tagExpr fv bs a)
+  | bs, .lam n d b bi =>
+    let x := "^" ++ toString bs.length ++ ":" ++ tagName n.eraseMacroScopes
+    "fun " ++ tagBinder bi (x ++ " : " ++ tagExpr fv bs d) ++ " => " ++ tagExpr fv (x :: bs) b
+  | bs, .forallE n d b bi =>
+    let x := "^" ++ toString bs.length ++ ":" ++ tagName n.eraseMacroScopes
+    if bi == .default && !b.hasLooseBVar 0 then
+      tagPar (tagAtom d) (tagExpr fv bs d) ++ " -> " ++ tagPar (tagAtom b || tagArrow b) (tagExpr fv (x :: bs) b)
+    else "forall " ++ tagBinder bi (x ++ " : " ++ tagExpr fv bs d) ++ ", " ++ tagExpr fv (x :: bs) b
+  | bs, .letE n t v b _ =>
+    let x := "^" ++ toString bs.length ++ ":" ++ tagName n.eraseMacroScopes
+    "let (" ++ x ++ " : " ++ tagExpr fv bs t ++ ") := (" ++ tagExpr fv bs v ++ "); " ++ tagExpr fv (x :: bs) b
+  | bs, .mdata _ e => tagExpr fv bs e
+  | bs, .proj s i e => "(proj @" ++ tagName s ++ " #" ++ toString i ++ " " ++ tagPar (tagAtom e) (tagExpr fv bs e) ++ ")"
+
+/-- (gate 0.8.1) The pinned text of a term, in full: each variable of the statement `%name!k` (`k` its number, so a
+renaming that swaps two variables changes the text), every constant `@name` (so none can stand for a variable). -/
+def pinText (s : St) (e : Expr) : String :=
+  tagExpr (fun id => match (s.shared ++ s.adm ++ s.del).find? (·.fv == id) with
+    | some b => "%" ++ tagName b.name.eraseMacroScopes ++ "!" ++ toString b.num
+    | none => "%?" ++ tagName id.name) [] e
+
+/-- (gate 0.8.0) A position: the steps from the part's root, the last one first. -/
+def pathStr (p : List String) : String := Id.run do
+  let rep (st : String) (n : Nat) : String :=
+    if n == 1 then st else if st.startsWith "a" then s!"{st}*{n}" else s!"{st}{n}"
+  let mut out : List String := []
+  let mut cur := ""
+  let mut n := 0
+  for st in p.reverse do
+    if st == cur then n := n + 1
+    else
+      if n > 0 then out := rep cur n :: out
+      cur := st
+      n := 1
+  if n > 0 then out := rep cur n :: out
+  return if out.isEmpty then "." else ".".intercalate out.reverse
 
 /-- `e` is a term over the matched binders and constants (not the bound constant): no loose bound
 variable, no other free variable. -/
@@ -646,24 +812,26 @@ def binderView : Expr → Option (Bool × Name × Expr × Expr × BinderInfo)
 def freshShared (n : Name) (ty : Expr) : CM Expr := do
   let s ← get
   let id : FVarId := ⟨Name.mkNum `_patchGate s.next⟩
-  set { s with next := s.next + 1, shared := s.shared.push ⟨id, n, ty⟩ }
+  set { s with next := s.next + 1, shared := s.shared.push ⟨id, n, ty, s.next⟩ }
   pure (.fvar id)
 
 def freshAdm (n : Name) (ty : Expr) : CM Expr := do
   let s ← get
   let id : FVarId := ⟨Name.mkNum `_patchGateAdm s.next⟩
-  set { s with next := s.next + 1, adm := s.adm.push ⟨id, n, ty⟩ }
+  set { s with next := s.next + 1, adm := s.adm.push ⟨id, n, ty, s.next⟩ }
   pure (.fvar id)
 
 def freshDel (n : Name) (ty : Expr) : CM Expr := do
   let s ← get
   let id : FVarId := ⟨Name.mkNum `_patchGateDel s.next⟩
-  set { s with next := s.next + 1, del := s.del.push ⟨id, n, ty⟩ }
+  set { s with next := s.next + 1, del := s.del.push ⟨id, n, ty, s.next⟩ }
   pure (.fvar id)
 
 /-- Record a deleted binder; on the outermost chain also its position there. -/
-def recordDel (top : Bool) (kind : String) (n : Name) (ty : Expr) : CM Unit :=
-  modify fun s => { s with deleted := s.deleted.push (kind, n, ty),
+def recordDel (top : Bool) (path : List String) (kind : String) (n : Name) (ty : Expr) : CM Unit :=
+  modify fun s =>
+    let pl : Place := ⟨pathStr path, kind, n.eraseMacroScopes, pinText s ty, ty.getUsedConstants, if top then some s.tpos else none⟩
+    { s with deleted := s.deleted.push (kind, n, ty), places := s.places.push pl,
                            topDel := if top then s.topDel.push s.tpos else s.topDel }
 
 /-- One target binder consumed (matched or deleted). -/
@@ -672,7 +840,7 @@ def stepTop (top : Bool) : CM Unit :=
 
 /-- The target application's arguments with the configured added positions erased; an erased argument
 at an adm position must be the declaration's own `adm`; one at a proof position is dropped (a proof). -/
-def eraseArgs (t : Expr) : CM (Array Expr) := do
+def eraseArgs (path : List String) (t : Expr) : CM (Array Expr) := do
   let ctx ← read
   let st ← get
   let args := t.getAppArgs
@@ -694,15 +862,18 @@ def eraseArgs (t : Expr) : CM (Array Expr) := do
           if nps.contains i then
             if !overShared ctx st args[i]! then
               throw s!"the argument at position {i} of {c}, erased by the config as a name, is not a term over the statement's variables: {showE st args[i]!}"
+            -- (gate 0.8.0) which name it is, is pinned
+            let pl : Place := ⟨pathStr (s!"a{i}" :: path), "erased-name", c, pinText st args[i]!, args[i]!.getUsedConstants, none⟩
+            modify fun s => { s with places := s.places.push pl }
           else out := out.push args[i]!
       pure out
   | _ => pure args
 
-/-- The work list: pairs (outermost chain?, source term, target term) still to be compared. -/
-def loop : Nat → List (Bool × Expr × Expr) → CM Unit
+/-- The work list: (outermost chain?, position in the target, source term, target term) still to be compared. -/
+def loop : Nat → List (Bool × List String × Expr × Expr) → CM Unit
   | 0, _ => throw "the comparison ran out of fuel"
   | _ + 1, [] => pure ()
-  | k + 1, (top, s0, t0) :: rest => do
+  | k + 1, (top, p, s0, t0) :: rest => do
     let ctx ← read
     let st ← get
     let s := s0.consumeMData
@@ -716,12 +887,12 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
     | none, none =>
       match s, t with
       | .app .., .app .. =>
-        let ta ← eraseArgs t
+        let ta ← eraseArgs p t
         let sa := s.getAppArgs
         if sa.size != ta.size then
           throw s!"applications with {sa.size} vs {ta.size} arguments (after erasure): upstream {showE st s} vs ours {showE st t}"
-        let pairs := (List.range sa.size).map fun i => (false, sa[i]!, ta[i]!)
-        loop k ((false, s.getAppFn, t.getAppFn) :: pairs ++ rest)
+        let pairs := (List.range sa.size).map fun i => (false, s!"a{i}" :: p, sa[i]!, ta[i]!)
+        loop k ((false, "f" :: p, s.getAppFn, t.getAppFn) :: pairs ++ rest)
       | .const c ls, .const d ls' =>
         if ctx.mapC c == d && ls == ls' then loop k rest
         else
@@ -746,7 +917,7 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
                   modify fun s' => { s' with unfolded := s'.unfolded + 1, visited := s'.visited.push (c, ls, d, ls') }
                   let si := fun (e : Expr) => e.instantiateLevelParams ci.levelParams ls
                   let ti := fun (e : Expr) => e.instantiateLevelParams di.levelParams ls'
-                  loop k ((false, si ci.type, ti di.type) :: (false, si sv, ti tv) :: rest)
+                  loop k ((false, "T" :: p, si ci.type, ti di.type) :: (false, "V" :: p, si sv, ti tv) :: rest)
                 else throw s!"auxiliaries {c} and {d}: universe arguments do not fit their parameters"
               | _, _ => throw s!"auxiliaries {c} and {d}: a value is missing"
           | none => throw s!"constants differ: upstream {c} (maps to {ctx.mapC c}) {ls} vs ours {d} {ls'}"
@@ -755,11 +926,11 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
       | .sort u, .sort v => if u == v then loop k rest else throw s!"sorts differ: {u} vs {v}"
       | .lit a, .lit b => if a == b then loop k rest else throw "literals differ"
       | .proj sn i a, .proj tn j b =>
-        if ctx.mapC sn == tn && i == j then loop k ((false, a, b) :: rest)
+        if ctx.mapC sn == tn && i == j then loop k ((false, "p" :: p, a, b) :: rest)
         else throw s!"projections differ: {sn}.{i} vs {tn}.{j}"
       | .letE _ ty v b _, .letE n ty' v' b' _ =>
         let x ← freshShared n ty'
-        loop k ((false, ty, ty') :: (false, v, v') :: (false, b.instantiate1 x, b'.instantiate1 x) :: rest)
+        loop k ((false, "t" :: p, ty, ty') :: (false, "v" :: p, v, v') :: (false, "u" :: p, b.instantiate1 x, b'.instantiate1 x) :: rest)
       | .bvar i, .bvar j => if i == j then loop k rest else throw "bound variables differ"
       | _, _ => throw s!"upstream {showE st s} vs ours {showE st t}"
     | some _, none => throw s!"upstream has a binder where ours has none: upstream {showE st s} vs ours {showE st t}"
@@ -773,7 +944,7 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
             pure (some s!"binder annotations differ at ({tn} : {showE st td})")
           else
             try
-              loop k [(false, sd, td)]
+              loop k [(false, "d" :: p, sd, td)]
               pure none
             catch e =>
               set st
@@ -783,19 +954,19 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
       | none, some (_, _, _, sb, _) =>
         let x ← freshShared tn td
         stepTop top
-        loop k ((top, sb.instantiate1 x, tb.instantiate1 x) :: rest)
+        loop k ((top, "b" :: p, sb.instantiate1 x, tb.instantiate1 x) :: rest)
       | _, _ =>
         let why := attempt.getD ""
         let st ← get
         if top && td.consumeMData == ctx.admTy then
-          recordDel top "adm" tn td
+          recordDel top p "adm" tn td
           stepTop top
           let a ← freshAdm tn td
-          loop k ((top, s, tb.instantiate1 a) :: rest)
+          loop k ((top, "b" :: p, s, tb.instantiate1 a) :: rest)
         else
           match premiseKind? ctx st td with
           | some kind =>
-            recordDel top kind tn td
+            recordDel top p kind tn td
             stepTop top
             -- (gate 0.3.0) remember what the pairing check of `length` premises needs
             if kind == "length" then
@@ -805,13 +976,13 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
             if kind == "adm-premise" then
               modify fun s' => { s' with admArgs := s'.admArgs ++ td.consumeMData.getAppArgs }
             if !tb.hasLooseBVar 0 then
-              loop k ((top, s, tb.lowerLooseBVars 1 1) :: rest)
+              loop k ((top, "b" :: p, s, tb.lowerLooseBVars 1 1) :: rest)
             else
               -- a premise of a pinned shape the body uses (gate 0.2.0): the body is compared with a
               -- fresh variable upstream never has, so it may occur only in proofs (skipped) and in
               -- erased proof arguments of restated constants; anywhere else the comparison fails
               let h ← freshDel tn td
-              loop k ((top, s, tb.instantiate1 h) :: rest)
+              loop k ((top, "b" :: p, s, tb.instantiate1 h) :: rest)
           | none =>
             if !tb.hasLooseBVar 0 then
               throw s!"ours has a binder ({tn} : {showE st td}) that matches no upstream binder and is not of a pinned shape; matching it: {why}"
@@ -819,10 +990,11 @@ def loop : Nat → List (Bool × Expr × Expr) → CM Unit
 
 def fuel0 : Nat := 20000000
 
-/-- Compare one part; the deleted binders, printed, and their positions on the outermost chain, or the
-first difference. -/
-def runPartSt (ctx : Ctx) (part : String) (s t : Expr) : Except String (Array String × Array Nat × Nat) :=
-  match ((loop fuel0 [(true, s, t)]).run ctx).run {} with
+/-- Compare one part; the deleted binders, printed, their positions on the outermost chain, the auxiliaries unfolded
+and (gate 0.8.0) the patched places with the part's name, or the first difference. -/
+def runPartSt (ctx : Ctx) (part : String) (s t : Expr) :
+    Except String (Array String × Array Nat × Nat × Array (String × Place)) :=
+  match ((loop fuel0 [(true, [], s, t)]).run ctx).run {} with
   | .error e => .error s!"{part}: {e}"
   | .ok (_, st) =>
     -- (gate 0.3.0) a `length` premise is accepted only beside an admission premise on the same level
@@ -831,10 +1003,11 @@ def runPartSt (ctx : Ctx) (part : String) (s t : Expr) : Except String (Array St
     | some x =>
       .error s!"{part}: a length premise on {showE st (.fvar x)} with no admission premise (adm … {showE st (.fvar x)}) beside it"
     | none =>
-      .ok (st.deleted.map (fun (k, n, ty) => s!"{part}:{k}({n} : {showE st ty})"), st.topDel, st.unfolded)
+      .ok (st.deleted.map (fun (k, n, ty) => s!"{part}:{k}({n} : {showE st ty})"), st.topDel, st.unfolded, st.places.map ((part, ·)))
 
-def runPart (ctx : Ctx) (part : String) (s t : Expr) : Except String (Array String × Array Nat) :=
-  (runPartSt ctx part s t).map fun (d, p, _) => (d, p)
+def runPart (ctx : Ctx) (part : String) (s t : Expr) :
+    Except String (Array String × Array Nat × Array (String × Place)) :=
+  (runPartSt ctx part s t).map fun (d, p, _, pl) => (d, p, pl)
 
 /-! ## Declarations -/
 
@@ -956,6 +1129,49 @@ def canonicalText (env : Environment) (tc : ConstantInfo) : String := Id.run do
   | _ => pure ()
   return s
 
+/-- (gate 0.8.0) The text whose sha256 pins a definition the pinned places rest on: as `canonicalText`, for every kind
+of constant, a projection's value included, printed by `tagExpr` (gate 0.8.1), which leaves out macro scopes (so an
+edit above it in its file does not change it). -/
+def definitionText (env : Environment) (tc : ConstantInfo) : String := Id.run do
+  let pr := tagExpr (fun id => "%?" ++ tagName id.name) []
+  let mut s := s!"name: {tagName tc.name}\nkind: {kindStr tc}\nlevels: {tc.levelParams.map tagName}\ntype: {pr tc.type}\n"
+  if let some v := tc.value? (allowOpaque := true) then s := s ++ s!"value: {pr v}\n"
+  if let .inductInfo i := tc then
+    for c in i.ctors do
+      match env.find? c with
+      | some cc => s := s ++ s!"ctor {tagName c}: {pr cc.type}\n"
+      | none => s := s ++ s!"ctor {tagName c}: missing\n"
+  return s
+
+/-- (gate 0.8.0) Does the term `v`, a chain of λs, use its `k`-th binder? `none` when it has no λ there. -/
+def usesBinder? : Nat → Expr → Option Bool
+  | k, .mdata _ e => usesBinder? k e
+  | 0, .lam _ _ b _ => some (b.hasLooseBVar 0)
+  | k + 1, .lam _ _ b _ => usesBinder? k b
+  | _, _ => none
+
+/-- (gate 0.8.0) One line of the `patched-pins` file. -/
+def pinLine (decl : Name) (part pos kind binder text : String) : String :=
+  "\t".intercalate [toString decl, part, pos, kind, binder, text]
+
+/-- (gate 0.8.0) The key of such a line (declaration, part, position), if it has its six fields. -/
+def pinKey? (line : String) : Option (String × String) :=
+  match splitOnChar '\t' line with
+  | [d, p, q, _, _, _] => some (d, "\t".intercalate [d, p, q])
+  | _ => none
+
+/-- (gate 0.8.0) The modules of the .lean files under `<root>/<module as a path>`, each with its file. -/
+def inventoryOf (root mod : String) : IO (Array (Name × String)) := do
+  let dir := System.FilePath.mk (root ++ "/" ++ "/".intercalate (splitOnChar '.' mod))
+  let files ← dir.walkDir
+  let mut out : Array (Name × String) := #[]
+  for f in files do
+    if f.extension == some "lean" then
+      let cs := (f.toString.toList.drop (root.length + 1)).reverse.drop 5 |>.reverse
+      let rel := cs.foldl (fun (acc : String) c => acc.push (if c == '/' then '.' else c)) ""
+      out := out.push (parseName rel, f.toString)
+  return out.qsort (fun a b => a.1.toString < b.1.toString)
+
 /-- The 0-based positions of the outermost ∀ binders of `ty` whose domain is exactly `admTy`. -/
 def admPositions (admTy ty : Expr) : Array Nat := Id.run do
   let mut out : Array Nat := #[]
@@ -1016,7 +1232,7 @@ def classifyErase (admTy : Expr) (ci : ConstantInfo) (ps : Array Nat) :
 def runFile (path : String) : MetaM Unit := do
   let cfg := parseCfg (← IO.FS.lines path)
   let out (s : String) : MetaM Unit := IO.println s
-  out s!"PATCH-GATE 0.7.0 config {path}"
+  out s!"PATCH-GATE 0.8.1 config {path}"
   let mut failed := 0
   for e in cfg.errors do
     out s!"GATE-ERROR config: {e}"
@@ -1044,6 +1260,22 @@ def runFile (path : String) : MetaM Unit := do
   if srcIdx.isEmpty || tgtIdx.isEmpty || cfg.srcPrefix.isAnonymous || cfg.tgtPrefix.isAnonymous then
     out s!"GATE-ERROR no source or target modules, or no prefixes"
     failed := failed + 1
+  -- (gate 0.8.0) the inventory: every .lean file under each configured directory is a loaded module
+  let mut nInvBad := 0
+  for (root, m) in cfg.inventoryDirs do
+    let files ← try inventoryOf root m catch e =>
+      out s!"GATE-ERROR inventory-dir {root} {m} cannot be listed: {oneLine (← e.toMessageData.toString)}"
+      pure #[]
+    let missing := files.filter fun (n, _) => (env.getModuleIdx? n).isNone
+    for (n, f) in missing do
+      out s!"GATE-ERROR inventory module {n} is not loaded (file {f}): what it declares was checked by nothing"
+    let others := (files.filter fun (n, _) => !cfg.tgtModules.contains n).map (·.1)
+    let ok := !files.isEmpty && missing.isEmpty
+    if !ok then
+      nInvBad := nInvBad + 1
+      failed := failed + max 1 missing.size
+    out s!"INVENTORY {m} {if ok then "ok" else "FAIL"} modules={files.size} loaded={files.size - missing.size} no-target-module={others.size} {others.toList}"
+  if cfg.inventoryDirs.isEmpty then out "INFO no inventory-dir configured"
   -- the templates
   let admTy? : Option Expr := (env.find? cfg.admTypeDef).bind (·.value?)
   let plain? : Option Expr := (env.find? cfg.plainDef).bind (·.value?)
@@ -1250,6 +1482,11 @@ def runFile (path : String) : MetaM Unit := do
   let mut skipped : NameMap (Nat × Nat) := {}
   let mut admRep : Array (Name × Array Nat) := #[]
   let mut addedRep : Array (Name × Array Nat) := #[]
+  -- (gate 0.8.0) the patched places of every compared declaration, auxiliary and pair; the declarations that FAIL
+  let mut placed : Array (Name × String × Place) := #[]
+  let mut failedDecls : Array String := #[]
+  -- the declarations allowed to read DIFFERS: their own text is pinned by its hash, the definitions it names here
+  let mut allowedDecls : Array Name := #[]
   for c in srcDecls do
     let some ci := env.find? c | continue
     let modName : Name := (← findModuleOf? c).getD .anonymous
@@ -1285,6 +1522,7 @@ def runFile (path : String) : MetaM Unit := do
         else
           nDropFail := nDropFail + 1
           failed := failed + 1
+          failedDecls := failedDecls.push (toString (u.replacePrefix cfg.srcPrefix cfg.tgtPrefix))
           out s!"DROPPED {c} FAIL unlisted (module {modName}, {kindStr ci})"
     | some t =>
       seen := seen.insert t
@@ -1310,19 +1548,22 @@ def runFile (path : String) : MetaM Unit := do
       let ctorNames : List Name := match tci with
         | .inductInfo ti => ti.ctors
         | _ => []
-      let verdict : Except String (Array String × Array (Name × Array Nat)) := do
+      let verdict : Except String (Array String × Array (Name × Array Nat) × Array (String × Place)) := do
         let parts ← partsOf env ctx ci tci
         let mut dels : Array String := #[]
         let mut added : Array (Name × Array Nat) := #[]
+        let mut pls : Array (String × Place) := #[]
         for (p, a, b) in parts do
-          let (ds, tops) ← runPart ctx p a b
+          let (ds, tops, pl) ← runPart ctx p a b
           dels := dels ++ ds
+          pls := pls ++ pl
           if p == "type" then added := added.push (t, tops)
           for cn in ctorNames do
             if p == s!"ctor {cn}" then added := added.push (cn, tops)
-        return (dels, added)
+        return (dels, added, pls)
       match verdict with
-      | .ok (dels, added) =>
+      | .ok (dels, added, pls) =>
+        placed := placed ++ pls.map (fun (p, pl) => (t, p, pl))
         -- the arguments a verified restated non-theorem gained (gate 0.2.0): against the erase table
         if !(tci matches .thmInfo _) then
           for (n, tops) in added do
@@ -1373,11 +1614,13 @@ def runFile (path : String) : MetaM Unit := do
         if (diffAllow.find? t).isSome then usedDiff := usedDiff.insert t
         if verdictStr.startsWith "allowed" then
           nDa := nDa + 1
+          allowedDecls := allowedDecls.push t
         else if shadowThm then
           nDsw := nDsw + 1
         else
           nDf := nDf + 1
           failed := failed + 1
+          failedDecls := failedDecls.push (toString t)
         out s!"DIFFERS {c} {t} {verdictStr} sha256={h} reason: {clipN 600 why} | upstream: {← ppStr ci.type} | ours: {← ppStr tci.type}"
   for (m, (a, b)) in skipped.toList do
     out s!"SKIPPED {m} internal={a} generated={b}"
@@ -1454,26 +1697,31 @@ def runFile (path : String) : MetaM Unit := do
     | some sci, some tci =>
       let pctx : Ctx := { ctx with
         mapC := fun c => if c == s then t else mapC c, unfoldMatchers := true, pairAux := some (s, t) }
-      let verdict : Except String (Array String × Nat) := do
+      let verdict : Except String (Array String × Nat × Array (String × Place)) := do
         let parts ← partsOf env pctx sci tci (ctorsByPosition := true)
         let mut dels : Array String := #[]
         let mut nu := 0
+        let mut pls : Array (String × Place) := #[]
         for (p, a, b) in parts do
-          let (ds, _, u) ← runPartSt pctx p a b
+          let (ds, _, u, pl) ← runPartSt pctx p a b
           dels := dels ++ ds
           nu := nu + u
-        return (dels, nu)
+          pls := pls ++ pl
+        return (dels, nu, pls)
       match verdict with
-      | .ok (dels, nu) =>
+      | .ok (dels, nu, pls) =>
         if dels.isEmpty then
+          placed := placed ++ pls.map (fun (p, pl) => (t, s!"pair:{p}", pl))
           out s!"PAIR-IDENTICAL {t} {s} ({kindStr tci}; auxiliaries unfolded: {nu})"
         else
           nPairDiff := nPairDiff + 1
           failed := failed + 1
+          failedDecls := failedDecls.push (toString t)
           out s!"PAIR-DIFFERS {t} {s} FAIL equal only once binders are deleted: {"; ".intercalate dels.toList}"
       | .error why =>
         nPairDiff := nPairDiff + 1
         failed := failed + 1
+        failedDecls := failedDecls.push (toString t)
         out s!"PAIR-DIFFERS {t} {s} FAIL reason: {clipN 600 why} | upstream: {← ppStr sci.type} | ours: {← ppStr tci.type}"
     | s?, t? =>
       nPairDiff := nPairDiff + 1
@@ -1545,15 +1793,18 @@ def runFile (path : String) : MetaM Unit := do
     let kind := if ctx.isMatcher c && ctx.isMatcher d then "matcher"
       else if skipKind env d dci == some "generated-name" || ((env.find? c).bind (skipKind env c)) == some "generated-name"
       then "generated-name" else "auxiliary"
-    let verdict : Except String (Array String) := do
+    let verdict : Except String (Array String × Array (String × Place)) := do
       let parts ← partsOf env actx sci dci
       let mut dels : Array String := #[]
+      let mut pls : Array (String × Place) := #[]
       for (p, a, b) in parts do
-        let (ds, _) ← runPart actx p a b
+        let (ds, _, pl) ← runPart actx p a b
         dels := dels ++ ds
-      return dels
+        pls := pls ++ pl
+      return (dels, pls)
     match verdict with
-    | .ok dels =>
+    | .ok (dels, pls) =>
+      placed := placed ++ pls.map (fun (p, pl) => (d, s!"aux:{p}", pl))
       if dels.isEmpty then
         nAuxSame := nAuxSame + 1
         out s!"AUX-IDENTICAL {c} {d} ({kind}; met in {user})"
@@ -1563,8 +1814,126 @@ def runFile (path : String) : MetaM Unit := do
     | .error why =>
       nAuxDiff := nAuxDiff + 1
       failed := failed + 1
+      failedDecls := failedDecls.push (toString d)
       out s!"AUX-DIFFERS {c} {d} FAIL {kind} (met in {user}) reason: {clipN 600 why} | upstream: {← ppStr sci.type} | ours: {← ppStr dci.type}"
   out s!"INFO auxiliaries compared (gate 0.5.0): {auxQ.size}; identical {nAuxSame}, bounded {nAuxBd}, differ {nAuxDiff}"
+  -- (gate 0.8.0) every patched place against the pinned list. First the lines of this run: the
+  -- places, then the definitions their texts rest on (target constants with no compared counterpart, transitively)
+  let mut lines : Array (String × String × String) := #[]
+  let mut kinds : Array (String × Nat) := #[]
+  let mut defQ : Array Name := #[]
+  let mut defIn : NameSet := {}
+  let wanted (c : Name) : Bool :=
+    cfg.tgtPrefix.isPrefixOf ((privateToUserName? c).getD c) && !seen.contains c &&
+      (match env.find? c with
+       | some (.thmInfo _) | none => false
+       | some _ => true)
+  for (d, part, pl) in placed do
+    let l := pinLine d part pl.pos pl.kind (toString pl.binder) pl.text
+    lines := lines.push (toString d, "\t".intercalate [toString d, part, pl.pos], l)
+    kinds := match kinds.findIdx? (·.1 == pl.kind) with
+      | some i => kinds.modify i (fun (k, n) => (k, n + 1))
+      | none => kinds.push (pl.kind, 1)
+    for c in pl.consts do
+      if wanted c && !defIn.contains c then
+        defIn := defIn.insert c
+        defQ := defQ.push c
+  for t in allowedDecls do
+    let some tci := env.find? t | continue
+    for c in partConsts tci do
+      if wanted c && !defIn.contains c then
+        defIn := defIn.insert c
+        defQ := defQ.push c
+  let mut di := 0
+  for _ in List.range 100000 do
+    if di ≥ defQ.size then break
+    let c := defQ[di]!
+    di := di + 1
+    let some ci := env.find? c | continue
+    for d in usedConsts ci do
+      if wanted d && !defIn.contains d then
+        defIn := defIn.insert d
+        defQ := defQ.push d
+  for c in defQ.qsort Name.lt do
+    let some ci := env.find? c | continue
+    lines := lines.push (toString c, "\t".intercalate [toString c, "definition", "-"],
+      pinLine c "definition" "-" "definition" "-" s!"{kindStr ci} sha256={sha256Str (definitionText env ci)}")
+  -- information for the reader of the list: a premise added to a theorem's outermost chain that its proof term does
+  -- not use (counted in no verdict)
+  let mut nPremUsed := 0
+  let mut nPremUnused := 0
+  let mut nPremNo := 0
+  for (d, part, pl) in placed do
+    if part == "type" && pl.kind != "adm" && pl.kind != "erased-name" then
+      if let some (.thmInfo tv) := env.find? d then
+        match pl.top.bind (usesBinder? · tv.value) with
+        | some true => nPremUsed := nPremUsed + 1
+        | some false =>
+          nPremUnused := nPremUnused + 1
+          out s!"PREMISE-UNUSED {d} WARN {pl.pos} {pl.kind} {pl.binder} (its proof term does not use it)"
+        | none =>
+          nPremNo := nPremNo + 1
+          out s!"INFO premise not read against the proof term: {d} {pl.pos} {pl.kind} {pl.binder}"
+  out s!"INFO premises deleted from theorems' statements: used by the proof term {nPremUsed}; unused {nPremUnused}; inside the statement, or no λ of the proof term {nPremNo}"
+  if !defQ.isEmpty then kinds := kinds.push ("definition", defQ.size)
+  if !cfg.textsDir.isEmpty then
+    IO.FS.writeFile (System.FilePath.mk cfg.textsDir / "patched-places.txt")
+      ((lines.map (·.2.2)).foldl (fun acc l => acc ++ l ++ "\n") "")
+  -- then the pinned ones
+  let mut nPinErr := 0
+  let mut pins : Std.HashMap String String := {}
+  let mut pinOrder : Array (String × String) := #[]
+  if cfg.patchedPins.isEmpty then
+    nPinErr := nPinErr + 1
+    out "GATE-ERROR no patched-pins file configured: the patched places are compared with nothing"
+  else
+    for ln in ← IO.FS.lines cfg.patchedPins do
+      if ln.isEmpty || ln.startsWith "#" then continue
+      match pinKey? ln with
+      | none =>
+        nPinErr := nPinErr + 1
+        out s!"GATE-ERROR bad patched-pins line (not six tab-separated fields): {clipN 300 ln}"
+      | some (d, k) =>
+        if pins.contains k then
+          nPinErr := nPinErr + 1
+          out s!"GATE-ERROR duplicate patched-pins entry (the first is kept): {clipN 300 ln}"
+        else
+          pins := pins.insert k ln
+          pinOrder := pinOrder.push (d, k)
+    if pinOrder.isEmpty then
+      nPinErr := nPinErr + 1
+      out s!"GATE-ERROR the patched-pins file {cfg.patchedPins} has no entry"
+  let mut nPinOk := 0
+  let mut nPinNew := 0
+  let mut nPinChanged := 0
+  let mut nPinMissing := 0
+  let mut nPinUnread := 0
+  let mut here : Std.HashMap String Unit := {}
+  for (d, k, l) in lines do
+    if here.contains k then
+      nPinErr := nPinErr + 1
+      out s!"GATE-ERROR two patched places of one key: {clipN 300 l}"
+    here := here.insert k ()
+    match pins[k]? with
+    | none =>
+      nPinNew := nPinNew + 1
+      out s!"PIN-NEW {d} FAIL {l}"
+    | some l' =>
+      if l' == l then nPinOk := nPinOk + 1
+      else
+        nPinChanged := nPinChanged + 1
+        out s!"PIN-CHANGED {d} FAIL {l} | pinned: {l'}"
+  for (d, k) in pinOrder do
+    if !here.contains k then
+      if failedDecls.contains d then
+        nPinUnread := nPinUnread + 1
+        out s!"PIN-UNREAD {d} (it already FAILs above) {pins.getD k ""}"
+      else
+        nPinMissing := nPinMissing + 1
+        out s!"PIN-MISSING {d} FAIL {pins.getD k ""}"
+  let nPinBad := nPinErr + nPinNew + nPinChanged + nPinMissing
+  failed := failed + nPinBad
+  out s!"PIN-SUMMARY {if nPinBad == 0 then "ok" else "FAIL"} pinned={pinOrder.size} places={lines.size} equal={nPinOk} new={nPinNew} changed={nPinChanged} missing={nPinMissing} unread={nPinUnread} errors={nPinErr} by kind: {" ".intercalate (kinds.toList.map fun (k, n) => s!"{k}={n}")}"
   -- (i) judgments imported, never copied
   let mut nJ := 0
   for (u, t) in tgtUser.toList do
@@ -1655,7 +2024,7 @@ def runFile (path : String) : MetaM Unit := do
     if !usedDropName.contains n then out s!"ALLOW-UNUSED {n} WARN (dropped-allowed name)"
   for (n, _) in dropMod.toList do
     if !usedDropMod.contains n then out s!"ALLOW-UNUSED {n} WARN (dropped-allowed module)"
-  out s!"PATCH-DETAIL differs-failed={nDf} dropped-auto={nDropAuto} dropped-unlisted={nDropFail} judgment-copies={nJ} scan-failed={nScanFail} config-failed={nCfgFail} differs-texts={nText} adm-binders-warned={nAdmWarn} shadow-failed={nShadowFail} shadow-warned={nShadowWarn} pair-differs={nPairDiff} pairs={cfg.pairs.size} aux-compared={auxQ.size} aux-differs={nAuxDiff} differs-shadow-warned={nDsw} pins-stale={nPinStale} pins-unused={nPinUnused} allow-duplicates={nAllowDup} generated-name-compared={nGenName}"
+  out s!"PATCH-DETAIL differs-failed={nDf} dropped-auto={nDropAuto} dropped-unlisted={nDropFail} judgment-copies={nJ} scan-failed={nScanFail} config-failed={nCfgFail} differs-texts={nText} adm-binders-warned={nAdmWarn} shadow-failed={nShadowFail} shadow-warned={nShadowWarn} pair-differs={nPairDiff} pairs={cfg.pairs.size} aux-compared={auxQ.size} aux-differs={nAuxDiff} differs-shadow-warned={nDsw} pins-stale={nPinStale} pins-unused={nPinUnused} allow-duplicates={nAllowDup} generated-name-compared={nGenName} patched-places={lines.size} pins-failed={nPinBad} inventory-failed={nInvBad}"
   out s!"PATCH-SUMMARY identical={nId} bounded={nBd} differs-allowed={nDa} dropped={nDrop} new={nNew} class-free-copied={nCf} failed={failed}"
   out "PATCH-GATE-DONE"
 

@@ -1,6 +1,8 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.4.0. Test tooling, not part of the core.
+Part of proved-core 0.4.0. Test tooling, not part of the core. Changed in proved-core 0.5.0
+(2026-12-03): the K-like block's ι on a variable major is now accepted (ι by K); the declined case moved to a
+block that is not K-like.
 -/
 import Checker.Level
 import Checker.Check
@@ -27,7 +29,10 @@ import ProvedCore
    (0.3.2's verdicts); a mutual block, declined and stored as holes, and a
    theorem naming its recursor, declined by the scan; ι: a
    theorem that type-checks only by `B.rec`'s rule on `B.mk`, accepted,
-   and the same with the major a variable, declined with 0.3.2's text.
+   and (0.5.0) the same with the major a variable, accepted by K (`B` is
+   K-like; 0.3.2 and proved-core up to 0.4.1 declined it); on a block that
+   is not K-like (`C`, one field), a variable major declined with 0.3.2's
+   text.
 4. An inductive block with no members (the reader allows one): it is
    stored as assumed but gives no report line, and the exit code must
    still be 2, never 0.
@@ -45,6 +50,12 @@ import ProvedCore
    is `Red.iotaStrict`, on the block in `Prop` `Red.iotaSlot` (read
    through `ProvedCore.iotaRule`), and a theorem that checks only by
    `Red.iotaStrict` is accepted.
+
+8. (0.6.2, 0.6.3) The report: every code point of `escapedAsHex` in a
+   printed line is escaped, one-to-one; a name
+   that holds an accepting summary line and terminal sequences prints on
+   one line that starts with REJECTED; when the projection rewrite stops,
+   a false theorem before the projection is rejected.
 
 Exit code: 0 when every test passes, else 1.
 -/
@@ -269,11 +280,35 @@ binder's type and the inferred type reduce to `B` by `B.rec`'s rule for
 is `Red.iotaSlot` with its certificate on `B.mk`'s (empty) telescope. -/
 def iotaThm : Checker.Translate.FDecl :=
   .thm (fc "iotaThm" [] (.const "B" [])) (.app (.lam (recAt (.const "B.mk" [])) (.bvar 0)) (.const "B.mk" []))
-/-- The same with the major a variable: ι does not fire, declined (0.3.2's
-`stuck?` text). -/
+/-- The same with the major a variable. Until proved-core 0.4.1 ι did not
+fire and the theorem was declined (0.3.2's `stuck?` text). Since 0.5.0
+`B` is K-like (`specB.isK`: a proposition with one constructor and no
+field), so ι by K (`Red.iotaK`) reduces it and the theorem is accepted;
+0.3.2 still declines it. -/
 def iotaStuck : Checker.Translate.FDecl :=
   .thm (fc "iotaStuck" [] (.pi (.const "B" []) (.const "B" [])))
     (.lam (.const "B" []) (.app (.lam (recAt (.bvar 0)) (.bvar 0)) (.const "B.mk" [])))
+
+/-- (0.5.0) The old point of `iotaStuck`, on a block that is not K-like:
+`C : Prop` with one constructor `C.mk : B → C` (one field, a proof, so
+`C.rec` eliminates into any sort, and `specC.isK` is false). -/
+def mkC : CtorSpec := ⟨"C.mk", [.ordinary (.const "B" [])], []⟩
+def specC : IndSpec :=
+  { name := "C", lparams := [], params := [], indices := [], sort := .zero, ctors := [mkC],
+    recName := "C.rec", large := true, elim := "u" }
+def blkC : Checker.Translate.FDecl :=
+  .induct [⟨fc "C" [] specC.indType, 0, 0, ["C.mk"]⟩]
+    [{ c := fc "C.mk" [] (specC.ctorType mkC), induct := "C", numParams := 0, numFields := 1 }]
+    [⟨fc "C.rec" ["u"] specC.recType, 0, 1, 1, 0, specC.isK, specC.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩⟩]
+/-- `C.rec.{1} (fun _ => Prop) (fun _ => B) major`: `B` when `major` is
+`C.mk x`. -/
+def recCAt (major : Expr) : Expr :=
+  Expr.mkAppN (.const "C.rec" [one]) [.lam (.const "C" []) (.sort .zero), .lam (.const "B" []) (.const "B" []), major]
+/-- With the major a variable of the non-K block: ι does not fire, declined
+with 0.3.2's `stuck?` text, as `iotaStuck` was until 0.4.1. -/
+def iotaStuckNonK : Checker.Translate.FDecl :=
+  .thm (fc "iotaStuckNonK" [] (.pi (.const "C" []) (.const "B" [])))
+    (.lam (.const "C" []) (.app (.lam (recCAt (.bvar 0)) (.bvar 0)) (.const "B.mk" [])))
 
 /-- (name, declarations, expected exit code of the summary) -/
 def declCases : List (String × List Checker.Translate.FDecl × UInt32) := [
@@ -289,7 +324,10 @@ def declCases : List (String × List Checker.Translate.FDecl × UInt32) := [
   ("reject-block-rule-differs", [blkBadRule, useB], 1),
   ("mutual-block-assumed-then-scan", [mutualBlk, useXrec], 2),
   ("iota-fires-on-constructor", [blkGen genRules, iotaThm], 0),
-  ("iota-major-not-a-constructor", [blkGen genRules, iotaStuck], 2)
+  -- (0.5.0) was "iota-major-not-a-constructor", exit 2: proved-core 0.5.0 reduces by K (`B` is K-like)
+  ("iota-k-fires-on-variable-major", [blkGen genRules, iotaStuck], 0),
+  -- (0.5.0) the old point kept on a block that is not K-like: ι does not fire, declined
+  ("iota-major-not-a-constructor-non-k", [blkGen genRules, blkC, iotaStuckNonK], 2)
 ]
 
 def hasSub (s pat : String) : Bool := (s.splitOn pat).length > 1
@@ -328,12 +366,20 @@ def declFailures : List String := Id.run do
     fails := fails ++ ["mutual-block: useXrec not declined by the scan"]
   unless hasSub s4.first "members of 1 declined inductive blocks assumed" do
     fails := fails ++ [s!"mutual-block: first line {s4.first}"]
-  -- ι: accepted when the major is the constructor, declined (0.3.2's text) when it is a variable
+  -- ι: accepted when the major is the constructor; (0.5.0) accepted by K when it is a variable of the
+  -- K-like block B (until 0.4.1: declined with 0.3.2's text); declined (0.3.2's text) when it is a
+  -- variable of the non-K block C
   let s5 := ProvedCore.summarize (ProvedCore.run [blkGen genRules, iotaThm] 1000000) true
   unless s5.detail.contains "ACCEPTED theorem iotaThm" do fails := fails ++ ["iota-fires: no ACCEPTED line for iotaThm"]
   let s6 := ProvedCore.summarize (ProvedCore.run [blkGen genRules, iotaStuck] 1000000) true
-  unless s6.detail.any (hasSub · "DECLINED theorem iotaStuck: ι did not fire: B.rec applied to its whole telescope") do
-    fails := fails ++ [s!"iota-stuck: no DECLINED line with ι's text; lines {s6.detail}"]
+  unless s6.detail.contains "ACCEPTED theorem iotaStuck" do
+    fails := fails ++ [s!"iota-k-fires: no ACCEPTED line for iotaStuck; lines {s6.detail}"]
+  let s7 := ProvedCore.summarize (ProvedCore.run [blkGen genRules, blkC, iotaStuckNonK] 1000000) true
+  -- control: the non-K block itself is accepted, so the decline is ι's
+  unless s7.detail.contains "ACCEPTED recursor C.rec" do
+    fails := fails ++ [s!"iota-stuck-non-k: the block C is not accepted; lines {s7.detail}"]
+  unless s7.detail.any (hasSub · "DECLINED theorem iotaStuckNonK: ι did not fire: C.rec applied to its whole telescope") do
+    fails := fails ++ [s!"iota-stuck-non-k: no DECLINED line with ι's text; lines {s7.detail}"]
   return fails
 
 /-- An empty inductive block between two accepted declarations: exit 2. -/
@@ -398,6 +444,84 @@ def renderFailures : List String := Id.run do
       ProvedCore.unescapeLine "ACCEPTED theorem a\\\\nb" == "ACCEPTED theorem a\\nb" do
     fails := fails ++ ["render one-to-one: unescapeLine is not left to right"]
   return fails
+
+/-! ## (0.6.2) The escape of every control character, and the declarations before a stopped rewrite
+
+The table and the cases are the same text as in checker's `Tests/CoreTests.lean`. -/
+
+section Report
+
+open ProvedCore (Summary escapeLine unescapeLine renderLines checkTranslated)
+
+def named (n : String) (ok : Bool) : Checker.Translate.FDecl :=
+  .thm (fc n [] pidTy) (if ok then .lam (.sort .zero) (.lam (.bvar 0) (.bvar 0)) else .sort .zero)
+def reportOf (ds : Array Checker.Translate.FDecl) : Summary := ProvedCore.summarize (ProvedCore.run ds.toList 1000000) true
+
+/-- What the escape must print (each kind of character it changes, the ones beside the ranges, which it must
+not change, and the pairs a weaker escape would print alike). -/
+def escapeTable : List (String × String) :=
+  [("a\\b", "a\\\\b"), ("a\nb", "a\\nb"), ("a\\nb", "a\\\\nb"), ("a\rb", "a\\rb"), ("a\tb", "a\\u{9}b"),
+   ("\x1b[2K", "\\u{1b}[2K"), ("\\u{1b}[2K", "\\\\u{1b}[2K"), ("\x00", "\\u{0}"), ("\x1f", "\\u{1f}"), ("\x7f", "\\u{7f}"),
+   ("\u0080", "\\u{80}"), ("\u0085", "\\u{85}"), ("\u009b1G", "\\u{9b}1G"), ("\u009f", "\\u{9f}"),
+   ("\u2028\u2029", "\\u{2028}\\u{2029}"), ("\u202a\u202e", "\\u{202a}\\u{202e}"), ("\u2066\u2069", "\\u{2066}\\u{2069}"),
+   ("\u061c\u200b\u200e\u200f", "\\u{61c}\\u{200b}\\u{200e}\\u{200f}"), ("\u2060\u2065\u206a\u206f\ufeff", "\\u{2060}\\u{2065}\\u{206a}\\u{206f}\\u{feff}"),
+   (" ~\u00a0\u061b\u061d\u200a\u2010\u2027\u202f\u205f\u2070\ufefe\uff00", " ~\u00a0\u061b\u061d\u200a\u2010\u2027\u202f\u205f\u2070\ufefe\uff00"),
+   ("PM.«1x» ✱9 ⊢ ι", "PM.«1x» ✱9 ⊢ ι"), ("", "")]
+
+/-- The code points the escape changes, written out here, not read from the program. -/
+def escapedPoints : List Nat :=
+  List.range 32 ++ [92] ++ (List.range 33).map (· + 127) ++ [0x061C, 0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2028, 0x2029,
+    0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0x2065, 0x2066, 0x2067, 0x2068, 0x2069,
+    0x206A, 0x206B, 0x206C, 0x206D, 0x206E, 0x206F, 0xFEFF]
+
+/-- Does a printed line hold a character it must not hold raw? -/
+def holdsRaw (s : String) : Bool := s.any fun c => c != '\\' && escapedPoints.contains c.toNat
+
+/-- A name that holds line breaks, terminal sequences (cursor up, erase the line, conceal) and the text of an
+accepting summary line. -/
+def forgedSummary : String :=
+  "ACCEPTED: all 6 declarations (1 definitions and theorems, 5 members of 2 inductive blocks; theorems accepted: 1 of 1)"
+def forgingName : String :=
+  "x\n" ++ forgedSummary ++ "\r\x1b[1A\x1b[2K" ++ forgedSummary ++ "\n\x7f\u0085\u202e\x1b[8m"
+
+/-- The report's cases: (name, holds). `named n ok` is a theorem named `n`, true and proved when `ok`, else with a
+value of another type; `reportOf` runs the core and summarizes with `--list`. -/
+def reportCases : List (String × Bool) :=
+  let one (n : Nat) : String := (Char.ofNat n).toString
+  let points := List.range 0x3000 ++ [0xFEFE, 0xFEFF, 0xFF00, 0xE0001, 0x10FFFF]
+  let back (s : String) : Bool := unescapeLine (escapeLine s) == s
+  let forged := reportOf #[named forgingName false]
+  let printed := renderLines forged
+  let stopped (ds : Array Checker.Translate.FDecl) : Summary := checkTranslated (.error ⟨"why", none, ds⟩) true 1000000
+  let declined (s : Summary) : Bool :=
+    s.code == 2 && s.first == "DECLINED: a projection could not be rewritten: why" && s.detail.isEmpty
+  [ ("escape: the table's lines", escapeTable.all fun (s, w) => escapeLine s == w),
+    ("escape: of the characters below U+3000 and five above, exactly the listed ones change",
+      points.all fun n => (escapeLine (one n) != one n) == escapedPoints.contains n),
+    ("escape: undone exactly on each of those characters, alone and beside backslashes",
+      (points.all fun n => back (one n) && back ("\\" ++ one n ++ "\\u{1b}\\")) && escapeTable.all fun (s, _) => back s),
+    ("escape: no printed character is one it must not print raw", points.all fun n => !holdsRaw (escapeLine (one n))),
+    ("forging name, control: unescaped, a physical line reads as an accepting summary",
+      (("\n".intercalate (forged.first :: forged.detail)).splitOn "\n").any (·.startsWith forgedSummary) &&
+        (forged.first :: forged.detail).any holdsRaw),
+    ("forging name: rejected", forged.code == 1 && forged.first.startsWith "REJECTED: theorem "),
+    ("forging name: one physical line per report line, none beginning ACCEPTED:, no raw character",
+      (("\n".intercalate printed).splitOn "\n").length == forged.detail.length + 1 &&
+        printed.all fun l => !l.startsWith "ACCEPTED: " && !holdsRaw l),
+    ("forging name: the first printed line",
+      (printed.headD "").startsWith ("REJECTED: theorem x\\n" ++ forgedSummary ++ "\\r\\u{1b}[1A\\u{1b}[2K" ++
+        forgedSummary ++ "\\n\\u{7f}\\u{85}\\u{202e}\\u{1b}[8m: ")),
+    ("stopped rewrite: a false theorem before the projection is rejected",
+      (stopped #[named "bad" false]).code == 1 && (stopped #[named "bad" false]).first.startsWith "REJECTED: theorem bad: "),
+    ("stopped rewrite: a false theorem after a true one is rejected, the true one listed",
+      (stopped #[named "good" true, named "bad" false]).code == 1 &&
+        (stopped #[named "good" true, named "bad" false]).detail.contains "ACCEPTED theorem good"),
+    ("stopped rewrite: true theorems before it, or none: declined with the one line",
+      declined (stopped #[named "good" true]) && declined (stopped #[])) ]
+
+def reportFailures : List String := reportCases.filterMap fun (n, ok) => if ok then none else some n
+
+end Report
 
 /-! ## (0.3.2) ι in `Type`: `Red.iotaStrict` -/
 
@@ -470,11 +594,20 @@ def blkE : Checker.Translate.FDecl :=
     [{ c := fc "E.refl" [] (specE.ctorType reflE), induct := "E", numParams := 2, numFields := 0 }]
     [⟨fc "E.rec" ["u"] specE.recType, 2, 1, 1, 1, specE.isK, specE.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩⟩]
 
-/-- (name, declarations, the full verdict's exit code) -/
+/-- (name, declarations, the full verdict's exit code)
+
+(0.5.0) "iota stuck" was `[blkGen genRules, iotaStuck]`, which differs from 0.3.2 by design since
+proved-core 0.5.0: `B` is K-like, so the proved core takes ι by K and accepts `iotaStuck` at a full
+budget, and on the way spends budget on K's type check, which 0.3.2 does not take; 0.3.2 declines it
+(measured 2026-12-03: 50 budgets differ, the first at budget 114, the first five with
+the same first line and other listed lines). The case now holds the non-K block's stuck theorem, which keeps the
+point against 0.3.2 (ι does not fire on a variable major); K under every budget is tested against
+itself in `WidenKTests`. -/
 def budgetCases : List (String × List Checker.Translate.FDecl × UInt32) :=
   [("definitions", [T0, pid, k], 0), ("block then theorem", [blkGen genRules, useB], 0),
    ("block rule differs", [blkBadRule, useB], 1), ("iota slot", [blkGen genRules, iotaThm], 0),
-   ("iota strict", [blkGen genRules, blkT, iotaStrictThm], 0), ("iota stuck", [blkGen genRules, iotaStuck], 2),
+   ("iota strict", [blkGen genRules, blkT, iotaStrictThm], 0),
+   ("iota stuck (non-K, since 0.5.0)", [blkGen genRules, blkC, iotaStuckNonK], 2),
    ("mutual block", [mutualBlk, useXrec], 2), ("list block", [blkL], 0), ("indexed block", [blkE], 0),
    ("both blocks", [blkL, blkE], 0)]
 
@@ -519,10 +652,10 @@ end UnitTests
 
 open UnitTests in
 def main : IO UInt32 := do
-  IO.println "proved-core-tests 0.4.1 (released 2026-12-02)"
+  IO.println "proved-core-tests 0.7.0 (released 2026-12-21)"
   let groups := [("levels", levelFailures), ("capped levels", capFailures), ("terms", termFailures),
     ("scope", scopeFailures), ("declarations", declFailures),
-    ("empty-block", emptyBlockFailures), ("render", renderFailures), ("iota rules", iotaRuleFailures),
+    ("empty-block", emptyBlockFailures), ("render", renderFailures), ("report", reportFailures), ("iota rules", iotaRuleFailures),
     ("budget against 0.3.2", budgetFailures)]
   let mut n : Nat := 0
   for (g, fs) in groups do

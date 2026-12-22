@@ -3,14 +3,22 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of bounded-fragment, the link package bounded-fragment/link/.
 RETIRED: no check elaborates this file any more (the source scans still read it). The
 step of this project's unpublished link harness that elaborated it was retired in that harness's version
-0.3.0; the run of record (the build script's full mode) runs the link axioms gate on a file
+0.3.0; the build script's full mode runs the link axioms gate on a file
 it GENERATES from the names list link/BoundedFragmentLinkTests/axioms-required-names.txt (written to its
 work directory as LinkAxioms.lean), reading only `lake env lean`'s standard output. That names list is the
-one source of the required names. This file is imported by nothing; it is kept (not deleted) because the
-library glob of BoundedFragmentLinkTests compiles it, and it is kept compiling, listing the same 12 names
-as axioms-required-names.txt (when it was retired), so a reader running it sees the same answer.
+one source of the required names, and the gate takes its count from it. This file is imported by nothing and
+no step of those two scripts builds it; it is kept (not deleted) because the library glob of
+BoundedFragmentLinkTests covers it, and it prints the same 59 names as that list at link 0.4.2, in the
+same order and with the same imports as the generated file (it printed 12 of them before).
 -/
 import BoundedFragmentLink.EndToEnd
+import BoundedFragmentLink.NoProofOfFalse
+import BoundedFragmentLink.StringKeptEnd
+import BoundedFragmentLink.StringKeptNoProofOfFalse
+import BoundedFragmentLink.FirstSubjectExact
+import BoundedFragmentLink.QFEnd
+import BoundedFragmentLink.Star9End
+import BoundedFragmentLink.Star9NoProofOfFalse
 
 #print axioms BoundedFragmentLink.run_model_bounded
 #print axioms BoundedFragmentLink.run_model_bounded_of
@@ -24,3 +32,50 @@ import BoundedFragmentLink.EndToEnd
 #print axioms BoundedFragmentLink.firstSubject_census
 #print axioms BoundedFragmentLink.firstSubject_covers
 #print axioms BoundedFragment.model_exists
+#print axioms BoundedFragmentLink.not_mem_interp_forallProp
+#print axioms BoundedFragmentLink.no_closed_proof_of_forallProp
+#print axioms BoundedFragmentLink.firstSubject_no_proof_of_false
+#print axioms BoundedFragmentLink.firstSubject_not_infer_forallProp
+#print axioms BoundedFragmentLink.firstSubject_no_theorem_of_false
+#print axioms BoundedFragmentLink.mem_blockAnns
+#print axioms BoundedFragmentLink.annConsumedRec_nil_of_blockAnns
+#print axioms BoundedFragmentLink.firstSubject_blockAnns_nil
+#print axioms BoundedFragmentLink.firstSubject_blocks_exact
+#print axioms BoundedFragmentLink.firstSubject_blocks_faithful_exact
+#print axioms BoundedFragmentLink.stringKept_census
+#print axioms BoundedFragmentLink.stringKept_covers
+#print axioms BoundedFragmentLink.stringKept_every_constant_admitted
+#print axioms BoundedFragmentLink.stringKept_closed_admitted
+#print axioms BoundedFragmentLink.stringKept_blocks_annotations
+#print axioms BoundedFragmentLink.stringKept_model
+#print axioms BoundedFragmentLink.stringKept_closed_iff
+#print axioms BoundedFragmentLink.stringKept_model_closed
+#print axioms BoundedFragmentLink.run_no_proof_of_false_bounded
+#print axioms BoundedFragmentLink.stringKept_no_proof_of_false
+#print axioms BoundedFragmentLink.stringKept_not_infer_forallProp
+#print axioms BoundedFragmentLink.stringKept_no_theorem_of_false
+#print axioms BoundedFragmentLink.qf_census
+#print axioms BoundedFragmentLink.qf_covers
+#print axioms BoundedFragmentLink.qf_every_constant_admitted
+#print axioms BoundedFragmentLink.qf_model
+#print axioms BoundedFragmentLink.star9_census
+#print axioms BoundedFragmentLink.star9_covers
+#print axioms BoundedFragmentLink.star9_every_constant_admitted
+#print axioms BoundedFragmentLink.star9_closed_admitted
+#print axioms BoundedFragmentLink.star9_blocks_annotations
+#print axioms BoundedFragmentLink.star9_model
+#print axioms BoundedFragmentLink.star9_closed_iff
+#print axioms BoundedFragmentLink.star9_model_closed
+#print axioms BoundedFragmentLink.star9_no_proof_of_false
+#print axioms BoundedFragmentLink.star9_not_infer_forallProp
+#print axioms BoundedFragmentLink.star9_no_theorem_of_false
+#print axioms BoundedFragmentLink.stringKept_annotations_identity
+#print axioms BoundedFragmentLink.infer_False_constant
+#print axioms BoundedFragmentLink.no_proof_of_False_constant_of
+#print axioms BoundedFragmentLink.stringKept_False_stored
+#print axioms BoundedFragmentLink.stringKept_False_admitted
+#print axioms BoundedFragmentLink.star9_False_stored
+#print axioms BoundedFragmentLink.star9_False_admitted
+#print axioms BoundedFragmentLink.run_no_proof_of_False_constant_bounded
+#print axioms BoundedFragmentLink.stringKept_no_proof_of_False_constant
+#print axioms BoundedFragmentLink.star9_no_proof_of_False_constant

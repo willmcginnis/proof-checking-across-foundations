@@ -2,8 +2,8 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** This is version 0.4.1 of a Lean
-development: a re-implementation of the checks of the small checker 0.3.2, proved against
+**ALPHA: work in progress, published as it stands.** This is version 0.7.0 of a Lean
+development: a re-implementation of the checks of the small checker 0.6.0, proved against
 con-leche's fragment: precisely, against a pinned, unchanged copy of con-leche's
 `whitepaper/Fragment` at its commit `4d39834`, kept in
 [`vendor/`](vendor/con-leche-fragment-4d39834/README.md). Upstream gives that fragment no
@@ -12,8 +12,8 @@ endorsed this project's use of it. Every definition, theorem or inductive block 
 has a derivation in con-leche's proof fragment, relative to the preceding environment; a
 rejection or a decline carries no derivation. **It is not the small checker in
 [`checker/`](../checker/README.md), and it is not a proof about that checker**: this
-project has no soundness proof of checker 0.3.2. This is separate code that follows 0.3.2's checks
-step by step; its agreement with 0.3.2 was measured on the comparison sets described under
+project has no soundness proof of checker 0.6.0. This is separate code that follows that checker's checks
+step by step; its agreement with it was measured on the comparison sets described under
 *What was measured*, not proved. Nothing here is a verified checker, and nothing it prints should be
 relied on as a proof check.
 
@@ -31,16 +31,106 @@ relied on as a proof check.
    ([both below](#why-the-assumption-is-not-removed)). None of this is a result about plain
    ZF. And a model existing does not by itself give a derivation of the formula an
    accepted `PM.Thm φ` is about: that step is not proved here.
+   For three named files a model with no such assumption is proved in
+   [`bounded-fragment/`](../bounded-fragment/README.md), given that this core, compiled,
+   accepts the file (established by running it, outside Lean), and with constants that have
+   level parameters covered only at listed level values.
 2. **The reader and the projection rewrite are trusted**, outside every theorem: the
-   theorems are about the declarations the reader produces, not about the file. So are the
+   theorems are about the declarations the reader produces, not about the file. The reader
+   also decides what a number literal means ([below](#number-literals)). So are the
    report (the step from an accepted item to a printed ACCEPTED line, and the exit code)
    and Lean's compiled code and runtime.
-3. **Agreement with checker 0.3.2 is measured, not proved**, and only on the comparison
+3. **Agreement with checker 0.6.0 is measured, not proved**, and only on the comparison
    sets described under *What was measured*.
-4. **Mutual and nested inductive blocks are declined, not covered**, as are reflexive
-   ones. There is no completeness result: the core may reject or decline what Lean accepts.
+4. **Mutual and nested inductive blocks are declined, not covered.** There is no
+   completeness result: the core may reject or decline what Lean accepts. The cases we know
+   of are in the [checker's README](../checker/README.md#valid-files-that-are-refused).
 
-## What changed since version 0.2.0
+## What changed since version 0.4.1
+
+Version 0.4.1 was the last one published before this. Four parts of Lean are now covered:
+
+- **K-like reduction.** A recursor with the K flag (that of `Eq`, for example) reduces when
+  its argument's type is the constructor's, by the fragment's rule `Red.iotaK`.
+- **Binder annotations in recursors.** Lean removes `outParam`, `semiOutParam`, `optParam`
+  and `autoParam` from binder types when it writes a recursor. The generated recursor is now
+  compared after the same removal, and each annotation removed must be stored as the
+  identity function.
+- **Function-valued recursive fields** (reflexive fields), such as a field of type
+  `Nat → T` in the type `T`. The fragment's condition `IndOk` already covered them.
+- **Number literals**, read as terms ([below](#number-literals)).
+
+K-like reduction and reflexive fields need no theorem of their own: they are steps of the core
+that return derivations by con-leche's rules, so the existing theorems now cover files that
+use them.
+
+**`BlockMatches` changed its meaning.** The published theorems `run_accepts`, `run_model` and
+`run_blocks_faithful` name this predicate. Their text did not change; what they say did:
+
+- *Before*: the file's records for an inductive block equal the block the fragment
+  generates, on the fields `BlockMatches` names.
+- *Now*: the same, except that the recursor's type and the right-hand sides of its rules are
+  compared after Lean's binder annotations are removed from the generated ones, at the places
+  where Lean's kernel removes them. In a file accepted in full there is one exception: the
+  binders inside the induction hypothesis of a function-valued recursive field, where Lean
+  removes them and this core does not. (Taken alone, the comparison also differs from Lean
+  where an annotation carries no level argument or several: Lean ignores their number, this core
+  asks for exactly one. In a file accepted in full that cannot happen.)
+- For a block from which nothing is removed the two are the same (`BlockMatches_iff_exact`,
+  proved; the old definition is kept as `BlockMatchesExact`).
+- What is stored, and what a model is a model of, is the generated block. That each removed
+  annotation is stored as the identity is a separate theorem (`run_blocks_annotations`).
+  That the file's own recursor type equals the stored one, up to unfolding the identity, is
+  argued, not proved.
+
+**A new reason to decline.** Lean's kernel removes the four annotations by name, and in more
+places than a comparison of the block's text can see. A file that declares one of the four
+names as anything but the plain identity function is therefore never accepted. Before this
+rule, official Lean 4.36.0 refused test files that version 0.6.3 of this core (not published),
+checker 0.5.3, con-leche at `4d39834` and nanoda at `0da9f98` accepted. Lean's maintainers do
+not treat this as a defect of the kernel, which assumes the official prelude
+([lean4 issue 15704](https://github.com/leanprover/lean4/issues/15704)). We found no false statement accepted
+this way: the model theorem covers what this core stores.
+
+**The report.** Control characters and direction marks in names are now printed as escapes.
+When a projection cannot be rewritten, the declarations before it are checked first and a
+rejection among them is reported.
+
+### Number literals
+
+A literal up to 256 is read as `Nat.succ` applied that many times to `Nat.zero`; a larger one
+as `Nat.add (Nat.mul 257 q) r`.
+
+- *Proved*: this term denotes the number, when the four names mean zero, successor, addition
+  and multiplication (`natDenote_natLitTerm`).
+- *Not proved*: that the file's constants of those names mean that. Without a guard, a crafted
+  file with `Nat.add := fun x y => x` made `(1000 : Nat) = 0` provable by the core.
+- *The guard*: a file with any number literal is accepted only if its `Nat`, and each of 16
+  listed `Nat` operations that it declares, have, once read, the same text as Lean 4.34.1's own
+  definitions, with everything they use. The texts are compared once the projection rewrite
+  has succeeded (a file on which it fails is never accepted), and a file that differs is
+  declined whole. The text
+  leaves out binder names and kinds and has literals and projections already rewritten, so
+  two different files can have the same text.
+- *What it costs*: seven of the 16 (`Nat.gcd`, `Nat.land`, `Nat.lor`, `Nat.xor`,
+  `Nat.shiftLeft`, `Nat.shiftRight`, `Nat.log2`) have no recorded text, so a file with a
+  literal that declares one is never accepted. The text can also change with the order of the
+  file's declarations, and with the Lean version. Separately, a literal above 256 is declined
+  unless `Nat.add` and `Nat.mul` are declared before the declaration it is in. A decline is never a wrong answer, but the
+  supported part is narrow.
+- *What it does not check*: the recorded texts were made from two of this project's own
+  exports: the `String`-kept file, and the slice of all 28 propositions of ✱9 (`String`
+  swapped for `Nat`) that the ✱9 file is cut from. So on those files the guard compares Lean's
+  text with itself. There it rests on where the
+  exports came from. That Lean 4.34.1's definitions compute what their names say is a fact
+  about Lean's library, not proved here.
+- A file with no literal is not checked against these texts. If it defines a `Nat` operation
+  in another way, this core judges it by the file's definition, while official Lean and
+  nanoda compute by name, so verdicts can differ.
+
+The guard is part of the reader: executable code, outside the proofs.
+
+## What changed from version 0.2.0 to version 0.4.1
 
 Version 0.2.0 (tracker release 0.5.0) re-implemented the definition and theorem checks of
 checker 0.2.0 only: every inductive-block member was an unchecked assumption, and every
@@ -51,7 +141,7 @@ definitions and theorems and exited 2. Since version 0.3.0:
   `Decl.ind`;
 - ι (a recursor applied to a constructor) reduces, by the fragment's rule `Red.iotaStrict`
   or `Red.iotaSlot`;
-- the reference is checker 0.3.2: its reader is vendored and its verdicts are the
+- the reference became checker 0.3.2: its reader is vendored and its verdicts are a
   comparison ([vendor/README.md](vendor/README.md)); the vendored copy of checker 0.2.0 is
   removed;
 - report lines escape a backslash, a line feed and a carriage return inside a name (`\\`,
@@ -79,7 +169,8 @@ inductive block this core marks accepted satisfies con-leche's `DefOk`, `ThmOk` 
 against the declarations before it, at every level oracle. An accepted block is stored as
 the block the fragment generates from the specification read off the file's records, and
 the records are proved to agree with the generated constants on the fields `BlockMatches`
-names (below), not on every field. When every declaration is accepted, the whole list
+names (below), not on every field, and for the recursor only after Lean's binder
+annotations are removed from the generated one. When every declaration is accepted, the whole list
 passes con-leche's `Checks`, and so has a model in any `V` with `IndLib V`; see condition 1.
 
 `DefOk`, `ThmOk`, `IndOk`, `Checks`, `IndLib`, the ι rules and the theorem that gives the
@@ -94,9 +185,12 @@ The Lean names:
 |---|---|
 | `ProvedCore.accepted_thm_ok`, `ProvedCore.accepted_defn_ok` | a theorem (or definition) the run accepted satisfies the fragment's `ThmOk` (or `DefOk`), with its value stored for a definition, in the environment the declarations before it leave, at every level oracle |
 | `ProvedCore.accepted_block_ok` | an inductive block the run accepted has a specification read off its records (`specOfE` succeeds), the records agree with the generated constants on the fields `BlockMatches` names, and the specification satisfies the fragment's `IndOk` in the environment the declarations before it leave, at every level oracle |
-| `ProvedCore.BlockMatches` | what "agree" means: one type record and one recursor record; the type record's name, level parameters, type and constructor list; each constructor record's level parameters and type; the recursor record's name, level parameters, type, K flag and rules. The type record's `numIndices` is not compared, and the export's `isRec` flag is dropped by the reader |
+| `ProvedCore.BlockMatches` | what "agree" means: one type record and one recursor record; the type record's name, level parameters, type and constructor list; each constructor record's level parameters and type; the recursor record's name, level parameters, type, K flag and rules, its type and its rules' right-hand sides compared after Lean's binder annotations are removed from the generated ones. The type record's `numIndices` is not compared, and the export's `isRec` flag is dropped by the reader |
 | `ProvedCore.run_checksH` | the declarations the run stands for pass this development's own relation `ChecksH`: the fragment's check for every definition, theorem and block, and for each assumption (a declined declaration) a fresh name and a type in scope. It holds of every run, one that declines everything included; the three rows above are what tie one accepted item to its judgement |
 | `ProvedCore.run_blocks_faithful` | if every declaration the run handled was accepted, every inductive block of the input has a specification read off its records and agrees with the generated block on `BlockMatches`'s fields, so none is dropped |
+| `ProvedCore.BlockMatches_iff_exact` | for a block from which no annotation is removed, `BlockMatches` holds exactly when `BlockMatchesExact` does, the definition published until version 0.4.1 |
+| `ProvedCore.run_blocks_annotations` | if every declaration the run handled was accepted, every annotation removed in the comparison of a block is stored, by the declarations before that block, as the identity on its type argument |
+| `ProvedCore.natDenote_natLitTerm` | the term a number literal is read as denotes that number, when `Nat.zero`, `Nat.succ`, `Nat.add` and `Nat.mul` mean zero, successor, addition and multiplication |
 | `ProvedCore.run_accepts`, `ProvedCore.run_checks` | if every declaration the run handled was accepted (no decline, no reject), the whole input, each block read as the fragment's `Decl.ind` of its specification, passes the fragment's own `Checks` from the empty environment |
 | `ProvedCore.run_model` | ... and its constants have a model in any `V` with `[IndLib V]`, through the fragment's `model_exists`, at a level oracle defined in this development by classical logic (`classicalOracle`). No instance of `IndLib` is supplied |
 | `ProvedCore.IndModel.indLibOfUnivLib`, `indLibOfUnivLib_toUnivLib` | an instance of the fragment's `IndLib V` built from any instance of its `UnivLib V`, using only the `UnivLib` interface; its underlying `UnivLib` is the given one, by `rfl` |
@@ -111,17 +205,18 @@ The Lean names:
 
 **What is trusted, outside every theorem**: the reader (the vendored small checker's code
 that turns the file into declarations, including the projection rewrite, so what the core
-checks is the rewritten declaration); the projection judge (plain code that can only
+checks is the rewritten declaration; and this package's layer around it in
+`ProvedCore/Reader.lean`, which reads number literals and holds the guard above); the projection judge (plain code that can only
 reject or decline); the report and the escape of names; and Lean's compiled code and
 runtime, since the theorems are about the logical `run`, not the executable. One place
 adds to the compiled code for speed only: the scope check's memory compares terms by
 pointer first, whose meaning in the logic is the structural comparison.
 
 **What is not covered**: mutual blocks (the fragment has no rule for them), nested blocks,
-reflexive fields with a telescope and the fragment's other ι rules (in the fragment, not
+string literals, the fragment's other ι rules (in the fragment, not
 used here), η and structure η, the reader, the report, and completeness. Not every record
 field is compared (see `BlockMatches` above): an altered copy of the subject whose type
-record declares 0 indices and `isRec` false is accepted by this core and by checker 0.3.2.
+record declares 0 indices and `isRec` false is accepted by this core and by the small checker.
 
 ## Why the assumption is not removed
 
@@ -153,8 +248,8 @@ Its limits:
   further assumptions, just not for all `k`." Bounded versions of the fragment's three
   classes, with instances for the bounds 3 and 4, are in
   [`bounded-chain/`](../bounded-chain/README.md). Over them,
-  [`bounded-fragment/`](../bounded-fragment/README.md) proves a model of the first subject
-  in `ZFSet.{3}`, given its acceptance by this proved core, at listed level valuations;
+  [`bounded-fragment/`](../bounded-fragment/README.md) proves models of the first subject and
+  of two more files in `ZFSet.{3}`, given their acceptance by this proved core, at listed level valuations;
   this directory's own model statement is unchanged and still assumes an instance of
   con-leche's unbounded classes.
 - ω inaccessible cardinals are sufficient for the Mathlib form. That they are necessary is
@@ -177,69 +272,82 @@ tested. The 8 `IndLib` fields are written against the `UnivLib` interface alone.
 
 ## What was measured
 
-The figures below are from a run of the copy published here, version 0.4.1 (whose
-comment lines differ from the work copy), by this project, in a throwaway Linux
-container with con-leche's fragment built from the vendored copy. The verdicts and counts
-on the subject, the altered copies and the corpus are the same as in the runs of versions
-0.3.3 and 0.4.0. They are entered by hand from that run's log (not published), with the
-name of each check beside it. All 37 checks of the run passed (the 29 of the run for
-version 0.4.0, and 8 added to the script since: four about the vendored copy, and four
-tests of the script's own scans and gates).
+The figures are entered by hand from the logs of this project's runs of version 0.7.0, in
+throwaway Linux containers; the logs are not published. The name of each check is beside its
+figure. The build run (2026-12-22) made 51 checks and all passed; so did the same 51 on the
+published copy of the code, whose comments differ. The build run, the run of the Mathlib
+package, the comparison with checker 0.6.0, con-leche and nanoda, and this core's runs on the
+✱9 files were made the same day on the project's own copy, one commit before the one this code
+was taken from; every source file they read has the same hash at both. The runs on the
+published copy came after them.
 
-- **The vendored copy** (`vendored-fragment`, `fragment-from-vendor`): before the build,
-  `sha256sum -c --strict SHA256SUMS` passed for all 74 files, no file was missing or
-  added, and `SHA256SUMS` itself had the digest the script pins; after it, Lake's manifest
-  named con-leche as a local path package at `vendor/con-leche-fragment-4d39834`. A
-  control showed the check failing on a one-byte change, an added file, a removed file,
-  and a changed file with its `SHA256SUMS` row updated to match.
-
+- **The vendored copy** (`vendored-fragment`, `fragment-from-vendor`): before the build, the
+  74 files of con-leche's fragment were checked against `SHA256SUMS`, and that file against
+  the digest the script pins; after it, Lake's manifest named con-leche as a local path
+  package at `vendor/con-leche-fragment-4d39834`.
 - **Build** (`build`, `no-warnings`, `no-sorry`, `no-axiom-declarations`,
-  `no-unsafe-escapes`): `lake build` succeeded with no Lean source warnings (Lake printed
-  one warning of its own, about the vendored small checker's missing `lake-manifest.json`); the 26 source files
-  contain no `sorry`, declare no axiom, and use none of `native_decide`,
-  `implemented_by`, `extern`, `unsafe`, `partial`, `opaque` or `admit` outside comments.
-  That scan is a text test and has limits; the axiom print below is what shows the axioms
-  a theorem uses.
-- **Axioms** (`axioms`): Lean printed the axioms of 127 declarations, checked against a
-  separately kept list of 127 required names (the theorems of `ProvedCore/` above among
-  them, the seven new ones of `ProvedCore/IndModel/` included, and the fragment's
-  `model_exists` and `solution_model_exists`; the Mathlib package's theorem is printed in
-  its own run, below); every list is within Lean's standard three, `propext`,
+  `no-unsafe-escapes`): 37 source files of this package scanned with nothing
+  found, and no warning in the build but one notice from Lake, that the vendored small checker
+  has no manifest file, which the check leaves out. (Two of the 37, which only print axioms, are
+  not published; every name in them is in `ProvedCoreTests/Axioms.lean`.) The scan for `sorry`, axiom declarations and `native_decide` is a text test and has
+  limits; the axiom print below is what shows the axioms a theorem uses.
+- **Axioms** (`axioms`): Lean printed the axioms of 228 declarations, checked against a
+  separately kept list of the 228 names required; every list is within `propext`,
   `Classical.choice` and `Quot.sound`.
-- **Laws reached** (`indmodel-audit`): the audit described above ran with its controls
-  passing and printed all 54 fields.
-- **The Mathlib package** (a separate run of `bridge-mathlib/`, also on the published
-  copy; all 14 of its checks passed): `lake build` succeeded (`build`) with Mathlib built
-  from source at the commit its lakefile pins, 720 modules (`mathlib-from-source`); Lean
-  printed `propext`, `Classical.choice` and `Quot.sound` for
-  `run_model_of_omegaInaccessibles` (`axioms-printed`); `Checks.lean` found its statement
-  and proof term as written here (`statement-verbatim`, `proof-term`, each with a control
-  that must fail) and no global instance of `ConLeche.SetTheory`, `SetLib`, `UnivLib` or
-  `IndLib` on `ZFSet.{0}` (`no-global-instance`).
-- **Unit tests** (`unit-tests`): no failures.
-- **The subject** (`ours-subject`): the first subject (the slice of ✱1 to ✱5 described in
-  the [checker's README](../checker/README.md#what-was-measured), 399 declarations): exit
-  0; 399 of 399 accepted (195 theorems, 177 definitions, the 27 members of six inductive
-  blocks); none assumed, declined or rejected. It was checked in 107 ms.
-- **22 altered copies** (`mutants-ours`): of the 22 copies of the subject that checker
-  0.3.2's own tool makes, the 19 that must be rejected give exit 1, and the 3 that must be
-  accepted give exit 0 (one with an extra correct theorem, one with an extra correct
-  block, and the copy with the two uncompared record fields altered).
-- **Same verdicts as checker 0.3.2** (`compare-subject`, `compare-subject-budgets`,
-  `compare-mutants`): run beside the vendored checker 0.3.2 on the same files, the whole
-  output on the subject is identical (401 lines); output and exit code are identical on
-  the subject at each of 7 small work budgets and on all 22 altered copies.
-- **con-leche's test corpus** (`corpus-rows`, `compare-corpus`): on the 329 rows that
-  checker 0.3.2's own test script runs, with every per-declaration line compared: 320
-  identical; 1 identical once this core's escape of a line break inside a name is undone;
-  8 where this core rejects (exit 1) and checker 0.3.2 declines (exit 2); none that differ
-  otherwise.
-- **Never accepted more on these files** (`no-accept-more`): over all of the above, 0 files where this
-  core exits 0 and checker 0.3.2 does not, and 0 ACCEPTED lines of this core that checker
-  0.3.2's output for the same file lacks.
+- **Laws reached** (`indmodel-audit`): the audit described above, over all 54 fields, gave the
+  figures stated there, and its built-in control passed.
+- **The Mathlib package** (a separate run of `bridge-mathlib/`): 14 checks, all passed;
+  720 Mathlib modules were built from source.
+- **Unit tests** (`unit-tests`, `widen-tests`): both passed; the second has 297
+  cases: 86 of annotations, 150 of literals, 24 of K-like reduction and 37 of reflexive fields.
+- **The three subjects**, every declaration accepted:
 
-The 8 stricter rows have one cause. When a declaration is declined, both programs store it
-as an assumption of its declared type; checker 0.3.2 does so unchecked, and this core must
+  | Subject | Declarations accepted | Theorems | Work budget, in steps a declaration |
+  |---|---|---|---|
+  | the first subject (195 of the 218 theorems of ✱1 to ✱5, `String` swapped for `Nat`) | 399 of 399 | 195 | 20,000,000, the default |
+  | the first subject with `String` kept | 726 of 726 | 242 | 20,000,000, the default |
+  | the ✱9 file (✱9 without ✱9·31: 27 of its 28 propositions, with ✱9·31 absent in every form; `String` swapped for `Nat`) | 361 of 361 | 68 | 200,000,000 |
+
+  At the default budget version 0.6.0 declined three theorems of the ✱9 file (`PM.F9.f9_5`,
+  `PM.F9.f9_3`, `PM.F9.f9_501`) because the budget ran out; that was not run again with 0.7.0.
+- **✱9·31 is not among them.** On the slice of all 28 propositions of ✱9, at 200,000,000 steps, this version
+  answers DECLINED: 655 of the 657 declarations are accepted. The proof of ✱9·31
+  uses a truth-table evaluation (`PM.F9.Star9_31Printed.tautF_thm`) that an earlier version (0.6.0)
+  still declined at 2,000,000,000 and at 20,000,000,000 steps. That two budgets ran out is what was
+  measured; whether a larger one would be enough is not known.
+- **Against checker 0.3.2** (`compare-subject`, `compare-subject-budgets`, `compare-mutants`,
+  `compare-corpus`), whose code is vendored here: on the first subject, on it at seven smaller
+  budgets, and on its 22 altered copies, the output and exit code are identical. Of 329 rows of
+  con-leche's fixtures 319 are identical (one of them once this core's escape in names is undone),
+  8 are stricter here (below), and 2 are newly accepted (`direct_idx_eq` and `097_ruleK`, both by
+  K-like reduction); con-leche expects both to be accepted.
+- **Against checker 0.6.0, con-leche and nanoda**, on this project's subjects, altered copies
+  of them, all 755 fixtures of con-leche, and crafted files:
+  - 1,012 files: the first subject, the `String`-kept one, 22 altered copies of each, the 755
+    fixtures and 211 crafted, cut or altered files. On 1,004 this core and checker 0.6.0 print the same and
+    exit the same; the other 8 are the stricter ones below. The ✱9 file and the slice of all 28
+    propositions, run apart, also give the same output in both programs, and con-leche and nanoda
+    accept the ✱9 file;
+  - this core accepts 264 of the 1,012. Of these, 16 are exceptions, listed next. Of the other
+    248, con-leche (`4d39834`, `--verified`) and nanoda (`0da9f98`) both accept 234, nanoda
+    refuses the form of 10, and con-leche declines 4;
+  - on the 16 exceptions a reference checker or official Lean rejects a file this core accepts:
+    - 10 fixtures con-leche rejects and, by its own notes, official Lean accepts, for names
+      con-leche reserves or definitions it fixes: `corner_andpin_swapped_bad`,
+      `corner_andpin_type_bad`, `corner_andpin_def_bad`, `natop_foreign_thm`,
+      `natop_foreign_former`, `natop_dep_thm`, `bool_ctor_name_former`, `reduce_name_def`,
+      `reduce_name_thm`, `sorry_name_def`;
+    - `empty_redefined`, which con-leche rejects because it reserves the name `Empty`; nanoda accepts it,
+      and official Lean's verdict was not measured;
+    - 3 files nanoda rejects over a number or flag in a type record that no typing rule uses:
+      `flags-type-ignored` of each ✱1 to ✱5 file, and `ind_numparams_indices`;
+    - 2 files official Lean rejects, described in the
+      [checker's README](../checker/README.md#where-it-differs-from-official-lean):
+      `basis_eq_rec_motive_name` (con-leche accepts it, nanoda refuses its form), and our file
+      `l1-max-imax`, the definition with two equal levels (con-leche and nanoda both accept it).
+
+On some of con-leche's fixtures this core is stricter than the small checker (8 of the 329). They have one cause. When a declaration is declined, both programs store it
+as an assumption of its declared type; the small checker does so unchecked, and this core must
 first show the type is in scope, because the fragment's statement with assumptions
 requires it. In seven rows (`tower_thm`, `tower_struct`, `tower_proj`, `tower_prelude`,
 `tower_usedlater`, `tower_beqpair`, `tower_recfield`) the type of the declined
@@ -248,9 +356,8 @@ five) names `Nat` and `Nat.zero`, which only con-leche's built-in prelude suppli
 `block_no_type` a constructor's type names a type no record declares. This core rejects
 those files.
 
-Which ι rule fires on the subject's recursors was not traced. Reviews of version 0.3.3,
-whose checks 0.4.0 keeps unchanged, read the code and found no route from an accepted item
-to a missing judgement; they are not
+Which ι rule fires on the subject's recursors was not traced. Reviews made for this project (not published) read the code of versions 0.3.3 and
+0.6.3 and found no false statement accepted; they are not
 proofs, and what is proved is what Lean checked, stated above.
 
 ## The files
@@ -262,22 +369,24 @@ proofs, and what is proved is what Lean checked, stated above.
 | `ProvedCore/Term.lean`, `Lists.lean` | the term operations, each returning its equation with the fragment's function; list helpers |
 | `ProvedCore/LevelDefs.lean`, `LevelSound.lean`, `LevelFacts.lean` | the small checker's level procedure, copied, its soundness, and the capped forms |
 | `ProvedCore/Reduce.lean`, `Typing.lean` | head reduction (β, ζ, δ, ι), inference and definitional equality, each returning the fragment's derivation with each successful answer |
-| `ProvedCore/Iota.lean` | ι: the premises of the two rules used, and the rules applied |
-| `ProvedCore/InductSpec.lean`, `Induct.lean` | reading a block's specification off its records, comparing the records with the generated constants, and the block check that returns `IndOk` |
+| `ProvedCore/Iota.lean` | ι: the premises of `Red.iotaStrict` and `Red.iotaSlot`, and those two rules applied (the third, `Red.iotaK`, is applied in `Typing.lean`) |
+| `ProvedCore/InductSpec.lean`, `Induct.lean` | reading a block's specification off its records, comparing the records with the generated constants (`BlockMatches`, with Lean's binder annotations removed from the recursor), and the block check that returns `IndOk` |
+| `ProvedCore/NatLit.lean` | the terms number literals are read as, and the proof of the number each denotes |
+| `ProvedCore/Reader.lean`, `NatPin.lean` | outside the proofs: this package's layer around the vendored reader (number literals, what the reader declines, the guard), and the recorded texts of Lean 4.34.1's `Nat` definitions, generated |
 | `ProvedCore/Check.lean` | the definition and theorem checks, `ChecksH`, the run and its theorems |
 | `ProvedCore/EndToEnd.lean` | the theorems through the fragment's `model_exists` and `solution_model_exists` |
 | `ProvedCore/IndModel/TupleTag.lean`, `FromConLeche.lean`, `EndToEnd.lean` | `IndLib` from `UnivLib`; `UnivLib` from con-leche's `ConLeche.SetTheory`; `run_model` restated under each |
 | `bridge-mathlib/` | a separate Lake package: `run_model` restated for Mathlib's `ZFSet` under ω inaccessible cardinals (`BridgeMathlib.lean`), and checks of that statement (`Checks.lean`). The proved core itself does not depend on Mathlib |
-| `ProvedCore/Proj.lean`, `Report.lean`, `ProvedCoreMain.lean` | the projection judge, the report (the small checker's, copied, plus the escape) and the command line |
-| `ProvedCoreTests/` | unit tests, the axiom print with the list of names it must cover, `IndModelAudit.lean` (which laws each field of the instances reaches), and `hole-deps.jq`, a dependency measurement |
-| `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and the unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
+| `ProvedCore/Proj.lean`, `CheckFile.lean`, `Report.lean`, `ProvedCoreMain.lean` | the projection judge, the report (the small checker's, copied, plus the escape) and the command line |
+| `ProvedCoreTests/` | unit tests, tests of the four new parts (`Widen*.lean`), the axiom print with the list of names it must cover, `IndModelAudit.lean` (which laws each field of the instances reaches), and `hole-deps.jq`, a dependency measurement |
+| `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and an unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
 | `vendor/con-leche-fragment-4d39834/` | con-leche's files, unchanged: the modules of its proof fragment and of `ConLeche.SetTheory` that this package and the vendored small checker import, at con-leche's commit `4d39834`, with its `LICENSE` ([its README](vendor/con-leche-fragment-4d39834/README.md)) |
 
 `ProvedCore/` is adapted from the small checker's `Checker/Core.lean`, `Reduce.lean`,
-`Typing.lean`, `Check.lean`, `Induct.lean` and `Level.lean`, and follows checker 0.3.2's
-checking procedures, messages and bounds. It differs where the proof needs it: before
+`Typing.lean`, `Check.lean`, `Induct.lean` and `Level.lean`, and follows the small checker's
+checking procedures, messages and bounds, at version 0.3.2 and, for what is new since, 0.6.0. It differs where the proof needs it: before
 storing a declined declaration as an assumption it also checks that its type is in scope,
-which is the cause of the 8 stricter corpus rows above. Comments that give line numbers of
+which is the cause of the stricter corpus rows above. Comments that give line numbers of
 `checker/Checker/` files refer to the small checker at this project's work-repository
 commit `65a990d` (version 0.3.2); the copy published here differs from it in comment lines,
 so those numbers can be off by a few lines.
@@ -290,7 +399,8 @@ The Lean toolchain is the one named in [`lean-toolchain`](lean-toolchain) (insta
 ```sh
 lake build                                # builds con-leche's fragment from the copy in vendor/; nothing of con-leche is fetched
 lake exe proved-core-tests                # the unit tests: exit 0 when every group passes
-lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of 127 declarations
+lake exe proved-core-widen-tests          # the tests of annotations, literals, K-like reduction and reflexive fields
+lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of the main declarations
 lake env lean ProvedCoreTests/IndModelAudit.lean # prints which laws each field reaches
 lake exe proved-core check [--list] [--budget N] FILE
 lake exe proved-core --version
@@ -298,17 +408,23 @@ lake exe proved-core --version
 
 The Mathlib package is built on its own, in `bridge-mathlib/`: `lake build`, then
 `lake env lean Checks.lean`. It fetches Mathlib and con-leche's bridge package at the
-commits its `lakefile.lean` pins; with `MATHLIB_NO_CACHE_ON_UPDATE=1` set, Mathlib is
-built from source (720 Mathlib modules in our run).
+commits its `lakefile.lean` pins, and typed so, Lake downloads Mathlib's prebuilt cache; with
+`MATHLIB_NO_CACHE_ON_UPDATE=1` set, Mathlib is built from source (720 modules in the run above).
+
+These commands were run as typed on a fresh copy of the published files on 2026-12-22, `check` on the
+three subjects among them, and each exited 0.
 
 `FILE` is a lean4export 3.1 stream. The exit codes are the small checker's (0 accepted, 1
-rejected, 2 declined, 3 malformed input, 4 usage). The subject file, and the script that
+rejected, 2 declined, 3 malformed input, 4 usage). The subject files, and the scripts that
 ran the checks named above, are not published in this repository.
 
 ## Licence
 
 This code is licensed under MIT OR Apache-2.0, at your option, as is all material written
-for this project (the repository README's *Licence* section). It imports con-leche's proof
+for this project (the repository README's *Licence* section), except two files that are under
+Apache-2.0 only: `ProvedCore/InductSpec.lean`, which holds three functions adapted from
+con-leche's `ConLeche/Kernel/Inductives/IotaRead.lean` (its header names them), and
+`ProvedCore/NatPin.lean`, which holds the text of definitions of Lean's own library. It imports con-leche's proof
 fragment (`whitepaper/Fragment`, library `WhitepaperFragment`) unchanged. The files under
 `vendor/con-leche-fragment-4d39834/`, except its `README.md` and `SHA256SUMS`, are
 con-leche's own, copied from <https://github.com/leanprover/con-leche> at commit

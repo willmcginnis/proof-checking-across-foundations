@@ -4,7 +4,8 @@
 
 `small-checker-65a990d/` is the small checker at version 0.3.2, as it stood at this
 project's work-repository commit `65a990d`: the code published in this repository's
-[`checker/`](../../checker/README.md). Its 22 files are that published copy's build files
+`checker/` from release 0.5.0 to release 0.10.1. The [`checker/`](../../checker/README.md)
+published now is version 0.6.0. The 22 files here are the build files of that earlier published copy
 (`.gitignore`, `lakefile.lean`, `lean-toolchain`, `Checker.lean`, `Checker/`, `Main.lean`,
 `Tests/`), byte for byte. Their code is the code of commit `65a990d`, unchanged; some
 comment lines differ, as they do in that published copy, which dropped the project's
@@ -14,7 +15,8 @@ internal labels from them. Its `README.md` and `corpus/` are not copied here.
 (`require «small-checker» from "vendor/small-checker-65a990d"`):
 
 - **the reader**: `Checker.Json`, `Export`, `Filter`, `Read` and `Translate` (the
-  projection rewrite, with the level procedure it calls, `Checker.Level`). These turn a
+  projection rewrite, with the level procedure it calls, `Checker.Level`). These, inside a
+  layer of `proved-core`'s own that reads number literals (`ProvedCore/Reader.lean`), turn a
   lean4export file into the declarations the proved core checks. No theorem of
   `proved-core` is about them.
 - **the comparison**: built on its own, its `checker` and `mutate` executables run the
@@ -25,7 +27,7 @@ internal labels from them. Its `README.md` and `corpus/` are not copied here.
 
 Do not edit anything in `small-checker-65a990d/`: a change to its code makes it no longer
 the commit it names. It is pinned so that later versions of the small checker cannot
-change what `proved-core` reads or what it is compared against.
+change what `proved-core` reads. (It is also compared with checker 0.6.0, which is not vendored.)
 
 The package has no `lake-manifest.json` (none was committed at `65a990d`); on the recorded
 build Lake printed one warning about it, `small-checker: ignoring missing manifest`.

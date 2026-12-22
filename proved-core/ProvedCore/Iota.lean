@@ -17,10 +17,16 @@ import ProvedCore.LevelFacts
 /-!
 # ι: the bundles of the two rules, and the rules applied
 
-The proved core fires ι by one of two rules of the fragment
+The proved core fires ι by one of three rules of the fragment
 (`Rules.lean`): **`Red.iotaStrict`** when the major's domain is a stored
 family that is never `Prop` at the use, else **`Red.iotaSlot`**, which
-certifies the constructor's telescope instead. Both rules take the major
+certifies the constructor's telescope instead; and, since proved-core
+0.5.0, **`Red.iotaK`** (ι by K, Lean's `to_cnstr_when_K`), which
+`Typing.lean`'s `iotaCtor` takes only when the major's reduct is no
+constructor application the first two rules can use (`CtorPre.find?`
+gives `none`) and the recursor has a K-flagged rule. This file's bundles
+serve the first two; `Red.iotaK` is
+applied in `iotaCtor` itself. The first two take the major
 *unreduced* in the recursor's spine and its reduction to a constructor
 application as a premise (`Red env Γ (args.getD k (bvar 0)) major`), so
 no congruence step on an argument is needed: the major's `whnf` is the
@@ -29,11 +35,12 @@ premise itself.
 The premises are grouped into bundles, in the order 0.3.2 checks them:
 
 * `RecUse` — the recursor at the head (`iotaRec`, `iotaUse` up to the
-  major); built by `RecUse.mk?`, which needs no inference.
+  major); built by `iotaUse` itself.
 * `CtorUse` — the major's reduct, a constructor application, with its
   rule and the major's slot in the recursor's telescope (`iotaCtor`);
-  built by `CtorUse.find?` from the major's reduction, which the caller
-  (in the mutual block: `whnf`) supplies.
+  built by `CtorPre.find?` from the major's reduction, which the caller
+  (in the mutual block: `whnf`) supplies, then by `CtorPre.toUse` once
+  `iotaSlot` has found the slot a Π.
 * `StrictCase` — `Red.iotaStrict`'s case test on the slot's domain
   (`strictCaseAt`, by our capped `le`, as 0.3.2's Boolean `le`).
 * `CtorCert` — `Red.iotaSlot`'s certificate on the constructor's
@@ -41,7 +48,10 @@ The premises are grouped into bundles, in the order 0.3.2 checks them:
   mutual block; `CtorCert.of_inferAll` takes their results.
 * `ThreeCmp` — the three comparisons both rules share
   (`threeComparisons`, `residualAt`): needs `DefEq`, so built in the
-  mutual block; `ThreeCmp.of_spine` takes their results.
+  mutual block by `threeComparisons`, its third part by
+  `ResidualOk.of_spine` in `residualAt`.
+
+The run does not use `RecUse.mk?`, `CtorUse.find?` or `ThreeCmp.of_spine`.
 
 `derRed_iotaSlot` and `derRed_iotaStrict` apply the rules to the
 bundles; the `_all` forms add the arguments after the recursor's

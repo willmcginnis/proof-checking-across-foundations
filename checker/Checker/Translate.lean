@@ -30,10 +30,7 @@ own recursor rules).
 
 **The core checks the rewritten declarations.** What the rewrite
 produces is the input the checker, con-leche and nanoda then check; a
-wrong `params` or `Fᵢ` that makes the result ill-typed is rejected where the core establishes the mismatch, and can be declined where a comparison is inconclusive.
-Applying that verdict to the original file also relies on the rewrite
-preserving each projection's meaning: a well-typed rewrite that meant
-something else would not be caught by checking it. When the pass cannot
+wrong `params` or `Fᵢ` that makes the result ill-typed is rejected where the core establishes the mismatch, and can be declined where a comparison is inconclusive. Applying that verdict to the original file also relies on the rewrite preserving each projection's meaning: a well-typed rewrite that meant something else would not be caught by checking it. When the pass cannot
 build a projection, `parse` and `translate` decline; `check` hands the
 kinds of failure Lean's projection rule may reject to the trusted core
 (`Check.judgeProj`), which rejects only what it finds invalid itself.

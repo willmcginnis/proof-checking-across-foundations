@@ -3,44 +3,77 @@
 [&larr; back to the README](../README.md)
 
 **ALPHA: work in progress, published as it stands.** Version 0.1.0 of a Lean development,
-with its link package `link/` 0.1.0. It edits a copy of
+with its link package `link/` 0.4.2. It edits a copy of
 [con-leche](https://github.com/leanprover/con-leche)'s proof fragment so that its
-universe laws are asked only up to a bound, restates the fragment's soundness and model
-theorem over bounded level valuations, and proves, for this project's first subject, a
-model in Mathlib's `ZFSet.{3}` with no assumed universe structure, given the subject's
-acceptance by the proved core.
+universe laws are asked only up to a bound, and restates the fragment's soundness and model
+theorem over bounded level values. For three files it then proves, **given that the proved
+core accepts the file**:
+
+- a model of the file in Mathlib's `ZFSet.{3}`, with no assumed universe structure;
+- that after the file no closed term within a stated bound proves `False`.
+
+| File | What it holds | Declarations |
+|---|---|---|
+| the first subject (`FirstSubject`) | the 195 theorems of ✱1 to ✱5 whose slice does not reach the hypothesis rule, with everything they use, `String` swapped for `Nat` | 399 |
+| the first subject with `String` kept (`StringKept`) | the same slice without the swap | 726 |
+| the ✱9 file (`Star9`) | ✱9 without ✱9·31: 27 of its 28 propositions, with ✱9·31 absent in every form; each stated for every reading of the text, with everything they use, `String` swapped for `Nat` | 361 |
+
+A fourth, `QF` (21 declarations), is a test: four inductive types and no theorem, there because one of them, the
+formalization's `PM.QF`, has a function-valued recursive field. It has the model theorem only.
 
 **What this is not, and the conditions, which matter as much as the result:**
 
 1. **It is about the proved core, not the checker.** The hypothesis is acceptance by
    `ProvedCore.run`, the re-implementation of the checker's checks in
-   [`proved-core/`](../proved-core/README.md). Nothing here is a proof about checker 0.3.2
-   in [`checker/`](../checker/README.md). On the first subject and its 22 altered copies
-   the two gave identical output and exit codes; on 8 of the 329 corpus rows
-   `proved-core/README.md` describes, the proved core rejected an input that checker 0.3.2
-   declined. That was measured, not proved.
-2. **Its one hypothesis is checked outside Lean.** `firstSubject_model` has exactly one
-   hypothesis, acceptance `h`, and it is established by running the compiled proved core
-   on the subject's file, outside Lean. That the Lean term `FirstSubject.decls` is the
-   reading of that file is also checked outside Lean: by regenerating it from the file and
-   comparing the result byte for byte with the committed term (for this published copy,
-   once the generated header comment is rewritten as the published file's), and by a round
-   trip (below). Nothing in Lean states it.
-3. **Level-generic constants are covered only at listed valuations.** The 382 stored
-   constants with no level parameter get con-leche's model clause unrestricted. The 17
-   with level parameters are modelled only at the 32 valuations listed below. `List`, for
-   example, is modelled only at universe 0, lists whose elements live in `Type`; nothing is
-   said about lists of types.
+   [`proved-core/`](../proved-core/README.md), at version 0.7.0. Nothing here is a proof
+   about checker 0.6.0 in [`checker/`](../checker/README.md); the agreement
+   of the two was measured, not proved: of 1,012 files they gave the same output on 1,004; on
+   the other 8 the checker declined and the proved core rejected.
+2. **The hypothesis is met outside Lean,** by running the compiled proved core on the file.
+   Version 0.7.0 accepts all four files (*What was measured*). The ✱9
+   file was run at a work budget of 200,000,000 steps a declaration, which is not a measured
+   minimum; the others at the default of 20,000,000. Acceptance by another version does not meet the hypothesis.
+3. **Constants with level parameters are covered only at listed level values.** At any other
+   values nothing is said. `List` in the first subject, for example, is modelled only at universe 0.
+
+   | File | Constants without level parameters, covered outright | Constants with level parameters | Listed entries for these |
+   |---|---|---|---|
+   | first subject | 382 | 17 | 32 |
+   | `String` kept | 561 | 165 | 244 |
+   | ✱9 file | 258 | 103 | 197 |
+   | `QF` | 14 | 7 | 7 |
+
 4. **It is a model, not a derivation.** It does not say that an accepted statement is
    derivable. It says nothing about con-leche's unbounded chain of universes and nothing
    about plain ZF. "No assumed universe structure" means that no instance or set-theoretic
    hypothesis is assumed: it rests on Lean, with Mathlib's `ZFSet` at universe level 3
    (`ZFSet.{3} : Type 4`), and the three standard axioms `propext`, `Classical.choice`
    and `Quot.sound`.
-5. **It rests on our edited copy of con-leche's fragment,** made from the unchanged copy
+5. **✱9·31 is missing.** It says `((∃x)φx ∨ (∃x)φx) ⊃ (∃x)φx`, the existential case of ✱1·2,
+   and it is not in the ✱9 file in any form. Its proof uses a truth-table evaluation that
+   version 0.6.0 of the proved core did not finish within 2,000,000,000 or 20,000,000,000
+   steps, and the theorem needs every declaration accepted. Whether a larger budget would be enough is not known.
+6. **It rests on our edited copy of con-leche's fragment,** made from the unchanged copy
    this repository holds (`proved-core/vendor/con-leche-fragment-4d39834/`, at con-leche's
    commit `4d39834`). con-leche's authors do not maintain that copy or this edited one,
    and have not endorsed this use. The unchanged copy itself is not modified.
+
+**What else stays outside Lean, for each file:**
+
+- *The Lean term is the reading of the file.* The declarations are a generated Lean term
+  (`Decls.lean`). It is regenerated from the file and compared byte for byte with the
+  committed term, with a round trip and the file's sha256 in the term's header (for the
+  published copy, once the generated header comment is rewritten). Nothing in Lean states it.
+- *Projections.* The fragment has none, so the reader rewrites each `s.i` as an application
+  of the structure's recursor: 2 in the first subject, 46 with `String` kept, 73 in the ✱9
+  file, none in `QF`. The core checks the result; that it means the projection is not proved.
+- *Number literals.* The `String`-kept file has 7 above 256, and the ✱9 file has only 0, 1 and 2; the other two
+  have none. Their reading assumes that the file's `Nat` operations mean what their names
+  say. The guard on that compares a file with recorded texts that were made from these exports
+  (for ✱9, from the slice of all 28 propositions that the file is cut from), so here it rests on where the exports came from
+  ([proved-core/README.md](../proved-core/README.md#number-literals)).
+- *The swap of `String` for `Nat`* in the first subject and the ✱9 file is made by a program with an exact
+  inverse. That what ✱9 says does not depend on the type of its atoms is argued, not proved.
 
 ## What is proved
 
@@ -49,7 +82,7 @@ Everything below is checked by Lean, with no `sorry`. For every name in
 `link/BoundedFragmentLinkTests/axioms-required-names.txt`, `#print axioms` printed nothing
 outside `propext`, `Classical.choice` and `Quot.sound` in the run under *What was measured*.
 
-**The first subject** (`link/BoundedFragmentLink/EndToEnd.lean`):
+**A model of the first subject** (`link/BoundedFragmentLink/EndToEnd.lean`):
 
 ```lean
 theorem firstSubject_model (budget : Nat)
@@ -67,8 +100,8 @@ In words: given acceptance `h`, there is an interpretation `M` of every stored c
 of the subject in `ZFSet.{3}` that satisfies con-leche's model clause (`ModelOf`: the
 constant's value lies in its type's interpretation, a definition's value is its body's, a
 recursor satisfies its rules) at every valuation `FirstSubject.A` admits for it; and every
-inductive block is stored as its records describe (the second conjunct of proved-core's
-`run_model`, unchanged). The structure on `ZFSet.{3}` is
+inductive block is stored as its records describe, in the sense of `BlockMatches` (the
+second conjunct of proved-core's `run_model`). The structure on `ZFSet.{3}` is
 [`bounded-chain/`](../bounded-chain/README.md)'s instance `IndLibB 3 ZFSet.{3}`, which
 has no hypothesis, passed through `IndLib.ofIndLibB` (`link/BoundedFragmentLink/Bridge.lean`:
 `bound := 3`, every other field the given instance's). The level census at bound 3, which
@@ -82,7 +115,71 @@ valuation of its parameter count, so no clause is empty for want of one), and
 level parameter, the clause is `ModelOfAll`, con-leche's `ModelOf` asked at every list of
 level values).
 
-**The admitted valuations of the 17 level-generic constants** (`FirstSubject/A.lean`, 414
+**What `BlockMatches` means has changed** since version 0.1.0 of the link package was
+published: it now compares a file's recursor with the generated one after Lean's binder
+annotations are removed from the generated one
+([proved-core/README.md](../proved-core/README.md#what-changed-since-version-041)). What is
+stored, and what the model is a model of, is the generated block.
+
+- In the first subject nothing is removed from any block (`firstSubject_blocks_exact`,
+  proved), so there the second half of the theorem says exactly what it said. Its hypothesis
+  is now acceptance by proved-core 0.7.0.
+- With `String` kept, `outParam` is removed twice in each of six blocks: `HPow`, `HAdd`, `HMod`, `HSub`, `HMul`
+  and `HDiv` (`stringKept_blocks_annotations`). That it is stored there as the identity is
+  a separate theorem, `stringKept_annotations_identity`.
+- In the ✱9 file nothing is removed (`star9_blocks_annotations`).
+
+**The other files** (`StringKeptEnd.lean`, `Star9End.lean`, `QFEnd.lean`):
+`stringKept_model`, `star9_model` and `qf_model` are the statement above with
+`StringKept`, `Star9` or `QF` in place of `FirstSubject`. Each has the same companions about
+coverage; `StringKept` and `Star9` also have the ones about constants with no level
+parameter. The name `star9_model` is short for ✱9 without ✱9·31.
+
+**No proof of `False`, within a bound** (`NoProofOfFalse.lean`, `StringKeptNoProofOfFalse.lean`,
+`Star9NoProofOfFalse.lean`):
+
+```lean
+theorem stringKept_no_proof_of_false [Fragment.LevelOracle] (budget : Nat)
+    (h : ∀ it ∈ (ProvedCore.run StringKept.decls budget).items, it.outcome = .accepted)
+    (φ : Fragment.Name → Nat) (t T : Fragment.Expr)
+    (hb : BoundedFragment.Below (fun c vs => (c, vs) ∈ StringKept.A) 3 φ t)
+    (ht : Fragment.Infer (Fragment.applyAll
+      (StringKept.decls.flatMap fun d => ProvedCore.toDecls d .accepted) Fragment.Env.empty) [] t T)
+    (hd : Fragment.DefEq (Fragment.applyAll
+      (StringKept.decls.flatMap fun d => ProvedCore.toDecls d .accepted) Fragment.Env.empty) [] T
+      (.pi (.sort .zero) (.bvar 0))) :
+    False
+```
+
+`firstSubject_no_proof_of_false` and `star9_no_proof_of_false` say the same of the other two files.
+In words: suppose the proved core accepts the file (`h`). Then, after its declarations, no
+closed term `t` within the bound (`hb`) is inferred a type (`ht`) that the fragment's definitional
+equality relates (`hd`) to `∀ p : Prop, p`, a proposition with no proof in any consistent
+setting. The bound: the sorts in `t` are below 3 (`Prop`, `Type`, `Type 1`), and its
+constants occur only at the listed level values.
+
+Beside each: the same with `∀ p : Prop, p` itself as the type (`…_not_infer_forallProp`), and
+that no further theorem with that statement and a proof within the bound passes the
+fragment's theorem check (`…_no_theorem_of_false`). The `String`-kept file and the ✱9 file
+declare a `False` of their own, which the statement above does not name; for them
+`stringKept_no_proof_of_False_constant` and `star9_no_proof_of_False_constant` say it of that
+constant, for the same terms.
+
+What these do not say:
+
+- nothing about a term outside the bound;
+- nothing about the proved core, or the checker, accepting a further declaration: they are
+  about the fragment's judgments `Infer` and `DefEq`;
+- not that Lean, or con-leche's fragment in general, is consistent. They rest on Lean's
+  logic with the three axioms above.
+
+The general form, for any run the proved core accepts, is `run_no_proof_of_false_bounded`. It
+needs a level census that passes at a bound `N` with `0 < N`, an instance of the bounded
+classes at `N`, a level oracle, and a term within the bound; the form for a constant `False` also needs that the file
+stores `False` and `False.rec` at their usual types and that both are on the list, at no level values and at
+level value 0.
+
+**The admitted valuations of the first subject's 17 level-generic constants** (`FirstSubject/A.lean`, 414
 pairs over 399 names; 382 names at `[]`, and these 32 pairs):
 
 - `List.rec`: `[0, 0]`, `[1, 0]`, `[2, 0]`
@@ -98,14 +195,16 @@ level census's closure: every stored constant at its all-zero valuation, closed 
 valuations the subject's own syntax reaches from those, and admitting each constructor of
 an inductive family wherever its family is admitted.
 
-**The general forms** (same file), over any `[BoundedChain.IndLibB N V]`:
+**The general forms** (`link/BoundedFragmentLink/EndToEnd.lean`). Each takes as a hypothesis,
+like the theorems above, that the proved core accepts every declaration, and holds over any
+`[BoundedChain.IndLibB N V]`:
 `run_model_bounded_of` takes the level invariant `DeclsBelow adm N` as a hypothesis;
 `run_model_bounded` takes instead a level census `levelCensus N A … = true`;
 `run_model_bounded_covered` also takes coverage `censusCovers A … = true` and concludes
 that every stored constant is admitted somewhere. **`run_model_bounded` and
 `run_model_bounded_of` can be vacuous on their own:** with nothing admitted
 (`levelCensus N [] ds = true` for any scoped `ds` without a hole) the model clause holds of
-every `M`. Coverage is what rules that out; for the first subject it is proved.
+every `M`. Coverage is what rules that out; for each of the four files it is proved.
 
 **The core** (`BoundedFragment/`, no Mathlib):
 
@@ -147,10 +246,15 @@ A check run in Lean (`BoundedFragmentTests/PatchGate.lean`, a program, not a the
 compares the declarations of the 32 copied con-leche modules with their copies. It skips
 some internal and generated declarations, erases configured arguments at the uses of the
 restated constants, and pins each allowed restatement by a hash of its type and, where
-there is one, its definition body or constructor types. In the run
-under *What was measured* it printed
-`PATCH-SUMMARY identical=568 bounded=266 differs-allowed=4 dropped=355 new=54 class-free-copied=1 failed=0`.
-Among the declarations it compared: 568 IDENTICAL under its comparison rules (the copied
+there is one, its definition body or constructor types.
+It also compares every place where the copy departs from the original, 555 in all, with a
+committed list (`BoundedFragmentTests/patched-places-pinned.txt`), whose entries were read one by
+one before they were pinned; a new, changed or missing place fails until someone reads it.
+The version published before had no such list and allowed any premise of the shapes below; a review
+found that a wrong one of an allowed shape would have passed. In the run described below it printed
+`PATCH-SUMMARY identical=568 bounded=266 differs-allowed=4 dropped=355 new=54 class-free-copied=1 failed=0`,
+the same line as for the version published before.
+Among the declarations it compared in that run: 568 IDENTICAL under its comparison rules (the copied
 names mapped); 266 BOUNDED, equal after its allowed binder and argument erasures (premises
 of the allowed shapes: `adm`, a level at most the bound, `Below` and its relatives, plain
 blocks, a length beside a deleted `adm`), each deleted premise printed; 4 separately
@@ -168,60 +272,51 @@ statements against con-leche's; they are not proofs.
 
 ## What was measured
 
-The figures were entered by hand, with the name of each check beside it, from the log of
-a run by this project, in a throwaway Linux container, of an earlier copy with the same
-code (before some comments were corrected), and checked against the final run of the copy
-published here, `published-copy-bounded-fragment-build-4.log`, which gave the same
-figures; the logs and the script that ran them are not published. All 269 checks of the
-final run passed (a FAIL line inside the log comes from a self-test or a control in which a
-planted defect must fail).
+The figures are entered by hand from the logs of this project's runs, in throwaway Linux
+containers; the logs and the script that ran them are not published. The name of each check is
+beside its figure. The build run (2026-12-22, link 0.4.2 with proved-core 0.7.0) made 431 checks, its
+own self-tests and planted controls among them, and all passed.
 
-- **Same code as the work copy** (printed before the build): the published `.lean` files
-  equal the project's work copy with comments removed and have the same number of lines,
-  92 files compared (for the files that are not Lean, lines starting with `#` removed; for
-  the four allow lists, the first two fields of each line compared).
-  The published `../bounded-chain/` (39 files, the same way) and the part of
-  `../proved-core/` the link package uses (121 files: comments and blank lines removed,
-  lines compared in order; the vendored fragment byte for byte) were compared and laid over
-  the work copy too, so the run built the published text throughout.
+- **Same code as the work copy**: 129 published files equal the project's own copy with comments
+  removed. The same build run was then made on the published copy, the generators' header comments
+  rewritten as the published ones: 431 checks, all passed.
 - **The vendored fragment** (`vendored-fragment`): the unchanged copy of con-leche's
-  fragment checked against its `SHA256SUMS` and a pinned digest of that file before
+  fragment is checked against its `SHA256SUMS`, and that file against a pinned digest, before
   anything reads it.
 - **Sources** (`source-scan`, `license-headers`, `import-boundaries`, `link-source-scan`):
-  49 `.lean` files in the core package and 29 in `link/` with no `sorry`, no axiom
+  50 `.lean` files scanned in the core package and 63 in `link/`, with no `sorry`, no axiom
   declaration and none of the other forbidden words outside comments (a text test, with its
-  limits); of the 34 modules under `BoundedFragment/`, 32 are copies of con-leche modules,
+  limits). Of the 34 modules under `BoundedFragment/`, 32 are copies of con-leche modules,
   each naming its source file, and 2 are new; the core imports nothing outside Lean and
   con-leche's fragment.
 - **Builds** (`build:BoundedFragment`, `build:BoundedFragmentTests`, `link:lib-build`,
-  `link-mathlib-from-source`): no error, no warning in this package's sources, no `sorry`;
-  Mathlib was built from source, with no cache downloaded.
-- **The comparison of the copied modules' declarations** (`patch-gate-real`, `patch-gate-control-set`,
-  `allow-control-set`): the summary above, with no failure; each of its 36 planted controls
-  reported as it must be.
-- **The first subject** (`link:gen-identical-to-committed`, `link:agen-identical-to-committed`,
-  `link:roundtrip`): the generator, run on the subject's export file in the container,
-  wrote `FirstSubject/Decls.lean` byte for byte as committed, once its header comment was
-  rewritten by the same rules as the published files; the generator of
-  `FirstSubject/A.lean` did the same; and the elaborated term's printed text equals the
-  reader's own serialization of the file. The export file is not in this repository: it
-  is the first subject's export (sha256 `6fd53cec…d7f8`, named in `Decls.lean`'s header). The end theorems' module, census and coverage
-  evaluated by the kernel, built with no `sorry` (`link:end-build`).
+  `link-mathlib-from-source`): no error, and no warning in the sources of either package; the 312
+  Mathlib modules needed were built from source.
+- **The comparison of the copied modules' declarations** (`patch-gate-real`,
+  `patch-gate-control-set`, `allow-control-set`): the summary line above, with all 555
+  places equal to the committed list. All 39 planted defects of the test fixture were reported, the 3
+  planted in the lists of allowed differences and drops, and the 3 planted in the real copy.
+- **Acceptance and the tie to the files**, for each of the four files: the proved core accepts
+  the file (the first subject in the [proved core's own run](../proved-core/README.md#what-was-measured), the
+  other three in this one); the generators, run on the file in the container, write `Decls.lean` and `A.lean`
+  byte for byte as committed; the elaborated term's printed text equals the reader's own
+  serialization of the file; and the file's sha256 is the one in the header of `Decls.lean`.
+  The files are not in this repository.
 - **Statement scans** (`end-theorem-scan`, `link:scan`): in the printed statements of
   `model_exists` and the end theorems, every constant named like one of con-leche's
   judgments is con-leche's own; a planted fake judgment is reported.
-- **Negative controls**: `infer_sound` at a sort with only `k ≤ bound` fails to elaborate
-  while its twin with `k < bound` compiles (`control:InferSoundAtBound`); the closed-constant
-  lemma with the constant's pair removed fails (`control:ModelOfClosedPairRemoved`); the
-  bridge with `bound := N + 1` fails with exactly two errors, at the two laws it should
-  (`link-mustfail:BridgeWrongBound`); the census at bound 2, and with the pair
-  `("Nat", [])` removed, evaluates to `false` (`link:test:EndToEndControls`,
-  `control:census-pins`).
-- **The bridge** (`link:test:BridgeShape`, `link-bridge-shape-lines`): all 54 fields of the
+- **Negative controls**, each of which came out as stated: `infer_sound` at a sort
+  with only `k ≤ bound` must fail to elaborate while its twin with `k < bound` compiles; the
+  bridge with `bound := N + 1` must fail at the two laws it should; the census of each
+  subject at bound 2, and with a needed pair removed, must evaluate to `false` (`QF`'s census
+  passes at 2 and must fail at 1). For the no-proof-of-`False` statements:
+  the hypotheses on the term can be met (the identity on propositions, of type
+  `∀ p : Prop, p → p`, meets them), and in an environment that stores an assumed proof of
+  `∀ p : Prop, p` the statement is proved false.
+- **The bridge** (`link:test:BridgeShape`): all 54 fields of the
   bridge's classes agree with bounded-chain's, and a control with swapped fields is reported.
-- **Axioms** (`axioms`, `link-axioms`): Lean printed the axioms of 18 required names in the
-  core and 12 in the link package, exactly the required lists, none beyond `propext`,
-  `Classical.choice` and `Quot.sound`.
+- **Axioms** (`axioms`, `link-axioms`): 18 required names printed in the core and 59 in the
+  link package; none goes beyond `propext`, `Classical.choice` and `Quot.sound`.
 
 ## The files
 
@@ -230,9 +325,9 @@ planted defect must fail).
 | `BoundedFragment/` | the edited copy (32 modules copied from con-leche's `whitepaper/Fragment/`, each saying what changed), `Below.lean` (the level invariant) and `Census.lean` (the level census) |
 | `BoundedFragmentTests/` | the comparison of the copied modules' declarations and its controls and fixtures, the census tests, the lists of allowed differences and drops, and the list of names whose axioms are printed |
 | `MustFail/` | negative controls that must fail, each with a twin that must compile |
-| `link/BoundedFragmentLink/` | `Bridge.lean` (bounded-chain's classes to ours), `EndToEnd.lean` (the end theorems), `FirstSubject/` (the first subject as a Lean term, generated, and its admitted valuations, generated) |
-| `link/BoundedFragmentLinkTests/`, `link/MustFail/` | the bridge's shape test, the census controls, the statement scan, the first subject's measurements, and a bridge with the wrong bound that must fail |
-| `link/FirstSubjectGen.lean`, `link/Scripts/` | the generator of `FirstSubject/Decls.lean`, the generator of `FirstSubject/A.lean`, and the round trip |
+| `link/BoundedFragmentLink/` | `Bridge.lean` (bounded-chain's classes to ours), `EndToEnd.lean` (the general forms and the first subject's end theorems), `StringKeptEnd.lean`, `Star9End.lean`, `QFEnd.lean` (the other files' models), `NoProofOfFalse*.lean`, `StringKeptNoProofOfFalse.lean`, `Star9NoProofOfFalse.lean` (no proof of `False`), `*Census.lean` (their level census and coverage; the first subject's is in `EndToEnd.lean`), `FirstSubjectExact.lean` and `BlockAnns.lean` (which annotations each block's comparison removes), and `FirstSubject/`, `StringKept/`, `Star9/`, `QF/` (each file as a Lean term and its listed level values, generated) |
+| `link/BoundedFragmentLinkTests/`, `link/MustFail/` | the bridge's shape test, the census controls of every file, the statement scan, the controls of the no-proof-of-`False` statements, measurements, and files that must fail to compile |
+| `link/FirstSubjectGen.lean`, `link/SubjectGen.lean`, `link/Scripts/` | the generators of the `Decls.lean` files (the first subject's, and the general one for the others), the generator of `FirstSubject/A.lean`, and the round trip; the generator of the other `A.lean` files is `BoundedFragmentLink/SubjectAGen.lean` |
 
 ## Building
 
@@ -252,21 +347,27 @@ The link package also needs Mathlib at commit `fc4f59e` (tag `v4.36.0`, fetched 
 and `../bounded-chain/` and `../proved-core/` by path. In `link/`:
 
 ```sh
-lake build                                     # the bridge, the first subject, the end theorems
+lake build                                     # the bridge, the four files, the end theorems
 lake build BoundedFragmentLinkTests.BridgeShape BoundedFragmentLinkTests.BridgeZF BoundedFragmentLinkTests.EndToEndControls
 lake env lean MustFail/BridgeWrongBound.lean   # must fail
 ```
 
-Mathlib is built from source on first use unless a cache is fetched. The comparison of
-the copied modules' declarations, the controls, the regeneration and round trip of the first subject and
+Typed as above, `lake build` fetches Mathlib's prebuilt cache (about 9,100 files) and builds no
+Mathlib module itself; in our run of 2026-12-22 it reused the files already downloaded for
+`proved-core/bridge-mathlib/`. With `MATHLIB_NO_CACHE_ON_UPDATE=1` set, the Mathlib
+modules needed are built from source, as in the runs under *What was measured*. The
+commands above were run as typed on a fresh copy of the published files on 2026-12-22; each came out
+as its comment says.
+
+The comparison of the copied modules' declarations, the controls, the regeneration and round trip of the four files and
 the axiom prints are run by this project's build script, which is not published.
 
 The comments of the published files were rewritten from the project's work copy, and so
 were the reason fields of the four `*-allowed.txt` lists (the check prints a reason and
-never compares it); the code is the same (*What was measured*). The two generators'
+never compares it); the code is the same (*What was measured*). The generators'
 header strings are code and were left as written: run here, they write a header comment
 that names this project's unpublished design record and a date, so their output differs
-from the committed `FirstSubject/Decls.lean` and `A.lean` in that comment only.
+from the committed `Decls.lean` and `A.lean` files in that comment only.
 
 ## Licence
 
@@ -277,5 +378,7 @@ was changed. So are `BoundedFragmentTests/GateFixture/Src.lean` and `Tgt.lean`, 
 class fields are adapted from con-leche's. con-leche's `LICENSE` is beside them, as
 [`LICENSE-con-leche`](LICENSE-con-leche). Everything else here, `BoundedFragment/Below.lean`
 and `Census.lean` and the link package included, is MIT OR Apache-2.0, at your option, as
-is all material written for this project (the repository README's *Licence* section).
-This project is not affiliated with or endorsed by con-leche's authors.
+is all material written for this project (the repository README's *Licence* section), except
+that the generated `Decls.lean` files in `link/BoundedFragmentLink/` also hold definitions of
+Lean's own library, written out as data; those are under Lean's licence, Apache-2.0, and the
+MIT option does not cover them. This project is not affiliated with or endorsed by con-leche's authors.

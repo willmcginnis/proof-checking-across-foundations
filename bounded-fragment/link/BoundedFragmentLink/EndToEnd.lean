@@ -75,15 +75,22 @@ its all-zero valuation, closed under the valuations the subject's own syntax rea
 
 * **`FirstSubject.decls` is tied to the input file outside the kernel.** The input is
   `star1-5-no-hy-195.string-as-nat.ndjson` (the first subject at commit 6b95af9), sha256
-  `6fd53cecd4b17387e4a0e9b3755c9515bed13c539742e02c8ff975ff0cc0d7f8` (the build script passes it to the generator, which writes it into `Decls.lean`'s
-  header). The run of record
-  (this project's unpublished build script in its full mode, through its link harness)
+  `6fd53cecd4b17387e4a0e9b3755c9515bed13c539742e02c8ff975ff0cc0d7f8` (the link harness passes it to the generator, which writes it into `Decls.lean`'s
+  header). This
+  project's unpublished build script, in its full mode,
   logs that sha256, re-runs the generator `first-subject-gen` on the file in a container and requires
   its output to equal the committed `FirstSubject/Decls.lean` byte for byte (for this published copy, once the output's header comment is rewritten as the published file's), and runs the round trip
   (the elaborated term's printed text equals the reader's own serialization of the file). Nothing in
   Lean states that `FirstSubject.decls` is the reading of that file.
-* **Acceptance `h` is established by running proved-core's compiled checker** on the same file
-  (proved-core's build script, not published), as for every proved-core theorem; it stays a hypothesis here.
+* **Projections are rewritten by the reader**, outside the kernel: the fragment has none, so the reader
+  replaces each `s.i` by an application of the structure's recursor (2 in this subject by the generator's
+  count, `rewritten-projections`, in the values of two definitions). The proved core checks the terms that
+  result; that each means the projection it replaces is not proved.
+* **Acceptance `h` is established by running proved-core's compiled checker** on the same file, at the default
+  budget of 20,000,000 steps per declaration (this project's unpublished build script runs it), as for every proved-core
+  theorem; it stays a hypothesis here. `h` is about this package's own `ProvedCore.run`, so it is
+  established by running the proved core of the same tree, whose version that script's log names; an earlier
+  version's acceptance does not discharge it.
 
 The judgments (`Checks`, `Decl`, `constantsOf`, …) and proved-core's `run`, `toDecls`, `specOfE`,
 `BlockMatches` are imported, never copied. The `SetLib` in every conclusion is the one the bridge
@@ -127,7 +134,9 @@ every declaration of the run, and the run's fragment declarations satisfy the le
 `DeclsBelow adm N` (every stored syntax below `N` at every valuation `adm` admits, `Below.lean`), then
 they have a model of their constants at the admitted valuations in every `V` with bounded-chain's
 classes up to `N` (the `SetLib` is the bridge's, `bound := N`); and every inductive block of the input
-is stored as the block its records describe (verbatim `ProvedCore.run_model`'s second conjunct).
+has records that agree with the generated block that is stored, the recursor's type and rules only after
+the consumed annotations are removed (verbatim `ProvedCore.run_model`'s second conjunct; that each consumed
+annotation is stored as the identity is the separate `ProvedCore.run_blocks_annotations`).
 
 The model clause asks each constant only at the valuations `adm` admits, so on its own this can be
 vacuous: with `adm` false everywhere `hlev` holds of any declarations without a hole and the
@@ -224,7 +233,8 @@ theorem firstSubject_covers :
 /-- **The closed corollary**. If the proved core accepts every declaration of the
 first subject, its fragment declarations have a model of their constants at every valuation in
 `FirstSubject.A`, in `ZFSet.{3}` with bounded-chain's instance `IndLibB 3 ZFSet.{3}` (the universe
-chain `chain3`, no hypothesis); and every inductive block of it is stored as its records describe.
+chain `chain3`, no hypothesis); and every inductive block's records agree with the generated block that is
+stored (`BlockMatches`; no block of this subject consumes an annotation, `firstSubject_blocks_exact`).
 Only acceptance `h` is a hypothesis; the census is proved inside, by kernel evaluation. -/
 theorem firstSubject_model (budget : Nat)
     (h : ∀ it ∈ (ProvedCore.run FirstSubject.decls budget).items, it.outcome = .accepted) :

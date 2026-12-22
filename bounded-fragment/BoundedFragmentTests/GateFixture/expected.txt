@@ -45,7 +45,7 @@ twin want BOUNDED GateSrc.Model.shift_M type:bound(hn
 twin want ADDED-ARGS GateTgt.Model.shift ok positions [2, 5]
 twin want ADDED-ARGS GateTgt.Law ok positions [2]
 twin want CONFIG GateTgt.Model.shift ok positions adm [2] proof [5]
-twin want PATCH-SUMMARY identical=19 bounded=24 differs-allowed=3 dropped=20 new=4 class-free-copied=3 failed=0
+twin want PATCH-SUMMARY identical=19 bounded=24 differs-allowed=3 dropped=20 new=5 class-free-copied=3 failed=0
 twin absent ALLOW-UNUSED GateTgt.SetLib
 twin failed 0
 ctl-A want DIFFERS GateSrc.typeU_mem FAIL not listed
@@ -207,7 +207,9 @@ ctl-MX failed 1
 ctl-PN want BOUNDED GateSrc.PropT.congr GateTgt.PropT.congr deleted: type:adm(adm
 ctl-PN want DIFFERS-PIN GateSrc.PropT.congr GateTgt.PropT.congr FAIL
 ctl-PN want PATCH-DETAIL differs-failed=0 aux-differs=0 differs-shadow-warned=1 pins-stale=1 pins-unused=0
-ctl-PN failed 1
+# (gate 0.8.0) its three patched places (adm and the name erased twice) are in no pinned entry, so PIN-NEW three times: failed=4 (was 1)
+ctl-PN want PIN-NEW GateTgt.PropT.congr FAIL
+ctl-PN failed 4
 ctl-PU want DROPPED GateSrc.PropT.congr FAIL unlisted
 ctl-PU want NEW GateTgt.PropT.congr2
 ctl-PU want ALLOW-UNUSED GateTgt.PropT.congr FAIL
@@ -271,3 +273,70 @@ twin want BOUNDED GateSrc.Model.ctorIdx GateTgt.Model.ctorIdx deleted: type:adm(
 twin want IDENTICAL GateSrc.SetLib.ctorIdx GateTgt.SetLib.ctorIdx
 twin want DROPPED GateSrc.Level.brecOn.go auto
 twin want CLASS-FREE-COPIED GateSrc.Flag.below GateTgt.Flag.below WARN
+# gate 0.8.0: every patched place and every target definition its text
+# rests on is compared with GateFixture/patched-places-pinned.txt. Tgt.lean gained DeclBelowL (NEW: new=5, was 4), used by no
+# twin statement. The four new controls all read BOUNDED, as they did under gate 0.7.0; the pinned list alone fails them.
+twin want NEW GateTgt.DeclBelowL
+twin want PIN-SUMMARY ok
+twin absent GATE-ERROR no
+twin absent GATE-ERROR two
+twin absent SHADOW GateTgt.valOf
+twin want PATCH-DETAIL differs-failed=0 pins-failed=0 inventory-failed=0
+ctl-A want PIN-UNREAD GateTgt.typeU_mem (it already FAILs above)
+ctl-IP want BOUNDED GateSrc.sort_sound2 GateTgt.sort_sound2 deleted:
+ctl-IP want PIN-NEW GateTgt.sort_sound2 FAIL
+ctl-IP want PIN-NEW GateTgt.DeclBelowL FAIL
+ctl-IP absent DIFFERS GateSrc.sort_sound2
+ctl-IP want PATCH-DETAIL differs-failed=0
+ctl-IP failed 3
+ctl-BL want BOUNDED GateSrc.LenLaw GateTgt.LenLaw deleted:
+ctl-BL want PIN-CHANGED GateTgt.LenLaw FAIL
+ctl-BL want PIN-NEW GateTgt.Bad.lparams FAIL
+ctl-BL absent DIFFERS GateSrc.LenLaw
+ctl-BL want PATCH-DETAIL differs-failed=0
+ctl-BL failed 2
+ctl-RB want BOUNDED GateSrc.sort_sound2 GateTgt.sort_sound2 deleted:
+ctl-RB want PIN-CHANGED GateTgt.BelowL FAIL
+ctl-RB want PATCH-DETAIL differs-failed=0
+ctl-RB failed 1
+ctl-SW want BOUNDED GateSrc.max_mem GateTgt.max_mem deleted:
+ctl-SW want PIN-CHANGED GateTgt.max_mem FAIL
+ctl-SW want PATCH-DETAIL differs-failed=0
+ctl-SW failed 2
+# the inventory. inv-OK: the twin's five modules, all loaded; inv-OR: with TgtOrphan.lean, which nothing imports,
+# imported by the driver, its shadow found; inv-NL: listed, not imported by the driver
+inv-OK want INVENTORY BoundedFragmentTests.GateFixture ok modules=5 loaded=5
+inv-OK want PIN-SUMMARY ok
+inv-OK failed 0
+inv-OR want INVENTORY BoundedFragmentTests.GateFixture ok modules=6 loaded=6
+inv-OR want SHADOW GateTgt.valOf FAIL def shadows GateSrc.valOf
+inv-OR failed 1
+inv-NL want GATE-ERROR inventory module BoundedFragmentTests.GateFixture.TgtOrphan is not loaded
+inv-NL want INVENTORY BoundedFragmentTests.GateFixture FAIL modules=6 loaded=5
+inv-NL absent SHADOW GateTgt.valOf
+inv-NL failed 1
+# the real copy with the impossible premise planted in closed_infer (run real-DC; the pinned list is the real run's)
+real-DC want BOUNDED Fragment.closed_infer BoundedFragment.closed_infer deleted:
+real-DC want PIN-NEW BoundedFragment.closed_infer FAIL
+real-DC want PATCH-DETAIL differs-failed=0
+real-DC failed 1
+# gate 0.8.1: a root constant named as a variable was printed. Each
+# still reads BOUNDED, and the pinned text differs by the sign alone (`@` for `%`).
+ctl-VC want BOUNDED GateSrc.sort_sound2 GateTgt.sort_sound2 deleted:
+ctl-VC want PIN-CHANGED GateTgt.sort_sound2 FAIL
+ctl-VC absent DIFFERS GateSrc.sort_sound2
+ctl-VC want PATCH-DETAIL differs-failed=0
+ctl-VC failed 1
+ctl-RC want BOUNDED GateSrc.LenLaw GateTgt.LenLaw deleted:
+ctl-RC want PIN-CHANGED GateTgt.LenLaw FAIL
+ctl-RC absent DIFFERS GateSrc.LenLaw
+ctl-RC want PATCH-DETAIL differs-failed=0
+ctl-RC failed 1
+real-VC want BOUNDED Fragment.model_exists BoundedFragment.model_exists deleted:
+real-VC want PIN-CHANGED BoundedFragment.model_exists FAIL
+real-VC want PATCH-DETAIL differs-failed=0
+real-VC failed 1
+real-RC want BOUNDED Fragment.defVal_eq_pt BoundedFragment.defVal_eq_pt deleted:
+real-RC want PIN-CHANGED BoundedFragment.defVal_eq_pt FAIL
+real-RC want PATCH-DETAIL differs-failed=0
+real-RC failed 1

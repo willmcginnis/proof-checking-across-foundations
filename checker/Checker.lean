@@ -5,8 +5,11 @@ import Checker.Json
 import Checker.Export
 import Checker.Filter
 import Checker.Level
+import Checker.NatLit
+import Checker.NatPin
 import Checker.Read
 import Checker.Translate
+import Checker.NatArith
 import Checker.Emit
 import Checker.Core
 import Checker.Reduce

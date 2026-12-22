@@ -18,22 +18,51 @@ proved, and proved in more than one system, so that no single checker is the onl
 vouching for the result. The checking work of that formalization's roadmap is tracked here,
 on [docs/progress.md](docs/progress.md#checking-work-for-the-principia-formalization).
 
-**A first version of the checker is published as alpha code; this project has no soundness proof of it yet.** This repository holds the plan's milestones, the
-upstream projects the work builds on and compares against, and the record of checking
-upstream's claims for ourselves. It also holds alpha code, published as work in progress:
-the small checker in [`checker/`](checker/README.md); a small proof experiment in
-[`proof-slice/`](proof-slice/README.md); in [`proved-core/`](proved-core/README.md), a
-re-implementation of the checker's checks, proved against con-leche's fragment (not a
-proof about the checker in `checker/`; its agreement with that checker was measured on
-the comparison sets its README describes, not proved; and its statement that a model exists assumes an
-instance of con-leche's set-theory interface that neither con-leche's fragment at the
-pinned commit nor this project supplies); in
-[`derivation-certificates/`](derivation-certificates/README.md), a small checker for
-derivation certificates, proved sound, and with it the first subject's 195 theorem
-statements proved with no axiom (193 from certificates, 2 by induction from those; a result about those statements, not about the checker
-in `checker/`); in [`bounded-chain/`](bounded-chain/README.md), bounded versions of con-leche's set-theory classes, with instances in Mathlib's `ZFSet` for the bounds 3 and 4;
-in [`bounded-fragment/`](bounded-fragment/README.md), an edited copy of con-leche's proof fragment over those classes and, given the first subject's acceptance by the proved core (established by running it, outside Lean; outside Lean, the build also regenerates the theorem's Lean term from the subject's file, rewrites its generated header comment, compares the result byte for byte with the committed file, and checks a serialization round trip), a model of that subject in `ZFSet.{3}`, on the bound-3 instance built in Lean (a model, not a derivation; its 382 constants without level parameters get the unrestricted clause, the 17 others only 32 listed valuations; not about the checker in `checker/`, and not about plain ZF; the edited copy is this project's, without upstream endorsement);
-and the Metamath harness in [`metamath-harness/`](metamath-harness/README.md).
+**The small checker is published as alpha code, and this project has no soundness proof of
+it yet.** What is proved is about a second program, a re-implementation of the checker's
+checks. Every definition, theorem and inductive type that program accepts is proved to follow
+the rules of con-leche's proof fragment. Its agreement with the checker was measured, not
+proved: the same output on 1,004 of 1,012 files; on the other 8 neither program accepts.
+
+For three files cut from the Principia derivations (195 of the 218 theorems of ✱1 to ✱5,
+once with `String` swapped for `Nat` and once with `String` kept; and 27 of ✱9's 28
+propositions, with ✱9·31 absent in every form and `String` swapped for `Nat`), Lean also
+proves two statements, **on condition that the compiled re-implementation accepts the file,
+which is established by running it, outside Lean**:
+
+- the file has a model in Mathlib's `ZFSet.{3}`, in which constants with level parameters are
+  covered only at listed level values;
+- after the file, no closed term within a stated bound (sorts below 3, constants only at those listed
+  values) proves `False`.
+
+A model is not a derivation: these results do not show that a statement in the file can be
+derived in Principia's system. They are not about plain ZF or about Lean as a whole.
+Exact statements and limits: [docs/progress.md](docs/progress.md#new-in-release-0110).
+
+This repository holds the plan's milestones, the upstream projects the work builds on and
+compares against, the record of checking upstream's claims for ourselves, and alpha code,
+published as work in progress:
+
+- [`checker/`](checker/README.md): the small checker;
+- [`proved-core/`](proved-core/README.md): the re-implementation, proved against con-leche's
+  fragment. Its own statement that a model exists, for any file it accepts, assumes an
+  instance of con-leche's set-theory interface that neither con-leche's fragment at the
+  pinned commit nor this project supplies;
+- [`bounded-chain/`](bounded-chain/README.md): bounded versions of con-leche's set-theory
+  classes, with instances in Mathlib's `ZFSet` for the bounds 3 and 4;
+- [`bounded-fragment/`](bounded-fragment/README.md): an edited copy of con-leche's proof
+  fragment over those classes, and the theorems for the three files. The edited copy is this
+  project's, without upstream endorsement;
+- [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
+  derivation certificates, proved sound, and with it 195 theorem statements from ✱1 to ✱5
+  proved with no axiom (193 from certificates, 2 by induction from those), and the 28
+  propositions of ✱9 re-derived under one reading (a reading fixes which definitions of "or"
+  for quantified propositions are used, and which extra rule, if any, is added to ✱9's own).
+  These are results about the statements,
+  not about the checker in `checker/`;
+- [`proof-slice/`](proof-slice/README.md): a small proof experiment;
+- [`metamath-harness/`](metamath-harness/README.md): scripts that run six Metamath verifiers.
+
 None of it is a verified checker for Lean.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
 the tables and charts from the files under [`data/`](data).
@@ -41,22 +70,23 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 30 milestones in the order set, by its state now (14 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 33 milestones in the order set, by its state now (18 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**14 of the 30 milestones** set so far are met.
+**18 of the 33 milestones** set so far are met.
 
-The most recent, first met on 2026-12-03:
+The most recent, first met on 2026-12-22:
 
-- **BF1**: The first subject has a model in ZFSet.{3} at bounded level valuations, given its acceptance by the compiled proved core
+- **PC4**: The re-implementation covers more of Lean: K-like reduction, recursors without Lean's binder annotations, function-valued recursive fields, number literals
+- **BF2**: The first subject with String kept, and ✱9 without ✱9·31, each have a model in ZFSet.{3} at listed level values, given acceptance by the compiled proved core
+- **BF3**: No proof of False within a stated bound, for three files, given their acceptance by the compiled proved core
 
 In progress:
 
-- **E2**: Upstream claims verified by build and axiom print
 - **A**: The soundness contract chosen
 
 Not started (14): S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1, P.
@@ -86,8 +116,10 @@ changes only at a major milestone, when a code directory is first published, or 
 
 - It is not affiliated with the Lean FRO or with any project listed on
   [docs/upstream.md](docs/upstream.md). What those projects prove is stated as their
-  repositories state it, until the rows of [docs/verification.md](docs/verification.md)
-  are filled in from our own runs.
+  repositories state it; what we have run ourselves is on
+  [docs/verification.md](docs/verification.md), except our run of con-leche-hol
+  (a version of one con-leche theorem in another prover, HOL4), which is on
+  [docs/upstream.md](docs/upstream.md).
 - It is not a verified checker for Lean, and nothing here should be relied on as one. (The
   certificate checker in `derivation-certificates/` is proved sound for its own small
   certificate format; milestone DC1 uses neither `checker/` nor `proved-core/`.)
@@ -104,7 +136,7 @@ proof-slice/       alpha: a small proof experiment over con-leche's proof fragme
 proved-core/       alpha: a re-implementation of the checker's checks, proved against con-leche's fragment
 derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
 bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
-bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, and a model of the first subject given its acceptance by the proved core
+bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, and the theorems for three files, given their acceptance by the proved core
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
 ```
 
@@ -116,9 +148,16 @@ The material written for this project is licensed under **MIT OR Apache-2.0**
 These files are under Apache-2.0 only, not under the MIT option, as each file's header
 says: the 32 modules under `bounded-fragment/BoundedFragment/` that are edited copies of
 con-leche's fragment; `Src.lean` and `Tgt.lean` in
-`bounded-fragment/BoundedFragmentTests/GateFixture/`; and `BoundedChain/Classes.lean`,
+`bounded-fragment/BoundedFragmentTests/GateFixture/`; `BoundedChain/Classes.lean`,
 `BoundedChain/Facts.lean` and `BoundedChainTests/ClassShapeControl.lean` in
-`bounded-chain/`.
+`bounded-chain/`; `checker/Checker/Induct.lean` and `proved-core/ProvedCore/InductSpec.lean`,
+which hold three functions adapted from con-leche; and `NatPin.lean` in the same two
+directories, which holds the text of definitions of Lean's own library.
+
+The four generated files named `Decls.lean` under
+`bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,
+written out as data. Those definitions are under Lean's licence, Apache-2.0; the MIT option
+in the files' headers does not cover them.
 
 In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of

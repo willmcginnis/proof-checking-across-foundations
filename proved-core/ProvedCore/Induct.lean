@@ -39,10 +39,10 @@ returns `IndOk env.env S` at every level oracle.
 * **Levels** (`FieldBound`, `NeverProp`, `SubsingletonField`, O6):
   0.3.2's `levelLe`/`levelEq`, which decline above the level
   procedure's cap (`leD`/`eqD` answer `none`). A `true` gives the
-  oracle's premise at every oracle (`LevelFacts`). `NeverProp` sits on
-  the left of an implication in `SubsingletonField` and O6: it is
-  refuted only by a sound `true` of `1 ≤ sort`; with `false` the other
-  premise is checked, as in 0.3.2.
+  oracle's premise at every oracle (`LevelFacts`). `¬ NeverProp` sits
+  on the left of an implication in `SubsingletonField` and O6: it is
+  refuted only by a sound `true` of `1 ≤ sort` (which proves
+  `NeverProp`); with `false` the other premise is checked, as in 0.3.2.
 * **Lean's choice of the elimination level** (0.3.2 396-399) is a
   reject read by no derivation.
 
@@ -114,7 +114,7 @@ def subOf (idx : List Expr) (i : Nat) (v : Level) :
     pure ⟨z, fun hz' o => .inl (hz hz' o)⟩
 
 /-- `SubsingletonField` when the reject test of 0.3.2 382-385 did not
-fire: `NeverProp` is refuted only by a sound `true`. -/
+fire: `¬ NeverProp` is refuted only by a sound `true` (`hnp`). -/
 theorem subsingleton_of [LevelOracle] {S : IndSpec} {v : Level} {i : Nat} {idx : List Expr}
     {np sub : Bool} (hnp : np = true → S.NeverProp)
     (hsub : sub = true → LevelOracle.eq v .zero = true ∨ Expr.bvar i ∈ idx)

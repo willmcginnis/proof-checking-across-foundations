@@ -55,7 +55,8 @@ def piCount : Expr → Nat
 
 /-- The type of field `idx` of a constructor whose type is `cty`, at the
 parameters `params`: `none` when the type is not a syntactic Π
-telescope that long, or the field depends on an earlier one. -/
+telescope that long, or anything after one of the fields before `idx`
+(another field or the result) depends on it. -/
 def fieldType (cty : Expr) (params : List Expr) (idx : Nat) : CM (Option Expr) := do
   let mut t := cty
   for a in params do

@@ -40,7 +40,10 @@ is fresh; both terms use only the declared universe parameters; the
 type's type reduces to a sort (for a theorem, `Prop`); the value's
 inferred type is definitionally the type. That the parameters are
 distinct is not a premise of the fragment's checks; Lean's kernel
-requires it, and it is kept as a guard. -/
+requires it, and it is kept as a guard. Last (0.6.0), once all that has
+succeeded, a definition or theorem of one of Lean's four annotation names
+is declined unless it is a definition with the identity's value
+(`Induct.annNameWhy`). -/
 def checkDefOk (env : CEnv) (c : Translate.FConst) (v : Expr) (isThm : Bool) : CM Unit := do
   if (env.find? c.name).isSome then reject s!"{c.name} is declared twice"
   unless distinct c.lparams do reject "a universe parameter is named twice"
@@ -51,7 +54,9 @@ def checkDefOk (env : CEnv) (c : Translate.FConst) (v : Expr) (isThm : Bool) : C
     unless ← decided (Checker.Level.eqD u .zero) do reject "a theorem's statement is not a proposition"
   let T ← infer env fuel [] v
   match ← defEq env fuel [] T c.type false with
-  | .yes => pure ()
+  | .yes =>
+    if let some why := Induct.annNameWhy (Induct.storedInfo env) c.name c.lparams (if isThm then none else some v) then
+      decline why
   | .no => reject "the value's type is not the declared type"
   | .unk why => decline why
 
@@ -79,8 +84,9 @@ structure Report where
 
 def runCM {α : Type} (budget : Nat) (x : CM α) : Except Fail α := (Id.run (x.run.run budget)).1
 
-/-- The block's names: fresh, and distinct (`IndSpec.Ok`'s first two
-conjuncts, which a hole of the block's names would otherwise lose). -/
+/-- The block's names, which `runDecls` requires fresh and distinct
+(`IndSpec.Ok`'s first two conjuncts, which a hole of the block's names
+would otherwise lose). -/
 def blockNames (types : List Translate.FIndType) (ctors : List Translate.FCtor) (recs : List Translate.FRec) : List Name :=
   types.map (·.c.name) ++ ctors.map (·.c.name) ++ recs.map (·.c.name)
 
@@ -245,7 +251,8 @@ def piCount : Expr → Nat
 
 /-- The type of field `idx` of a constructor whose type is `cty`, at the
 parameters `params`: `none` when the type is not a syntactic Π
-telescope that long, or the field depends on an earlier one. -/
+telescope that long, or anything after one of the fields before `idx`
+(another field or the result) depends on it. -/
 def fieldType (cty : Expr) (params : List Expr) (idx : Nat) : CM (Option Expr) := do
   let mut t := cty
   for a in params do
@@ -409,5 +416,84 @@ def summarize (rep : Report) (list : Bool) : Summary := Id.run do
     if declined.isEmpty && assumed.isEmpty && rep.declinedBlocks == 0 then
       return ⟨0, s!"ACCEPTED: all {ls.length} declarations ({nDT} definitions and theorems, {nMembers} members of {rep.blocks} inductive blocks; {thmLine})", detail⟩
     return ⟨2, s!"DECLINED: {accepted.length} of {ls.length} declarations accepted ({thmLine}); {declined.length} declined; {assumed.length} members of {rep.declinedBlocks} declined inductive blocks assumed", detail⟩
+
+/-- **What `check` reports for a rewritten file.** When the rewrite stopped at a projection, the declarations
+before it are checked first: a reject among them is the report (exit 1; 0.5.2 for every projection, until 0.5.1
+only for one the core can judge). Then the core judges the projection itself where it can (`judgeProj`, when the
+failure carries a fault): 1 when it finds it invalid. Otherwise the file is declined (exit 2) with one line. -/
+def checkTranslated (tr : Except Translate.Failure Translate.Result) (list : Bool) (budget : Nat) : Summary :=
+  match tr with
+  | .ok r => summarize (runDecls r.decls budget) list
+  | .error fl =>
+    let declinedMsg := s!"DECLINED: a projection could not be rewritten: {fl.msg}"
+    let rep := runDecls fl.done budget
+    if rep.rejected then summarize rep list
+    else match fl.fault with
+      | none => ⟨2, declinedMsg, []⟩
+      | some pf =>
+        match runCM budget (judgeProj rep.env pf) with
+        | .error (.reject m) =>
+          ⟨1, s!"REJECTED: declaration {fl.done.size + 1} in file order: an invalid projection: {m} (the core's projection rule)", []⟩
+        | .error e => ⟨2, declinedMsg ++ s!"; the core's projection rule: {e.msg}", []⟩
+        | .ok () => ⟨2, declinedMsg, []⟩
+
+/-! ## Rendering (0.5.2)
+
+Applied at the rendering boundary only (`Main.lean`): the lines, verdicts and exit codes are unchanged. Until
+0.5.1 a name was printed as it is. The block between the BEGIN and END lines below is the same text, character
+for character, in proved-core's `ProvedCore/Report.lean` (this project's unpublished comparison
+script compares the two). -/
+
+-- BEGIN the report lines' escape (shared text)
+
+/-- A character a report line never holds raw, printed as `\u{hex}`: these code points and no others. The control
+characters U+0000 to U+001F, U+007F and U+0080 to U+009F (a terminal acts on them: it can move the cursor, erase
+the line, hide what follows); the line and paragraph separators U+2028 and U+2029; the code points that change
+the direction of the text, U+061C, U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069; and code points with no
+width of their own, U+200B to U+200D, U+2060 to U+2065, U+206A to U+206F and U+FEFF. The tag characters from
+U+E0001 on, and characters that only look alike, are printed as they are. A backslash, a line feed and a carriage
+return have their own forms (`escapeLine`). -/
+def escapedAsHex (c : Char) : Bool :=
+  let n := c.toNat
+  n < 0x20 || (0x7F ≤ n && n ≤ 0x9F) || n == 0x61C || (0x200B ≤ n && n ≤ 0x200F) || (0x2028 ≤ n && n ≤ 0x202E) ||
+    (0x2060 ≤ n && n ≤ 0x206F) || n == 0xFEFF
+
+/-- **One report line as printed.** A name or a message can hold any character the file puts in a name, so
+each line is escaped where it is printed: a backslash is written `\\`, a line feed `\n`, a carriage return
+`\r`, and every other character of `escapedAsHex` `\u{hex}`, its code point in lower-case hexadecimal with
+no leading zero (`\u{1b}` for ESC). Every other character is printed as it is. So one report line is one
+physical line and no control character of a name reaches the terminal. A long name can still scroll the verdict
+off a terminal's screen: read the exit code or the first line. The escape is one-to-one on the text: every
+backslash of the name is doubled, so a name that holds a backslash, `u{1b}` and a name that holds an ESC print
+differently, and reading the printed line left to right gives back the line (`unescapeLine`). A line with no
+backslash and none of those characters prints unchanged. -/
+def escapeLine (s : String) : String :=
+  String.join (s.toList.map fun c =>
+    if c == '\\' then "\\\\" else if c == '\n' then "\\n" else if c == '\r' then "\\r"
+    else if escapedAsHex c then "\\u{" ++ String.ofList (Nat.toDigits 16 c.toNat) ++ "}"
+    else c.toString)
+
+/-- The inverse of `escapeLine` on the lines it prints, read left to right (the tests check it on every
+character below U+3000 and around U+FEFF); nothing is claimed for a line `escapeLine` does not print. The first
+argument of `go` is the number read so far between `\u{` and `}`, if inside one. Used by the tests only. -/
+def unescapeLine (s : String) : String :=
+  let digit (c : Char) : Nat := if c.isDigit then c.toNat - 48 else c.toNat - 87
+  let rec go : Option Nat → List Char → List Char
+    | some n, '}' :: rest => Char.ofNat n :: go none rest
+    | some n, c :: rest => go (some (16 * n + digit c)) rest
+    | some _, [] => []
+    | none, '\\' :: '\\' :: rest => '\\' :: go none rest
+    | none, '\\' :: 'n' :: rest => '\n' :: go none rest
+    | none, '\\' :: 'r' :: rest => '\r' :: go none rest
+    | none, '\\' :: 'u' :: '{' :: rest => go (some 0) rest
+    | none, c :: rest => c :: go none rest
+    | none, [] => []
+  String.join ((go none s.toList).map Char.toString)
+
+/-- The summary as the physical lines the command line prints: the first line, then the detail lines, each
+through `escapeLine`. -/
+def renderLines (s : Summary) : List String := (s.first :: s.detail).map escapeLine
+
+-- END the report lines' escape (shared text)
 
 end Checker.Check

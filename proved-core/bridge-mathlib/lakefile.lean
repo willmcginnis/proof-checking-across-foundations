@@ -15,8 +15,7 @@ package «proved-core-bridge-mathlib» where
 -- manifest has ONE «con-leche», the bridge's path entry (the clone's root at 4d39834, no
 -- modified tracked files). So in this package's build the fragment comes from that clone, not
 -- from the vendored copy; the two hold the same files of the same commit. (With proved core
--- 0.4.0, which required «con-leche» from git, two runs with the requires below in this order
--- and in the reverse order gave the same single entry.)
+-- 0.4.0, which required «con-leche» from git, two runs with the requires below in this order and in the reverse order gave the same single entry.)
 
 -- Mathlib first, as con-leche's bridge lakefile does (Lake resolves a shared transitive
 -- dependency to the first pin it meets), at the rev the bridge pins (its lake-manifest.json:

@@ -13,10 +13,11 @@ import BoundedFragmentLink.FirstSubject.Print
 # `first-subject-gen`: the first subject's declarations as Lean source
 
 `first-subject-gen INPUT INPUT-LABEL INPUT-SHA256 OUT-LEAN OUT-SER` reads the lean4export file
-INPUT with the vendored small checker 0.3.2's reader exactly as proved-core's `check` reads it
-(`proved-core/ProvedCoreMain.lean`, `readFile`: `IO.FS.readBinFile`, `Export.parseBytes`,
-`Filter.reasons` (must be empty), `Read.nameStrings` (no clash), `Translate.run f names` with its
-default arguments), then writes
+INPUT with the vendored small checker 0.3.2's reader, as proved-core 0.4.1's `check` read it
+(`IO.FS.readBinFile`, `Export.parseBytes`, `Filter.reasons` (must be empty), `Read.nameStrings` (no
+clash), `Translate.run f names` with its default arguments; since 0.5.0 `check` reads through
+`ProvedCore.Reader.readFile`, and this project's unpublished link harness compares the two readings of
+this subject byte for byte), then writes
 
 * OUT-LEAN: the module `BoundedFragmentLink.FirstSubject.Decls`, defining
   `BoundedFragmentLink.FirstSubject.decls : List Checker.Translate.FDecl`, the translation's
@@ -26,7 +27,8 @@ default arguments), then writes
 
 INPUT-LABEL (the path printed in the generated file's header) and INPUT-SHA256 (computed by the
 caller) are only written into the header. Exit 0 written, 2 the reader declined or failed, 3 the
-file could not be read or parsed, 4 usage. Every line of output starts `GEN `.
+file could not be read or parsed, 4 usage. Every message on standard output starts `GEN `; the usage
+message goes to standard error.
 -/
 
 open Checker BoundedFragmentLink.FirstSubjectPrint

@@ -1,0 +1,46 @@
+# Patch gate 0.8.0: EVERY patched place, compared exactly (a new, changed or missing entry FAILS until someone reads it and
+# pins it again). Written by the gate (texts/patched-places.txt of a run); never edited to make a run pass without reading
+# the entry. Fields, tab-separated: declaration, part, position, kind, binder, full text; the format is in
+# BoundedFragmentTests/PatchGate.lean, "PIN-NEW".
+GateTgt.IsModel	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.IsModel	value	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Law	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Law	value	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Law	value	b7	adm-premise	a	%adm!2 %c!6 (@List.map.{0, 0} @GateSrc.Level @Nat (@GateSrc.Level.eval %φ!8) %ls!9)
+GateTgt.LenLaw	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.LenLaw	value	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.LenLaw	value	b7	length	a	@Eq.{1} @Nat (@List.length.{0} @Nat %ls!8) (@List.length.{0} @GateSrc.Name (@GateSrc.CI.lparams %ci!7))
+GateTgt.LenLaw	value	b8	adm-premise	a	%adm!2 %c!6 %ls!8
+GateTgt.Model	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model	ctor GateTgt.Model.mk	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.UnivLib	ctor GateTgt.UnivLib.mk	b2.d.b4	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@GateTgt.SetLib.bound.{~u} %V!0 %toSetLib!1)
+GateTgt.fam_map	type	b5	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@GateSrc.Spec.u₀ %S!2 (@List.map.{0, 0} @GateSrc.Level @Nat (@GateSrc.Level.eval %φ!4) %ls!5)) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.fam_mem	type	b4	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@GateSrc.Spec.u₀ %S!2 %ls!3) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.max_mem	type	b4	bound	hm	@LE.le.{0} @Nat @instLENat (@Max.max.{0} @Nat @Nat.instMax %n!2 %m!3) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.max_mem	type	b5	bound	hm2	@LE.le.{0} @Nat @instLENat (@Nat.max %n!2 %m!3) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.model_exists	type	b3	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.model_exists	type	b4	plain	hplain	forall (^0:S : @GateSrc.Spec), (@Membership.mem.{0, 0} @GateSrc.Decl (@List.{0} @GateSrc.Decl) (@List.instMembership.{0} @GateSrc.Decl) %ds!2 (@GateSrc.Decl.ind ^0:S)) -> (@Eq.{1} (@Option.{0} @Nat) (@GateSrc.Spec.nest ^0:S) (@Option.none.{0} @Nat))
+GateTgt.plain_at	type	b3	plain-block	hpl	@Eq.{1} (@Option.{0} @Nat) (@GateSrc.Spec.nest %S!2) (@Option.none.{0} @Nat)
+GateTgt.propT_use	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.propT_use	type	b6.d.a4	erased-name	GateTgt.PropT	%c!6
+GateTgt.sort_at	type	b4	bound-level	hsort	@LE.le.{0} @Nat @instLENat (@GateSrc.Level.eval %φ!4 (@GateSrc.Spec.sort %S!2)) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.sort_at_lt	type	b4	bound-level	hsort	@LT.lt.{0} @Nat @instLTNat (@GateSrc.Level.eval %φ!4 (@GateSrc.Spec.sort %S!2)) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.sort_sound	type	b5	bound	hu	@LT.lt.{0} @Nat @instLTNat (@GateSrc.Level.eval %φ!3 %u!4) (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.sort_sound2	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.sort_sound2	type	b5	below	hb	@GateTgt.BelowL %adm!2 (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1) %φ!4 %u!5
+GateTgt.trans_mem	type	b6	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@GateTgt.SetLib.bound.{~u} %V!0 (@GateTgt.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+GateTgt.typeU_mem	type	b3	bound	hn	@LT.lt.{0} @Nat @instLTNat %n!2 (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.Model.M	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.ctorIdx	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.ctorIdx	value	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.ok	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.shift	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.shift	type	b5	bound	hn	@LE.le.{0} @Nat @instLENat %n!3 (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.Model.shift	value	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.shift	value	b5	bound	hn	@LE.le.{0} @Nat @instLENat %n!3 (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.Model.shift_M	type	b2	adm	adm	@GateSrc.Name -> (@List.{0} @Nat) -> Prop
+GateTgt.Model.shift_M	type	b5	bound	hn	@LE.le.{0} @Nat @instLENat %n!3 (@GateTgt.SetLib.bound.{~u} %V!0 %inst!1)
+GateTgt.SetLib.univ_mem_succ	type	b3	bound	a	@LT.lt.{0} @Nat @instLTNat %n!2 (@GateTgt.SetLib.bound.{~u} %V!0 %self!1)
+GateTgt.UnivLib.univ_trans	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@GateTgt.SetLib.bound.{~u} %V!0 (@GateTgt.UnivLib.toSetLib.{~u} %V!0 %self!1))
+GateTgt.BelowL	definition	-	definition	-	def sha256=91fcf63d0c93058dcb65c853fa950dba95f043fdab3096bc1382d599240d620f
+GateTgt.SetLib.bound	definition	-	definition	-	def sha256=d37c8eab36bfc06baed2324583f0195e75d9f1cb84e976fa77155ca5278c4a61

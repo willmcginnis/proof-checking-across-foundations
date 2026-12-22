@@ -17,8 +17,9 @@ invariant `inv` that the map and the list agree on every name. A lookup
 reads the map and returns, with the entry, the fact about the list the
 rules need. Each entry also carries two pieces of bookkeeping no rule
 reads: what it is for (`Role`, used only to decide whether a failure is
-a reject or a decline) and its position (`order`, the height lazy δ
-compares).
+a reject or a decline, and to decline without a check a declaration that
+mentions a declined block's recursor) and its position (`order`, the
+height lazy δ compares).
 -/
 
 namespace ProvedCore
@@ -116,8 +117,8 @@ term read from an export is a DAG: a subterm used twice is stored once
 walk of it is exponential in its stored size. The proved core asks
 `Expr.Scoped` of every type it stores as a hole (`Judged.hole`,
 `addHoles`), so a theorem or block declined for running out of budget on
-such a term never finished (T4, `proved-core-build.sh` 0.4.0's corpus
-rows). `PEnv.scoped?` decides the same facts by one walk (`okC`) that
+such a term never finished (measured on some rows of the
+corpus). `PEnv.scoped?` decides the same facts by one walk (`okC`) that
 remembers the compound subterms it has just found in scope, with their
 binder depth, and skips them when met again. The memory is compared
 pointer first: Lean core's `withPtrEq`, which the compiled code runs as
@@ -220,7 +221,7 @@ theorem okAt_consts (E : PEnv) (ps : List Name) :
     · exact okAt_consts E ps k v h.1.2 c hc
     · exact okAt_consts E ps (k + 1) b h.2 c hc
 
-/-- `okAt` is `Expr.Scoped`. -/
+/-- A `true` of `okAt` gives `Expr.Scoped`. -/
 theorem okAt_scoped {E : PEnv} {ps : List Name} {k : Nat} {e : Expr} (h : okAt E ps k e = true) :
     Expr.Scoped E.env ps k e :=
   ⟨okAt_closed E ps k e h, okAt_consts E ps k e h, okAt_lparams E ps k e h⟩

@@ -2,6 +2,7 @@
 SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core-bridge-mathlib 0.1.0. Not part of the library: run it with
 `lake env lean Checks.lean` after the build and read the lines starting `CHECK`.
+
 -/
 import BridgeMathlib
 

@@ -1,5 +1,8 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
+SPDX-License-Identifier: Apache-2.0
+(Apache-2.0 only: `annWitness`, `annIdentVal` and `annIdentB` below are con-leche's `annWitness`, `annIdentVal` and
+`annIdent`, ConLeche/Kernel/Inductives/IotaRead.lean at con-leche 4d39834, Apache-2.0, modified: written for the fragment's
+terms.)
 Part of the small checker: the trusted core.
 -/
 import Fragment.Decl
@@ -28,8 +31,9 @@ classified from its own domain, by Lean's positivity walk
 ordinary, one that ends in the family at the block's levels and
 parameter variables is recursive. The type record's `numIndices`,
 `isRec`, `isReflexive` and `numNested` are never read here (Lean's
-kernel never reads them either); the front door declines on the last
-two, which only ever adds declines.
+kernel never reads them either); the front door declines on
+`numNested` (and, before 0.5.0, on `isReflexive`), which only ever adds
+declines.
 
 **The file's records are then compared with the generated ones**, as
 Lean's export checker compares them (`checkPostponedConstructors`,
@@ -37,6 +41,12 @@ Lean's export checker compares them (`checkPostponedConstructors`,
 `validateIndF`): the constructor records' `cidx`, `induct`,
 `numParams`, `numFields`; the recursor record's name (`I.rec`), level
 parameters, counts, K flag, type and rules. A mismatch is a reject.
+From 0.4.0 the recursor's type and rules are compared up to the type
+annotations Lean's kernel consumes (`consumeRecAnn`), each consumed
+annotation required to be stored as the identity (`annIdentB`): the
+file's recursor agrees with the generated one only after those
+annotations are removed from the generated one, and what is stored is
+the generated one, unchanged.
 The elimination level is Lean's choice (`elim_only_at_universe_zero`),
 which is the fragment's admissibility condition read as an equation:
 large exactly when the sort is never `Prop`, or the block has no
@@ -48,11 +58,13 @@ than one recursor record (a nested block has more), a type former whose
 type is not a syntactic Π telescope ending in a sort, a constructor
 parameter whose domain differs syntactically from the type former's, a
 field where the type former occurs under a head that reduction or
-nesting might change, a reflexive field (in the fragment, not in this
-checker), an index mentioning the type former, a field depending on an
+nesting might change, an index mentioning the type former, a field depending on an
 earlier recursive field (`IndSpec.fieldNoRecDep`), a specification
 larger than the caps. Where both a decline and a reject are found in the
-constructors, the reject wins.
+constructors' types (`ctorSpec`), the reject wins; the cap on the fields
+of one constructor declines at once. (Until 0.4.0 a reflexive field was declined
+too, for parity only; from 0.5.0 it is
+checked.)
 -/
 
 namespace Checker.Induct
@@ -108,7 +120,10 @@ mention `I`, is a recursive field (`Field.reflexive tele es`; Lean's
 argument count, or a bound variable's head, is an occurrence Lean's
 kernel rejects (`check_positivity`; a bound variable's application does
 not reduce, and is not nested). Any other head (another constant, a λ,
-a `let`) is one that reduction or nesting might make valid: a decline. -/
+a `let`) is one that reduction or nesting might make valid: a decline.
+From 0.5.0 a non-empty `tele` (a reflexive field, a function into `I`)
+is no longer declined: `IndOk`'s telescope bound (`teleBounds`), the
+generated recursor and ι cover it. -/
 def posHead (I : Name) (lvls : List Level) (nP nI k : Nat) (tele : List Expr) :
     Expr → List Expr → CM Field
   | .const c ls, args => do
@@ -120,8 +135,6 @@ def posHead (I : Name) (lvls : List Level) (nP nI k : Nat) (tele : List Expr) :
       reject s!"a constructor field has an occurrence of {I} at other parameters"
     for e in args.drop nP do
       if ← mentions I e then decline s!"a constructor field has {I} inside an index of {I}"
-    unless tele.isEmpty do
-      decline s!"a reflexive field (a function into {I}): in the fragment, not supported by this checker"
     pure (.reflexive tele (args.drop nP))
   | .bvar _, _ => reject s!"a constructor field has an occurrence of {I} in the arguments of a bound variable"
   | _, _ => decline s!"a constructor field where {I} occurs under a head that reduction might change"
@@ -398,21 +411,214 @@ def indOk (env : CEnv) (S : IndSpec) : CM Unit := do
   unless S.large == leanLarge do
     reject s!"{S.recName} eliminates into {if S.large then "any sort" else "Prop only"}; Lean's kernel generates one that eliminates into {if leanLarge then "any sort" else "Prop only"}"
 
+/-! ## Lean's consumed type annotations (0.4.0)
+
+Lean's kernel builds every local of an inductive declaration with
+`mk_local_decl_for`, which applies `consume_type_annotations`:
+`outParam α`, `semiOutParam α`, `optParam α d`, `autoParam α s` become
+`α`, repeatedly, at the head of the local's domain. The stored recursor
+and its rules are built from those locals; the type former and the
+constructors keep the annotations. The generated recursor (`recType`,
+`rules`) is built from the former's parameter domains, so before the
+comparison its annotations are consumed where Lean's kernel consumes them,
+with one exception below, on
+`∀ params (motive) minors indices (major), body` and on a rule's
+`fun params motive minors fields => body`:
+
+1. the head of every outer binder domain;
+2. in the motive's domain and each minor's domain (outer positions `nP`
+   to `nP + n`), the head of every binder domain of that domain's own Π
+   telescope;
+3. nothing else.
+
+The exception: Lean also consumes in the binders of a reflexive field's
+inductive hypothesis, in the minor premise and in the rule's hypothesis
+value (Lean 4.34.1, `inductive.cpp` 696 and 775, `mk_local_decl_for`), and
+these rules do not. So a block with a field `(outParam Nat → W2) → W2`, as
+Lean writes it, is rejected here (a false reject), and the same block with
+the annotation kept in the hypothesis, which Lean never writes, is
+accepted. That accept agrees with Lean only because, in a file with every
+declaration accepted, a constant with one of the four names is the
+identity on its type argument (0.6.0, `annNameWhy` below: anything else is
+declined where it is declared). Beside the identity the kept form is
+definitionally equal to Lean's, and official Lean 4.36.0 accepts such files
+(measured on two crafted files, not published).
+Beside a constant of that name that is not the identity it is not: Lean's
+kernel removes the annotation by name, the types no longer fit, and Lean
+rejects the block, which 0.5.3 accepted (two more crafted
+files). Both forms are pinned
+in `Tests/CoreTests.lean`.
+
+Each consumed name must be stored, in the environment the block is
+checked in, as the identity on its type argument (con-leche's `annIdent`,
+`ConLeche/Kernel/Inductives/IotaRead.lean` at 4d39834): a definition at
+one level parameter `p` whose value is `fun (α : Sort p) => α` (`outParam`,
+`semiOutParam`), or `fun (α : Sort p) (_ : D) => α` (`optParam`,
+`autoParam`) with `D` either `α` or a constant `m` at no levels such that
+`m.missing` is stored at no levels with type `m`. What is stored for the
+block is still the generated recursor (`install`). -/
+
+/-- The annotations' argument counts: `outParam`, `semiOutParam` 1;
+`optParam`, `autoParam` 2; any other name none.
+
+Where Lean has the list (line numbers at 4.34.1 / 4.36.0): `src/Lean/Expr.lean`, `isOutParam` 1709-1710 / 1708-1709,
+`isSemiOutParam` 1713-1714 / 1712-1713, `isOptParam` 1717-1718 / 1716-1717, `isAutoParam` 1721-1722 / 1720-1721, each
+an `isAppOfArity` (1147 / 1146: the name and the exact argument count, the levels ignored), read by
+`consumeTypeAnnotations` (1738-1745 / 1737-1744), exported as `lean_expr_consume_type_annotations`; in the kernel's
+`src/kernel/inductive.cpp` it is called at 222 and 227 / 210 and 215 (`mk_local_decl`, `mk_local_decl_for`). -/
+def annArity : Name → Option Nat
+  | "outParam" => some 1
+  | "semiOutParam" => some 1
+  | "optParam" => some 2
+  | "autoParam" => some 2
+  | _ => none
+
+/-- Lean's `consume_type_annotations` at the head of one binder domain,
+with the names consumed, outermost first: `outParam.{l} a`,
+`semiOutParam.{l} a` (exactly one level) become `a`, and
+`optParam.{l} a d`, `autoParam.{l} a d` become `a`, repeatedly. Lean's own
+function goes by the name and the number of arguments and ignores the
+levels. Asking for exactly one is safe because a constant with one of the
+four names and another number of level parameters is declined where it is
+declared (0.6.0, `annNameWhy`), so in a file with every declaration
+accepted no well-typed term has such a head at another number of levels. -/
+def consumeHeadAnn : Expr → Expr × List Name
+  | .app (.const n [l]) a =>
+    if annArity n == some 1 then
+      let r := consumeHeadAnn a
+      (r.1, n :: r.2)
+    else (.app (.const n [l]) a, [])
+  | .app (.app (.const n [l]) a) d =>
+    if annArity n == some 2 then
+      let r := consumeHeadAnn a
+      (r.1, n :: r.2)
+    else (.app (.app (.const n [l]) a) d, [])
+  | e => (e, [])
+
+/-- Rule 2: the head of every binder domain of a Π telescope consumed, no
+deeper, with the names, outermost first. -/
+def consumeTeleAnn : Expr → Expr × List Name
+  | .pi A B =>
+    let a := consumeHeadAnn A
+    let b := consumeTeleAnn B
+    (.pi a.1 b.1, a.2 ++ b.2)
+  | e => (e, [])
+
+/-- Rules 1 and 2 along the outer binders (Π or λ), `i` the position of
+the next one: the head of each domain consumed, and at the motive's and
+the minors' positions (`nP` to `nP + n`) that domain's own telescope too. -/
+def consumeOuterAnn (nP n : Nat) : Nat → Expr → Expr × List Name
+  | i, .pi A B =>
+    let a := consumeHeadAnn A
+    let a' := if nP ≤ i && i ≤ nP + n then consumeTeleAnn a.1 else (a.1, [])
+    let b := consumeOuterAnn nP n (i + 1) B
+    (.pi a'.1 b.1, a.2 ++ a'.2 ++ b.2)
+  | i, .lam A body =>
+    let a := consumeHeadAnn A
+    let a' := if nP ≤ i && i ≤ nP + n then consumeTeleAnn a.1 else (a.1, [])
+    let b := consumeOuterAnn nP n (i + 1) body
+    (.lam a'.1 b.1, a.2 ++ a'.2 ++ b.2)
+  | _, e => (e, [])
+
+/-- The generated recursor's type, or one of its rules' right-hand sides,
+with annotations consumed where Lean's kernel consumes them (rules 1 to 3
+above, with the exception stated there), and the names consumed, in order.
+What the exception leaves differs from Lean's only by definitional
+unfolding because, in a file with every declaration accepted, a constant
+with one of the four names is the identity (`annNameWhy`). -/
+def consumeRecAnnW (S : IndSpec) (e : Expr) : Expr × List Name := consumeOuterAnn S.nP S.n 0 e
+
+def consumeRecAnn (S : IndSpec) (e : Expr) : Expr := (consumeRecAnnW S e).1
+
+/-- Every annotation name the comparison consumes from the generated
+recursor's type and then from its rules, in order. -/
+def annConsumedRec (S : IndSpec) : List Name :=
+  (consumeRecAnnW S S.recType).2 ++ S.rules.flatMap fun x => (consumeRecAnnW S x.rhs).2
+
+/-- con-leche's `annWitness`: `D` is a constant `m` at no levels and
+`m.missing` is stored at no levels with type `D`. -/
+def annWitness (find? : Name → Option ConstInfo) : Expr → Bool
+  | .const m [] =>
+    match find? (m ++ ".missing") with
+    | some ci => ci.type == .const m [] && ci.lparams.isEmpty
+    | none => false
+  | _ => false
+
+/-- con-leche's `annIdentVal`: the definition's level parameters and value. -/
+def annIdentVal (find? : Name → Option ConstInfo) : List Name → Nat → Expr → Bool
+  | [p], 1, .lam (.sort (.param p')) (.bvar 0) => p == p'
+  | [p], 2, .lam (.sort (.param p')) (.lam D (.bvar 1)) =>
+    p == p' && (D == .bvar 0 || annWitness find? D)
+  | _, _, _ => false
+
+/-- con-leche's `annIdent`, our syntax: `n` is an annotation stored as a
+definition that is the identity on its type argument. `compareRecords`
+asks it of every annotation it consumes. Since 0.6.0 a declaration of one
+of the four names whose value fails the same value test (`annIdentVal`) is
+itself declined, used or not (`annNameWhy`). -/
+def annIdentB (find? : Name → Option ConstInfo) (n : Name) : Bool :=
+  match annArity n, find? n with
+  | some k, some ⟨lps, _, .defn v⟩ => annIdentVal find? lps k v
+  | _, _ => false
+
+/-! ### The four names, judged where they are declared (0.6.0)
+
+Lean's kernel removes the four annotations by name and argument count
+wherever it makes a local while it checks an inductive block: at the places
+`consumeRecAnn` treats, in a hypothesis's own binders, and while it walks
+every field's telescope to see whether the field is recursive
+(`is_rec_argument`), there even behind a definition that the block's text
+only names. It never asks what the constant is. If the file's constant of
+that name is not the identity on its type argument, the removal changes the
+type, and Lean rejects blocks that the fragment's rules accept. No test on
+the block's text can find every such place, so the constant itself is
+judged, where it is declared and whether or not anything uses it: a
+declaration of one of the four names is declined unless it is a definition
+with the identity's value (`annIdentVal`). A theorem, a type former, a
+constructor or a recursor of such a name is never that. The decline comes
+after the declaration's own check has succeeded, so an ill-typed
+declaration is still rejected. -/
+
+/-- Why a declaration of the name `n` is declined (0.6.0). -/
+def annNotIdentWhy (n : Name) : String :=
+  s!"{n} is a name Lean's kernel removes from binder types, and it is not declared as the identity on its type argument"
+
+/-- **The reason to decline a declaration of the constant `n`**, if there is one: `n` is one of the four annotation
+names (`annArity`), and `v`, its value when it is a definition (`none` for a theorem, a type former, a constructor or a
+recursor), is not the identity `annIdentVal` admits at the level parameters `lps`, with `find?` the constants stored
+before the declaration. It spends no work budget. -/
+def annNameWhy (find? : Name → Option ConstInfo) (n : Name) (lps : List Name) (v : Option Expr) : Option String :=
+  match annArity n with
+  | none => none
+  | some k =>
+    match v with
+    | some v => if annIdentVal find? lps k v then none else some (annNotIdentWhy n)
+    | none => some (annNotIdentWhy n)
+
+/-- The constants stored in `env`, as `annIdentB` and `annNameWhy` read them. -/
+def storedInfo (env : CEnv) : Name → Option ConstInfo := fun n => (env.find? n).map (·.info)
+
 /-! ## The file's records against the generated ones -/
 
 /-- The type former's and the constructors' records are the generated
 types by construction (the specification was read off them); that is
 checked, and a difference is an internal failure, a decline. The
-recursor's record is compared with the generated recursor: its type, its
-K flag and its rules (constructor, field count, right-hand side). -/
-def compareRecords (S : IndSpec) (t : FIndType) (cs : List FCtor) (r : FRec) : CM Unit := do
+recursor's record is compared with the generated recursor, its
+annotations consumed as Lean's kernel consumes them (0.4.0), each
+consumed annotation first required to be stored, in `env` (the
+environment the block is checked in), as the identity: its type, its K
+flag and its rules (constructor, field count, right-hand side). -/
+def compareRecords (env : CEnv) (S : IndSpec) (t : FIndType) (cs : List FCtor) (r : FRec) : CM Unit := do
   unless ← synEq t.c.type S.indType do
     decline s!"internal: {S.name}'s type is not the one generated from its specification"
   for c in S.ctors do
     let some cr := cs.find? (·.c.name == c.name) | decline s!"internal: no record for {c.name}"
     unless ← synEq cr.c.type (S.ctorType c) do
       decline s!"internal: constructor {c.name}'s type is not the one generated from its specification"
-  unless ← synEq r.c.type S.recType do
+  for n in annConsumedRec S do
+    unless annIdentB (storedInfo env) n do
+      reject s!"{r.c.name}'s type is not the recursor generated from the block: it consumes the annotation {n}, which is not stored as the identity on its type argument"
+  unless ← synEq r.c.type (consumeRecAnn S S.recType) do
     reject s!"{r.c.name}'s type is not the recursor generated from the block"
   unless r.k == S.isK do
     reject s!"{r.c.name} declares the K flag {r.k}; the generated recursor's is {S.isK}"
@@ -421,11 +627,14 @@ def compareRecords (S : IndSpec) (t : FIndType) (cs : List FCtor) (r : FRec) : C
   for (rl, gl) in r.rules.zip S.rules do
     unless rl.ctor == gl.ctor && rl.nfields == gl.nfields do
       reject s!"a rule of {r.c.name} is not for constructor {gl.ctor} with {gl.nfields} fields"
-    unless ← synEq rl.rhs gl.rhs do
+    unless ← synEq rl.rhs (consumeRecAnn S gl.rhs) do
       reject s!"the rule of {r.c.name} for {gl.ctor} is not the generated one"
 
 /-- **Check an inductive block** on top of `env`: its specification,
-`IndOk`, and its records against the generated ones. -/
+`IndOk`, and its records against the generated ones, the recursor up to
+the consumed annotations. Last (0.6.0), once all that has succeeded, a
+block that declares one of Lean's four annotation names (its type former, a
+constructor or its recursor) is declined (`annNameWhy`). -/
 def checkBlock (env : CEnv) (types : List FIndType) (ctors : List FCtor) (recs : List FRec) :
     CM IndSpec := do
   let [t] := types | decline s!"a block with {types.length} type formers (one is supported; more is a mutual block)"
@@ -434,7 +643,9 @@ def checkBlock (env : CEnv) (types : List FIndType) (ctors : List FCtor) (recs :
     reject s!"the recursor of {t.c.name} is named {r.c.name}, not {t.c.name}.rec"
   let S ← blockSpec t ctors r
   indOk env S
-  compareRecords S t ctors r
+  compareRecords env S t ctors r
+  for n in t.c.name :: ctors.map (·.c.name) ++ [r.c.name] do
+    if let some why := annNameWhy (storedInfo env) n [] none then decline why
   pure S
 
 /-- What the fragment stores for an accepted block (`IndSpec.install`,

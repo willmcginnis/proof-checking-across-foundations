@@ -64,7 +64,8 @@ the next section names). Before committing,
 
 The README's hand-written text changes only at a major milestone, to correct an error (as in 0.10.1), or when a
 code directory is first published (as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
-the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Its generated milestone block shows how
+the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Release 0.11.0 changed it for a major milestone, the wider
+proved core and the theorems for three files. Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
 those changes in `data/milestones.json`.
@@ -90,8 +91,7 @@ that repeats the figure.
 - What an upstream project proves is stated as its repository states it, until our own run
   in [docs/verification.md](verification.md) has checked it.
 - A milestone's pass condition is written down before the milestone is marked started.
-  The checker implements parts of K.1, K.2, K.3, K.4 and K.5. K.1 to K.6 are recorded as
-  "not started". Each needs a written pass condition before it can be marked started.
+  The checker implements parts of K.1 to K.6. K.1 to K.6 are recorded as "not started". Each needs a written pass condition before it can be marked started.
 
 ## Versions
 

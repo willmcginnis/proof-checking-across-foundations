@@ -42,9 +42,15 @@ def pickB [SetLib V] (b : Bool) (x y : V) : V := match b with | true => x | fals
 theorem sort_sound [SetLib V] (φ : GateSrc.Name → Nat) (u : GateSrc.Level) (h : GateSrc.Infer u) (hu : GateSrc.Level.eval φ u < SetLib.bound (V := V)) : Mem (univ (V := V) (GateSrc.Level.eval φ u)) (univ (GateSrc.Level.eval φ u + 1)) := univ_mem_succ _ hu
 
 /-- New, V-free: a `Below`-like premise (config `below-const`). -/
-def BelowL (adm : GateSrc.Name → List Nat → Prop) (N : Nat) (φ : GateSrc.Name → Nat) (u : GateSrc.Level) : Prop := GateSrc.Level.eval φ u < N ∧ adm "x" []
+def BelowL (adm : GateSrc.Name → List Nat → Prop) (N : Nat) (φ : GateSrc.Name → Nat) (u : GateSrc.Level) : Prop := GateSrc.Level.eval φ u < N ∧ adm "x" [] -- CTL:below_def
 
-theorem sort_sound2 [SetLib V] (adm : GateSrc.Name → List Nat → Prop) (φ : GateSrc.Name → Nat) (u : GateSrc.Level) (hb : BelowL adm (SetLib.bound (V := V)) φ u) : Mem (univ (V := V) (GateSrc.Level.eval φ u)) (univ (GateSrc.Level.eval φ u)) ∨ True := Or.inr trivial
+/-- (gate 0.8.0) New: a `Below`-like predicate that is false of some closed terms (as `BoundedFragment.DeclBelow` is of
+a `.hole`), config `below-const`. The twin has no premise of it; control IP adds one about a closed term. -/
+def DeclBelowL (adm : GateSrc.Name → List Nat → Prop) (N : Nat) : GateSrc.Decl → Prop
+  | .ind _ => N = N ∧ adm = adm
+  | .defn _ => False
+
+theorem sort_sound2 [SetLib V] (adm : GateSrc.Name → List Nat → Prop) (φ : GateSrc.Name → Nat) (u : GateSrc.Level) (hb : BelowL adm (SetLib.bound (V := V)) φ u) : Mem (univ (V := V) (GateSrc.Level.eval φ u)) (univ (GateSrc.Level.eval φ u)) ∨ True := Or.inr trivial -- CTL:sort_sound2
 
 theorem trans_mem [UnivLib V] {n : Nat} {x y : V} (hn : n ≠ 0) (hb : n ≤ SetLib.bound (V := V)) (hxy : Mem x y) (hy : Mem y (univ n)) : Mem x (univ n) := UnivLib.univ_trans hn hb hxy hy
 
@@ -96,7 +102,7 @@ def classFree (n : Nat) : Nat := n + 1
 
 /-- (gate 0.6.0) The copies of `max_mem`, `PropT.congr`, `Flag.below`,
 `useBelow`, `Two` and `twoA` (controls MX, PN, GB, PJ). -/
-theorem max_mem [SetLib V] (n m : Nat) (hm : max n m ≤ SetLib.bound (V := V)) (hm2 : Nat.max n m ≤ SetLib.bound (V := V)) : Mem (typeU (V := V) (max n m)) (typeU (Nat.max n m)) ∨ True := Or.inr trivial
+theorem max_mem [SetLib V] (n m : Nat) (hm : max n m ≤ SetLib.bound (V := V)) (hm2 : Nat.max n m ≤ SetLib.bound (V := V)) : Mem (typeU (V := V) (max n m)) (typeU (Nat.max n m)) ∨ True := Or.inr trivial -- CTL:max_mem
 
 theorem PropT.congr [SetLib V] {adm : GateSrc.Name → List Nat → Prop} {c : GateSrc.Name} {M M' : GateSrc.Name → List Nat → V} {ci : GateSrc.CI} (h : M = M') (hp : PropT adm M c ci) : PropT adm M' c ci := h ▸ hp -- CTL:propT_congr
 

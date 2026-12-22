@@ -45,7 +45,9 @@ section OfUnivLib
 
 /-- **`run_model` under the universes alone** (conditional; see the module docstring): for any
 `V` with the fragment's `UnivLib V`, a run that accepts every declaration has a model in `V`,
-and every inductive block is stored faithfully. The conclusion is `run_model`'s, verbatim. -/
+and every inductive block's records agree with the generated block that is stored, the recursor up
+to the consumed annotations (`BlockMatches`; that those are identities is the separate
+`run_blocks_annotations`). The conclusion is `run_model`'s, verbatim. -/
 theorem run_model_of_univLib (V : Type w) [UnivLib V] (decls : List Checker.Translate.FDecl)
     (budget : Nat) (h : ∀ it ∈ (run decls budget).items, it.outcome = .accepted) :
     (∃ M : Name → List Nat → V, IsModel V M (constantsOf (decls.flatMap fun d => toDecls d .accepted))) ∧
@@ -62,7 +64,8 @@ attribute [local instance] univLibOfSetTheory
 /-- **`run_model` under con-leche's set-theory interface as stated in Lean** (conditional; see
 the module docstring): for any `V` with `ConLeche.SetTheory V`, a run that accepts every
 declaration has a model in `V` (membership con-leche's, universes con-leche's tower `tg`), and
-every inductive block is stored faithfully. The conclusion is `run_model`'s, verbatim; its
+every inductive block's records agree with the generated block that is stored, the recursor up to
+the consumed annotations (`BlockMatches`). The conclusion is `run_model`'s, verbatim; its
 `SetLib V` is `univLibOfSetTheory V`'s, the only instance in scope. -/
 theorem run_model_of_setTheory (V : Type w) [ConLeche.SetTheory V]
     (decls : List Checker.Translate.FDecl) (budget : Nat)

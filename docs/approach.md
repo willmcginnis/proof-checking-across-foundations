@@ -31,8 +31,9 @@ feature, rather than one checker per part of Principia. The low-to-high
 
 At each step the work builds the least that unlocks the next step, goes on, and fills the
 earlier step in afterwards. The first subject is the slice of the 195 theorems of ✱1 to ✱5
-that do not use the hypothesis rule, with `String` swapped out: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The full subject, with `String`,
-is a later step.
+that do not use the hypothesis rule, with `String` swapped out: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The step after it
+is the same slice with `String` kept, then ✱9; since release 0.11.0 both programs cover the
+first and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)).
 
 The same rule orders the foundations. The first soundness proof is planned against the base
 that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
@@ -49,11 +50,14 @@ the theory in which a model that makes the checker's verdicts true would be buil
 exists so far (milestones PC2 and PC3) is conditional: a model in any `V` equipped with an
 instance of con-leche's set-theory class `ConLeche.SetTheory`, or of its chain of
 universes `UnivLib`, of which neither con-leche's fragment at the pinned commit nor this
-project supplies one. Milestone BF1 adds, for the first subject only, a model in Mathlib's
-`ZFSet.{3}` at bound 3 with no assumed instance, given acceptance by the proved core, its
-level-generic constants only at listed valuations; it is built in Lean's type theory and
-is not a result about plain ZF. The subject in each is the first subject, the 399-declaration slice of ✱1 to
-✱5, named by its sha256. Each wording fixes the claim, the evidence, and what counts as an
+project supplies one. Milestones BF1 and BF2 add, for three named files only, a model in Mathlib's
+`ZFSet.{3}` at bound 3 with no assumed instance, given acceptance by the compiled proved
+core, constants with level parameters only at listed level values. BF3 adds, under the same condition and
+within a stated bound, that no closed term proves `False` after each file. All of these are
+built in Lean's type theory and are not results about plain ZF.
+
+The subject in each of the three proposed wordings below is the first subject, the
+399-declaration slice of ✱1 to ✱5, named by its sha256. Each wording fixes the claim, the evidence, and what counts as an
 honest negative result.
 
 **Gate U: the subject's types and universes built from plain ZF.** One of:
@@ -144,15 +148,15 @@ planned. For the question of whether a checker's binary is faithful to its proof
 upstream's three stacks, each built a different way: con-leche, written and proved in Lean;
 con-ron, a Rust port whose proof goes through Aeneas; and con-agua, an x86-64 assembly file
 whose proof rests on a model of x86-64 ([docs/upstream.md](upstream.md)). It records what each of those trusts. It built
-all three on 2026-11-29 and had Lean print the axioms of the theorems named in
-[docs/verification.md](verification.md); the axiom prints of the remaining main theorems and
-the runs on the Principia export are still to do.
+all three on 2026-11-29, and on 2026-12-21 had Lean print the axioms of all their main
+theorems and ran each on the full Principia export ([docs/verification.md](verification.md)).
 
 ## What is still open
 
 This project decided on 2026-11-28 what acceptance must imply (milestone A): never accepting a proof
 of `False` is the gate, and the strongest option below stays the goal. The exact theorem
-about the checker is not written yet. The
+about the checker is not written yet; milestone BF3 is about the re-implementation in
+`proved-core/`, for three files and within a stated bound. The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;

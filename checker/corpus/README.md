@@ -2,7 +2,16 @@
 
 [&larr; back to the checker](../README.md)
 
-Version 1.2.1, written 2026-11-29.
+Version 1.2.2, 2026-12-22. The lists are those of version 1.2.1, written 2026-11-29.
+
+**Both lists on this page were made with checker 0.3.2, not with the version now in
+`checker/`.** Since then the checker also takes number literals, function-valued recursive
+fields and K-like reduction, so many rows declined here for one of those are now
+judged. The verdicts of version 0.6.0 on all 755 fixtures were compared with the proved
+core's in another run, in which con-leche was run on the 170 fixtures both programs accept and
+nanoda on those and 17 more; its totals are in the
+[checker's README](../README.md#what-was-measured). Everything below is about version 0.3.2,
+in the present tense it was written in.
 
 `corpus.tsv` lists every fixture of [con-leche](https://github.com/leanprover/con-leche)
 (commit `4d39834`) that has one expected verdict: the single-file rows of con-leche's

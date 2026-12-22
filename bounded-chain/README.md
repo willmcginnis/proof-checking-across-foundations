@@ -13,8 +13,9 @@ about the universe `univ n` is asked only up to a bound `N`, and it builds them 
 1. **This directory holds no soundness theorem and no model theorem.** The model
    statement of [`proved-core/`](../proved-core/README.md) still assumes an instance of
    con-leche's unbounded `IndLib` (or of a hypothesis that gives one), and nothing here
-   changes that. A model theorem over these classes, for the first subject at bound 3 and
-   under the conditions it states, is in [`bounded-fragment/`](../bounded-fragment/README.md).
+   changes that. Model theorems over these classes, for three named files at bound 3,
+   given that the compiled proved core accepts the file (established by running it, outside
+   Lean) and with constants that have level parameters covered only at listed level values, are in [`bounded-fragment/`](../bounded-fragment/README.md).
 2. **It is not a result about this project's proof checker**, about Lean in general, or
    about plain ZF. The instances are built in Mathlib's `ZFSet`, inside Lean's own type
    theory, one Lean universe per stage of the chain.
@@ -162,7 +163,10 @@ lake env lean MustFail/UnivTrans.lean               # must fail
 lake env lean MustFail/UnivTransTwin.lean           # must compile
 ```
 
-Mathlib is built from source on first use unless a cache is fetched.
+Typed as above, `lake build` fetches Mathlib's prebuilt cache (about 9,100 files) and builds no
+Mathlib module itself; in our run of 2026-12-22 it reused the files already downloaded for
+`proved-core/bridge-mathlib/`. With `MATHLIB_NO_CACHE_ON_UPDATE=1` set, the Mathlib
+modules needed are built from source.
 
 ## Licence
 

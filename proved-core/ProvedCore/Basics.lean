@@ -8,8 +8,11 @@ import Fragment.Rules
 /-!
 # The monad, the judgements at every oracle, spines
 
-**The monad** is the small checker's: a run has a work budget (one tick
-per term node built or visited and per call of the core's functions) and
+**The monad** is the small checker's: a run has a work budget (the ticked
+term walks spend one tick per node, those along a telescope in
+`InductSpec` one per Π binder; each call of `infer`, `whnfCore` and
+`defEq` and each δ step, `unfold?`, spends one; the pure walks, such as
+`specOfE`, `okC`, `sizeLe` and the annotation consumption, spend none) and
 every recursion carries a depth bound, so a run always ends; running out
 of either is a decline. A failure is `reject` (a definite violation),
 `decline` (no claim) or `limit` (a bound ran out, also a decline).

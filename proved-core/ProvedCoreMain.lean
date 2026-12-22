@@ -3,7 +3,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core (2026-11-30). Adapted from the small checker
 0.3.2's `checker/Main.lean` at 65a990d (`readFile`, `render`,
 `checkFile`, `checkArgs`, `main`); first written (0.2.0, 2026-11-29)
-from the same file at a87db5ac1.
+from the same file at a87db5ac1. 0.5.0 (2026-12-03):
+`readFile` is proved-core's reader layer,
+`ProvedCore.Reader.readFile`.
 -/
 import Checker.Export
 import Checker.Filter
@@ -26,70 +28,100 @@ stored as holes), 3 malformed input, 4 usage. Every message line is
 printed through `ProvedCore.escapeLine` (since 0.3.2): a line feed or
 carriage return inside a name or a message is written `\n` or `\r`, so
 one report line is one physical line, and (since 0.3.3) a backslash is
-written `\\`, so the escape is one-to-one and two different names never
-print the same; nothing else changes.
+written `\\`, so the escape is one-to-one: two different names never print
+the same bytes (they can still look alike); (since 0.6.2, more of them since
+0.6.3) every other control character, the line and paragraph separators, the
+code points that change the direction of the text and some with no width of
+their own are written `\u{hex}` (the list is `ProvedCore.escapedAsHex`'s), so
+no control character of a name reaches the terminal. A long name can still
+scroll the verdict off the screen: read the exit code or the first line.
 
-When the projection rewrite stops at a projection Lean's projection rule
-may reject, the declarations before it are checked and the projection is
+When the projection rewrite stops at a projection, the declarations before
+it are checked first, and a reject among them is reported (exit 1; since
+0.6.2 for every projection, before only for one Lean's projection rule may
+reject). Then a projection Lean's projection rule may reject is
 judged as 0.3.2 judges it (`ProvedCore.Proj.judgeProj`, plain code over
 the proved core's functions, which only rejects or declines): exit 1
 with 0.3.2's line when it rejects, 2 otherwise.
+
+(0.5.0) The file is read by proved-core's reader layer
+(`ProvedCore.Reader.readFile`, outside the trusted path like the vendored
+reader it wraps), which reads Nat literals: a literal `n ≤ 256` as
+`Nat.succ` applied `n` times to `Nat.zero`, a larger one as
+`Nat.add (Nat.mul 257 q) r` (`ProvedCore.natLitTerm`, proved to denote `n`
+when the four constants mean zero, successor, addition and multiplication;
+that the file's constants mean them is a stated reading obligation). The
+front door no longer declines `natLit` (it still declines `strLit` and the
+rest). A large-literal guard declines the file (exit 2) when, in file
+order, a declaration whose types or values reach a literal above 256
+comes before `Nat.add` or `Nat.mul` is declared: one line, `DECLINED: a Nat
+literal above 256 is read with Nat.add and Nat.mul, and Nat.add (or
+Nat.mul) is not declared before <declaration>`. For a file with no literal
+and (since 0.6.0) no reflexive block this layer reads exactly what 0.4.1
+read; the core's own changes since 0.4.1 still apply.
+
+(0.5.0, with the literal pins)
+When the projection rewrite succeeds, a file with any Nat literal is read only
+when its `Nat` (the closure of `Nat.zero` and `Nat.succ`, with every
+declaration it uses) is the pinned basis, and each Nat operation of the
+pinned list that the file declares (`Nat.pred`, `Nat.add`,
+`Nat.sub`, `Nat.mul`, `Nat.div`, `Nat.mod`, `Nat.gcd`, `Nat.beq`,
+`Nat.ble`, `Nat.land`, `Nat.lor`, `Nat.xor`, `Nat.shiftLeft`,
+`Nat.shiftRight`, `Nat.pow`, `Nat.log2`: those Lean's kernel computes
+natively, plus `Nat.pred`, on con-leche's list, and `Nat.log2`, which it
+does not compute and which are pinned out of caution), with the declarations it uses,
+is one of that operation's pinned variants (`ProvedCore.Reader.pinDecline?`
+over the tables of `ProvedCore.NatPin`, which a program
+of this project, not published, makes from Lean 4.34.1 exports and
+its build script makes again and compares byte for byte); otherwise the file is declined (exit 2) with one
+line, `DECLINED: Nat literals are read as Nat.zero and Nat.succ, and the
+file's Nat is not the pinned basis` or `DECLINED: Nat literals are read
+only beside Lean's own Nat operations, and the file's <operation> (with
+the declarations it uses) is not a pinned one`; (0.6.1) either line ends
+with `; the file also declares <name> more than once` when some name is
+declared by more than one declaration (since 0.6.2: of the declarations
+the failing rule compares, not of the whole file; the first in file
+order). So the reading obligation
+above becomes that Lean 4.34.1's own `Nat` and Nat operations mean what
+their names say, a fact of Lean's library, not proved here. A file with
+no literal is not checked by the pins, nor is one whose projection rewrite
+stopped: that path never accepts (exit 1 or 2), and its rejects are by the
+file's own definitions.
+
+(0.6.0) A block with a reflexive field (a function into the family) is
+checked, not declined: the front door no longer declines `reflexive` (it
+still declines `nested` and `mutual`).
+
+(0.7.0) A declaration of one of the four names Lean's kernel removes from
+binder types (`outParam`, `semiOutParam`, `optParam`, `autoParam`) that is
+not the identity on its type argument is declined, after its own check
+(`ProvedCore.annNameWhy`).
 -/
 
 open Checker
 
-def version : String := "proved-core 0.4.1 (released 2026-12-02)"
+def version : String := "proved-core 0.7.0 (released 2026-12-21)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core --version"
 
-structure Outcome where
-  code : UInt32
-  /-- the lines of the message, unescaped (`main` prints each through `ProvedCore.escapeLine`) -/
-  lines : List String
+/-- the exit code and the lines of the message, unescaped (`main` prints each through
+`ProvedCore.escapeLine`); the reader layer's outcome (0.5.0) -/
+abbrev Outcome := ProvedCore.Reader.Outcome
 
-/-- Read, run the front door and the projection rewrite. -/
+/-- Read, run the front door, the large-literal guard and the projection
+rewrite: proved-core's reader layer (0.5.0). -/
 def readFile (path : String) :
-    IO (Except Outcome (Export.File × Array String × Except Translate.Failure Translate.Result)) := do
-  let bytes ← match ← EIO.toBaseIO (IO.FS.readBinFile path) with
-    | .ok b => pure b
-    | .error e => return .error ⟨3, [s!"ERROR: cannot read {path}: {e}"]⟩
-  let f ← match Export.parseBytes bytes with
-    | .ok f => pure f
-    | .error msg => return .error ⟨3, [s!"ERROR: malformed input: {msg}"]⟩
-  let rs := Filter.reasons f
-  unless rs.isEmpty do
-    return .error ⟨2, [s!"DECLINED: outside the supported part: {" ".intercalate rs}"]⟩
-  let (names, clash) := Read.nameStrings f.names
-  if let some (s, _, _) := clash then
-    return .error ⟨2, [s!"DECLINED: two different names both render as {s}"]⟩
-  pure (.ok (f, names, Translate.run f names))
+    IO (Except Outcome (Export.File × Array String × Except Translate.Failure Translate.Result)) :=
+  ProvedCore.Reader.readFile path
 
 def render (s : ProvedCore.Summary) : Outcome := ⟨s.code, s.first :: s.detail⟩
 
-/-- `check`: the proved core over the rewritten declarations. When the
-rewrite stopped at a projection of a kind Lean's projection rule
-rejects, the declarations before it are checked and the projection is
-judged (`ProvedCore.Proj.judgeProj`): 1 when it finds it invalid, 2
-otherwise (0.3.2's `checkFile`, `checker/Main.lean` 94-111). -/
+/-- `check`: the proved core over the rewritten declarations (`ProvedCore.checkTranslated`, `CheckFile.lean`). -/
 def checkFile (path : String) (list : Bool) (budget : Nat) : IO Outcome := do
-  let (_, _, tr) ← match ← readFile path with
-    | .ok x => pure x
-    | .error o => return o
-  match tr with
-  | .ok r => pure (render (ProvedCore.summarize (ProvedCore.run r.decls.toList budget) list))
-  | .error fl =>
-    let declinedMsg := s!"DECLINED: a projection could not be rewritten: {fl.msg}"
-    match fl.fault with
-    | none => pure ⟨2, [declinedMsg]⟩
-    | some pf =>
-      let st := ProvedCore.run fl.done.toList budget
-      if st.rejected then return render (ProvedCore.summarize st list)
-      match ProvedCore.runCM budget (ProvedCore.Proj.judgeProj st.env pf) with
-      | .error (.reject m) =>
-        pure ⟨1, [s!"REJECTED: declaration {fl.done.size + 1} in file order: an invalid projection: {m} (the core's projection rule)"]⟩
-      | .error e => pure ⟨2, [declinedMsg ++ s!"; the core's projection rule: {e.msg}"]⟩
-      | .ok () => pure ⟨2, [declinedMsg]⟩
+  match ← readFile path with
+  | .ok (_, _, tr) => pure (render (ProvedCore.checkTranslated tr list budget))
+  | .error o => pure o
 
 def parseNat? (s : String) : Option Nat :=
   if !s.isEmpty && s.toList.all Char.isDigit then some s.toNat! else none
@@ -112,7 +144,7 @@ def main (args : List String) : IO UInt32 := do
     match checkArgs false defaultBudget rest with
     | some (list, budget, path) =>
       let o ← checkFile path list budget
-      -- one report line per physical line: line breaks inside a line are escaped
+      -- one report line per physical line, no control character raw
       IO.println ("\n".intercalate (o.lines.map ProvedCore.escapeLine))
       pure o.code
     | none =>

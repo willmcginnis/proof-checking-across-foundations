@@ -1,0 +1,27 @@
+/-
+SPDX-License-Identifier: MIT OR Apache-2.0
+Part of bounded-fragment, the link package bounded-fragment/link/.
+Measurement:
+the kernel evaluates the String-kept subject's block listing (`specOfE` and `annConsumedRec` of every block).
+Kernel evaluation only (`decide +kernel`), never `native_decide`; the harness times the module.
+-/
+import BoundedFragmentLink.StringKept.Decls
+import BoundedFragmentLink.StringKept.A
+import BoundedFragmentLink.BlockAnns
+import ProvedCore.Check
+import BoundedFragment.Census
+
+set_option maxHeartbeats 0
+
+namespace BoundedFragmentLinkTests.StringKeptBlockAnnsLength
+
+open BoundedFragmentLink
+
+/-- The String-kept subject's fragment declarations (each declaration accepted). -/
+abbrev ds : List Fragment.Decl := StringKept.decls.flatMap fun d => ProvedCore.toDecls d .accepted
+
+theorem blockAnns_length :
+    (blockAnns StringKept.decls).length = 41 := by
+  decide +kernel
+
+end BoundedFragmentLinkTests.StringKeptBlockAnnsLength

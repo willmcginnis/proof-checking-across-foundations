@@ -1,0 +1,559 @@
+# Patch gate 0.8.0: EVERY patched place, compared exactly (a new, changed or missing entry FAILS until someone reads it and
+# pins it again). Written by the gate (texts/patched-places.txt of a run); never edited to make a run pass without reading
+# the entry. Fields, tab-separated: declaration, part, position, kind, binder, full text; the format is in
+# BoundedFragmentTests/PatchGate.lean, "PIN-NEW".
+BoundedFragment.BlockModel	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel	ctor BoundedFragment.BlockModel.mk	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqInSem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqInSem	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqSem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqSem	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel	ctor BoundedFragment.EnvModel.mk	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel	ctor BoundedFragment.EnvModel.mk	b5.d.b7	adm-premise	a	%adm!2 %c!7 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %ls!14)
+BoundedFragment.EnvModel	ctor BoundedFragment.EnvModel.mk	b6.d.b9	adm-premise	a	%adm!2 %c!17 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!23) %ls!26)
+BoundedFragment.Holds	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Holds	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndFibLaw	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndFibLaw	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndFibLaw	value	b14	adm-premise	a	%adm!2 %I!6 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!12) %ls!15)
+BoundedFragment.IndLib	ctor BoundedFragment.IndLib.mk	b4.d.b3	bound	a	@LE.le.{0} @Nat @instLENat %n!8 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %toUnivLib!1))
+BoundedFragment.IndLib	ctor BoundedFragment.IndLib.mk	b7.d.b4	bound	a	@LE.le.{0} @Nat @instLENat %n!24 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %toUnivLib!1))
+BoundedFragment.InferSem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.InferSem	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IsModel	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IsModel	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.LamsSem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.LamsSem	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.ModelOf	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.ModelOf	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.ModelOf	value	b8	adm-premise	a	%adm!2 %c!6 %vals!8
+BoundedFragment.RecRuleLaw	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLaw	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLaw	value	b19	adm-premise	a	%adm!2 %c!6 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!14) %us!17)
+BoundedFragment.RecRuleLaw	value	b20	adm-premise	a	%adm!2 (@Fragment.RecRule.ctor %rl!11) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!14) %usj!18)
+BoundedFragment.RecRuleLawK	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLawK	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLawK	value	b14	adm-premise	a	%adm!2 %c!6 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!12) %us!15)
+BoundedFragment.RecRuleLawN	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLawN	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLawN	value	b19	adm-premise	a	%adm!2 %c!6 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!14) %us!17)
+BoundedFragment.RecRuleLawN	value	b20	adm-premise	a	%adm!2 (@Fragment.RecRule.ctor %rl!11) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!14) %usj!18)
+BoundedFragment.RecRuleLaw_hideIf	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleSlotLaw	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleSlotLaw	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleSlotLaw	value	b17	adm-premise	a	%adm!2 %c!6 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!12) %us!15)
+BoundedFragment.RecRuleSlotLaw	value	b18	adm-premise	a	%adm!2 (@Fragment.RecRule.ctor %rl!9) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!12) %usj!16)
+BoundedFragment.RecRuleSlotLaw_hideIf	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RedSem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RedSem	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.UnivLib	ctor BoundedFragment.UnivLib.mk	b14.d.b4	bound	a	@LE.le.{0} @Nat @instLENat %n!42 (@BoundedFragment.SetLib.bound.{~u} %V!0 %toSetLib!1)
+BoundedFragment.UnivLib	ctor BoundedFragment.UnivLib.mk	b15.d.b4	bound	a	@LE.le.{0} @Nat @instLENat %n!49 (@BoundedFragment.SetLib.bound.{~u} %V!0 %toSetLib!1)
+BoundedFragment.UnivLib	ctor BoundedFragment.UnivLib.mk	b16.d.b3	bound	a	@LE.le.{0} @Nat @instLENat %n!56 (@BoundedFragment.SetLib.bound.{~u} %V!0 %toSetLib!1)
+BoundedFragment.UnivLib	ctor BoundedFragment.UnivLib.mk	b17.d.b3	bound	a	@LE.le.{0} @Nat @instLENat %n!61 (@BoundedFragment.SetLib.bound.{~u} %V!0 %toSetLib!1)
+BoundedFragment.UnivLib	ctor BoundedFragment.UnivLib.mk	b18.d.b4	bound	a	@LE.le.{0} @Nat @instLENat %n!66 (@BoundedFragment.SetLib.bound.{~u} %V!0 %toSetLib!1)
+BoundedFragment.UnivLib	ctor BoundedFragment.UnivLib.mk	b19.d.b2	bound	a	@LE.le.{0} @Nat @instLENat %n!76 (@BoundedFragment.SetLib.bound.{~u} %V!0 %toSetLib!1)
+BoundedFragment.WellDenoted_piResidual	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.accPathsN_mem_univ	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.accPaths_mem_univ	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.closed_infer	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.closed_infer	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.closed_infer	type	b11	below	hb	@BoundedFragment.Below %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %e!8
+BoundedFragment.cmp_vals	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.ctorApp_eq_pt_of_sortZero	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.ctorApp_eq_pt_of_sortZero	type	b18	adm-premise	hadmj	%adm!2 %cj!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!10)
+BoundedFragment.ctorApp_eq_pt_of_sortZero	type	b24	adm-premise	hadmI	%adm!2 %I!13 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %lsI!15)
+BoundedFragment.ctxSet_mem_univ	type	b6	bound	hbd	@LE.le.{0} @Nat @instLENat %n!7 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.defVal_eq_pt	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.defVal_eq_pt	type	b6	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.defVal_eq_pt	type	b10	below	hci	@BoundedFragment.CIBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %c!6 %ci!7
+BoundedFragment.defVal_eq_pt	type	b13.d.a4	erased-name	BoundedFragment.PropType	%c!6
+BoundedFragment.defVal_eq_pt	type	b15	length	hls	@Eq.{1} @Nat (@List.length.{0} @Nat %ls!12) (@List.length.{0} @Fragment.Name (@Fragment.ConstInfo.lparams %ci!7))
+BoundedFragment.defVal_eq_pt	type	b16	adm-premise	hadm	%adm!3 %c!6 %ls!12
+BoundedFragment.defeqIn_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.defeqIn_sound	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.defeqIn_sound	type	b13	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %Γ!8
+BoundedFragment.defeqIn_sound	type	b14	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %T!9
+BoundedFragment.defeqIn_sound	type	b15	below	a	@BoundedFragment.Below %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %a!10
+BoundedFragment.defeqIn_sound	type	b16	below	a	@BoundedFragment.Below %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %b!11
+BoundedFragment.defeqLams_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.defeqLams_sound	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.defeqLams_sound	type	b12	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %Γ!8
+BoundedFragment.defeqLams_sound	type	b13	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %a!9
+BoundedFragment.defeqLams_sound	type	b14	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %b!10
+BoundedFragment.defeq_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.defeq_sound	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.defeq_sound	type	b12	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %Γ!8
+BoundedFragment.defeq_sound	type	b13	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %a!9
+BoundedFragment.defeq_sound	type	b14	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %b!10
+BoundedFragment.eq_pt_of_mem_sortZero	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.eq_pt_of_mem_sortZero	type	b15	adm-premise	hadmI	%adm!2 %I!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %lsI!11)
+BoundedFragment.fn_ne_pt	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.infer_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.infer_sound	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.infer_sound	type	b12	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %Γ!8
+BoundedFragment.infer_sound	type	b13	below	a	@BoundedFragment.Below %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %e!9
+BoundedFragment.install_def	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.install_def	type	b9	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.install_def	type	b10	below	hci	@BoundedFragment.CIBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %c!5 %ci!6
+BoundedFragment.install_def'	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.install_def'	type	b9	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.install_def'	type	b10	below	hci	@BoundedFragment.CIBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %c!5 %ci!6
+BoundedFragment.install_ind	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.install_ind	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.install_ind	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!5)
+BoundedFragment.install_ind'	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.install_ind'	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.install_ind'	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!5)
+BoundedFragment.install_ind_holds	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.install_ind_holds	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!5) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.install_ind_holds	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.install_ind_holds	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!5)
+BoundedFragment.install_thm	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.install_thm	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!4
+BoundedFragment.install_thm	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.thm %c!5 %ci!6 %v!7)
+BoundedFragment.lfpFamSet_closed	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.lfpFamSet_eq	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.lfpFamSet_fixed	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.lfpFamSet_induction	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.lfpFamSet_mem	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.lfpP_acc	type	b9	bound	hbd	@LE.le.{0} @Nat @instLENat %n!6 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.listUnion_mem_univ	type	b4	bound	hbd	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.major_eq	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.mem_piResidual	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.model_exists	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.model_exists	type	b6	below	hlev	@BoundedFragment.DeclsBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %ds!3
+BoundedFragment.model_exists	type	b7	plain	hplain	forall (^0:S : @Fragment.IndSpec), (@Membership.mem.{0, 0} @Fragment.Decl (@List.{0} @Fragment.Decl) (@List.instMembership.{0} @Fragment.Decl) %ds!3 (@Fragment.Decl.ind ^0:S)) -> (@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest ^0:S) (@Option.none.{0} @Fragment.NestInfo))
+BoundedFragment.nat_mem_univ	type	b4	bound	hbd	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.pcons_mem_univ	type	b6	bound	hbd	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.piCtx_mem_univ	type	b9	bound	hb	@LE.le.{0} @Nat @instLENat %n!13 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.red_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.red_sound	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.red_sound	type	b12	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %Γ!8
+BoundedFragment.red_sound	type	b13	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!6 %e!9
+BoundedFragment.sepFam_mem	type	b6	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.soundness	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.soundness	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %env!3
+BoundedFragment.soundness	type	b8.a0.b4	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %Γ!8
+BoundedFragment.soundness	type	b8.a0.b5	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %e!9
+BoundedFragment.soundness	type	b8.a1.a0.b4	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %Γ!12
+BoundedFragment.soundness	type	b8.a1.a0.b5	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %a!13
+BoundedFragment.soundness	type	b8.a1.a0.b6	below	a	@BoundedFragment.BelowTy %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %b!14
+BoundedFragment.soundness	type	b8.a1*2.b4	below	a	@BoundedFragment.CtxBelow %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %Γ!16
+BoundedFragment.soundness	type	b8.a1*2.b5	below	a	@BoundedFragment.Below %adm!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1) %φ!7 %e!17
+BoundedFragment.teleFit_of_certs	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.teleFit_of_ne_pt	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.teleFit_snoc	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.AccIter.closed_of_acc	type	b7	bound	hbd	@LE.le.{0} @Nat @instLENat %n!8 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.AccIter.limFam_mem	type	b7	bound	hbd	@LE.le.{0} @Nat @instLENat %n!8 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.AccIter.stage_mem	type	b7	bound	hbd	@LE.le.{0} @Nat @instLENat %n!8 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.BlockModel.blocks	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.congr	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.congr	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.ctorIdx	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.ctorIdx	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.empty	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.empty	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.hide	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.hide	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.BlockModel.toEnvModel	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Checks.blockModel	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Checks.blockModel	type	b8	below	a	@BoundedFragment.EnvBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %E!4
+BoundedFragment.Checks.blockModel	type	b9	below	a	@BoundedFragment.DeclsBelow %adm!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %ds!5
+BoundedFragment.Checks.blockModel	type	b10	plain	a	forall (^0:S : @Fragment.IndSpec), (@Membership.mem.{0, 0} @Fragment.Decl (@List.{0} @Fragment.Decl) (@List.instMembership.{0} @Fragment.Decl) %ds!5 (@Fragment.Decl.ind ^0:S)) -> (@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest ^0:S) (@Option.none.{0} @Fragment.NestInfo))
+BoundedFragment.DefEq.appIn_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.app_slot	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.app_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.const_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.etaProp_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.eta_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.lamConst_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.lamProp_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.lam_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.lams_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.pi_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.proofIrrel_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.redL_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.refl_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.sort_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEq.symm_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqIn.eta_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqIn.lam_in_piV	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqIn.lam_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqIn.of_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqIn.symm_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqLams.inner_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqLams.outer_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.DefEqLams.refl_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.M	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.ctorIdx	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.ctorIdx	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.empty	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.empty	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.ind_fib	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.modelOf	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.modelOf_mem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.modelOf_mem	type	b10	adm-premise	hadm	%adm!2 %n!5 %vals!8
+BoundedFragment.EnvModel.rec_rules	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.rec_rules_k	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.rec_rules_nested	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.rec_rules_slot	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.transport	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.transport	value	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.transport_M	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.type_ok	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.type_ok	type	b12	adm-premise	a	%adm!2 %c!5 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!9) %ls!12)
+BoundedFragment.EnvModel.unfold	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.EnvModel.unfold	type	b14	adm-premise	a	%adm!2 %c!5 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %ls!14)
+BoundedFragment.Holds.apply	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Holds.congr	type	b4	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Holds.empty	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndFibLaw.congr	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndLib.mem_univ_of_mem_of_mem_univ	type	b7	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndLib.tag_mem_univ	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %self!1)))
+BoundedFragment.IndLib.tuple_mem_univ	type	b5	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %self!1)))
+BoundedFragment.IndLib.univ_mem_univ	type	b5	bound	hb	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.BlockLaw	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.BlockLaw	value	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.BlockLaw	value	b7.a1*6.b2	length	a	@Eq.{1} @Nat (@List.length.{0} @Nat %ls!21) (@List.length.{0} @Fragment.Name (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!2)))
+BoundedFragment.IndSpec.BlockLaw	value	b7.a1*6.b3	adm-premise	a	%adm!3 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!2)) %ls!21
+BoundedFragment.IndSpec.BlockLaw_add	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.BlockLaw_congr	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.BlockLaw_foldl	type	b4	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.BlockLaw_hide	type	b3	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.BlockLaw_transport	type	b6	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.Fam_inUniv	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.Fam_induction	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.Fam_mem_typeU	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.Fam_mem_univ	type	b7	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.FitsFields_of_sep	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.IhOk_ihSem	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.IhTyped_ihSem	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.IsTy_indType	type	b6	bound-level	hsort	@LE.le.{0} @Nat @instLENat (@Fragment.Level.eval %φ!7 (@Fragment.IndBase.sort (@Fragment.IndSpec.toIndBase %S!2))) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.RecGraph_total	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.adm_Fam	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.adm_Fam_of	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.adm_mem_typeU	type	b4	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!3) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.adm_mem_univ	type	b4	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!3) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.bound_mem_univ	type	b7	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.classBound_mem_univ	type	b5	bound	hbd	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.closedFam	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.ctorVal_mem_Fam	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.ctor_app	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.ctor_app	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.ctor_app	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.ctor_app	type	b19	adm-premise	hadm	%adm!5 (@Fragment.CtorSpec.name %c!17) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %usj!14)
+BoundedFragment.IndSpec.domsBounded_of	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.domsBounded_of	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.domsBounded_of	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.domsBounded_of	type	b13	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.famOp_Fam	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.famOp_acc	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.famOp_maps	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.famOp_mono	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.fieldSet_mem_univ	type	b7	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.fitsSet_mem_univ	type	b7	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.fits_ruleCtx	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.fits_ruleCtx	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.fits_ruleCtx	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.fits_ruleCtx	type	b13	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φr!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.fits_ruleCtx_split	type	b4	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.idx_fits_of_mem_Fam	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.ihVal_ok	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.ihVal_ok	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.ihVal_ok	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.ihVal_ok	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %us!14)
+BoundedFragment.IndSpec.indFib_of_readers	type	b4	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.indFib_of_readers	type	b9.d.b	adm-premise	a	%adm!4 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!3)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!17 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!3)))
+BoundedFragment.IndSpec.indFib_of_readers	type	b10.d.b3	adm-premise	a	%adm!4 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!3)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!20 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!3)))
+BoundedFragment.IndSpec.mCtors	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mCtors	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mCtors	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mCtors	value	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mCtors	value	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mCtors	value	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mCtors_M	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mCtors_M	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mCtors_M	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mInd	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mInd	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mInd	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mInd	value	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mInd	value	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mInd	value	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mIndF	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mIndF	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.mIndF	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mIndF	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mIndF	type	b13.d.b3	bound-family	a	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 %ls'!13) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mIndF	value	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mIndF	value	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.mIndF	value	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mIndF	value	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mIndF	value	b13.d.b3	bound-family	a	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 %ls'!16) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mIndF_M	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mIndF_M	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.mIndF_M	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mIndF_M	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mIndF_M	type	b13.d.b3	bound-family	a	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 %ls'!16) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mInd_M	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mInd_M	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mInd_M	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mInstall	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mInstall	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mInstall	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mInstall	value	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mInstall	value	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mInstall	value	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mInstall_M	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mInstall_M	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mInstall_M	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mem_Fam	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mem_Fam_false	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mem_Fam_true	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.minorOk_of_fits	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.minorOk_of_fits	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.minorOk_of_fits	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.minorOk_of_fits	type	b13	adm-premise	hφr	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φr!11 (@Fragment.IndSpec.recLparams %S!4))
+BoundedFragment.IndSpec.motive_inhabited	type	b7	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.m₃	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.m₃	value	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.m₃_M	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.natsBelow_mem_univ	type	b4	bound	hbd	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.oneFam_inUniv	type	b4	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!3) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.oneSet_mem_typeU	type	b4	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!3) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.oneSet_mem_univ	type	b4	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!3) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.ordinary_univ	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.ordinary_univ	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.ordinary_univ	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.ordinary_univ	type	b13	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.reader₁	type	b8	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 (@List.map.{0, 0} @Fragment.Name @Nat %φ!7 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!2)))) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.reader₂	type	b11	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.reader₃	type	b9	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.recCall_ok	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.recCall_ok	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.recCall_ok	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.recCall_ok	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %us!14)
+BoundedFragment.IndSpec.recSem_eq	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.recSem_mem	type	b6	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.recSet_eq	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.recSet_eq	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.recSet_eq	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.recSet_eq	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %us!14)
+BoundedFragment.IndSpec.recSet_mem	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.recSet_mem	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.recSet_mem	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.recSet_mem	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %lsr!14)
+BoundedFragment.IndSpec.rec_app_mem	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.rec_app_mem	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.rec_app_mem	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.rec_app_mem	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %us!14)
+BoundedFragment.IndSpec.rec_rule_core	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.rec_rule_core	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.rec_rule_core	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.rec_rule_core	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %us!14)
+BoundedFragment.IndSpec.rec_rule_law	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.rec_rule_law	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.rec_rule_law	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.rec_rule_lawK	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.rec_rule_lawK	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.rec_rule_lawK	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.rec_rule_slot	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.rec_rule_slot	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.rec_rule_slot	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.reflBody_mem_univ	type	b5	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!3) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.rule_holds	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.rule_holds	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.rule_holds	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.rule_holds	type	b14	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) %vals!10
+BoundedFragment.IndSpec.sepFam_inUniv	type	b7	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 %ls!6) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.ty_ctorType	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.ty_ctorType	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.ty_ctorType	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.ty_ctorType	type	b15	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!13 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.ty_ctorType_of	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.ty_ctorType_of	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.ty_ctorType_of	type	b8	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.ty_ctorType_of	type	b9	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.ty_ctorType_of	type	b14	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.type_ok_ctor	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.type_ok_ctor	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.type_ok_ctor	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.type_ok_ctor	type	b19	adm-premise	hadm	%adm!5 (@Fragment.CtorSpec.name %c!11) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!16) %ls!19)
+BoundedFragment.IndSpec.type_ok_ind	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.type_ok_ind	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.type_ok_ind	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.type_ok_ind	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %ls!14)
+BoundedFragment.IndSpec.type_ok_indF	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.type_ok_indF	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.type_ok_indF	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.type_ok_indF	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.type_ok_indF	type	b13.d.b3	bound-family	a	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 %ls'!13) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.type_ok_indF	type	b19	adm-premise	hadm	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!22) %ls!25)
+BoundedFragment.IndSpec.type_ok_rec	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.type_ok_rec	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.type_ok_rec	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.type_ok_rec	type	b16	adm-premise	hadm	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!11) %ls!14)
+BoundedFragment.IndSpec.uniq_of	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.uniq_of	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.uniq_of	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.uniq_of	type	b13	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.univ_of_sort	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.univ_of_sort	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.univ_of_sort	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.univ_of_sort	type	b19	below	hΓ	@BoundedFragment.CtxBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %φ!17 %Γ!10
+BoundedFragment.IndSpec.univ_of_sort	type	b20	below	hA	@BoundedFragment.Below %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %φ!17 %A!11
+BoundedFragment.IndSpec.univ_of_sort_of	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.univ_of_sort_of	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.univ_of_sort_of	type	b7	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.univ_of_sort_of	type	b8	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.univ_of_sort_of	type	b17	below	hΓ	@BoundedFragment.CtxBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %φ!14 %Γ!7
+BoundedFragment.IndSpec.univ_of_sort_of	type	b18	below	hA	@BoundedFragment.Below %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %φ!14 %A!8
+BoundedFragment.IndSpec.wd_ctorType	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.wd_ctorType	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.wd_ctorType	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.wd_ctorType	type	b15	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!13 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.wd_ctorType_of	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.wd_ctorType_of	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.wd_ctorType_of	type	b8	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.wd_ctorType_of	type	b9	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.wd_ctorType_of	type	b14	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.wd_fieldDom	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.wd_fieldDom	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.wd_fieldDom	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.wd_fieldDom	type	b13	adm-premise	hφ	%adm!5 (@Fragment.IndBase.name (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φr!11 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!4)))
+BoundedFragment.IndSpec.wd_recType	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.wd_recType	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.wd_recType	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.wd_recType	type	b13	adm-premise	hφ	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!11 (@Fragment.IndSpec.recLparams %S!4))
+BoundedFragment.IndSpec.wd_ruleType	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.wd_ruleType	type	b10	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.wd_ruleType	type	b11	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.wd_ruleType	type	b15	adm-premise	hφ	%adm!5 (@Fragment.IndBase.recName (@Fragment.IndSpec.toIndBase %S!4)) (@List.map.{0, 0} @Fragment.Name @Nat %φ!13 (@Fragment.IndSpec.recLparams %S!4))
+BoundedFragment.Infer.app_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.bvar_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.const_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.const_sound	type	b12	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls!9)
+BoundedFragment.Infer.lam_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.letE_sat	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.letE_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.mem_typeU_of	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.pi_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.pi_sound	type	b17	bound	hub	@LE.le.{0} @Nat @instLENat (@Fragment.Level.eval %φ!6 %u!12) (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.Infer.pi_sound	type	b18	bound	hvb	@LE.le.{0} @Nat @instLENat (@Fragment.Level.eval %φ!6 %v!13) (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.Infer.sort_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Infer.sort_sound	type	b8	bound	hb	@LT.lt.{0} @Nat @instLTNat (@Fragment.Level.eval %φ!6 %u!8) (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.ModelOf.congr	type	b4	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.ModelOf.congr_env	type	b4	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLaw.congr	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLawK.congr	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleLawN.congr	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.RecRuleSlotLaw.congr	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.appFn_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.app_fib	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.app_fib	type	b18	adm-premise	hadmI	%adm!2 %I!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls!10)
+BoundedFragment.Red.beta_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.delta_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.delta_sound	type	b14	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls!9)
+BoundedFragment.Red.dom_fib	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.dom_fib	type	b24	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.dom_fib	type	b32	adm-premise	hadmI₀	%adm!2 %I₀!15 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls₀!16)
+BoundedFragment.Red.iotaK_core_sem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaK_core_sem	type	b16	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iotaK_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaK_sound	type	b20	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iotaNestedSlot_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaNestedSlot_sound	type	b44	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iotaNestedSlot_sound	type	b55	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.iotaNestedStrict_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaNestedStrict_sound	type	b50	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iotaNestedStrict_sound	type	b61	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.iotaNestedStrict_sound	type	b69	adm-premise	hadmI₀	%adm!2 %I₀!31 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls₀!32)
+BoundedFragment.Red.iotaNested_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaNested_sound	type	b45	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iotaNested_sound	type	b56	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.iotaProp_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaProp_sound	type	b41	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iotaProp_sound	type	b51	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.iotaProp_sound	type	b67	adm-premise	hadmI	%adm!2 %I!31 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %lsI!32)
+BoundedFragment.Red.iotaSlot_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaSlot_sound	type	b39	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iotaSlot_sound	type	b49	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.iotaStrict_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iotaStrict_sound	type	b45	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iotaStrict_sound	type	b55	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.iotaStrict_sound	type	b63	adm-premise	hadmI₀	%adm!2 %I₀!26 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls₀!27)
+BoundedFragment.Red.iota_core	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iota_core	type	b33	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iota_core	type	b40	adm-premise	hadmj	%adm!2 %cj!13 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!14)
+BoundedFragment.Red.iota_core_prop	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iota_core_prop	type	b34	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iota_core_prop	type	b41	adm-premise	hadmj	%adm!2 %cj!13 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!14)
+BoundedFragment.Red.iota_core_prop	type	b53	adm-premise	hadmI	%adm!2 %I!26 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %lsI!27)
+BoundedFragment.Red.iota_core_sem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iota_core_sem	type	b28	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iota_core_sem	type	b35	adm-premise	hadmj	%adm!2 %cj!13 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!14)
+BoundedFragment.Red.iota_core_slot	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iota_core_slot	type	b32	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iota_core_slot	type	b39	adm-premise	hadmj	%adm!2 %cj!13 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!14)
+BoundedFragment.Red.iota_core_strict	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iota_core_strict	type	b30	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.iota_core_strict	type	b37	adm-premise	hadmj	%adm!2 %cj!13 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!14)
+BoundedFragment.Red.iota_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.iota_sound	type	b40	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.iota_sound	type	b50	adm-premise	hadmj	%adm!2 %cj!19 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!20)
+BoundedFragment.Red.refl_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.slot_of_law	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.slot_of_law	type	b19	adm-premise	hadm	%adm!2 %c!8 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!9)
+BoundedFragment.Red.slot_of_law	type	b23	adm-premise	hadmj	%adm!2 (@Fragment.RecRule.ctor %rl!14) (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %usj!15)
+BoundedFragment.Red.strict_dom	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.strict_dom	type	b25	adm-premise	hadm	%adm!2 %c!9 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %us!10)
+BoundedFragment.Red.strict_dom	type	b33	adm-premise	hadmI₀	%adm!2 %I₀!16 (@List.map.{0, 0} @Fragment.Level @Nat (@Fragment.Level.eval %φ!6) %ls₀!17)
+BoundedFragment.Red.teleFit_snoc_mem	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.trans_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.Red.zeta_sound	type	b2	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.SetLib.IsTy_typeU	type	b3	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.piR_false_mem_univ	type	b6	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.piR_mem_typeU	type	b7	bound	hub	@LE.le.{0} @Nat @instLENat %u!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.piR_mem_typeU	type	b8	bound	hvb	@LE.le.{0} @Nat @instLENat %v!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.piSet_mem_univ	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %self!1)
+BoundedFragment.SetLib.piV_mem_typeU	type	b6	bound	hub	@LE.le.{0} @Nat @instLENat %u!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.piV_mem_typeU	type	b7	bound	hvb	@LE.le.{0} @Nat @instLENat %v!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.sep_mem_univ	type	b5	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %self!1)
+BoundedFragment.SetLib.strict_typeU	type	b3	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.typeU_mem_typeU_succ	type	b3	bound	hb	@LT.lt.{0} @Nat @instLTNat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %inst!1)
+BoundedFragment.SetLib.univ_mem_succ	type	b3	bound	a	@LT.lt.{0} @Nat @instLTNat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 %self!1)
+BoundedFragment.SetLib.univ_mono	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!3 (@BoundedFragment.SetLib.bound.{~u} %V!0 %self!1)
+BoundedFragment.UnivLib.binUnion_mem_univ	type	b6	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.empty_mem_univ	type	b3	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.famUnion_mem_univ	type	b6	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.image_mem_univ	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %self!1))
+BoundedFragment.UnivLib.mem_univ_of_sub	type	b5	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.natUnion_mem_univ	type	b5	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.omega_mem_univ	type	b4	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %self!1))
+BoundedFragment.UnivLib.one_mem_univ	type	b3	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.power_mem_univ	type	b5	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %self!1))
+BoundedFragment.UnivLib.sUnion_mem_univ	type	b5	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %self!1))
+BoundedFragment.UnivLib.sing_mem_univ	type	b5	bound	hb	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %inst!1))
+BoundedFragment.UnivLib.univ_trans	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %self!1))
+BoundedFragment.UnivLib.upair_mem_univ	type	b6	bound	a	@LE.le.{0} @Nat @instLENat %n!2 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 %self!1))
+BoundedFragment.IndSpec.Reader.famSet_mem	type	b12	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 (@List.map.{0, 0} @Fragment.Name @Nat %φ!7 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!2)))) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.Reader₂.ctorSet_mem	type	b18	bound-family	hbd	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!2 (@List.map.{0, 0} @Fragment.Name @Nat %φ!7 (@Fragment.IndBase.lparams (@Fragment.IndSpec.toIndBase %S!2)))) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mIndF.congr_simp	type	b5	adm	adm	@Fragment.Name -> (@List.{0} @Nat) -> Prop
+BoundedFragment.IndSpec.mIndF.congr_simp	type	b6	plain-block	hpl	@Eq.{1} (@Option.{0} @Fragment.NestInfo) (@Fragment.IndSpec.nest %S!4) (@Option.none.{0} @Fragment.NestInfo)
+BoundedFragment.IndSpec.mIndF.congr_simp	type	b12	below	hE	@BoundedFragment.EnvBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) %env!3
+BoundedFragment.IndSpec.mIndF.congr_simp	type	b13	below	hD	@BoundedFragment.DeclBelow %adm!5 (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1))) (@Fragment.Decl.ind %S!4)
+BoundedFragment.IndSpec.mIndF.congr_simp	type	b17.d.b3	bound-family	a	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 %ls'!26) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.IndSpec.mIndF.congr_simp	type	b19.a2.a9.a2.b4	bound-family	a	@LE.le.{0} @Nat @instLENat (@Fragment.IndSpec.u₀ %S!4 %ls'!41) (@BoundedFragment.SetLib.bound.{~u} %V!0 (@BoundedFragment.UnivLib.toSetLib.{~u} %V!0 (@BoundedFragment.IndLib.toUnivLib.{~u} %V!0 %inst!1)))
+BoundedFragment.Below	definition	-	definition	-	def sha256=ffe0f8359d3c9fd797bae2a05fd76ada9578f452e3556a30fba8450b3c5c3c2f
+BoundedFragment.BelowTy	definition	-	definition	-	def sha256=7770efe19d3e427254a12cf5c336efa8941673435d077631144a30b5aa915668
+BoundedFragment.CIBelow	definition	-	definition	-	def sha256=b111b1110db561829827bf52808c3a218cdba2952c61ce5410acc9c79fa1e415
+BoundedFragment.CtxBelow	definition	-	definition	-	def sha256=e8b8768d83878152ad0de44cfcb8e88622252524225d10d5d76546d8988852fe
+BoundedFragment.DeclBelow	definition	-	definition	-	def sha256=e0386fc4a9757fabd09393dc91742d571436062b28b5f80a08c6e4e9d94c3068
+BoundedFragment.DeclsBelow	definition	-	definition	-	def sha256=b0729c0295ed169acd592ee353963867791e7a02f5a4389e0162468304968912
+BoundedFragment.EnvBelow	definition	-	definition	-	def sha256=32945c76d54b5a8b172b6767660f8eff3da92d4369485f5856976125e09685fe
+BoundedFragment.Below._f	definition	-	definition	-	def sha256=b54e01b5e58c98850245a074a1dbb3bd871edbcba0b11a4c08d988d4ff5069f3
+BoundedFragment.Below.match_1	definition	-	definition	-	def sha256=abff5e80d2de7d63eb1cb1eb36f8beeb7e275bf923222a529cfb897eb25521e7
+BoundedFragment.BelowTy._f	definition	-	definition	-	def sha256=093dac42f3c42b39c2138ace07a7959e5000efbe89dd81ff81ddff4cc5200960
+BoundedFragment.DeclBelow.match_1	definition	-	definition	-	def sha256=b713a33d361869f6a7ee47126a273245cf253cecf26a2def4e18f2aa8ce4b408
+BoundedFragment.SetLib.bound	definition	-	definition	-	def sha256=45519d96aae1510afff1ce374b070564a7d9d1034e224b755754c601b4dd92aa

@@ -35,6 +35,7 @@ For every one of the 54 fields of the composed library `@indLibOfUnivLib V (univ
   field, so this is the conservative reading, in line with "reached is an upper bound".
 * A constant the walk reaches but cannot find in the environment is printed as
   `AUDIT-MISSING-CONST <name>` (once), and this project's check fails on it.
+
 * The walk is bounded by a fuel: the number of constants in the environment (each constant is
   queued at most once, so the walk cannot need more steps). If it ever runs out the line
   `FUEL-EXHAUSTED <field>` is printed and this project's check fails.

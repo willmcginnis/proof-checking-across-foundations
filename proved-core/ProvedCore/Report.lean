@@ -156,47 +156,67 @@ def summarize (st : St) (list : Bool) : Summary := Id.run do
       return ⟨0, s!"ACCEPTED: all {ls.length} declarations ({nDT} definitions and theorems, {nMembers} members of {blocks} inductive blocks; {thmLine})", detail⟩
     return ⟨2, s!"DECLINED: {accepted.length} of {ls.length} declarations accepted ({thmLine}); {declined.length} declined; {assumed.length} members of {declinedBlocks} declined inductive blocks assumed", detail⟩
 
-/-! ## Rendering (since proved-core 0.3.2) -/
+/-! ## Rendering (since proved-core 0.3.2)
 
-/-- **One report line as printed**: a line feed or a carriage return
-inside it (from a declaration's name, or a message quoting one) is
-written as the two characters `\n` or `\r`, so that one report line is
-one physical line and a line-oriented reader cannot take the rest of a
-name for a line of its own (an `ACCEPTED` it never was). Since 0.3.3 a
-backslash is written as the two characters `\\`, on every line (with a
-break or not), so the escape is one-to-one: a name holding a line feed
-and a name holding the two characters backslash and `n` print
-differently (0.3.2's escape printed both as `\n`), and reading the
-printed line left to right (`\\` a backslash, `\n` a line feed, `\r` a
-carriage return, any other character itself) gives back the line
-(`unescapeLine`). Every other character is printed as it is, so a line
-with no backslash, line feed or carriage return prints exactly as
-before. Applied at the rendering boundary only (`renderLines`, the
-command line's single-line messages): the items, verdicts and exit codes
-are unchanged. Checker 0.3.2 (`checker/Main.lean`, `render`) prints a
-name as it is: a line break across two lines, a backslash as one
-backslash, so a name with a backslash now prints differently from 0.3.2
-(intended). -/
+0.3.2 escaped a line feed and a carriage return, 0.3.3 also a backslash (so the escape is one-to-one), 0.6.2
+also the other control characters, the separators and most direction characters, 0.6.3 the rest of the direction
+and the zero-width code points (`escapedAsHex` lists them all). Applied at the
+rendering boundary only (`renderLines`, the command line's lines): the items, verdicts and exit codes are
+unchanged. The vendored checker 0.3.2 prints a name as it is, so a name with one of these characters prints
+differently there (intended); `checker/` prints as this file does since its 0.5.2. The block between the BEGIN
+and END lines below is the same text, character for character, in checker's `Checker/Check.lean`
+(this project's unpublished comparison script compares the two). -/
+
+-- BEGIN the report lines' escape (shared text)
+
+/-- A character a report line never holds raw, printed as `\u{hex}`: these code points and no others. The control
+characters U+0000 to U+001F, U+007F and U+0080 to U+009F (a terminal acts on them: it can move the cursor, erase
+the line, hide what follows); the line and paragraph separators U+2028 and U+2029; the code points that change
+the direction of the text, U+061C, U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069; and code points with no
+width of their own, U+200B to U+200D, U+2060 to U+2065, U+206A to U+206F and U+FEFF. The tag characters from
+U+E0001 on, and characters that only look alike, are printed as they are. A backslash, a line feed and a carriage
+return have their own forms (`escapeLine`). -/
+def escapedAsHex (c : Char) : Bool :=
+  let n := c.toNat
+  n < 0x20 || (0x7F ≤ n && n ≤ 0x9F) || n == 0x61C || (0x200B ≤ n && n ≤ 0x200F) || (0x2028 ≤ n && n ≤ 0x202E) ||
+    (0x2060 ≤ n && n ≤ 0x206F) || n == 0xFEFF
+
+/-- **One report line as printed.** A name or a message can hold any character the file puts in a name, so
+each line is escaped where it is printed: a backslash is written `\\`, a line feed `\n`, a carriage return
+`\r`, and every other character of `escapedAsHex` `\u{hex}`, its code point in lower-case hexadecimal with
+no leading zero (`\u{1b}` for ESC). Every other character is printed as it is. So one report line is one
+physical line and no control character of a name reaches the terminal. A long name can still scroll the verdict
+off a terminal's screen: read the exit code or the first line. The escape is one-to-one on the text: every
+backslash of the name is doubled, so a name that holds a backslash, `u{1b}` and a name that holds an ESC print
+differently, and reading the printed line left to right gives back the line (`unescapeLine`). A line with no
+backslash and none of those characters prints unchanged. -/
 def escapeLine (s : String) : String :=
   String.join (s.toList.map fun c =>
     if c == '\\' then "\\\\" else if c == '\n' then "\\n" else if c == '\r' then "\\r"
+    else if escapedAsHex c then "\\u{" ++ String.ofList (Nat.toDigits 16 c.toNat) ++ "}"
     else c.toString)
 
-/-- The inverse of `escapeLine`, left to right: `\\` is a backslash, `\n`
-a line feed, `\r` a carriage return; any other character, and a
-backslash before any other character or at the end, is kept as it is
-(`escapeLine` never prints those). Used by the unit tests only. -/
+/-- The inverse of `escapeLine` on the lines it prints, read left to right (the tests check it on every
+character below U+3000 and around U+FEFF); nothing is claimed for a line `escapeLine` does not print. The first
+argument of `go` is the number read so far between `\u{` and `}`, if inside one. Used by the tests only. -/
 def unescapeLine (s : String) : String :=
-  let rec go : List Char → List Char
-    | '\\' :: '\\' :: rest => '\\' :: go rest
-    | '\\' :: 'n' :: rest => '\n' :: go rest
-    | '\\' :: 'r' :: rest => '\r' :: go rest
-    | c :: rest => c :: go rest
-    | [] => []
-  String.join ((go s.toList).map Char.toString)
+  let digit (c : Char) : Nat := if c.isDigit then c.toNat - 48 else c.toNat - 87
+  let rec go : Option Nat → List Char → List Char
+    | some n, '}' :: rest => Char.ofNat n :: go none rest
+    | some n, c :: rest => go (some (16 * n + digit c)) rest
+    | some _, [] => []
+    | none, '\\' :: '\\' :: rest => '\\' :: go none rest
+    | none, '\\' :: 'n' :: rest => '\n' :: go none rest
+    | none, '\\' :: 'r' :: rest => '\r' :: go none rest
+    | none, '\\' :: 'u' :: '{' :: rest => go (some 0) rest
+    | none, c :: rest => c :: go none rest
+    | none, [] => []
+  String.join ((go none s.toList).map Char.toString)
 
-/-- The summary as the physical lines the command line prints: the first
-line, then the detail lines, each through `escapeLine`. -/
+/-- The summary as the physical lines the command line prints: the first line, then the detail lines, each
+through `escapeLine`. -/
 def renderLines (s : Summary) : List String := (s.first :: s.detail).map escapeLine
+
+-- END the report lines' escape (shared text)
 
 end ProvedCore

@@ -17,6 +17,7 @@ max-const Nat.max 2
 max-const Max.max 4
 family-level-const GateSrc.Spec.u₀ 2
 below-const GateTgt.BelowL
+below-const GateTgt.DeclBelowL
 judgment Level
 judgment Infer
 judgment Decl

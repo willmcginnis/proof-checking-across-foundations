@@ -15,8 +15,11 @@ takes is a step of a rule of con-leche's proof fragment
 checks in `Decl.lean` (`DefOk`, `ThmOk`), the environment in `Env.lean`.
 Every function names the rule or definition it computes.
 
-**The monad.** A run has a work budget (one tick per term node built or
-visited and per call of the core's functions) and every recursion carries
+**The monad.** A run has a work budget (the ticked term walks spend one
+tick per node, those along a telescope in `Induct.lean` one per Π binder;
+each call of `infer`, `whnfCore` and `defEq` and each δ step, `unfold?`,
+spends one; the pure walks, such as `sizeLe` and the annotation
+consumption, spend none) and every recursion carries
 a depth bound, so a run always ends: running out of either is a decline,
 never a crash or a loop. A run fails in one of three ways: `reject` (a
 definite violation of a rule), `decline` (no claim: a rule this step

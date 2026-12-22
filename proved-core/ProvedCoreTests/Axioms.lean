@@ -1,7 +1,8 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.4.0. Run with `lake env lean ProvedCoreTests/Axioms.lean`
-after `lake build`.
+Part of proved-core 0.5.0 (2026-12-03; until then 0.4.0). Run with
+`lake env lean ProvedCoreTests/Axioms.lean` after `lake build`. The names it must print are listed,
+apart, in `axioms-required-names.txt` (this project's build script compares the two).
 -/
 import ProvedCore
 
@@ -138,3 +139,113 @@ set_option format.width 100000
 #print axioms ProvedCore.IndModel.univ_injective
 #print axioms ProvedCore.IndModel.run_model_of_univLib
 #print axioms ProvedCore.IndModel.run_model_of_setTheory
+-- since proved-core 0.5.0 (2026-12-03): every definition
+-- and theorem added or changed and not listed above
+-- (annotations, the NatLit and the Reader definitions)
+-- annotations (InductSpec.lean, Check.lean, EndToEnd.lean)
+#print axioms ProvedCore.Expr.consumeHeadAnn
+#print axioms ProvedCore.consumePiDomsAnn
+#print axioms ProvedCore.consumeDomAnn
+#print axioms ProvedCore.consumeTeleAnn
+#print axioms ProvedCore.consumeRecAnnW
+#print axioms ProvedCore.consumeRecAnn
+#print axioms ProvedCore.annConsumedRec
+#print axioms ProvedCore.nil_of_append_eq_nil
+#print axioms ProvedCore.flatMap_eq_nil_mem
+#print axioms ProvedCore.map_congr_mem
+#print axioms ProvedCore.Expr.consumeHeadAnn_nil
+#print axioms ProvedCore.consumePiDomsAnn_nil
+#print axioms ProvedCore.consumeDomAnn_nil
+#print axioms ProvedCore.consumeTeleAnn_nil
+#print axioms ProvedCore.consumeRecAnn_eq_self
+#print axioms ProvedCore.annArity
+#print axioms ProvedCore.annWitnessB
+#print axioms ProvedCore.annIdentValB
+#print axioms ProvedCore.annIdentB
+-- (0.7.0) the four names judged where they are declared
+#print axioms ProvedCore.annNotIdentWhy
+#print axioms ProvedCore.annNameWhy
+#print axioms ProvedCore.annNameWhy_defn
+#print axioms ProvedCore.annNameWhy_other
+#print axioms ProvedCore.notAnnName
+#print axioms ProvedCore.BlockMatchesExact
+#print axioms ProvedCore.BlockMatches_iff_exact
+#print axioms ProvedCore.AnnOk
+#print axioms ProvedCore.split_snoc_eq
+#print axioms ProvedCore.accepted_block_annotations
+#print axioms ProvedCore.declaredNames
+#print axioms ProvedCore.accepted_annotation_names
+#print axioms ProvedCore.run_blocks_annotations
+#print axioms ProvedCore.run_annotation_names
+#print axioms ProvedCore.BlockMatches
+#print axioms ProvedCore.InductSpec.rulesMatch
+#print axioms ProvedCore.St
+#print axioms ProvedCore.St.empty
+#print axioms ProvedCore.St.step
+#print axioms ProvedCore.Judged
+#print axioms ProvedCore.Judged.reject
+#print axioms ProvedCore.Judged.store
+#print axioms ProvedCore.Judged.hole
+-- Nat literals (NatLit.lean)
+#print axioms ProvedCore.natLitSmall
+#print axioms ProvedCore.natSuccChain
+#print axioms ProvedCore.natLitTerm
+#print axioms ProvedCore.natDenote
+#print axioms ProvedCore.natDenote_zero
+#print axioms ProvedCore.natDenote_succ
+#print axioms ProvedCore.natDenote_add
+#print axioms ProvedCore.natDenote_mul
+#print axioms ProvedCore.natDenote_succChain
+#print axioms ProvedCore.natLitTerm_small
+#print axioms ProvedCore.natLitTerm_large
+#print axioms ProvedCore.natDenote_natLitTerm
+#print axioms ProvedCore.HasConst
+#print axioms ProvedCore.natSuccChain_consts
+#print axioms ProvedCore.natLitTerm_consts
+-- the reader layer and the front door (Reader.lean, outside the trusted path)
+#print axioms ProvedCore.Reader.Outcome
+#print axioms ProvedCore.Reader.readNode
+#print axioms ProvedCore.Reader.readNode_natVal
+#print axioms ProvedCore.Reader.exprTermsLit
+#print axioms ProvedCore.Reader.translateRunLit
+#print axioms ProvedCore.Reader.widenedReasons
+#print axioms ProvedCore.Reader.frontDoorReasons
+#print axioms ProvedCore.Reader.bigLitBelow
+#print axioms ProvedCore.Reader.recordRoots
+#print axioms ProvedCore.Reader.recordNames
+#print axioms ProvedCore.Reader.recordName
+#print axioms ProvedCore.Reader.largeLiteralGuard
+#print axioms ProvedCore.Reader.readBytes
+#print axioms ProvedCore.Reader.readFile
+-- the literal pins (proved-core 0.5.0 with the pins: Reader.lean and NatPin.lean, outside the
+-- trusted path)
+#print axioms ProvedCore.Reader.PinM
+#print axioms ProvedCore.Reader.pinTick
+#print axioms ProvedCore.Reader.pinQuote
+#print axioms ProvedCore.Reader.pinNames
+#print axioms ProvedCore.Reader.pinOptNat
+#print axioms ProvedCore.Reader.pinOptName
+#print axioms ProvedCore.Reader.pinLevel
+#print axioms ProvedCore.Reader.pinLevels
+#print axioms ProvedCore.Reader.pinExpr
+#print axioms ProvedCore.Reader.pinFConst
+#print axioms ProvedCore.Reader.pinDecl
+#print axioms ProvedCore.Reader.pinDeclNames
+#print axioms ProvedCore.Reader.natClosureLines
+#print axioms ProvedCore.Reader.natClosureTextUpTo
+#print axioms ProvedCore.Reader.natBasisRoots
+#print axioms ProvedCore.Reader.natOpNames
+#print axioms ProvedCore.Reader.natBasisLine
+#print axioms ProvedCore.Reader.natOpLine
+#print axioms ProvedCore.Reader.natClosureIsPinned
+#print axioms ProvedCore.Reader.declaresName
+#print axioms ProvedCore.Reader.redeclaredName?
+#print axioms ProvedCore.Reader.redeclaredNote
+#print axioms ProvedCore.Reader.natPinsDecline
+#print axioms ProvedCore.Reader.hasNatLiteral
+#print axioms ProvedCore.Reader.pinDeclineWith
+#print axioms ProvedCore.Reader.pinDecline?
+#print axioms ProvedCore.Reader.readBytesUnpinnedWith
+#print axioms ProvedCore.Reader.readBytesUnpinned
+#print axioms ProvedCore.NatPin.natBasisPins
+#print axioms ProvedCore.NatPin.natOpPins

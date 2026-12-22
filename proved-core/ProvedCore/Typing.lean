@@ -3,7 +3,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core 0.1.0 (2026-11-29). Adapted from the small checker's
 `checker/Checker/Typing.lean` at commit a87db5ac1: the same functions, in
 the same order of steps; inference, reduction and equality return the fragment's derivation with
-each successful answer (a failure carries none).
+each successful answer (a failure carries none). Changed in proved-core 0.5.0 (2026-12-03): ι by K
+(`Red.iotaK`) in `iotaCtor`, which checker 0.3.2 does not take.
 -/
 import ProvedCore.Reduce
 import ProvedCore.LevelFacts
@@ -21,12 +22,12 @@ the sub-calls' derivations:
 | function | rules |
 |---|---|
 | `whnfCore`, `headStep` | `Red.beta`, `Red.zeta` under `Red.appFn` (`red_mkAppN`), `Red.trans`, `Red.refl` |
-| `iota` … `iotaSlot` | `Red.iotaStrict` or `Red.iotaSlot` (`Iota.lean`), under `Red.appFn` for the arguments after the telescope |
+| `iota` … `iotaSlot` | `Red.iotaStrict` or `Red.iotaSlot` (`Iota.lean`), or (0.5.0, `iotaCtor`) `Red.iotaK`, under `Red.appFn` for the arguments after the telescope |
 | `ctorCert`, `inferAll` | `Red.iotaSlot`'s `Infer`/`DefEq` premises on the constructor's telescope |
 | `threeComparisons`, `residualIdx`, `residualAt`, `defEqPairs` | the two rules' shared `DefEq` premises |
 | `whnf` | `whnfCore`, then `Red.delta` (`unfold?`), repeated |
 | `infer` | `Infer.bvar`, `.sort`, `.const`, `.app`, `.lam`, `.pi`, `.letE` |
-| `defEq` | `DefEq.refl`; `redL` with β/ζ on each side (`symm` on the right); `sort`; `pi`; λ telescopes (`lams`) |
+| `defEq` | `DefEq.refl`; `redL` with β/ζ/ι on each side (`symm` on the right); `sort`; `pi`; λ telescopes (`lams`) |
 | `lazyDelta` | `redL` with δ on either side; same head: `const` and `app` down the spine |
 | `structural` | `app` down the spine, `const` or `refl` at the head |
 | `lamCongr`, `lamBodies`, `bodiesTyped` | `DefEqLams.outer`, `.inner`, `.refl` |
@@ -50,7 +51,8 @@ depth of the derivation it serves, not by a fixed count, so the core
 runs out of depth where 0.3.2 does. `headStep`'s constant case is ι:
 `iota` and the functions under it are 0.3.2's, one for
 one, with its depth decrements, each returning `none` where 0.3.2's
-does (ι did not fire) and carrying nothing then. Level
+does (ι did not fire) and carrying nothing then, except that since
+0.5.0 `iotaCtor` also tries ι by K where 0.3.2 returns `none`. Level
 comparisons that 0.3.2 makes three-valued (`DefEq.sort`'s, the heads'
 in `structural`) decline above 0.3.2's cap with its message; the
 Boolean ones (lazy δ's same head, `proofOrData`) are false there, as
@@ -152,10 +154,13 @@ def shape : (a b : Expr) → Shape a b
   | _, _ => .other
 
 /-- An ι step as `iotaSlot` returns it: the reduct, its `DerRed`, and
-which of the fragment's two rules the derivation applied (`strict`:
-`Red.iotaStrict`, else `Red.iotaSlot`). The tag is read by no theorem;
-`iota` drops it, and the unit tests read it through `iotaRule` to show
-each rule is really taken (since proved-core 0.3.2). -/
+which of the fragment's rules the derivation applied (`strict`:
+`Red.iotaStrict`, else `Red.iotaSlot` or, since proved-core 0.5.0,
+`Red.iotaK`, which `iotaCtor` takes only on a major whose reduct is no
+constructor application `Red.iotaSlot` can use: `CtorPre.find?` gives
+`none`). The tag is
+read by no theorem; `iota` drops it, and the unit tests read it through
+`iotaRule` to show each rule is really taken (since proved-core 0.3.2). -/
 structure IotaStep (env : Env) (Γ : List Expr) (e : Expr) where
   e' : Expr
   h : DerRed env Γ e e'
@@ -363,7 +368,21 @@ def iotaUse (env : PEnv) : Nat → (Γ : List Expr) → (c : Name) → (us : Lis
     else pure none
 
 /-- The major's reduct (0.3.2's `iotaCtor`): its tests and the slot
-(`CtorPre.find?`), then `iotaSlot`. -/
+(`CtorPre.find?`), then `iotaSlot`.
+
+**(0.5.0) ι by K** (`Red.iotaK`, Lean's `to_cnstr_when_K`):
+when the
+reduct is no constructor application the first two rules can use
+(`CtorPre.find?` gives `none`) and the recursor has a K-flagged rule
+(the first, `u.rules.find? (·.k)`), the rule's type check on the major
+**as it stands** (unreduced): its inferred type, reduced by `whnf` to a
+spine `I.{lsI} targs` with a constant head (else no step); the
+constructor fabricated at its parameters `rl.ctor.{lsI} (targs.take nP)`,
+its inferred type; that type definitionally `I.{lsI} targs` (`yes` steps;
+`no` and `unk` do not). The check runs under `attempt`, as `ctorCert`'s
+inference does: a reject or decline from inside it is no step; the budget
+or depth running out still ends the run. The step's derivation is the
+fragment's rule applied to those results; no new message. -/
 def iotaCtor (env : PEnv) : Nat → (Γ : List Expr) → (c : Name) → (us : List Level) →
     (u : RecUse env.env c us) → (major : Expr) →
     DerRed env.env Γ (u.args.getD (u.nP + u.nMot + u.nMin + u.nI) (.bvar 0)) major →
@@ -371,7 +390,30 @@ def iotaCtor (env : PEnv) : Nat → (Γ : List Expr) → (c : Name) → (us : Li
   | 0, _, _, _, _, _, _ => outOfDepth
   | n + 1, Γ, c, us, u, major, hred => do
     match ← CtorPre.find? env Γ u major hred with
-    | none => pure none
+    | none =>
+      -- (0.5.0) ι by K: the recursor's first K-flagged rule, if any
+      match hfr : u.rules.find? (fun r => r.k) with
+      | none => pure none
+      | some rl =>
+        have hmem : rl ∈ u.rules := List.mem_of_find?_eq_some hfr
+        have hk : rl.k = true := by simpa using List.find?_some hfr
+        let r ← attempt (α := Option (IotaStep env.env Γ (Expr.mkAppN (.const c us) u.args))) do
+          let ⟨tM, hinf⟩ ← infer env n Γ u.major
+          let ⟨tM', hredT⟩ ← whnf env n Γ tM
+          match hs : spine tM' with
+          | (.const I lsI, targs) =>
+            let ⟨tF, hinfF⟩ ← infer env n Γ (Expr.mkAppN (.const rl.ctor lsI) (targs.take u.nP))
+            match ← defEq env n Γ tF (Expr.mkAppN (.const I lsI) targs) false with
+            | .yes hdeq =>
+              pure (some ⟨Expr.mkAppN (rl.rhs.instL u.ci.lparams us) (u.args.take (u.nP + u.nMot + u.nMin)),
+                fun o => Red.iotaK u.hfind u.hkind u.hus u.hlen u.hpis hmem hk (hinf o)
+                  (by have h := hredT o; rw [eq_of_spine hs] at h; exact h) (hinfF o) (hdeq o), false⟩)
+            | _ => pure none
+          | _ => pure none
+        match r with
+        | .ok s => pure s
+        | .error (.limit m) => throw (.limit m)
+        | .error _ => pure none
     | some p => iotaSlot env n Γ c us u p
 
 /-- With the major's slot a Π with domain `dM` (0.3.2's `iotaSlot`):
@@ -751,8 +793,8 @@ end
 
 /-- **Which rule the proved ι step takes** at `c.{us}` applied to `args`
 (test tooling, read by no theorem): `some true` when `iotaSlot` returned
-`Red.iotaStrict`'s derivation, `some false` for `Red.iotaSlot`'s, `none`
-when ι does not fire. It is `iota`'s own path (`iotaRec` on the stored
+`Red.iotaStrict`'s derivation, `some false` for `Red.iotaSlot`'s or
+(0.5.0) `iotaCtor`'s `Red.iotaK`, `none` when ι does not fire. It is `iota`'s own path (`iotaRec` on the stored
 entry), with the tag `iotaSlot` sets beside the derivation it builds. -/
 def iotaRule (env : PEnv) (n : Nat) (Γ : List Expr) (c : Name) (us : List Level) (args : List Expr) :
     CM (Option Bool) :=

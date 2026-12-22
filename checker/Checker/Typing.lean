@@ -30,13 +30,20 @@ head (each under `Red.appFn` for the arguments around it, chained by
 `Red.trans`); `whnf` adds `Red.delta`. ι is `Red.iotaStrict` where the
 major's domain is a family whose sort is never `Prop` at the use, and
 `Red.iotaSlot` otherwise (`Red.iotaProp`, for a family in `Prop` at every
-valuation, has `Red.iotaSlot`'s premises and one more, so it is never
-needed). An ι whose certificate fails does not fire; the recursor is
+valuation, has `Red.iotaSlot`'s premises and more, that the constructor's
+family is stored and its sort is zero, so it is never
+needed). From 0.4.0, when the major reduces to no constructor application
+ι can use (`ctorPre`) and the
+recursor has a K-flagged rule, **`Red.iotaK`** is tried (`iotaCtor`): a
+failure inside it (a reject or a decline of the inner inference or
+comparison) is no step; the budget or the depth running out still ends
+the run. An ι whose certificate fails does not fire; the recursor is
 then stuck (`Reduce.stuck?`) and a comparison that meets it declines.
 
 Rules of `Rules.lean` not used here: `Red.iota` and `Red.iotaProp`
 (subsumed, above), `Red.iotaNested` and its variants (nested blocks are
-declined), `Red.iotaK`, `DefEq.eta`, `DefEq.etaProp`, `DefEq.lamProp`,
+declined), `DefEq.lam` (`DefEq.lams` with `DefEqLams.inner` has its
+premises), `DefEq.eta`, `DefEq.etaProp`, `DefEq.lamProp`,
 `DefEq.lamConst`, `DefEq.appIn` and `DefEqIn`. Leaving out a rule only
 makes the checker accept less.
 
@@ -136,6 +143,24 @@ def strictCaseAt (env : CEnv) : Expr → List Expr → Bool
         Checker.Level.le (.succ .zero) (S₀.sort.subst ci₀.lparams ls₀)
     | _ => false
   | _, _ => false
+
+/-- `iotaCtor`'s tests on the major's reduct `mh margs`, before its slot
+is computed, in their order: a constant head `cj.{usj}`, a rule of the
+recursor for `cj` with no stored instantiation (`rl.inst = none`), `cj`
+stored, at as many levels as it has parameters, applied to the
+recursor's parameter count plus the rule's field count, its stored type
+that long a syntactic Π telescope. `none`: the major is no constructor
+application ι can use (proved-core's `CtorPre.find? = none`). -/
+def ctorPre (env : CEnv) (u : RecUse) : Expr → List Expr → Option (RecRule × ConstInfo × List Level)
+  | .const cj usj, margs => do
+    let rl ← u.rules.find? (·.ctor == cj)
+    guard rl.inst.isNone
+    let en ← env.find? cj
+    guard (usj.length == en.info.lparams.length)
+    guard (margs.length == u.nP + rl.nfields)
+    guard (en.info.type.hasPis (u.nP + rl.nfields))
+    pure (rl, en.info, usj)
+  | _, _ => none
 
 mutual
 
@@ -280,25 +305,49 @@ def iotaUse (env : CEnv) : Nat → List Expr → RecUse → CM (Option Expr)
     let (mh, margs) := spine major
     iotaCtor env n Γ u mh margs
 
-/-- The major's reduct is a constant applied to arguments, `cj.{usj} margs`;
-the premises on it, in order: a rule of the recursor for `cj` with no
-stored instantiation (`rl.inst = none`), `cj` stored, at as many levels
-as it has parameters, applied to the recursor's parameter count plus the
-rule's field count, its stored type that long a syntactic Π telescope;
-then the major's slot located in the recursor's telescope
-(`Expr.piResidual` along the arguments before the major is a Π). -/
+/-- The major's reduct `mh margs`. When it is a constructor application
+ι can use (`ctorPre`: `cj.{usj} margs`, a rule for `cj` with no stored
+instantiation, `cj` stored at as many levels as it has parameters,
+applied to the recursor's parameter count plus the rule's field count,
+its stored type that long a syntactic Π telescope): the major's slot
+located in the recursor's telescope (`Expr.piResidual` along the
+arguments before the major is a Π), then `iotaSlot`.
+
+Otherwise (0.4.0), when the recursor has a K-flagged rule (the first,
+`rl`), **`Red.iotaK`**: the unreduced major's inferred type reduces
+(`whnf`) to a constant applied to arguments, `I.{lsI} targs`; the
+constructor `rl.ctor.{lsI}` at `targs`'s first `nP` arguments has an
+inferred type definitionally `I.{lsI} targs` (`yes`); the reduct is the
+rule's right-hand side at the use's levels, applied to the parameters,
+motives and minors. A reject or a decline from that inference or
+comparison is no step (`none`); the budget or the depth running out
+still ends the run. -/
 def iotaCtor (env : CEnv) : Nat → List Expr → RecUse → Expr → List Expr → CM (Option Expr)
   | 0, _, _, _, _ => outOfDepth
-  | n + 1, Γ, u, .const cj usj, margs => do
-    let some rl := u.rules.find? (·.ctor == cj) | return none
-    unless rl.inst.isNone do return none
-    let some en := env.find? cj | return none
-    unless usj.length == en.info.lparams.length do return none
-    unless margs.length == u.nP + rl.nfields do return none
-    unless en.info.type.hasPis (u.nP + rl.nfields) do return none
-    let slot ← piResidual (← instL u.ci.lparams u.us u.ci.type) (u.args.take (u.nP + u.nMot + u.nMin + u.nI))
-    iotaSlot env n Γ u en.info usj margs rl slot
-  | _ + 1, _, _, _, _ => pure none
+  | n + 1, Γ, u, mh, margs => do
+    match ctorPre env u mh margs with
+    | some (rl, cij, usj) =>
+      let slot ← piResidual (← instL u.ci.lparams u.us u.ci.type) (u.args.take (u.nP + u.nMot + u.nMin + u.nI))
+      iotaSlot env n Γ u cij usj margs rl slot
+    | none =>
+      let some rl := u.rules.find? (·.k) | return none
+      let r ← attempt do
+        let tM ← infer env n Γ (u.args.getD (u.nP + u.nMot + u.nMin + u.nI) (.bvar 0))
+        let tM' ← whnf env n Γ tM
+        match spine tM' with
+        | (.const I lsI, targs) =>
+          let tF ← infer env n Γ (Expr.mkAppN (.const rl.ctor lsI) (targs.take u.nP))
+          match ← defEq env n Γ tF (Expr.mkAppN (.const I lsI) targs) false with
+          | .yes => pure true
+          | _ => pure false
+        | _ => pure false
+      match r with
+      | .ok true =>
+        -- the reduct with the fragment's own `Expr.instL` (unbudgeted), as proved-core 0.5.0 builds it
+        pure (some (Expr.mkAppN (rl.rhs.instL u.ci.lparams u.us) (u.args.take (u.nP + u.nMot + u.nMin))))
+      | .ok false => pure none
+      | .error (.limit m) => throw (.limit m)
+      | .error _ => pure none
 
 /-- With the major's slot a Π with domain `dM`: **`Red.iotaStrict`**
 when its case test holds of `dM` (`strictCaseAt`), else **`Red.iotaSlot`**
@@ -331,7 +380,8 @@ def ctorCert (env : CEnv) : Nat → List Expr → ConstInfo → List Level → L
     | .error (.limit m) => throw (.limit m)
     | .error _ => pure false
 
-/-- The three comparisons of every ι rule, in their order: the
+/-- The three comparisons `Red.iotaStrict` and `Red.iotaSlot` share, in
+their order: the
 constructor's levels are the recursor's last ones (`Level.eqList`), its
 parameters are definitionally the recursor's, and its residual type's
 index expressions are definitionally the recursor's index arguments. -/

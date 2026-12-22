@@ -23,3 +23,69 @@ BoundedFragmentLink.firstSubject_census
 BoundedFragmentLink.firstSubject_covers
 # The bounded main theorem of the core package (its statement is the one the link instantiates)
 BoundedFragment.model_exists
+# The no-proof-of-False corollary (link package 0.2.0: BoundedFragmentLink/NoProofOfFalseModel.lean and
+# BoundedFragmentLink/NoProofOfFalse.lean; the generated LinkAxioms.lean imports the latter, build script 0.6.0)
+BoundedFragmentLink.not_mem_interp_forallProp
+BoundedFragmentLink.no_closed_proof_of_forallProp
+BoundedFragmentLink.firstSubject_no_proof_of_false
+BoundedFragmentLink.firstSubject_not_infer_forallProp
+BoundedFragmentLink.firstSubject_no_theorem_of_false
+# Link package 0.3.0:
+# the consumed-annotation listing and the first subject's exactness (BlockAnns.lean,
+# FirstSubjectExact.lean), the String-kept census, coverage and listing (StringKeptCensus.lean), the
+# String-kept end theorems (StringKeptEnd.lean), the general no-proof-of-False lemma (NoProofOfFalseRun.lean)
+# and the String-kept corollary (StringKeptNoProofOfFalse.lean); the generated LinkAxioms.lean imports them
+# (build script 0.7.0)
+BoundedFragmentLink.mem_blockAnns
+BoundedFragmentLink.annConsumedRec_nil_of_blockAnns
+BoundedFragmentLink.firstSubject_blockAnns_nil
+BoundedFragmentLink.firstSubject_blocks_exact
+BoundedFragmentLink.firstSubject_blocks_faithful_exact
+BoundedFragmentLink.stringKept_census
+BoundedFragmentLink.stringKept_covers
+BoundedFragmentLink.stringKept_every_constant_admitted
+BoundedFragmentLink.stringKept_closed_admitted
+BoundedFragmentLink.stringKept_blocks_annotations
+BoundedFragmentLink.stringKept_model
+BoundedFragmentLink.stringKept_closed_iff
+BoundedFragmentLink.stringKept_model_closed
+BoundedFragmentLink.run_no_proof_of_false_bounded
+BoundedFragmentLink.stringKept_no_proof_of_false
+BoundedFragmentLink.stringKept_not_infer_forallProp
+BoundedFragmentLink.stringKept_no_theorem_of_false
+# Link package 0.4.0:
+# the census, coverage and model theorem (QFCensus.lean, QFEnd.lean), and ✱9
+# without ✱9·31 printed: its census, coverage and listing (Star9Census.lean), end theorems (Star9End.lean) and
+# no-proof-of-False corollary (Star9NoProofOfFalse.lean); the generated LinkAxioms.lean imports them (build script
+# 0.8.0)
+BoundedFragmentLink.qf_census
+BoundedFragmentLink.qf_covers
+BoundedFragmentLink.qf_every_constant_admitted
+BoundedFragmentLink.qf_model
+BoundedFragmentLink.star9_census
+BoundedFragmentLink.star9_covers
+BoundedFragmentLink.star9_every_constant_admitted
+BoundedFragmentLink.star9_closed_admitted
+BoundedFragmentLink.star9_blocks_annotations
+BoundedFragmentLink.star9_model
+BoundedFragmentLink.star9_closed_iff
+BoundedFragmentLink.star9_model_closed
+BoundedFragmentLink.star9_no_proof_of_false
+BoundedFragmentLink.star9_not_infer_forallProp
+BoundedFragmentLink.star9_no_theorem_of_false
+# Link package 0.4.1: the String-kept subject's consumed annotations
+# are identities (StringKeptEnd.lean)
+BoundedFragmentLink.stringKept_annotations_identity
+# Link package 0.4.2: the no-proof statements for the subjects' own
+# constant `False`: the environment-level lemmas (NoProofOfFalseConstant.lean), the lookups and admitted pairs by
+# kernel evaluation (StringKeptCensus.lean, Star9Census.lean), the statement for any accepted run
+# (NoProofOfFalseRun.lean) and for the two subjects that declare a `False`
+BoundedFragmentLink.infer_False_constant
+BoundedFragmentLink.no_proof_of_False_constant_of
+BoundedFragmentLink.stringKept_False_stored
+BoundedFragmentLink.stringKept_False_admitted
+BoundedFragmentLink.star9_False_stored
+BoundedFragmentLink.star9_False_admitted
+BoundedFragmentLink.run_no_proof_of_False_constant_bounded
+BoundedFragmentLink.stringKept_no_proof_of_False_constant
+BoundedFragmentLink.star9_no_proof_of_False_constant
