@@ -33,7 +33,9 @@ At each step the work builds the least that unlocks the next step, goes on, and 
 earlier step in afterwards. The first subject is the slice of 195 of the 218 theorems of ✱1 to ✱5
 on this project's list, those that do not use the hypothesis rule, with `String` swapped for `Nat`: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The step after it
 is the same slice with `String` kept, then ✱9; since release 0.11.0 both programs cover the
-first subject, that slice with `String` kept, and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat` (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)).
+first subject, that slice with `String` kept, and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat` (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)). Neither program
+accepts the file with all 28 (✱9·31 only under the definitions as printed). Since release 0.14.0 Lean proves theorems of the same kinds about it without assuming that a program accepts it
+(milestone BF5, [docs/progress.md](progress.md#new-in-release-0140)).
 
 The same rule orders the foundations. The first soundness proof is planned against the base
 that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
@@ -55,7 +57,8 @@ project supplies one. Milestones BF1 and BF2 add, for three named files only, a 
 `ZFSet.{3}` at bound 3 with no assumed instance, given acceptance by the compiled proved
 core, constants with level parameters only at listed level values. BF3 adds, under the same condition and
 within a stated bound, that no closed term proves `False` after each file. BF4 removes that condition
-for the three files: Lean proves instead that their declarations follow the rules of con-leche's fragment. All of these are
+for the three files: Lean proves instead that their declarations follow the rules of con-leche's fragment. BF5 proves the same for a
+fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). All of these are
 built in Lean's type theory and are not results about plain ZF. Nor is what met gate U: that ZF
 proves its laws is argued on paper only, and the proof from them uses Lean's logic.
 
@@ -177,8 +180,8 @@ theorems and ran each on the full Principia export ([docs/verification.md](verif
 This project decided on 2026-11-28 what acceptance must imply (milestone A): never accepting a proof
 of `False` is the gate, and the strongest option below stays the goal. The exact theorem
 about the checker is not written yet. Milestone BF3 is about the re-implementation in
-`proved-core/`, for three files and within a stated bound; BF4 is about the three files themselves and
-says nothing about what either program accepts. The
+`proved-core/`, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
+say nothing about what either program accepts. The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;

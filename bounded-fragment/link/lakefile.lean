@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
--- bounded-fragment-link 0.4.3: the link between
+-- bounded-fragment-link 0.4.4: the link between
 -- bounded-fragment/ (con-leche's fragment with its universe-chain laws bounded by a `bound` field) and
 -- the rest: the bridge from bounded-chain's classes `SetLibB N V`, `UnivLibB N V`, `IndLibB N V` to
 -- ours (`BoundedFragmentLink/Bridge.lean`, every field the given instance's, `bound := N`), and the
@@ -47,6 +47,9 @@ open Lake DSL
 -- BoundedFragmentLinkTests/EndToEndAxioms.lean prints all 59 names of the axioms list (it printed 12).
 -- 0.4.3: the four generators no longer write the path of a design record into the header of the files they
 -- generate; every Decls.lean and A.lean regenerated, headers only.
+-- 0.4.4: new data and facts for ✱9 with ✱9·31, all 28 roots (BoundedFragmentLink/Star9Full/{Decls,A}.lean, generated;
+-- Star9FullCensus.lean; the test Star9FullControls.lean). No theorem with an acceptance hypothesis is stated for it; the theorems are in
+-- kernel-acceptance/link/. Of the existing files only comments changed: two licence tags, and sentences in Star9End.lean, StringKeptEnd.lean and NoProofOfFalse.lean.
 package «bounded-fragment-link» where
 
 -- Mathlib first (Lake resolves a shared transitive dependency to the first pin it meets), at the rev

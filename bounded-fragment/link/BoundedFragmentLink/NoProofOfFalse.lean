@@ -1,10 +1,10 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
+SPDX-License-Identifier: Apache-2.0
 Part of bounded-fragment, the link package bounded-fragment/link/.
-New (not a copy): the first subject's no-proof-of-False corollary, in place of the consistency
+New, but for one step (below): the first subject's no-proof-of-False corollary, in place of the consistency
 corollaries the bounded copy dropped (`BoundedFragment/Main.lean`'s header: upstream's forms need a
 declared empty proposition, which the first subject does not declare).
-Added in link 0.2.0.
+Added in link 0.2.0. One step of a proof here, the call of `Checks.blockModel` and its arguments, is that of con-leche's `no_empty_prop_inhabitant` (whitepaper/Fragment/Main.lean at 4d39834, Apache-2.0, a copy in bounded-fragment/LICENSE-con-leche), modified.
 -/
 import BoundedFragmentLink.NoProofOfFalseModel
 import BoundedFragmentLink.EndToEnd
@@ -40,8 +40,8 @@ model in `ZFSet.{3}` (`Checks.blockModel` at bounded-chain's instance `IndLibB 3
   subject's file; that `FirstSubject.decls` is the reading of that file is also checked outside Lean
   (`EndToEnd.lean`'s module docstring).
 * It covers only terms within the admitted valuations: sorts below 3 (`Prop`, `Type`, `Type 1`), the
-  382 closed constants, and the 17 level-generic constants only at the 32 valuations `FirstSubject.A`
-  lists. A term that uses, say, `List` at universe 1 is not covered.
+  382 closed constants, and the 17 level-generic constants only at the 32 pairs of a constant
+  and its level values that `FirstSubject.A` lists. A term that uses, say, `List` at universe 1 is not covered.
 * It does not say that Lean, con-leche's fragment in general, or any other subject is consistent; it
   rests on Lean's logic with `propext`, `Classical.choice` and `Quot.sound` (the model is built in
   Mathlib's `ZFSet.{3}`).

@@ -39,7 +39,9 @@ relied on as a proof check.
    accepts the file (established by running it, outside Lean), and with constants that have
    level parameters covered only at listed level values.
    [`kernel-acceptance/`](../kernel-acceptance/README.md) proves the same without assuming that
-   acceptance; the limit on level values stays. It does not prove that this core accepts the files.
+   acceptance; the limit on level values stays. It does not prove that this core accepts the files. It
+   also has such theorems for a fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), which this core does **not** accept
+   ([below](#what-was-measured)).
 2. **The reader and the projection rewrite are trusted**, outside every theorem: the
    theorems are about the declarations the reader produces, not about the file. The reader
    also decides what a number literal means ([below](#number-literals)). So are the
@@ -171,7 +173,8 @@ paper. If you want to build on top of it, I suggest you copy it and use it as yo
 
 For any declaration list the trusted reader produces, every definition, theorem and
 inductive block this core marks accepted satisfies con-leche's `DefOk`, `ThmOk` or `IndOk`
-against the declarations before it, at every level oracle. An accepted block is stored as
+against the declarations before it, at every level oracle
+(any correct way to decide when two universe levels are equal or ordered). An accepted block is stored as
 the block the fragment generates from the specification read off the file's records, and
 the records are proved to agree with the generated constants on the fields `BlockMatches`
 names (below), not on every field, and for the recursor only after Lean's binder
@@ -320,8 +323,9 @@ published copy came after them.
 - **✱9·31 is not among them.** On the slice of all 28 propositions of ✱9, at 200,000,000 steps, this version
   answers DECLINED: 655 of the 657 declarations are accepted. The proof of ✱9·31
   uses a truth-table evaluation (`PM.F9.Star9_31Printed.tautF_thm`) that an earlier version (0.6.0)
-  still declined at 2,000,000,000 and at 20,000,000,000 steps. That two budgets ran out is what was
-  measured; whether a larger one would be enough is not known.
+  still declined at 2,000,000,000 and at 20,000,000,000 steps. That these budgets ran out is what was
+  measured; whether a larger one would be enough is not known. That the lemma does follow from con-leche's rules is proved in
+  [`kernel-acceptance/`](../kernel-acceptance/README.md#the-full-9-file-and-why-it-could-be-done), by a derivation that shares repeated steps.
 - **Against checker 0.3.2** (`compare-subject`, `compare-subject-budgets`, `compare-mutants`,
   `compare-corpus`), whose code is vendored here: on the first subject, on it at seven smaller
   budgets, and on its 22 altered copies, the output and exit code are identical. Of 329 rows of
@@ -428,9 +432,11 @@ ran the checks named above, are not published in this repository.
 ## Licence
 
 This code is licensed under MIT OR Apache-2.0, at your option, as is all material written
-for this project (the repository README's *Licence* section), except two files that are under
+for this project (the repository README's *Licence* section), except four files that are under
 Apache-2.0 only: `ProvedCore/InductSpec.lean`, which holds three functions adapted from
-con-leche's `ConLeche/Kernel/Inductives/IotaRead.lean` (its header names them), and
+con-leche's `ConLeche/Kernel/Inductives/IotaRead.lean`; `ProvedCore/Induct.lean`, which repeats clauses of con-leche's
+`IndSpec.Scoped` and `IndSpec.Ok`; `ProvedCore/IndModel/TupleTag.lean`, whose pair, and several of whose statements, are
+con-leche's (the header of each says which); and
 `ProvedCore/NatPin.lean`, which holds the text of definitions of Lean's own library. It imports con-leche's proof
 fragment (`whitepaper/Fragment`, library `WhitepaperFragment`) unchanged. The files under
 `vendor/con-leche-fragment-4d39834/`, except its `README.md` and `SHA256SUMS`, are
@@ -438,9 +444,7 @@ con-leche's own, copied from <https://github.com/leanprover/con-leche> at commit
 `4d3983423b57b7aa127118e1677517e5b40b959e` without change; they are licensed under
 Apache-2.0 only (con-leche's `LICENSE` is beside them), not under the MIT option.
 `ProvedCore/IndModel/FromConLeche.lean` imports con-leche's `ConLeche.SetTheory`, from
-that copy; the pair in `ProvedCore/IndModel/TupleTag.lean`
-follows con-leche's `kpair` (`ConLeche/SetTheory/Derive/Pair.lean`), written anew against
-the fragment's interface.
+that copy.
 `bridge-mathlib/` does not use the vendored copy: it imports con-leche's bridge package
 (`bridge/lean4lean-model`, at the same commit, with the fragment that commit holds) and
 [Mathlib](https://github.com/leanprover-community/mathlib4) (Apache-2.0), both fetched by

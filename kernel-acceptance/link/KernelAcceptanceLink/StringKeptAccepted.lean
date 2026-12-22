@@ -19,7 +19,7 @@ checks each; the two statements after the command are the conclusions of `Proved
   ones. Six of the 41 blocks consume one: `HPow`, `HAdd`, `HMod`, `HSub`, `HMul`, `HDiv`, each `outParam` twice;
   the other 35 consume nothing (`BoundedFragmentLink.stringKept_blocks_annotations`). That `outParam` is stored
   as the identity is not said here: it is a separate theorem (`stringKept_annotations_identity_proved`,
-  `StringKept.lean`).
+  `StringKept.lean`). That the file's own recursor type is definitionally equal to the stored one is not proved.
 * **Nat literals.** The export has Nat literals; `StringKept.decls` holds terms in their place. Up to 256 they are
   `Nat.succ` chains over `Nat.zero`, constructors of the file's `Nat` block. The 7 above 256 are
   `Nat.add (Nat.mul 257 q) r`, which denotes the literal when `Nat.add` and `Nat.mul` are addition and

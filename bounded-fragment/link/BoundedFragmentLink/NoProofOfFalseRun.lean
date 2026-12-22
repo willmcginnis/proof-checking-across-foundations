@@ -1,10 +1,10 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
+SPDX-License-Identifier: Apache-2.0
 Part of bounded-fragment, the link package bounded-fragment/link/.
 New in link 0.3.0: the no-proof-of-False corollary for any run the proved
 core accepts, over any bounded chain with a passing census; `NoProofOfFalse.lean`'s first-subject proof,
 with the subject, the bound and the set universe as parameters (that file is unchanged).
-
+One step of a proof here, the call of `Checks.blockModel` and its arguments, is that of con-leche's `no_empty_prop_inhabitant` (whitepaper/Fragment/Main.lean at 4d39834, Apache-2.0, a copy in bounded-fragment/LICENSE-con-leche), modified.
 -/
 import BoundedFragmentLink.NoProofOfFalseModel
 import BoundedFragmentLink.NoProofOfFalseConstant

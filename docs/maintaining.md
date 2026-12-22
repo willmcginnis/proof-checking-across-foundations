@@ -67,7 +67,7 @@ code directory is first published (as in 0.4.0, which added `checker/`, `proof-s
 the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Release 0.11.0 changed it for a major milestone, the wider
 proved core and the theorems for three files, and release 0.12.0 for another, those theorems without their
 acceptance condition, with the new directory `kernel-acceptance/`. Release 0.13.0 changed it for milestone U and two new
-directories, `zf-stages/` and `speed-test/`. Its generated milestone block shows how
+directories, `zf-stages/` and `speed-test/`. Release 0.14.0 changed it for milestone BF5, the theorems about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
 those changes in `data/milestones.json`.

@@ -10,8 +10,8 @@ import BoundedFragmentLink.Star9.Decls
 
 As `FirstSubjectAccepted.lean`, for `BoundedFragmentLink.Star9.decls` (237 records, 361 declarations): the closure
 of 27 of the 28 roots of ✱9 in the Principia formalization, all but `PM.F9.f9_31_printed`, with `String` swapped for
-`Nat`. ✱9·31 is not in it in any form (`BoundedFragmentLink/Star9End.lean`); `Star9` and `star9_…` always mean
-these 27. The untrusted producer writes the derivations into the namespace `KernelAcceptance.OutStar9`, and Lean's
+`Nat`. ✱9·31 is not in it in any form (`BoundedFragmentLink/Star9End.lean`); in this module `Star9` and
+the `star9_…` theorems are about these 27. The untrusted producer writes the derivations into the namespace `KernelAcceptance.OutStar9`, and Lean's
 kernel checks each; the two statements after the command are the conclusions of `ProvedCore.run_accepts` and
 `ProvedCore.run_blocks_faithful` for this subject, without their hypothesis. They do not say that
 `ProvedCore.run` accepts the subject.

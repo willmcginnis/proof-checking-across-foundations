@@ -69,7 +69,9 @@ Left out (a comparison that might need one of them declines): η, structure η a
 A wrong refusal is a gap, not a false acceptance. These are the kinds of valid file we know
 that both this checker and the proved core refuse, besides files that use a feature left out
 above, files with a projection that the rewrite does not handle, and files with a declaration
-that exhausts the work budget. None is in the three files this project's results are about.
+that exhausts the work budget. None is in the first
+subject, with `String` swapped or kept, or, at 200,000,000 steps a declaration, in the ✱9 file. In the full ✱9 file (all 28
+propositions), which this project also has theorems about, two declarations exhaust that budget.
 
 | Kind of file | Answer | Cause |
 |---|---|---|

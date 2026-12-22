@@ -46,7 +46,7 @@ All seven theorems of that package about this subject that have `h` are here: `s
   `Classical.choice`, `Quot.sound`.
 * As in the theorems of `bounded-fragment/link/`: the model is in Mathlib's `ZFSet.{3}` and speaks of each constant only at the
   valuations `StringKept.A` admits (sorts below 3); the 165 constants with level parameters are covered at 244
-  valuations, and at any other nothing is said about them. It is a model, not a derivation in the formalized
+  listed pairs of a constant and its level values, and at any other values nothing is said about them. It is a model, not a derivation in the formalized
   calculus.
 * Nothing here says that Lean, or con-leche's fragment in general, is consistent.
 -/

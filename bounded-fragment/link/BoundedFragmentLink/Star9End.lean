@@ -14,8 +14,8 @@ import BoundedFragmentLink.Star9Census
 The subject is the closure of 27 of the 28 roots of ✱9 in the Principia formalization at `757ca2d` (all but
 `PM.F9.f9_31_printed`): 27 of ✱9's 28 propositions, each stated for every reading (`R : PM.F9.Reading`). **✱9·31
 is not in it in any form**: the formalization also has ✱9·31 under other readings (`f9_31` and others), and none
-of those is in the subject either. ✱9·31 says ((∃x)φx ∨ (∃x)φx) ⊃ (∃x)φx, the existential case of ✱1·2. The names
-`Star9`, `star9_…` always mean these 27. The slice was cut by the slicer 1.2.0 and swapped
+of those is in the subject either. ✱9·31 says ((∃x)φx ∨ (∃x)φx) ⊃ (∃x)φx, the existential case of ✱1·2. In this
+module `Star9` and the `star9_…` theorems are about these 27. The slice was cut by the slicer 1.2.0 and swapped
 (`String` replaced by `Nat`, `String.decEq` by `Nat.decEq`, the atoms `"p" "q" "r"` by `0 1 2`):
 `star9-27.string-as-nat.ndjson`, 361 declarations. It is read by `subject-gen`
 into `Star9.decls` (`Star9/Decls.lean`, generated); its admissible pairs are `Star9.A` (`Star9/A.lean`,
@@ -24,10 +24,10 @@ proved by kernel evaluation in `Star9Census.lean`.
 
 **Why not all 28 roots.** The root `PM.F9.f9_31_printed` needs `PM.F9.Star9_31Printed.tautF_thm`, a
 `decide` over a truth table that proved-core 0.6.0 did not finish at any budget tried
-(declined at 2,000,000,000 and at 20,000,000,000 steps, the latter after 804 s and about 6.5 GiB). What is
-measured is that these budgets ran out; whether a rule is missing further on is not known. The hypothesis of the
-bounded model theorem is that every declaration is accepted; a declined lemma leaves a hole in the run, so it fails, and
-nothing is claimed for the 28-root slice. The subject is the closure of the 27 roots that do not reach that lemma.
+(declined at 2,000,000,000 and at 20,000,000,000 steps, the latter after 804 s and about 6.5 GiB: the budgets ran out). The
+hypothesis of the bounded model theorem is that every declaration is accepted; a declined lemma leaves a hole in the run, so
+no theorem in this package that assumes acceptance is stated for all 28 roots. `kernel-acceptance/link/` proves theorems of
+the same kinds for them (`Star9Full`), without that hypothesis. This subject is the closure of the 27 roots that do not reach that lemma.
 
 * `star9_model`: given acceptance by the proved core, a model of the subject's fragment declarations in
   `ZFSet.{3}` (bounded-chain's instance `IndLibB 3 ZFSet.{3}`, no hypothesis) at the valuations `Star9.A`
@@ -73,8 +73,8 @@ nothing is claimed for the 28-root slice. The subject is the closure of the 27 r
 
 ## What the model clause leaves open
 
-The clause asks the 103 constants with level parameters only at the 197 valuations `Star9.A` lists; at any
-other valuation the conclusion says nothing about them.
+The clause asks the 103 constants with level parameters only at the 197 pairs of a constant and its level
+values that `Star9.A` lists; at any other valuation the conclusion says nothing about them.
 -/
 
 namespace BoundedFragmentLink

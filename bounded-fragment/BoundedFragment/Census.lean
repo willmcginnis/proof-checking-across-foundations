@@ -1,4 +1,6 @@
-/- SPDX-License-Identifier: MIT OR Apache-2.0
+/- SPDX-License-Identifier: Apache-2.0
+(Apache-2.0 only: `eval_congr_of_paramsIn` and `substVal_eq_valOf` below restate con-leche's `Level.eval_congr` (its Hygiene.lean) and
+`valOf_map_eval` (its IndCommon.lean), at con-leche 4d39834, Apache-2.0, a copy in bounded-fragment/LICENSE-con-leche, modified.)
 Part of bounded-fragment. New: the decidable level census (what it checks is listed
 below). -/
 import BoundedFragment.Below

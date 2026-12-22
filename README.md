@@ -45,9 +45,16 @@ Still outside Lean: that the Lean term is the file's content; how the files were
 Principia derivations, and the swap of `String`; and that what the reader puts in place of
 projections and number literals means the same. Lean's own kernel is trusted.
 
+**Release 0.14.0 adds a fourth file: all 28 propositions of ✱9**, with `String` swapped for
+`Nat`, ✱9·31 only under the definitions of "or" as printed. Lean proves the same two statements about it with no
+condition about a program, and with the same limits; three of its inductive types agree only after `outParam` is removed. For
+these three, as for the six above, that the file's own recursor type is definitionally equal to the generated one is not proved. The
+re-implementation does **not** accept this file: at every work budget tried it runs out on a lemma that ✱9·31 needs.
+
 A model is not a derivation: these results do not show that a statement in the file can be
 derived in Principia's system. They are not about plain ZF or about Lean as a whole.
-Exact statements and limits: [docs/progress.md](docs/progress.md#new-in-release-0120).
+Exact statements and limits: [docs/progress.md](docs/progress.md#new-in-release-0120), and
+[its section on the fourth file](docs/progress.md#new-in-release-0140).
 
 **For the first of these files, with `String` swapped, Lean also proves that it has a model over "ZF-style axioms stated in
 Lean"** (milestone U, release 0.13.0): 28 laws about stages of the cumulative hierarchy, with no inaccessible cardinal, no
@@ -71,7 +78,8 @@ published as work in progress:
   fragment over those classes, and the theorems for the three files, each on condition that
   the re-implementation accepts the file. The edited copy is this
   project's, without upstream endorsement;
-- [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition;
+- [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition,
+  and those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed);
 - [`zf-stages/`](zf-stages/README.md): the first subject over stages of the cumulative hierarchy,
   labelled "ZF-style axioms stated in Lean";
 - [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
@@ -92,14 +100,14 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 34 milestones in the order set, by its state now (20 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 35 milestones in the order set, by its state now (21 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**20 of the 34 milestones** set so far are met.
+**21 of the 35 milestones** set so far are met.
 
 The most recent, first met on 2026-12-22:
 
@@ -108,6 +116,7 @@ The most recent, first met on 2026-12-22:
 - **BF2**: The first subject with String kept, and ✱9 without ✱9·31, each have a model in ZFSet.{3} at listed level values, given acceptance by the compiled proved core
 - **BF3**: No proof of False within a stated bound, for three files, given their acceptance by the compiled proved core
 - **BF4**: The theorems of BF1 to BF3 about three files, proved with no assumption about a program: Lean's kernel checks that the files follow con-leche's rules
+- **BF5**: All 28 propositions of ✱9, ✱9·31 under the definitions as printed: the theorems of BF4's kind
 
 In progress:
 
@@ -164,7 +173,7 @@ proved-core/       alpha: a re-implementation of the checker's checks, proved ag
 derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
 bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
 bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, and the theorems for three files, given their acceptance by the proved core
-kernel-acceptance/ alpha: those theorems without that condition, from derivations that Lean's kernel checks
+kernel-acceptance/ alpha: those theorems without that condition, and those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), from derivations that Lean's kernel checks
 zf-stages/         alpha: the first subject over stages of the cumulative hierarchy (ZF-style axioms stated in Lean)
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the checks of the Principia databases
 speed-test/        alpha: the script that times five Lean checkers, and the runs of 2026-12-22
@@ -181,12 +190,16 @@ con-leche's fragment; `Src.lean` and `Tgt.lean` in
 `bounded-fragment/BoundedFragmentTests/GateFixture/`; `BoundedChain/Classes.lean`,
 `BoundedChain/Facts.lean` and `BoundedChainTests/ClassShapeControl.lean` in
 `bounded-chain/`; `checker/Checker/Induct.lean` and `proved-core/ProvedCore/InductSpec.lean`,
-which hold three functions adapted from con-leche; `NatPin.lean` in the same two
-directories, which holds the text of definitions of Lean's own library; and in `zf-stages/`, every module of
+which hold three functions adapted from con-leche; `proved-core/ProvedCore/Induct.lean`,
+`proved-core/ProvedCore/IndModel/TupleTag.lean` and `bounded-fragment/BoundedFragment/Census.lean`, which restate parts of con-leche's text; `checker/Checker/NatPin.lean` and
+`proved-core/ProvedCore/NatPin.lean`, which hold the text of definitions of Lean's own library; and in `zf-stages/`, every module of
 `ZfStages/`, both files of `ZfStagesTests/`, `EndToEnd.lean` and `TypesHaveValues.lean` in `subject/ZfStagesSubject/`,
-`link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment.
+`link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment;
+and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean` and `NoProofOfFalseRun.lean` in
+`bounded-fragment/link/BoundedFragmentLink/`, and `kernel-acceptance/link/KernelAcceptanceLink/General.lean`,
+in each of which one step of a proof is con-leche's, modified.
 
-The four generated files named `Decls.lean` under
+The five generated files named `Decls.lean` under
 `bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,
 written out as data. Those definitions are under Lean's licence, Apache-2.0; the MIT option
 in the files' headers does not cover them.

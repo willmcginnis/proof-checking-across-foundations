@@ -1,5 +1,9 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
+SPDX-License-Identifier: Apache-2.0
+(Apache-2.0 only: `kpair`, `mem_upair_left` and `mem_upair_right` below are con-leche's, and `sing_inj` and `kpair_inj` state its
+lemmas of those names, ConLeche/SetTheory/Derive/Pair.lean; `numeral_mem_univ` is its `nat_mem_univ`, whitepaper/Fragment/IndSem.lean;
+the lemmas `indLibOfUnivLib` is made of state the laws of its class `IndLib`, whitepaper/Fragment/IndLib.lean, for the tuples and
+tags defined here. All at con-leche 4d39834, Apache-2.0, modified: written for the fragment's `UnivLib`, most proofs new.)
 Part of proved-core 0.4.0.
 -/
 import Fragment.IndLib

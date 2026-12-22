@@ -1,6 +1,8 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
-Part of the proof slice, proof-slice 0.1.0 (2026-11-29).
+SPDX-License-Identifier: Apache-2.0
+Part of the proof slice, proof-slice 0.1.0 (2026-11-29). New, but for one step of a proof: the call of `blockModel`
+and its arguments in `checkAll_closed_term` are those of con-leche's `no_empty_prop_inhabitant`
+(whitepaper/Fragment/Main.lean at 4d39834, Apache-2.0), modified.
 -/
 import ProofSlice.Decls
 import Fragment.Main

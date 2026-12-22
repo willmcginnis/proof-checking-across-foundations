@@ -20,7 +20,7 @@ about the universe `univ n` is asked only up to a bound `N`, and it builds them 
    given that the compiled proved core accepts the file (established by running it, outside
    Lean) and with constants that have level parameters covered only at listed level values, are in [`bounded-fragment/`](../bounded-fragment/README.md);
    [`kernel-acceptance/`](../kernel-acceptance/README.md) proves them without assuming
-   that acceptance; the limit on level values stays.
+   that acceptance, and theorems of the same kinds for a fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed); the limit on level values stays.
 2. **It is not a result about this project's proof checker**, about Lean in general, or
    about plain ZF. The instances are built in Mathlib's `ZFSet`, inside Lean's own type
    theory, one Lean universe per stage of the chain.

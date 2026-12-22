@@ -97,7 +97,8 @@ syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max
     let ds := match mx with | some n => ds.take n | none => ds
     let names := ds.flatMap fun d => match members d with | .ok l => l.map (·.1) | .error _ => []
     let p := 32768
-    let some b := findKey names p 400 131 | throwError "no base found"
+    -- 657 names need more tries than 400; a base an earlier subject found is still the first one found
+    let some b := findKey names p 40000 131 | throwError "no base found"
     say s!"SUBJECT {id.getId}: {ds.length} records, {names.length} constants, key base {b} modulus {p}"
     let go : M Unit := do
       startEnv b p

@@ -1,5 +1,8 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
+SPDX-License-Identifier: Apache-2.0
+(Apache-2.0 only: `CtorScope`, `FieldConj`, `TeleConj` and `CtorConj`, the hypotheses of `scoped_of` and `indOk_of`, and the types
+of the checking functions below repeat clauses of con-leche's `IndSpec.Scoped` and `IndSpec.Ok`, whitepaper/Fragment/Decl.lean at
+con-leche 4d39834, Apache-2.0, modified: the clauses are split into separate definitions.)
 Part of proved-core (2026-11-30): the block check, `IndOk`.
 Adapted from the small checker's `checker/Checker/Induct.lean` at 0.3.2
 (65a990d): `indOk` (342-399) and its helpers `levelLe`/`levelEq` (73-76),

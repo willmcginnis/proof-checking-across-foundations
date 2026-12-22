@@ -70,7 +70,7 @@ con-leche's rules themselves are imported from the unchanged copy in this reposi
 ## What this is not, and the conditions
 
 1. **Not plain ZF**, for the two reasons above.
-2. **One file.** Nothing is said about the other two files of this repository, about everything a checker accepts, or
+2. **One file.** Nothing is said about the other files that this repository has theorems about, about everything a checker accepts, or
    about Lean. Files that fail the shape are outside the theorem; it does not show that they have no such model.
 3. **Two gaps inside definitions and proofs.** The type written on a `let` is not covered, and of a type passed as an argument it is
    only said that it has a value.

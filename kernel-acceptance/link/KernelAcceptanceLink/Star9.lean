@@ -22,7 +22,8 @@ All six theorems of that package about this subject that have `h` are here: `sta
 **What this does not say.**
 
 * **Nothing about ✱9·31.** The subject is 27 of ✱9's 28 propositions, each for every reading; ✱9·31 is not in it in
-  any form (`BoundedFragmentLink/Star9End.lean`). `star9_…` always means these 27.
+  any form (`BoundedFragmentLink/Star9End.lean`). In this module `Star9` and the
+  `star9_…` theorems are about the file without ✱9·31.
 * **`String` is swapped for `Nat`.** The theorems are about the swapped slice: the atoms `"p"`, `"q"`, `"r"` are 0,
   1, 2 there. That ✱9's propositional content does not depend on what an atom is is an argument, checked by no
   machine. The three literals are read as `Nat.succ` chains over `Nat.zero`.
@@ -40,7 +41,7 @@ All six theorems of that package about this subject that have `h` are here: `sta
   `Classical.choice`, `Quot.sound`.
 * As in the theorems of `bounded-fragment/link/`: the model is in Mathlib's `ZFSet.{3}` and speaks of each constant only at the
   valuations `Star9.A` admits (sorts below 3); the 103 constants with level parameters are covered at 197
-  valuations, and at any other nothing is said about them. It is a model, not a derivation in the formalized
+  listed pairs of a constant and its level values, and at any other values nothing is said about them. It is a model, not a derivation in the formalized
   calculus.
 * Nothing here says that Lean, or con-leche's fragment in general, is consistent.
 -/

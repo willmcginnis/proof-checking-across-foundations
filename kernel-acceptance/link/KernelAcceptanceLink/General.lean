@@ -1,6 +1,6 @@
 /-
-SPDX-License-Identifier: MIT OR Apache-2.0
-Part of kernel-acceptance/link.
+SPDX-License-Identifier: Apache-2.0
+Part of kernel-acceptance/link. One step of a proof here, the call of `Checks.blockModel` and its arguments, is that of con-leche's `no_empty_prop_inhabitant` (whitepaper/Fragment/Main.lean at 4d39834, Apache-2.0, a copy in bounded-fragment/LICENSE-con-leche), modified.
 -/
 import BoundedFragmentLink.EndToEnd
 import BoundedFragmentLink.NoProofOfFalseModel

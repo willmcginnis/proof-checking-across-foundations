@@ -62,8 +62,8 @@ consumed annotations are proved by kernel evaluation in `StringKeptCensus.lean`.
 
 ## What the model clause leaves open
 
-The clause asks the 165 constants with level parameters only at the 244 valuations `StringKept.A` lists; at
-any other valuation the conclusion says nothing about them.
+The clause asks the 165 constants with level parameters only at the 244 pairs of a constant and its level
+values that `StringKept.A` lists; at any other valuation the conclusion says nothing about them.
 -/
 
 namespace BoundedFragmentLink

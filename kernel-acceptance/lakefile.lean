@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
--- kernel-acceptance 0.2.0:
+-- kernel-acceptance 0.3.0 (the driver tries more name numberings):
 -- derivations of con-leche's fragment judgments (Infer, Red, DefEq) for the subjects' declarations,
 -- written by an untrusted producer at elaboration time and checked by Lean's kernel. This project builds it inside
 -- throwaway containers.

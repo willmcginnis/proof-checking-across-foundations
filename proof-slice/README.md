@@ -14,7 +14,8 @@ declaration check, written over the term type of the proof fragment that
 [con-leche](https://github.com/leanprover/con-leche) publishes (`Fragment.Expr`, at commit
 `4d39834`; con-leche gives that fragment no stability guarantee, so the pinned commit is
 the target, not con-leche as it stands today). Each is machine-checked in Lean to yield that fragment's own judgement
-(`Infer`, `DefEq`, `Red`, and for declarations `Checks`), at every level oracle. The point
+(`Infer`, `DefEq`, `Red`, and for declarations `Checks`), at every level oracle
+(any correct way to decide when two universe levels are equal or ordered). The point
 is to compare two ways of writing such a proof:
 
 - **(a) prove afterwards**: a plain function, and a separate theorem that whatever it
@@ -67,15 +68,19 @@ lake exe decl-tests              # exit code: the number of failures
 lake env lean Tests/Axioms.lean  # prints the axioms of the main theorems
 ```
 
+These commands were run as typed on a fresh copy of the published files on 2026-12-22; each came out as its comment says.
+
 ## Credit and licence
 
 This code is licensed under MIT OR Apache-2.0, at your option, as is all material written
-for this project (the repository README's *Licence* section).
+for this project (the repository README's *Licence* section), except `ProofSlice/EndToEnd.lean`,
+which is under Apache-2.0 only: one step of a proof in it is that of con-leche's
+`no_empty_prop_inhabitant` (`whitepaper/Fragment/Main.lean`), modified, as its header says.
 
 It imports con-leche's proof fragment unchanged: `lake build` fetches con-leche from
 <https://github.com/leanprover/con-leche> at commit
 `4d3983423b57b7aa127118e1677517e5b40b959e`. con-leche is licensed under Apache-2.0. No
-con-leche source is copied into this directory. `ProofSlice/After.lean` follows, in its own words, the pattern
+con-leche file is copied into this directory. `ProofSlice/After.lean` follows, in its own words, the pattern
 con-leche uses for its own bridge proofs (`ConLeche/Verify/Rules`): unfold one step, case
 on each sub-run, close with the rule whose premises are the sub-runs.
 

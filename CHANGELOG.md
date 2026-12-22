@@ -9,6 +9,49 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.14.0] - 2026-12-22
+
+Theorems of the kinds that release 0.12.0 proved are now also proved for a file with all 28
+propositions of ✱9; the ✱9 file until now has 27 (milestone BF5). ✱9·31 is in it only under the definitions of "or" as
+printed; the other 27 are stated for every reading; `String` is swapped for `Nat`. **Lean proves, with no assumption about a program, that
+the file's declarations follow the rules of con-leche's fragment, that its inductive types' records agree with the generated ones
+on named fields (for three types only after Lean's binder annotation `outParam` is removed), that the file has a model in Mathlib's `ZFSet.{3}`, and
+that after it no closed term within a stated bound proves `False`.** Constants with level parameters are covered only at
+listed level values, sorts below 3: 204 constants, at 332 listed entries, each a constant with its level values. For the three types with `outParam`, that the file's own recursor type is
+definitionally equal to the generated one is not proved. The compiled proved core does not accept this file, nor does the checker in
+`checker/`, and none of these theorems is about either program. A model, not a derivation. The model goes through this project's edited copy of con-leche's
+proofs, which its authors have not endorsed. Still outside Lean: that the Lean term is what the file says, how the file was cut from the Principia formalization and
+`String` swapped, and that the reader's terms for 142 projections and for the numbers 0 to 4 mean what they replace.
+
+### Added
+
+- Milestone BF5, met: in [`kernel-acceptance/`](kernel-acceptance/README.md#the-full-9-file-and-why-it-could-be-done) 0.3.0, with its
+  `link/` 0.4.0, the derivations for the file's 657 declarations, seven theorems, their
+  tests, and two files that must fail. nanoda, a separate checker, accepted the proofs of two facts with everything they
+  depend on: that the declarations follow the rules, and that the records of the inductive types agree. The two theorems about the model use both,
+  the four about `False` use the first only, and the seventh, that `outParam` is stored as the identity, uses neither. nanoda was not
+  run on the seven theorems.
+- `bounded-fragment/link/` 0.4.4: the file as a Lean term, its list of level values and the checks of that list, and a theorem
+  that ✱9·31 is stored in it, at the statement written out there.
+- [docs/progress.md](docs/progress.md#new-in-release-0140): what is new, with the limits, and why it could be done now.
+
+### Changed
+
+- **Licence tags.** Seven files published under MIT OR Apache-2.0 repeat or restate parts of con-leche's text, which is under
+  Apache-2.0. They are now under Apache-2.0 only, and each says which parts. One step of a proof: `proof-slice/ProofSlice/EndToEnd.lean`,
+  `NoProofOfFalse.lean` and `NoProofOfFalseRun.lean` in `bounded-fragment/link/BoundedFragmentLink/`, and
+  `kernel-acceptance/link/KernelAcceptanceLink/General.lean`. Clauses of its check of an inductive type: `proved-core/ProvedCore/Induct.lean`.
+  Its ordered pair and several statements: `proved-core/ProvedCore/IndModel/TupleTag.lean`. Two lemmas:
+  `bounded-fragment/BoundedFragment/Census.lean`. Comments only.
+- `kernel-acceptance/`: the driver tries up to 40,000 numberings of a file's names, where it tried 400; this file needs more
+  than 400. The driver is not trusted. The theorems about the other files are unchanged.
+- `README.md`, [docs/progress.md](docs/progress.md), [docs/approach.md](docs/approach.md), [docs/maintaining.md](docs/maintaining.md), the notes of milestones A, BF2 and
+  BF4 and of the taken-in task `lk-checker`, the READMEs of the directories concerned and a comment in `Star9End.lean`: what was said of ✱9·31 is now said of the file
+  without it, and points to the file with it.
+- Comments in eight Lean files about the first three files, in `bounded-fragment/link/` and `kernel-acceptance/link/`, and the note of milestone BF1: the
+  counts 32, 244 and 197 are of pairs of a constant and its level values, not of level values; that `Star9` means the file without ✱9·31 is said of the
+  module at hand only; and what is not proved about `outParam` is said in one more place.
+
 ## [0.13.0] - 2026-12-22
 
 The first subject now also has a model that needs none of the universes con-leche's proof uses (milestone U). The file is 195 of the 218
