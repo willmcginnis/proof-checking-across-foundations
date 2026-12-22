@@ -1,9 +1,11 @@
-"""mmlib 0.1.0 (2026-11-29): a small Metamath reader for the pm-mm audit.
+"""mmlib 0.2.0 (2026-12-22): a small Metamath reader for the pm-mm audit.
 
 Written for this audit (not from the harness). It reads a database without file inclusion
-($[ $]) and without $d (pm.mm has none; a $d makes it stop), works out each assertion's
+($[ $]), works out each assertion's
 mandatory hypotheses, and turns a proof (compressed or normal) into a tree of steps. It checks
-nothing about validity: the six verifiers do that. Run only inside a throwaway container.
+nothing about validity: the six verifiers do that. pm.mm has no $d, so a $d makes it stop unless the
+caller asks for them: DB(text, allow_d=True) reads them (0.2.0) and keeps, per assertion, `dvs`, the pairs
+among its mandatory variables; it checks none of them. Tests: test_mmlib_and_axiom_dependence.py. Run only inside a throwaway container.
 """
 import re
 
@@ -13,11 +15,11 @@ class MMError(Exception):
 
 
 class Stmt:
-    __slots__ = ("label", "kind", "typecode", "expr", "proof", "mand", "seq", "scope_e")
+    __slots__ = ("label", "kind", "typecode", "expr", "proof", "mand", "seq", "scope_e", "dvs")
 
     def __init__(self, label, kind, typecode, expr, seq):
         self.label, self.kind, self.typecode, self.expr, self.seq = label, kind, typecode, expr, seq
-        self.proof, self.mand, self.scope_e = None, [], []
+        self.proof, self.mand, self.scope_e, self.dvs = None, [], [], frozenset()
 
 
 class Node:
@@ -44,20 +46,24 @@ def tokens(text):
 
 
 class DB:
-    def __init__(self, text):
+    def __init__(self, text, allow_d=False):
         self.stmts, self.order, self.consts, self.vars, self.varof = {}, [], [], [], {}
         toks, i, seq = tokens(text), 0, 0
-        frames = [{"f": [], "e": []}]
+        frames = [{"f": [], "e": [], "d": []}]
         while i < len(toks):
             t = toks[i]
             if t == "${":
-                frames.append({"f": [], "e": []}); i += 1; continue
+                frames.append({"f": [], "e": [], "d": []}); i += 1; continue
             if t == "$}":
                 frames.pop(); i += 1; continue
             if t in ("$c", "$v", "$d"):
                 j = toks.index("$.", i)
                 if t == "$d":
-                    raise MMError("$d is not supported")
+                    if not allow_d:
+                        raise MMError("$d is not supported")
+                    vs = toks[i + 1:j]
+                    frames[-1]["d"] += [frozenset((a, b)) for k, a in enumerate(vs) for b in vs[k + 1:]]
+                    i = j + 1; continue
                 (self.consts if t == "$c" else self.vars).extend(toks[i + 1:j]); i = j + 1; continue
             label, kw = t, toks[i + 1]
             seq += 1
@@ -92,6 +98,7 @@ class DB:
                 mf = [l for l in active_f if self.varof[l] in vs]
                 st.mand = sorted(mf + active_e, key=lambda l: self.stmts[l].seq)
                 st.scope_e = active_e
+                st.dvs = frozenset(d for fr in frames for d in fr["d"] if d <= vs)
 
     def assertions(self, kind=None):
         return [self.stmts[l] for l in self.order

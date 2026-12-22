@@ -3,17 +3,18 @@
 [&larr; back to the README](../README.md)
 
 **ALPHA: scripts as this project uses them, published as they stand.** They are not a
-verifier of their own: every verdict comes from the six programs they build. Five of those
-six are fetched from their default branches, not from pinned versions (see *Known gaps*).
+verifier of their own: every verdict comes from the six programs they build. Since version
+1.1.0 of `build_verifiers.sh` each of the six is pinned: to a commit, or for smetamath to a
+version (*Which versions*, below).
 
 ## What it does
 
 - `build_verifiers.sh WORK_DIR` fetches and builds the six independent Metamath verifiers
   that [set.mm](https://github.com/metamath/set.mm)'s CI used at commit `405ce88` (its
   `.github/workflows/verifiers.yml` at that commit): checkmm, metamath.exe, smetamath,
-  metamath-knife, mmj2 and mmverify.py, with a Zulu JDK 11 for mmj2, and fetches set.mm
-  itself at that commit, which is pinned in the script. It exits 0 only if every step
-  succeeded.
+  metamath-knife, mmj2 and mmverify.py, each at the version pinned in the script, with a
+  Zulu JDK 11 for mmj2, and fetches set.mm itself at that commit. It exits 0 only if every
+  step succeeded.
 - `run_verifiers.sh WORK_DIR [DB ...]` runs each verifier on two fixtures and on each
   database given (by default the set.mm it fetched), and reads each verdict by the
   harness's own rules (*How a verdict is read*, below).
@@ -26,7 +27,12 @@ six are fetched from their default branches, not from pinned versions (see *Know
 
 They need bash, git, curl, gcc and g++, a Rust toolchain (cargo), Python 3 and `column`.
 They download and build code from the network: run them in a throwaway machine or
-container.
+container. From this directory:
+
+```sh
+./build_verifiers.sh "$HOME/verifiers"
+./run_verifiers.sh "$HOME/verifiers"           # the two fixtures and set.mm
+```
 
 ## The pm.mm check scripts
 
@@ -47,13 +53,16 @@ them together in the container is not published.
   verifier and input) for completeness. Its verdict rules are
   `run_verifiers.sh`'s for a database not named `set.mm` (*How a verdict is read*), made
   stricter for metamath.exe, smetamath and mmj2 in its version 0.2.0 (below that table).
+  Version 0.3.0 can also run `mmj2proofs`, mmj2 without its grammar pass (*mmj2 and a second
+  typecode*, below).
   Give an absolute output directory (mmj2 is run from inside `WORK_DIR/mmj2`, so a relative
   `OUT_DIR` breaks its parameter file), absolute input paths, and a distinct tag for each
   input, as in *Known gaps*.
 - `mmlib.py` is a small Metamath reader used by the other Python scripts. It reads a
-  database with no file inclusion and no `$d` statements (it stops at a `$d`), works out
-  each assertion's mandatory hypotheses, and turns a proof, compressed or normal, into a
-  tree of steps. It checks nothing about validity: the six verifiers do that.
+  database with no file inclusion, works out each assertion's mandatory hypotheses, and
+  turns a proof, compressed or normal, into a tree of steps. It stops at a `$d` statement
+  (a condition that two variables differ) unless the caller asks for them; then it keeps
+  each assertion's pairs and checks none of them. It checks nothing about validity: the six verifiers do that.
 - `axiom_audit.py PM_MM INDEX_JSON METAMATH_EXE METAMATH_KNIFE OUT_DIR` lists, for every
   theorem of `pm.mm`, the `$a` statements its proof rests on, directly and through the
   theorems it cites, and puts each `$a` statement in a class by comparing its text with
@@ -70,7 +79,8 @@ them together in the container is not published.
   theorem's proof under another's statement, a wrong definition cited), and one more copy,
   `d1-false-scaffold`, that every verifier is expected to accept: it adds a false rule and
   proves a contradiction of ✱2·11 with it, to show what acceptance cannot see. It makes no
-  fault in a disjoint-variable condition, since `pm.mm` has none.
+  fault in a disjoint-variable condition, since `pm.mm` has none; `make_mutants_general.py`
+  (below) does.
 - `unfold_db.py PM_MM OUT_MM` writes a second database from `pm.mm` with every defined
   sign (⊃, the dot, ≡) written out by PM's definitions ✱1·01, ✱3·01 and ✱4·01, and every
   definitional step dropped: its only assumptions are the two formula-building rules for
@@ -85,11 +95,70 @@ them together in the container is not published.
   database (the same fault as the first altered copy of `pm.mm`), the negative control
   for it.
 
-These six are the versions of the run of 2026-11-29 (2026-11-30 in UTC) named below (`verify_matrix.sh` 0.2.0;
-the other five are the versions the earlier run used too), except for comment lines and
-for the text of two Metamath comments the scripts write into their output (the header of
-`unfold_db.py`'s database, and one comment in `make_mutants.py`'s `d1` copy), all changed
-for publication; no check reads those comments.
+With the companion project checked out in `$HOME/principia` (*The scripts for the ramified files*,
+below, has the command):
+
+```sh
+mkdir "$HOME/pm-check"
+python3 axiom_audit.py "$HOME/principia/metamath/pm.mm" "$HOME/principia/data/pm_mm_index.json" "$HOME/verifiers/bin/metamath" "$HOME/verifiers/bin/metamath-knife" "$HOME/pm-check/audit"
+python3 unfold_db.py "$HOME/principia/metamath/pm.mm" "$HOME/pm-check/unfolded.mm"
+python3 unfolded_control.py "$HOME/pm-check/unfolded.mm" "$HOME/pm-check/control.mm"
+./verify_matrix.sh "$HOME/verifiers" "$HOME/pm-check/matrix" "unfolded:accept:$HOME/pm-check/unfolded.mm" "control:reject:$HOME/pm-check/control.mm"
+```
+
+`axiom_audit.py`, `unfold_db.py` and `unfolded_control.py` are the versions of the run of
+2026-11-29 (2026-11-30 in UTC) named below, except for comment lines and for the text of a
+Metamath comment that `unfold_db.py` writes into its output. The other three have changed since:
+`verify_matrix.sh` 0.3.0 (the times, `mmj2proofs`; no rule), and `mmlib.py` 0.2.0 and
+`make_mutants.py` 0.1.1 (both read files with `$d`).
+
+## The scripts for the ramified files
+
+The companion project publishes two more databases, `metamath/pm-ramified.mm` and
+`metamath/pm-ramified-compr.mm`, which go from ✱1 to ✱13·101; its page
+[docs/PM_RAMIFIED.md](https://github.com/willmcginnis/principia-mathematica-lean/blob/1679157/docs/PM_RAMIFIED.md)
+describes them. The first assumes the axiom of reducibility (✱12·1 and ✱12·11). The second
+assumes instead two statements of *comprehension*, `cmp-1` and `cmp-2`: that a formula of the
+lowest order determines a predicative function. A further typecode, `Lowest`, marks those formulas.
+
+- `check_ramified.sh WORK_DIR COMPANION_DIR OUT_DIR` runs everything below on `pm.mm` and
+  the two files, whose sha256 it checks first, and prints one line per step.
+- `make_mutants_general.py` writes altered copies of a Metamath file, each with one fault:
+  the kinds `make_mutants.py` makes, a needed `$d` deleted, one assumption cited in place of
+  another. It can also remove statements, or add text at the end (`fixtures/ramified/`); such a copy may still be valid,
+  and the caller says which verdict to expect. The file must have no file inclusion, and compressed proofs where they are altered.
+- `axiom_dependence.py` lists, for every theorem of a Metamath file with no file inclusion, the assumptions it
+  rests on, and compares its lists with metamath.exe's and, for `ax-` labels, with
+  metamath-knife's. It does not say whose the assumptions are, or whether they are true.
+- `comprehension_audit.py` compares the two ramified files, sorts the assumptions of the
+  second, looks for reducibility among them, and compares counts and lists on the companion
+  project's page with the files. Its self-test (`--self-test`) must catch five planted faults, and
+  the reducibility of the first file.
+- `test_mmlib_and_axiom_dependence.py` tests the reader and the lists on a small file with known answers.
+
+```sh
+git clone -q https://github.com/willmcginnis/principia-mathematica-lean "$HOME/principia"
+git -C "$HOME/principia" checkout -q 167915740d137bc9546074e5f4946efa6b6873cc
+./check_ramified.sh "$HOME/verifiers" "$HOME/principia" "$HOME/ramified-check"
+```
+
+`check_ramified.sh` was put together for publication from the script that made the run below. The
+scripts it calls are the versions of that run, except comment lines, and `comprehension_audit.py`,
+in which a comparison with an older copy of the first file can now be skipped.
+
+## Which versions
+
+| Verifier | Pinned at |
+|---|---|
+| checkmm | commit `c1c7245365894996c272ae29cc6bd27cfa47a714`, and the file's sha256 |
+| metamath.exe (0.200.pre 17-Aug-2026) | commit `580b4bd5ae6f2a0d746398b0033cddccba1b418b` |
+| smetamath | version 3.0.0 on crates.io |
+| metamath-knife (0.3.9) | commit `3d7d754f8cf46e1a503bcc1e8ef7e5012788d264` |
+| mmj2 | commit `c8dd05548139c7003220caedde65a7abe44a00bf`, and the sha256 of its jar and macros |
+| mmverify.py | commit `63a2aa3815cd5bf67892dbfc7f2048cbb177524c`, and the file's sha256 |
+
+These are the versions that the runs of 2026-12-22 used. The runs of October and
+November 2026, below, fetched the default branches of their day, unpinned.
 
 ## How a verdict is read
 
@@ -116,16 +185,24 @@ mmj2 prints no such line in these runs (its last output on an accepted run is th
 its last command, printed before that command runs), so for mmj2 only exit status 0 is
 added. A metamath.exe or smetamath run that crashed or never started, printing no error
 line, now reads as a rejection; for mmj2, only one that exits non-zero does.
-`run_verifiers.sh` is unchanged.
+`run_verifiers.sh` is unchanged. Version 0.3.0 of `verify_matrix.sh` changes no rule.
+
+**mmj2 and a second typecode.** mmj2 takes every typecode but `|-` to be one that builds
+expressions, and in its grammar pass (its command `Parse,*`) such a statement may have no
+essential hypotheses (`$e`). So it refuses `pm-ramified-compr.mm` at four statements of the typecode `Lowest`,
+with the error E-GR-0031, whatever the proofs. `mmj2proofs` is mmj2 without that pass: it checks
+every proof and every `$d` condition.
 
 ## What was measured with it
 
 Milestone M1 ([docs/progress.md](../docs/progress.md#milestones)): *every verifier in
 set.mm's own CI accepts set.mm at a pinned commit and rejects a planted bad proof*. Met on
 2026-10-15: all six accepted set.mm at `405ce88` and rejected the planted bad proof. The
-two scripts and the fixtures here are the versions that made that run; only comment lines
-differ (checked against the project's work repository on 2026-11-29). Apart from the
-fixture run named above and the pm.mm check below, the scripts were not re-run.
+version of `run_verifiers.sh` here and the two fixtures made that run; only comment lines
+differ (checked against the project's work repository on 2026-11-29). `build_verifiers.sh` was then
+1.0.0, which pinned set.mm and smetamath only.
+On 2026-12-22 both scripts were run as published here, with every verifier pinned as above: all six again
+accepted set.mm at `405ce88` and `fixtures/good.mm`, and rejected `fixtures/bad.mm`.
 
 **An independent check of pm.mm**, run by this project in throwaway containers. The
 subject is `metamath/pm.mm` of
@@ -180,18 +257,49 @@ apart from it (not published).
   twelve are formula-building rules and the machinery for definitions, with no quoted PM
   text behind them. No page images were opened, and the theorems' statements were not
   compared with PM here.
-- As in *Known gaps*, checkmm, mmj2's jar and mmverify.py were fetched from their default
-  branches, and their file hashes were not recorded in this run.
+- In this run checkmm, mmj2's jar and mmverify.py were fetched from their default branches,
+  and their file hashes were not recorded.
+
+**The ramified files**, run on 2026-12-22 in a throwaway container, with every verifier pinned as
+above. The files are those of the companion project's public commit
+[`1679157`](https://github.com/willmcginnis/principia-mathematica-lean/tree/167915740d137bc9546074e5f4946efa6b6873cc/metamath)
+(`pm.mm` there is byte for byte the file checked in November). The figures are entered by hand from
+that run's log and tables (not published).
+
+| File | sha256 | Assumptions | Theorems | The six verifiers | Faulty copies rejected, by each | Valid copies accepted, by each |
+|---|---|---|---|---|---|---|
+| `pm.mm` | `84943fbd…f04c97e1` | 21 | 193 | all accept | 7 of 7 | 1 of 1 |
+| `pm-ramified.mm` | `65506d15…b382d9fe` | 110 | 359 | all accept | 17 of 17 | 5 of 5 |
+| `pm-ramified-compr.mm` | `3873a9b8…6f83c725` | 116 | 376 | all accept the proofs; mmj2's grammar pass refuses the file | 23 of 23 | 7 of 7 |
+
+The three files, their 60 altered copies, the good and the bad fixture (each run twice) and three rewritten
+copies make 70 inputs, so 420 verdicts, each the one expected, and beside them mmj2's one refusal. In the rewritten copies `Lowest p` is a formula
+asserted by `|-` and no proof is changed: all six, mmj2's grammar pass included, accept the
+rewritten file and reject two faulty copies rewritten the same way.
+
+- **What this shows:** each proof follows from its file's own assumptions, and a wrong proof, a
+  missing `$d` condition or a wrong assumption cited is noticed. **What it does not show:**
+  whether those assumptions, or the statements proved, are Principia's as printed. That was not
+  judged here. A verifier takes the assumptions as given: each file with a false rule and a contradiction
+  added was accepted too, as expected.
+- **What rests on reducibility.** In `pm-ramified.mm` three theorems do: ✱12·1 and ✱13·101 rest on
+  the assumption ✱12·1, and ✱12·11 on the assumption ✱12·11. This is about the proofs in the file, not about
+  whether another proof exists.
+- **What rests on comprehension.** In `pm-ramified-compr.mm` 10 of the 376 theorems rest on `cmp-1`,
+  and none on `cmp-2`. The conclusion of `cmp-1` is that of ✱12·1, for formulas marked `Lowest`
+  only. With one clause added that marks any letter `Lowest`, ✱12·1 follows (with φ written as the
+  function whose value for x is φx); without it, the audit found no way to it. The audit reads the assumptions one at a time and is not a proof that there is none.
+- For all theorems of both files the lists of assumptions equal metamath.exe's.
+- The 14 counts and lists of the companion project's page that the script compares fit the files.
+
+The commands of this page were then run as typed on a fresh copy of the published files, on 2026-12-22:
+`check_ramified.sh` gave 420 verdicts, each as expected, and every other step came out as this page says.
 
 ## Known gaps
 
-- **Versions are not pinned.** checkmm, metamath.exe, metamath-knife, mmj2 (its jar and
-  macros) and mmverify.py are fetched from their default branches. For metamath.exe and
-  metamath-knife the scripts log the commit they built; for checkmm, mmj2 and mmverify.py
-  nothing records which version was built, so a later run may not be using the same
-  programs. smetamath is pinned to version 3.0.0 on crates.io.
-- None of the harness's own direct downloads is checked against a checksum. The JDK
-  archive's SHA-256 is logged, not compared with a known value.
+- **What is still not pinned:** smetamath's own dependencies, which cargo resolves when it builds,
+  the Rust toolchain, and the compilers. The JDK archive is named by version; its sha256 is logged, not
+  compared with a known value.
 - **Give absolute paths, and a distinct name to each database.** `build_verifiers.sh`
   changes into `WORK_DIR` and then uses the path as given, so a relative `WORK_DIR` breaks
   it. mmj2 is run from inside `WORK_DIR/mmj2`, so a relative `DB` path is resolved from

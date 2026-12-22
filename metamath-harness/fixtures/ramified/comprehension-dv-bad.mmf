@@ -1,0 +1,3 @@
+${ $d f! x $.
+  cdv $p |- ( ex ( \ f! . ( fiff ( \ x . -. ( f! x ) ) ( \ x . ( f! x ) ) ) ) ) $=
+    v.x v.f_p wapp1 wn v.x v.f_p v.x v.f_p wapp1 v.x v.f_p lo-app1 lo-neg cmp-1 $. $}

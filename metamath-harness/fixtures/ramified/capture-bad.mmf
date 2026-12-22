@@ -1,0 +1,3 @@
+${ $d x ph $.
+  capture $p |- ( ( all ( \ x . ( -. ( ph x ) \/ ( ph x ) ) ) ) -> ( -. ( ph x ) \/ ( all ph ) ) ) $=
+    v.x v.ph wap wn v.x v.ph ax-10.12 $. $}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# verify_matrix.sh 0.2.0 (2026-11-29): run the six verifiers of set.mm's CI on a list of inputs, each
+# verify_matrix.sh 0.3.0 (2026-12-22; 0.3.0: seconds to the hundredth, the optional verifier mmj2proofs; no rule changed): run the six verifiers of set.mm's CI on a list of inputs, each
 # with its expected verdict, and record per verifier per input: verdict, the process's own exit
 # code, seconds, and the first error line of its log. Derived from run_verifiers.sh in this
 # directory: the six v_* verdict rules are that script's rules for a database not named set.mm,
@@ -10,6 +10,10 @@
 # timing line (from --timing; also printed after errors). mmj2 prints no completion line that
 # these logs show, so for it only exit 0 is added. A crash or a run that never started, printing
 # no error line, now reads as reject. Build the tools first with build_verifiers.sh WORK_DIR.
+#
+# mmj2proofs is mmj2 without its last command, `Parse,*`: it checks every proof and $d but not whether the statements
+# form a grammar. mmj2 takes every typecode but |- as one that builds expressions, so it refuses a file that has a
+# second typecode for assertions with essential hypotheses ($e); no other verifier here has such a rule.
 #
 # usage: verify_matrix.sh WORK_DIR OUT_DIR TAG:EXPECT:ABS_PATH ...   (EXPECT = accept | reject)
 # env VERIFIERS (default: all six) selects a subset, e.g. VERIFIERS="checkmm metamath".
@@ -35,15 +39,17 @@ v_smetamath() { smetamath --verify --split --jobs "$jobs" --timing "$1" > "$2" 2
                 [[ $RAW == 0 ]] && grep -q -E '^verify [0-9]+ms' "$2" \
                   && ! grep -q -E ':Error:|:Warning:' "$2"; }
 v_knife()     { metamath-knife "$1" --verify --verify-parse-stmt > "$2" 2>&1; RAW=$?; [[ $RAW == 0 ]]; }
-v_mmj2()      { local rp; rp=$(mktemp "$out/runparams.XXXX")
-                printf 'LoadFile,%s\nSetParser,mmj.verify.LRParser\nVerifyProof,*\nParse,*\n' "$1" > "$rp"
+run_mmj2()    { local rp; rp=$(mktemp "$out/runparams.XXXX")   # FILE LOG LAST_COMMANDS
+                printf 'LoadFile,%s\nSetParser,mmj.verify.LRParser\nVerifyProof,*\n%b' "$1" "$3" > "$rp"
                 ( cd "$work/mmj2" && "$work/jdk11/bin/java" -Xms512M -Xmx4096M -jar mmj2.jar "$rp" ) > "$2" 2>&1; RAW=$?
                 [[ $RAW == 0 ]] && ! grep -E 'Exception|.-..-[0-9]{4}' "$2" | grep -q -v -E 'I-UT-0015|I-MA-0001'; }
+v_mmj2()      { run_mmj2 "$1" "$2" 'Parse,*\n'; }
+v_mmj2proofs() { run_mmj2 "$1" "$2" ''; }
 v_mmverify()  { mmverify.faster.py "$1" > "$2" 2>&1; RAW=$?; [[ $RAW == 0 ]]; }
 
 first_error() {  # VERIFIER LOG: the first error line of a log (and, for metamath.exe, the two after it)
   case $1 in
-    mmj2) grep -m 3 -E '[EW]-[A-Z][A-Z]-[0-9]{4}' "$2" ;;
+    mmj2*) grep -m 3 -E '[EW]-[A-Z][A-Z]-[0-9]{4}' "$2" ;;
     metamath) grep -m 1 -A 2 '^?Error' "$2" ;;
     *) grep -v -i -E 'no errors were found|^MM>|^Reading source' "$2" \
          | grep -m 1 -A 1 -i -E 'error|exception|panic|wrong statement|does not match|unification failed' ;;
@@ -51,8 +57,8 @@ first_error() {  # VERIFIER LOG: the first error line of a log (and, for metamat
 }
 check() {  # check VERIFIER TAG EXPECT FILE: one row in its own file (safe in parallel)
   local v=$1 tag=$2 want=$3 f=$4 s e got RAW=""
-  s=$(date +%s); if "v_$v" "$f" "$out/$v-$tag.log"; then got=accept; else got=reject; fi; e=$(date +%s)
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$v" "$tag" "$want" "$got" "$RAW" "$((e - s))" \
+  s=$EPOCHREALTIME; if "v_$v" "$f" "$out/$v-$tag.log"; then got=accept; else got=reject; fi; e=$EPOCHREALTIME
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$v" "$tag" "$want" "$got" "$RAW" "$(awk -v a="$s" -v b="$e" 'BEGIN{printf "%.2f", b - a}')" \
     "$(first_error "$v" "$out/$v-$tag.log")" > "$out/row-$v-$tag.tsv"
 }
 for spec in "$@"; do

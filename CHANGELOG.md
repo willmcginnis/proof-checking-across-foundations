@@ -9,6 +9,45 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.13.0] - 2026-12-22
+
+The first subject now also has a model that needs none of the universes con-leche's proof uses (milestone U). The file is 195 of the 218
+theorems of ✱1 to ✱5 on this project's list, with `String` swapped for `Nat`. **The result's label is "ZF-style axioms stated in
+Lean", and it is not a result in plain ZF.** Lean proves that in every structure satisfying 28 stated laws, with
+no inaccessible cardinal, no replacement and no choice among them, each of the file's constants lies in the set its type denotes, at
+every level value, and so does every definition's value and every proof. That ZF without choice proves each of the 28 laws is an argument on
+paper, [docs/zf-laws.md](docs/zf-laws.md): this project's own reviews read it, and no proof checker has checked it. The
+proof from the laws uses Lean's logic, which is stronger than ZF. It is about this one file, says nothing about the
+checker in `checker/`, and is a model, not a derivation.
+
+### Added
+
+- Milestone U, met: [`zf-stages/`](zf-stages/README.md), a new directory with the laws, the proof, the first subject's
+  theorems, and one structure that satisfies the laws, built in Mathlib's `ZFSet`. The proof is an edited copy
+  of con-leche's, which its authors do not maintain and have not endorsed.
+- [`metamath-harness/`](metamath-harness/README.md): `check_ramified.sh` and three more scripts with their test, and the results of
+  2026-12-22 on `pm.mm` and the Principia formalization's two ramified databases at its commit `1679157`. All six verifiers
+  accept the proofs of the three files and reject every copy with a fault in a proof, a statement or a condition; they accept a copy with a false
+  rule added, since a verifier takes the assumptions as given. 420 verdicts, each as expected; mmj2's separate grammar pass
+  refuses the notation of `pm-ramified-compr.mm`. The proofs follow from each file's assumptions; whether those are
+  Principia's was not judged. No milestone is met by this.
+- [docs/speed.md](docs/speed.md) and [`speed-test/`](speed-test/README.md): five Lean checkers run on the same four files
+  and timed where they accept, with the script and every run. This project's two programs are the slowest on the ✱9 file, at 63 and 72 times con-leche's processor time,
+  and decline the whole Principia export. The machine was shared and busy, and the programs check different things.
+- [docs/progress.md](docs/progress.md#new-in-release-0130): what is new, with the limits.
+
+### Changed
+
+- Milestone U's title. It said "built from plain ZF", which is more than was shown; it now names the stages of the cumulative hierarchy and
+  carries the label. Its pass condition is unchanged.
+- Milestone B1 is in progress. Its pass condition was worded after the results were seen, and says so. One clause is not met:
+  that the script asks each program for one thread; three of the five have no option for it. Besides, three of the four files
+  are not published, so others cannot repeat those runs.
+- `metamath-harness/build_verifiers.sh` 1.1.0 pins all six verifiers, where until now it fetched five of them from their
+  default branches. `verify_matrix.sh` 0.3.0 can run mmj2 without its grammar pass; no rule for reading a verdict changed.
+- `README.md`, [docs/approach.md](docs/approach.md), [docs/upstream.md](docs/upstream.md), [docs/maintaining.md](docs/maintaining.md) and a note
+  on the taken-in task `mm-2`: what gate U's outcome and the ramified files change in them.
+
 ## [0.12.0] - 2026-12-22
 
 The theorems about three files are now also proved without assuming that a program accepts

@@ -1,0 +1,4 @@
+lo-letter $a Lowest ( ph x ) $.
+${ $d f! ph $. $d f! x $.
+  letter $p |- ( ex ( \ f! . ( fiff ( \ x . ( ph x ) ) ( \ x . ( f! x ) ) ) ) ) $=
+    v.x v.ph wap v.x v.f_p v.x v.ph lo-letter cmp-1 $. $}

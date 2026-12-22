@@ -49,6 +49,13 @@ A model is not a derivation: these results do not show that a statement in the f
 derived in Principia's system. They are not about plain ZF or about Lean as a whole.
 Exact statements and limits: [docs/progress.md](docs/progress.md#new-in-release-0120).
 
+**For the first of these files, with `String` swapped, Lean also proves that it has a model over "ZF-style axioms stated in
+Lean"** (milestone U, release 0.13.0): 28 laws about stages of the cumulative hierarchy, with no inaccessible cardinal, no
+replacement and no choice among them. This is **not a result in plain ZF**.
+That ZF proves each of the 28 is an argument on paper that no proof checker has checked, and the proof
+from them uses Lean's own logic, which is stronger than ZF. It is about this one file:
+[`zf-stages/`](zf-stages/README.md).
+
 This repository holds the plan's milestones, the upstream projects the work builds on and
 compares against, the record of checking upstream's claims for ourselves, and alpha code,
 published as work in progress:
@@ -65,6 +72,8 @@ published as work in progress:
   the re-implementation accepts the file. The edited copy is this
   project's, without upstream endorsement;
 - [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition;
+- [`zf-stages/`](zf-stages/README.md): the first subject over stages of the cumulative hierarchy,
+  labelled "ZF-style axioms stated in Lean";
 - [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
   derivation certificates, proved sound, and with it 195 theorem statements from ✱1 to ✱5
   proved with no axiom (193 from certificates, 2 by induction from those), and the 28
@@ -73,7 +82,8 @@ published as work in progress:
   These are results about the statements,
   not about the checker in `checker/`;
 - [`proof-slice/`](proof-slice/README.md): a small proof experiment;
-- [`metamath-harness/`](metamath-harness/README.md): scripts that run six Metamath verifiers.
+- [`metamath-harness/`](metamath-harness/README.md): scripts that run six Metamath verifiers;
+- [`speed-test/`](speed-test/README.md): the script that timed five Lean checkers, and its runs.
 
 None of it is a verified checker for Lean.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
@@ -82,17 +92,18 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 34 milestones in the order set, by its state now (19 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 34 milestones in the order set, by its state now (20 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**19 of the 34 milestones** set so far are met.
+**20 of the 34 milestones** set so far are met.
 
 The most recent, first met on 2026-12-22:
 
+- **U**: Gate U: the first subject's types and universes in stages of the cumulative hierarchy (ZF-style axioms stated in Lean)
 - **PC4**: The re-implementation covers more of Lean: K-like reduction, recursors without Lean's binder annotations, function-valued recursive fields, number literals
 - **BF2**: The first subject with String kept, and ✱9 without ✱9·31, each have a model in ZFSet.{3} at listed level values, given acceptance by the compiled proved core
 - **BF3**: No proof of False within a stated bound, for three files, given their acceptance by the compiled proved core
@@ -101,8 +112,9 @@ The most recent, first met on 2026-12-22:
 In progress:
 
 - **A**: The soundness contract chosen
+- **B1**: Speed: the checkers timed on the same inputs
 
-Not started (14): S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1, P.
+Not started (12): S1, K.1, K.2, K.3, K.4, K.5, K.6, Z, S2, P1, T1, P.
 
 Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 
@@ -121,6 +133,8 @@ changes only at a major milestone, when a code directory is first published, or 
 | [docs/progress.md](docs/progress.md) | Where it stands, a summary table, and every milestone with its pass condition | each update |
 | [docs/upstream.md](docs/upstream.md) | The verified checkers and related projects, what each repository states and trusts, and the Lean Kernel Arena by code family | each update |
 | [docs/verification.md](docs/verification.md) | Building upstream's verified checkers and printing the axioms their main theorems rest on | each update |
+| [docs/speed.md](docs/speed.md) | Five Lean checkers timed on the same files, with the conditions | rarely |
+| [docs/zf-laws.md](docs/zf-laws.md) | The argument on paper that ZF proves the laws `zf-stages/` starts from | rarely |
 | [docs/approach.md](docs/approach.md) | The four lanes of the plan, why a fragment rather than all of Lean, and where trust stops | rarely |
 | [docs/maintaining.md](docs/maintaining.md) | How the tables and charts are regenerated, and what a routine update touches | rarely |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each update | each update |
@@ -132,7 +146,7 @@ changes only at a major milestone, when a code directory is first published, or 
   repositories state it; what we have run ourselves is on
   [docs/verification.md](docs/verification.md), except our run of con-leche-hol
   (a version of one con-leche theorem in another prover, HOL4), which is on
-  [docs/upstream.md](docs/upstream.md).
+  [docs/upstream.md](docs/upstream.md), and the timing of five checkers, on [docs/speed.md](docs/speed.md).
 - It is not a verified checker for Lean, and nothing here should be relied on as one. (The
   certificate checker in `derivation-certificates/` is proved sound for its own small
   certificate format; milestone DC1 uses neither `checker/` nor `proved-core/`.)
@@ -140,7 +154,7 @@ changes only at a major milestone, when a code directory is first published, or 
 ## Repository layout
 
 ```
-data/              the figures, as JSON; every generated table and chart is drawn from these
+data/              the figures, as JSON, for the generated tables and charts (the timings are in speed-test/)
 docs/              the pages that take routine updates, and the notes that explain them
 docs/charts/       the charts, one SVG for GitHub's light theme and one for its dark theme
 scripts/           render.py and charts.py, which build the tables and charts
@@ -151,7 +165,9 @@ derivation-certificates/  alpha: a checker for derivation certificates, proved s
 bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
 bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, and the theorems for three files, given their acceptance by the proved core
 kernel-acceptance/ alpha: those theorems without that condition, from derivations that Lean's kernel checks
-metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the pm.mm check
+zf-stages/         alpha: the first subject over stages of the cumulative hierarchy (ZF-style axioms stated in Lean)
+metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the checks of the Principia databases
+speed-test/        alpha: the script that times five Lean checkers, and the runs of 2026-12-22
 ```
 
 ## Licence
@@ -165,8 +181,10 @@ con-leche's fragment; `Src.lean` and `Tgt.lean` in
 `bounded-fragment/BoundedFragmentTests/GateFixture/`; `BoundedChain/Classes.lean`,
 `BoundedChain/Facts.lean` and `BoundedChainTests/ClassShapeControl.lean` in
 `bounded-chain/`; `checker/Checker/Induct.lean` and `proved-core/ProvedCore/InductSpec.lean`,
-which hold three functions adapted from con-leche; and `NatPin.lean` in the same two
-directories, which holds the text of definitions of Lean's own library.
+which hold three functions adapted from con-leche; `NatPin.lean` in the same two
+directories, which holds the text of definitions of Lean's own library; and in `zf-stages/`, every module of
+`ZfStages/`, both files of `ZfStagesTests/`, `EndToEnd.lean` and `TypesHaveValues.lean` in `subject/ZfStagesSubject/`,
+`link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment.
 
 The four generated files named `Decls.lean` under
 `bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,

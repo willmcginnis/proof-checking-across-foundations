@@ -23,7 +23,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 | Lane | What it proves | Milestones |
 |---|---|---|
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
-| Z | Soundness against plain ZF, stated in Lean. Its riskiest step is gate U: building the first subject's types and universes from the plain ZF axioms alone | U, Z |
+| Z | Soundness against plain ZF, stated in Lean. Its riskiest step was gate U: giving the first subject's types and universes values in sets that ZF has. Gate U is met, one of its clauses by an argument on paper ([below](#pass-conditions-for-gate-u-lane-z-and-lane-p)) | U, Z |
 | S | The same kind of result in Metamath's set.mm, so that Lean is not in the trust chain at all | S1, S2 |
 | P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1, P |
 
@@ -42,12 +42,13 @@ Grothendieck universes, stated in Lean
 Plain ZF, set.mm and the ramified theory are separate goals of equal standing, worked
 beside it; none of them waits on another.
 
-## Proposed pass conditions for gate U, lane Z and lane P
+## Pass conditions for gate U, lane Z and lane P
 
-This is proposed wording: none of the
-three milestones is started, and the wording can still change before one is. Each names
+Gate U was met on 2026-12-22 as worded below. That wording was last changed on 2026-12-21, the day the work on it
+began, when `List` at level 0 was added to what it asks. For lane Z and
+lane P this is proposed wording: neither milestone is started, and the wording can still change before one is. Each names
 the theory in which a model that makes the checker's verdicts true would be built. What
-exists so far (milestones PC2 and PC3) is conditional: a model in any `V` equipped with an
+existed before gate U was met (milestones PC2 and PC3) is conditional: a model in any `V` equipped with an
 instance of con-leche's set-theory class `ConLeche.SetTheory`, or of its chain of
 universes `UnivLib`, of which neither con-leche's fragment at the pinned commit nor this
 project supplies one. Milestones BF1 and BF2 add, for three named files only, a model in Mathlib's
@@ -55,13 +56,15 @@ project supplies one. Milestones BF1 and BF2 add, for three named files only, a 
 core, constants with level parameters only at listed level values. BF3 adds, under the same condition and
 within a stated bound, that no closed term proves `False` after each file. BF4 removes that condition
 for the three files: Lean proves instead that their declarations follow the rules of con-leche's fragment. All of these are
-built in Lean's type theory and are not results about plain ZF.
+built in Lean's type theory and are not results about plain ZF. Nor is what met gate U: that ZF
+proves its laws is argued on paper only, and the proof from them uses Lean's logic.
 
-The subject in each of the three proposed wordings below is the first subject, the
+The subject in each of the three wordings below is the first subject, the
 399-declaration slice of ✱1 to ✱5, named by its sha256. Each wording fixes the claim, the evidence, and what counts as an
 honest negative result.
 
-**Gate U: the subject's types and universes built from plain ZF.** One of:
+**Gate U.** (Its first heading was "the subject's types and universes built from plain ZF", which claims too much;
+the milestone's present title says what was shown.) One of:
 
 1. a written set interface whose every law is a theorem of ZF (stages of the cumulative
    hierarchy in place of universes; no inaccessible cardinal; no choice), together with a
@@ -75,6 +78,12 @@ honest negative result.
 
 An instance of con-leche's own interface does not count, since its laws include the strong
 ones; nor does a claim about Lean in general.
+
+*Outcome, 2026-12-22: the first branch, by [`zf-stages/`](../zf-stages/README.md).* Its label is "ZF-style axioms
+stated in Lean". The set interface, the values of the types and the sorts, and the axioms are checked by Lean. **The clause
+that every law is a theorem of ZF is met by an argument on paper, [docs/zf-laws.md](zf-laws.md), and by nothing
+more:** no proof checker has checked it. And the proof from the laws is a Lean proof; that ZF could carry it out was only
+read, not checked.
 
 **Lane Z: soundness against plain ZF.** First stage: a Lean development with no `sorry` and
 no axiom declaration, its printed axioms limited to Lean's standard three, proves that,
@@ -93,6 +102,12 @@ each proof is read by two programs that agree. If gate U ends in a located failu
 closes as "not possible for this subject as stated", with that failure as its evidence.
 The checker that does the accepting is the one the proof is about; while that is a
 re-implementation and not the checker in `checker/`, the label says so.
+
+Milestone Z stays "not started". `zf-stages/` does prove, for this file and any structure satisfying the interface, that it has
+a model and that no constant in it, and no closed term of a stated shape, proves `False`: from con-leche's rules with no
+program assumed, and also from acceptance by the re-implementation in `proved-core/`. But the first stage, as worded above,
+sets no such limit on the terms: it says that the file does not prove `False`. Nothing there is about the checker in
+`checker/`. The laws in set.mm belong to the later goal, and none has been proved there.
 
 **From truth in a model to a derivation: an unproved step.** The subject's theorems are
 about `PM.Thm φ` (for example, after introducing `p` and `q`, `PM.t2_02` concludes
@@ -136,6 +151,11 @@ reducibility, with a reviewed argument), labelled with the reading of orders it 
 located failure counts as meeting the condition. The third fork (without reducibility,
 with the second edition's extensionality) is not worded yet.
 
+On 2026-12-22 six Metamath verifiers accepted the proofs of two databases of the companion project, from ✱1 to
+✱13·101: one with ✱12·1 and ✱12·11, one without them, with comprehension at the lowest order in their
+place ([metamath-harness/](../metamath-harness/README.md)). This is not point 1: whether their assumptions are
+Principia's was not judged, and the axiom of infinity is in neither.
+
 What is not known: whether Principia's theory is strong enough to hold the model at all.
 Any subject with an infinite inductive type forces the axiom of infinity into the audit,
 and the first result may be a located failure for the full subject, or a pass for a
@@ -163,4 +183,4 @@ options run from "never accepts a proof of False", through "everything accepted 
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;
 code for one may come earlier, as the checker's did ([docs/progress.md](progress.md)).
-The wordings proposed for gate U, lane Z and lane P are [above](#proposed-pass-conditions-for-gate-u-lane-z-and-lane-p).
+The wordings for gate U, lane Z and lane P are [above](#pass-conditions-for-gate-u-lane-z-and-lane-p).

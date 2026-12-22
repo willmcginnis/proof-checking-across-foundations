@@ -36,7 +36,8 @@ constructors and recursor, which together count as several declarations.)
    values: 17 at 32 entries, 165 at 244 and 103 at 197, in the table's order. At any other
    values nothing is said. The statements that nothing proves `False` are only about closed terms
    whose sorts are below 3 and whose constants occur at the listed values.
-3. **It is a model, not a derivation** in Principia's system. It says nothing about plain ZF,
+3. **It is a model, not a derivation** in Principia's system. It says nothing about plain ZF
+   (for the first subject, [`zf-stages/`](../zf-stages/README.md) starts from weaker, ZF-style axioms stated in Lean),
    and not that Lean, or con-leche's fragment in general, is consistent.
 4. **The agreement of inductive types is on named fields.** The type record's `numIndices` is
    compared with nothing, as in Lean's own kernel. In the `String`-kept file the recursors of six

@@ -9,7 +9,7 @@ directory is first published, or to correct an error ([docs/maintaining.md](main
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 34 milestones in the order set, by its state now (19 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 34 milestones in the order set, by its state now (20 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
@@ -54,10 +54,14 @@ types agree with the generated ones, on named fields (with `String` kept, for si
 binder annotation `outParam` is removed). That the proved core, or the checker,
 accepts the files is still a matter of running them, not a theorem.
 
+**For the first subject alone there is also a model over "ZF-style axioms stated in Lean" (milestone U,
+[below](#new-in-release-0130)).** That is the result's label. It is not a result in plain ZF: that ZF proves the
+axioms it starts from is an argument on paper, and the proof from them uses Lean's own logic.
+
 A model is not a derivation: that a statement is true in a model does not by itself
-give a derivation of the formula it is about. Neither statement is about the checker in
-`checker/`, about Lean as a whole, or about plain ZF. Both rest on this project's edited
-copy of con-leche's fragment, which con-leche's authors do not maintain and have not
+give a derivation of the formula it is about. None of these statements is about the checker in
+`checker/`, about Lean as a whole, or about plain ZF. All rest on this project's edited
+copies of con-leche's fragment, which con-leche's authors do not maintain and have not
 endorsed.
 
 The proved core's own model statement, for any file it accepts and with no list of level
@@ -75,6 +79,58 @@ results about the statements, not about the proof checker.
 This project has yet to prove the checker itself sound. That proof is planned on the base
 that con-leche's proof uses (ZF without infinity and choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
+
+### New in release 0.13.0
+
+**The first subject has a model over ZF-style axioms stated in Lean (milestone U).** This is about one file: 195
+of the 218 theorems of ✱1 to ✱5 on this project's list, with everything they use, `String` swapped for `Nat`.
+The new package [zf-stages/](../zf-stages/README.md) states a set interface of 28 laws. In place of the universes of con-leche's
+proof it has stages of the cumulative hierarchy: in the intended structure, V<sub>ω²·n</sub> for n ≥ 1, and at n = 0 the
+set of all subsets of a one-element set. No law is replacement or choice, and none asks for
+an inaccessible cardinal. Lean proves that in every structure satisfying the laws:
+
+- each of the file's 399 constants lies in the set its declared type denotes, at every level value: the six
+  inductive types and `List` eliminated into every sort are among them;
+- every definition's value and each of the 195 proofs lies in the set its type denotes, with two limits: the type written on a `let`
+  is not covered, and of a type passed as an argument it is only said that it has a value;
+- every sort is a set that is a member of the next one;
+- no constant has the type `∀ p : Prop, p`, and no closed term of [a stated shape](../zf-stages/README.md#why-this-file-does-not-need-more) has a type equal to it by con-leche's rules.
+
+No program's verdict is assumed: as in release 0.12.0, Lean checks a derivation which shows that the file's declarations
+follow con-leche's rules. The weaker laws are enough because the file has
+[a certain shape](../zf-stages/README.md#why-this-file-does-not-need-more), which Lean checks separately. Above all, a
+function type passed on as a value never depends on its variable. Files without that shape are outside the theorem.
+
+**What it does not show.**
+
+- **Not "plain ZF".** That ZF without choice proves each of the 28 laws is an argument on paper,
+  [docs/zf-laws.md](zf-laws.md). This project's own reviews read it; no proof checker has checked it. The proof from the
+  laws uses Lean's logic, which is stronger than ZF.
+- One structure that satisfies the laws is built inside Mathlib's `ZFSet`. That shows that the laws hold together, given Lean and
+  Mathlib. It does not show that ZF proves them.
+- Nothing about the other two files, about every file a checker accepts, or about the checker in `checker/`. A model,
+  not a derivation. What stays outside Lean about the file itself is as in release 0.12.0.
+- Milestone Z stays not started. Its proposed first stage says, with no limit on the terms, that the file does not prove `False`;
+  here that is shown for the file's constants and for closed terms of the stated shape only. (The theorems also hold with the
+  proved core's acceptance as their premise, which is the form that stage has.) Proving the laws in set.mm belongs to Z's
+  later goal, and none has been proved there.
+
+**Six Metamath verifiers on the Principia formalization's ramified files.** That project publishes, beside `pm.mm`, two databases that go from
+✱1 to ✱13·101: `pm-ramified.mm`, with the axiom of reducibility, and `pm-ramified-compr.mm`, without it and with two assumptions
+of comprehension at the lowest order. At its commit `1679157` all six verifiers accept the proofs of all three files, and reject every copy
+with a fault in a proof, a statement or a condition. A copy with a false rule added is accepted, since a verifier takes the assumptions as given.
+420 verdicts, each as expected. One qualification: mmj2's grammar pass, which is separate from
+its proof check, refuses the notation of `pm-ramified-compr.mm`. In that file 10 of 376 theorems rest on comprehension;
+in `pm-ramified.mm` three rest on reducibility, ✱12·1, ✱12·11 and ✱13·101. This shows that each proof follows from its file's assumptions. Whether those
+are Principia's was not judged. It meets no milestone. The harness now pins every verifier:
+[metamath-harness/](../metamath-harness/README.md).
+
+**Five Lean checkers timed on the same files (milestone B1, in progress).** On a shared, busy machine,
+this project's two programs took 63 and 72 times con-leche's processor time on the ✱9 file, about 2.5 to 5 times on the other two, and they
+decline the whole Principia export, which con-leche, nanoda and official Lean accept. The five do not do the same work, and different things are proved about them.
+Tables and conditions: [docs/speed.md](speed.md). B1's pass condition was worded after these results were
+seen, and one clause is not met: that the script asks each program for one thread. Only con-leche and nanoda have an option for that.
+Besides, three of the four files are not published, so others cannot repeat those runs.
 
 ### New in release 0.12.0
 
@@ -365,7 +421,7 @@ the run was repeated on 2026-12-02 on the published copy, with the same results.
 
 Added 2026-12-02: milestone P, the end goal of lane P (soundness against the ramified
 theory of Principia), and proposed pass conditions for it, for gate U and for lane Z
-([docs/approach.md](approach.md#proposed-pass-conditions-for-gate-u-lane-z-and-lane-p)).
+([docs/approach.md](approach.md#pass-conditions-for-gate-u-lane-z-and-lane-p)).
 They are proposed wording; none of the three is started.
 
 Milestone PC3, met by [proved-core/](../proved-core/README.md) version 0.4.0: the
@@ -395,7 +451,7 @@ suffice on `ZFSet`. What that does and does not give:
   Grothendieck universes;
 - the model statement says a model exists. It does not say that an accepted
   `PM.Thm φ` yields a derivation of φ: no lemma here takes truth in such a model back to a
-  derivation ([docs/approach.md](approach.md#proposed-pass-conditions-for-gate-u-lane-z-and-lane-p));
+  derivation ([docs/approach.md](approach.md#pass-conditions-for-gate-u-lane-z-and-lane-p));
 - PC2's other conditions (the trusted reader, projection rewrite and report; mutual and
   nested blocks declined; agreement with checker 0.3.2 measured, not proved) are unchanged.
 
@@ -535,7 +591,7 @@ read, and one adds a duplicate name, which it renames. So it is a third opinion 
 and types only ([below](#other-checking-work), task `rocq`).
 
 Added 2026-11-29: two milestones beside the main work, neither of them a gate: B1, timing
-the checkers on the same inputs, and T1, a proof about nanoda itself. Also from 2026-11-29,
+the checkers on the same inputs (in progress since 2026-12-22, [above](#new-in-release-0130)), and T1, a proof about nanoda itself. Also from 2026-11-29,
 the checking tasks of the Principia formalization's roadmap are tracked on this page
 ([below](#checking-work-for-the-principia-formalization)), with the states that roadmap
 records.
@@ -550,7 +606,7 @@ theorem about the checker itself is not written yet. The lanes and where trust s
 <!-- generated:progress-status:start -->
 | What | Count | Breakdown | Detail |
 |---|---|---|---|
-| Milestones | 34 | 19 done, 1 in progress, 14 not started | [docs/progress.md](progress.md#milestones) |
+| Milestones | 34 | 20 done, 2 in progress, 12 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 11 pass, 1 differs | [docs/verification.md](verification.md) |
 | Related projects followed | 9 | 1 build on, 4 compare against, 4 background | [docs/upstream.md](upstream.md) |
 | Lean Kernel Arena checkers | 36 | 5 with a proof about the checker, 1 partial verification, 30 differential only | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
@@ -582,11 +638,11 @@ Milestones, in the order they were set. A date in First met is when the pass con
 | K.4 | Checker coverage: inductive families | Not worded yet | not started | - | - | not measured | - |
 | K.5 | Checker coverage: universe levels | Not worded yet | not started | - | - | not measured | - |
 | K.6 | Checker coverage: literals | Not worded yet | not started | - | - | not measured | - |
-| U | Gate U: the first subject's types and universes built from plain ZF | Proposed wording (2026-11-30), not final. For the first subject, one of: (1) a written set interface whose every law is a theorem of ZF (stages of the cumulative hierarchy in place of universes; no inaccessible cardinal; no choice), with a proof checked by Lean, with no sorry and no axiom beyond Lean's standard three, that each type the subject reaches has a value in it; or (2) a located failure: one named declaration of the subject and one named rule, with a written, reviewed argument that no such interface can give that declaration's type a value. An instance of con-leche's own interface does not count. docs/approach.md. | not started | - | - | not measured | The plan's riskiest step. The models stated by con-leche, con-agua and metalean assume more than plain ZF: a chain of universes or of inaccessible cardinals (docs/upstream.md). |
+| U | Gate U: the first subject's types and universes in stages of the cumulative hierarchy (ZF-style axioms stated in Lean) | Worded 2026-11-30; the list of types in docs/approach.md was corrected on 2026-12-21, the day the work began (List at level 0 added). For the first subject, one of: (1) a written set interface whose every law is a theorem of ZF (stages of the cumulative hierarchy in place of universes; no inaccessible cardinal; no choice), with a proof checked by Lean, with no sorry and no axiom beyond Lean's standard three, that each type the subject reaches has a value in it; or (2) a located failure: one named declaration of the subject and one named rule, with a written, reviewed argument that no such interface can give that declaration's type a value. An instance of con-leche's own interface does not count. docs/approach.md. | done | 2026-12-22 | 2026-12-21 | measured, except that every law is a theorem of ZF: that is an argument on paper | Branch (1), met by zf-stages 0.1.0 with its packages subject/ and link/. The result's label is "ZF-style axioms stated in Lean". It is not a result in plain ZF, and it is about this one file only. **The clause "every law is a theorem of ZF" rests on paper:** docs/zf-laws.md argues it for each of the 28 laws; this project's own reviews read it, and no proof checker has checked it. The rest is checked by Lean: in every structure satisfying the interface, each of the file's 399 constants lies in the set its declared type denotes, at every level value; so does every definition's value and each of the 195 proofs; and every sort is a member of the next. "Each type the subject reaches" is meant as docs/approach.md lists it: the sorts at levels 0 to 3, the six inductive types, and List eliminated at levels 0, 1 and 2. Two limits inside definitions and proofs: the types written on the file's 172 lets are outside that list and not covered, and of a type passed as an argument it is only said that it has a value. One such structure is built in Mathlib's ZFSet, which shows that the laws hold together, given Lean and Mathlib, not that ZF proves them. The proof from the laws uses Lean's own logic, which is stronger than ZF. It needs a shape of this file (zf-stages/README.md) that Lean checks: above all, a function type passed on as a value does not depend on its variable. A model, not a derivation. Nothing about the checker in checker/. zf-stages/README.md. This milestone's title was reworded when it was met: it said "built from plain ZF", which is more than was shown. Its pass condition was not changed when it was met. |
 | Z | Lane Z: soundness against plain ZF | Proposed wording (2026-11-30, amended 2026-12-21), not final. First stage: a Lean development with no sorry and no axiom declaration, its printed axioms limited to Lean's standard three, proves that, for the first subject (for this file only, not every file the checker accepts), in any structure satisfying the gate-U interface, the declarations the checker accepts have a model, so the file does not prove False; the result is labelled 'ZF-style axioms stated in Lean', not 'plain ZF'. Goal: the same with every accepted theorem true in the model (which does not by itself give a derivation of the Principia formula: that step is unproved), the accepted file shown to hold the pinned Principia statements unchanged, and the interface's laws proved in set.mm. If gate U ends in a located failure, lane Z closes as not possible for this subject as stated. docs/approach.md. | not started | - | - | not measured | - |
 | S2 | Lane S: ✱1 to ✱5 certified in set.mm | Not worded yet | not started | - | - | not measured | - |
 | P1 | Lane P: boundary experiment at ✱13·101 | Not worded yet | not started | - | - | not measured | - |
-| B1 | Speed: the checkers timed on the same inputs | Not worded yet | not started | - | - | not measured | Beside the main work, not a gate. The aim is a checker that is both proved and fast. |
+| B1 | Speed: the checkers timed on the same inputs | Worded 2026-12-22, after the results were seen. A published script times five programs, each at a written commit or version: this project's checker, its proved core, con-leche in its verified mode, nanoda, and official Lean's replay of an export file. It asks each for one thread and runs it on four files named by checksum: the first subject, the first subject with String kept, the ✱9 file, and the full Principia export. All five must accept the first three files, and at least one proved checker must accept the fourth. Each program that accepts a file is run on it at least five times after a warm-up, in shuffled order, with a fixed yardstick job among the runs. The yardstick's median processor time must be within 10% of its lowest; otherwise the run does not count. The published table gives the median and the range of processor time and wall time, the peak memory, the start-up time on a one-definition file, and the machine's load, with every option used and the raw log. A program that declines or rejects a file gets no time, and the table says so. Beside each program the table says what it checks and what is proved about it. No speed has to be reached. | in progress | - | 2026-12-22 | measured | The five programs were timed on 2026-12-22, on a shared, busy machine: docs/speed.md. The pass condition was worded after that run, so meeting it would show less than it sounds. One clause is not met: that the script asks each program for one thread. con-leche and nanoda were asked by option; the other three have no such option, and by their source they check one declaration after another. Not a clause, but missing too: the script is published (speed-test/), and three of its files are not: the first subject, the version with String kept and the ✱9 file, or the tool that cuts them. So nobody outside this project can repeat the runs on them. The one-definition file is public, in con-leche's repository (speed-test/README.md). This project's two programs decline the full Principia export. Beside the main work, not a gate. The aim is a checker that is both proved and fast. |
 | T1 | Long tail: a proof about nanoda itself | Not worded yet | not started | - | - | not measured | nanoda is the Rust checker used here as an independent referee; we know of no proof about nanoda itself. A goal for later, never a gate. |
 | PC1 | A re-implementation of checker 0.2.0's definition and theorem checks, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.2.0's definition and theorem checks so that every definition and theorem it accepts is proved to satisfy con-leche's DefOk or ThmOk against the declarations before it, at every level oracle; and on the first subject and its altered copies it gives the same verdicts as the checker 0.2.0 core it re-implements | done | 2026-11-29 | - | measured | Met 2026-11-29 by proved-core 0.2.0, a re-implementation of checker 0.2.0's definition and theorem checks (not of checker 0.3.2), proved against con-leche's fragment. Inductive-block members and declined declarations are unchecked assumptions. On the first subject: exit 2; 367 of 372 definitions and theorems accepted, 192 of 195 theorems. Its agreement with checker 0.2.0's core was measured, not proved: on the subject all 399 per-declaration lines are identical, reasons included; on 11 altered and control files the output and exit code are identical. The model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies. The reader, the report and Lean's compiled code are trusted. proved-core 0.2.0 was published in tracker release 0.5.0 and replaced in release 0.6.0 by version 0.3.3; its README, with these figures, is in this repository's history. |
 | PC2 | A re-implementation of checker 0.3.2's checks, inductive blocks and ι included, proved against con-leche's fragment | A Lean development with no sorry and no axiom declaration re-implements checker 0.3.2's definition, theorem and inductive-block checks and its ι-reduction so that every definition, theorem and inductive block it accepts is proved to satisfy con-leche's DefOk, ThmOk or IndOk against the declarations before it, at every level oracle (for a block: the specification read off its records satisfies IndOk, and the records are proved to agree with the block generated from it on the fields proved-core/README.md names, not on every field); it accepts all 399 declarations of the first subject; and on the first subject, the 22 altered copies of it that checker 0.3.2's test tool generates and the rows of con-leche's test corpus that checker 0.3.2's own test script runs, it accepts no file and no declaration that checker 0.3.2 does not | done | 2026-11-30 | - | measured | Met 2026-11-30 by proved-core 0.3.3, a re-implementation of checker 0.3.2's checks, proved against con-leche's fragment. It is separate code: this project has no soundness proof of checker 0.3.2 itself. Conditions: the model statement needs an instance of con-leche's IndLib that neither its fragment at 4d39834 nor proved-core supplies, so it says nothing yet about any particular set theory; the reader, the projection rewrite, the report and Lean's compiled code are trusted, outside every theorem; mutual and nested inductive blocks are declined, not covered. On the first subject: exit 0, 399 of 399 accepted (195 theorems, 177 definitions, 27 members of six inductive blocks). Its agreement with checker 0.3.2 was measured, not proved: identical output on the subject (401 lines), on the subject at 7 small work budgets and on 22 altered copies; on 329 corpus rows, 320 identical, 1 identical once an escape of a line break in a name is undone, 8 where proved-core rejects and checker 0.3.2 declines; on none of these files does it accept a file or a declaration that checker 0.3.2 does not. Run again on 2026-12-02 on the published copy, with the same results. Milestone PC3 later replaced the model statement's assumption by others (an instance of UnivLib, which it and IndLib each give; an instance of con-leche's set-theory class, or ω inaccessible cardinals on Mathlib's ZFSet, which suffice), without removing it. proved-core/README.md. |
@@ -658,7 +714,7 @@ The tasks of Checking underneath that reach neither milestone above.
 | `k-ci` | kernels in CI | Independent Lean kernels | not started | - | - | - |
 | `mm-verify` | our Metamath verifier | Metamath and Rocq | not started | - | - | - |
 | `mm-1` | pm.mm ✱1–✱5 | Metamath and Rocq | not started | - | M1, S2 | The database this task names is made by that formalization's project and is public in its repository at commit 7c9b1fa (metamath/pm.mm, metamath/pm-unfolded.mm, scripts/pm_mm/, docs/PM_MM.md), read 2026-11-29 (California time). Its roadmap still records this task as not started, at e17bcd9 and at 7c9b1fa, so the state column is not changed here. This record's own part: an independent check of the public pm.mm at 7c9b1fa, run 2026-11-29 in California time (2026-11-30 in UTC), in which six verifiers accepted it, each of seven altered copies was rejected by all six, and an unfolded database whose only assumptions, beside the two rules that build formulas, are PM's ✱1·1 to ✱1·6 was accepted by all six; that project's own pm-unfolded.mm has the same statements and was accepted by all six too (metamath-harness/README.md). An earlier run on the file at commit 4aae893, the same outside its comments, gave the same verdicts. |
-| `mm-2` | pm.mm ✱9–✱14 | Metamath and Rocq | not started | - | M1 | - |
+| `mm-2` | pm.mm ✱9–✱14 | Metamath and Rocq | not started | - | M1 | The state column is not changed here. That formalization's project publishes two more databases, metamath/pm-ramified.mm and metamath/pm-ramified-compr.mm, from ✱1 to ✱13·101 (docs/PM_RAMIFIED.md, read at its commit 1679157). This record's own part, run 2026-12-22 on the files at that commit: six verifiers accepted the proofs of both (mmj2's grammar pass refuses the second file's notation) and rejected every copy with a fault in a proof, a statement or a condition; a copy with a false rule added was accepted, since a verifier takes the assumptions as given. That shows that the proofs follow from each file's assumptions, not that those are Principia's (metamath-harness/README.md). |
 | `mm-3` | pm.mm from ✱20 | Metamath and Rocq | not started | - | M1 | - |
 | `rocq` | Rocq re-check | Metamath and Rocq | not started | - | - | That roadmap records this task as not started, and the state column is not changed here. A nearby measurement by this record, which is not that task: on 2026-12-02 Rocq, through the importer rocq-lean-import at its commit 68b61aa, accepted this record's first subject (the export of 399 declarations) with no entry failing. Of the 19 wrong copies of the subject run, all made by this project's tool, it rejected 14, two of them by a crash, among them all six picked in advance for a wrong proof or a wrong type (one of the six, a false proof of False, was refused by the importer's parser as made, and by Rocq's type checker once the field the parser wanted was added), and it accepted the other five, made the same way as ones con-leche and nanoda rejected in earlier runs (the copies were not compared byte for byte): four alter only an inductive type's recursor record, which the importer does not read (Rocq generates its own), and one adds a duplicate name, which the importer renames. So here it serves as a third opinion on proofs and types only, not on inductive-type records. The run used Rocq's definitional UIP; the run's log is not published. |
 | `sm-1` | set.mm replay ✱1–✱5 | set.mm and ZFC | not started | - | S2 | - |

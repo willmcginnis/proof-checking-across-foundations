@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_mutants.py 0.1.0 (2026-11-29): defective copies of pm.mm, each with one kind of defect.
+"""make_mutants.py 0.1.1 (2026-12-22): defective copies of pm.mm, each with one kind of defect.
 
 usage: make_mutants.py PM_MM OUT_DIR
 
@@ -18,7 +18,7 @@ import mmlib  # noqa: E402
 src_path, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
 SRC = open(src_path, encoding="utf-8").read()
-db = mmlib.DB(SRC)
+db = mmlib.DB(SRC, allow_d=True)  # 0.1.1: also for a file with $d that contains pm.mm (pm-ramified.mm)
 manifest = []
 
 
