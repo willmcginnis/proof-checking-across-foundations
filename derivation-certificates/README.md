@@ -242,7 +242,10 @@ lake env lean DerivCertTests/MustFail/WrongGoalTwin.lean # must compile
 The fidelity package uses the subject's toolchain (Lean 4.34.1, named in
 [`fidelity/lean-toolchain`](fidelity/lean-toolchain)) and builds the core again under it,
 by path. The two toolchains would share the core's build directory, so build it in a copy
-of this repository in which the core has not been built. In `fidelity/`:
+of this repository in which the core has not been built. In that copy, in `fidelity/`, first
+copy `lean-toolchain` over `../lean-toolchain`, as this project's build script does
+(otherwise `lake update` may move the fidelity package to Lean 4.36.0); then, in the same
+directory:
 
 ```sh
 lake update                                     # fetches the Principia formalization at the pinned commit

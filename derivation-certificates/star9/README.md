@@ -34,9 +34,9 @@ formalization's own system `Thm9` by a theorem proved here.
 
 ## What is proved
 
-Lean checks the definitions, derivations and theorem statements below, except two things
-said to be otherwise where they come: an argument on paper about an empty type, and a
-reviewers' comparison of one tautology. For every name listed in the three axiom files
+Lean checks the definitions, derivations and theorem statements below, except three
+things that are not machine-checked: an argument on paper about an empty type, the argument
+in *Why there is no converse*, and a reviewers' comparison of one tautology. For every name listed in the three axiom files
 (`Star9CertTests/axioms-required-names.txt`,
 `Star9CertTests/axioms-library-required-names.txt`,
 `fidelity/Star9FidelityTests/axioms-required-names.txt`), `#print axioms` printed no axiom

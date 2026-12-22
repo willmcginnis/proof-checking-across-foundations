@@ -62,8 +62,8 @@ the next section names). Before committing,
 
 ## A major milestone
 
-The README changes only at a major milestone, or when a code directory is first published
-(as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
+The README's hand-written text changes only at a major milestone, to correct an error (as in 0.10.1), or when a
+code directory is first published (as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
 the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
@@ -82,9 +82,10 @@ that repeats the figure.
 
 ## Rules for the text
 
-- Dates are ISO (`2026-11-28`). Dates from release 0.5.0 on are California dates, with
-  the UTC date beside them where it differs: "2026-11-29 (2026-11-30 in UTC)"; earlier
-  entries are UTC dates and are not re-dated. A fact that was measured says when:
+- Dates are ISO (`2026-11-28`). Dates from release 0.5.0 on are California dates;
+  some entries give the UTC date beside them where it differs ("2026-11-29 (2026-11-30 in
+  UTC)"), and the changelog's headings and the milestone dates give the California date
+  alone. Earlier entries are UTC dates and are not re-dated. A fact that was measured says when:
   "measured 2026-11-28".
 - What an upstream project proves is stated as its repository states it, until our own run
   in [docs/verification.md](verification.md) has checked it.

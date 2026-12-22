@@ -89,9 +89,13 @@ passed. The figures below are entered by hand from that run's log,
 - **Tests**: 58 of 58 core tests (`core-tests`); the level-comparison tests, on
   hand-written and pseudo-random cases and on the levels of the subject and of
   con-leche's level fixtures (`level-tests`); 9 of 9 malformed fixtures gave exit 3
-  (`parse-malformed`); the reader tests and the fixtures in `corpus/fixtures-reader/`, each
-  run on this checker and compared with con-leche (the `reader-`, `parse-`, `ours-check-`
-  and `con-leche-parity-` checks). The build gave no warnings, the sources contain no
+  (`parse-malformed`); the reader tests; and the 12 fixtures in
+  `corpus/fixtures-reader/`, each run on this checker and on con-leche (the `reader-`,
+  `parse-`, `ours-check-`, `con-leche-parity-` and `con-leche-proj-field-` checks). On 7 of
+  the 12 the two exit codes are the same. On the other 5 (`quot-kind-lift`, `empty-block`,
+  `proj-split-cap`, `proj-declined-block`, `proj-declined-copied`) this checker declines
+  (2), where con-leche rejects (1) or, for `empty-block`, reports a malformed file (3);
+  those differences were recorded, not counted as checks. The build gave no warnings, the sources contain no
   `sorry` and declare no axiom, and Lean printed the axioms of 22 main definitions: none
   rests on an axiom beyond Lean's standard three (`axioms`).
 

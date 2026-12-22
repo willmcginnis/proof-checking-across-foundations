@@ -9,6 +9,71 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.10.1] - 2026-12-21
+
+Corrections only. No code changed. The two that matter most: several statements about other
+projects were too strong or out of date, and the plain ZF goals are for one named file, not
+for every file the checker accepts.
+
+### Fixed
+
+Statements about other projects, in [docs/upstream.md](docs/upstream.md) unless another page
+is named:
+
+- con-leche: the summary said that it is proved not to accept a proof of `False`. It now
+  states the theorem with its conditions: a set theory is assumed, the runs are modelled, and
+  the corollary about `False` covers one stated file shape.
+- con-leche's possible finite chain of universes was called gate U from the other side. A
+  finite chain is a step towards plain ZF, not plain ZF.
+- con-ron and con-agua: their proofs reuse con-leche's soundness proof, so they are not
+  independent proofs; the page now says so, and says what each theorem is about (a Lean
+  translation of the Rust driver; an assembly file in a Lean model of x86-64).
+- con-ron: the extra axiom its main theorems depended on, beyond Lean's standard three,
+  belongs to the commit built here, `62cd8ab`. Upstream removed it on 2026-12-02. Also corrected in [docs/verification.md](docs/verification.md) and
+  [docs/progress.md](docs/progress.md).
+- con-agua was called the nearest thing to a smaller reimplementation. It
+  reimplements con-leche's checking algorithm for exported files. [docs/approach.md](docs/approach.md) called it machine code; the proof is
+  about an assembly file.
+- metalean: its README's claim about what the checker accepts and its consistency result are
+  now given as two separate statements, the second with its conditions.
+- lean4lean-model was said to hold theorems. It states one target theorem, not proved there.
+- Lean4Lean: the row now also says that its main theorem does not cover an environment that
+  contains an inductive type, and that it declares axioms.
+
+This project's own statements:
+
+- Milestone A was shown as not started and undecided. This project decided what
+  acceptance must imply on 2026-11-28, so it is in progress; the exact theorem is not written yet.
+- Milestone N2 and [docs/progress.md](docs/progress.md) listed Nat literal arithmetic among
+  the features measured by switching them off. That run failed, and string literals could
+  not be switched off. The pass condition now names that limit.
+- Gate U and lane Z are about the first subject, one named file, not every file the checker
+  accepts. A note on the taken-in milestone `ms-fragment-zf` gives this project's written
+  argument, not machine-checked, that if ZF is consistent, ZF cannot prove that every file
+  con-leche's fragment accepts has a classical model.
+- Gate U's proposed wording left out that `List` is also eliminated at level 0, and did not
+  say why its sorts go to level 3 when the subject's own reach level 2. The sentence on those
+  sorts in `proved-core/README.md` is corrected too.
+- The Rocq trial ran 19 wrong copies, not 11: 14 rejected, two of them by a crash, and 5
+  accepted.
+- [docs/approach.md](docs/approach.md) said the three upstream proofs would be checked later;
+  all three were built on 2026-11-29.
+- `README.md`, *Licence*: 37 files that are under Apache-2.0 only were not listed.
+- `metamath-harness/README.md`: only 9 of the 21 assumptions were compared with Principia's
+  text as quoted; the other 12 have none.
+- `checker/README.md`: on 5 of the 12 reader fixtures this checker's exit code differs from
+  con-leche's.
+- `proved-core/README.md`: of the eight stricter rows, seven involve `Nat` and `Nat.zero`: five
+  in a constructor's type and two in a theorem's type.
+- `derivation-certificates/star9/README.md`: a third argument that is not machine-checked is
+  now named as one. `derivation-certificates/README.md`: a missing toolchain step.
+- [docs/progress.md](docs/progress.md): the first proof that is planned is the one about the
+  checker itself; and, there, in milestone BF1 and in the 0.10.0 entry below, the byte
+  comparison is made after the generated header comment is rewritten.
+- The note on the taken-in task `lk-checker` now mentions BF1.
+- [docs/maintaining.md](docs/maintaining.md): the rule for dates says where a California date
+  stands alone.
+
 ## [0.10.0] - 2026-12-03
 
 ### Added
@@ -18,8 +83,8 @@ records only changes to the published record.
   stored constants have a model in Mathlib's `ZFSet.{3}`, using the bounded classes of
   milestone BC1 at bound 3, with no assumed universe structure. Acceptance is established
   by running the compiled proved core, outside Lean, and the tie of the theorem's Lean term
-  to the subject's export file is checked outside Lean (regeneration, byte comparison, a
-  round trip). The 382 constants without level parameters get con-leche's unrestricted
+  to the subject's export file is checked outside Lean (regeneration, byte comparison
+  after rewriting the generated header comment, a round trip). The 382 constants without level parameters get con-leche's unrestricted
   model clause; the 17 level-generic ones are modelled only at 32 listed valuations. A
   model, not a derivation; not about plain ZF. The edited copy of con-leche's fragment is
   this project's; con-leche's authors do not maintain it and have not endorsed this use.

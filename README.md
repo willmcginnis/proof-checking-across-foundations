@@ -57,8 +57,9 @@ The most recent, first met on 2026-12-03:
 In progress:
 
 - **E2**: Upstream claims verified by build and axiom print
+- **A**: The soundness contract chosen
 
-Not started (15): A, S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1, P.
+Not started (14): S1, K.1, K.2, K.3, K.4, K.5, K.6, U, Z, S2, P1, B1, T1, P.
 
 Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 
@@ -66,8 +67,8 @@ Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 <!-- generated:readme-milestones:end -->
 
 **The current figures are on [docs/progress.md](docs/progress.md).** That page, the other
-pages under `docs/` and the charts take each routine update; this page changes only at a
-major milestone, or when a code directory is first published
+pages under `docs/` and the charts take each routine update; this page's hand-written text
+changes only at a major milestone, when a code directory is first published, or to correct an error
 ([docs/maintaining.md](docs/maintaining.md)).
 
 ## The pages
@@ -111,6 +112,13 @@ metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and
 
 The material written for this project is licensed under **MIT OR Apache-2.0**
 ([MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE)), at your option.
+
+These files are under Apache-2.0 only, not under the MIT option, as each file's header
+says: the 32 modules under `bounded-fragment/BoundedFragment/` that are edited copies of
+con-leche's fragment; `Src.lean` and `Tgt.lean` in
+`bounded-fragment/BoundedFragmentTests/GateFixture/`; and `BoundedChain/Classes.lean`,
+`BoundedChain/Facts.lean` and `BoundedChainTests/ClassShapeControl.lean` in
+`bounded-chain/`.
 
 In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of

@@ -147,8 +147,8 @@ prose: it was reviewed, and no machine checked it.** In outline:
 Its limits:
 
 - It concerns the infinite chain only. It gives no obstruction to a chain of fixed finite
-  length, and the first subject's sorts are at levels 0 to 3 (the fragment's `univ 0` to
-  `univ 3`). con-leche's README says of
+  length, and at the level valuations listed by its level census the first subject's sorts are
+  at levels 0 to 2 (the bounded model below uses the stages `univ 0` to `univ 3`). con-leche's README says of
   such chains: "For every concrete `k` we can prove their existence in lean without
   further assumptions, just not for all `k`." Bounded versions of the fragment's three
   classes, with instances for the bounds 3 and 4, are in
@@ -242,8 +242,9 @@ The 8 stricter rows have one cause. When a declaration is declined, both program
 as an assumption of its declared type; checker 0.3.2 does so unchecked, and this core must
 first show the type is in scope, because the fragment's statement with assumptions
 requires it. In seven rows (`tower_thm`, `tower_struct`, `tower_proj`, `tower_prelude`,
-`tower_usedlater`, `tower_beqpair`, `tower_recfield`) the declined declaration's type
-names `Nat` and `Nat.zero`, which only con-leche's built-in prelude supplies; in
+`tower_usedlater`, `tower_beqpair`, `tower_recfield`) the type of the declined
+theorem (`tower_thm`, `tower_beqpair`) or of a constructor of the declined block (the other
+five) names `Nat` and `Nat.zero`, which only con-leche's built-in prelude supplies; in
 `block_no_type` a constructor's type names a type no record declares. This core rejects
 those files.
 

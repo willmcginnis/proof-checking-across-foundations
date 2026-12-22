@@ -61,9 +61,9 @@ them together in the container is not published.
   building; not from PM; anything else). It compares its lists with metamath.exe's
   `show trace_back … /axioms`, with metamath-knife's axiom-use file (which lists only the
   `ax-` statements) and with the `axioms` field of the companion project's index, and
-  exits 1 if any comparison disagrees or a statement lands in no known class. The expected
-  texts are typed into the script, read against PM as the companion project's comments
-  quote it; the script does not read PM.
+  exits 1 if any comparison disagrees or a statement lands in no known class. All 21
+  expected texts are typed into the script; the nine for PM's own assumptions were read
+  against PM as the companion project's comments quote it. The script does not read PM.
 - `make_mutants.py PM_MM OUT_DIR` writes seven altered copies of `pm.mm`, each with one
   fault in one proof or statement that keeps the file well formed (a wrong step label,
   swapped premises, a changed symbol in a statement, a deleted step, a wrong variable, one
@@ -174,9 +174,12 @@ apart from it (not published).
   unfolded statements from the two formula-building rules and PM's ✱1·1 to ✱1·6, with the
   definitions written out. Acceptance shows derivability; it leaves step-for-step
   correspondence between the unfolded proofs and `pm.mm`'s unchecked. It does not show that the
-  assumptions or the theorems' statements are PM's as printed. For the 21 assumptions, the
-  check compared each with PM's text as the companion project's comments quote it; no page
-  images were opened, and the theorems' statements were not compared with PM here.
+  assumptions or the theorems' statements are PM's as printed. The script compared each
+  of the 21 assumptions with an expected text typed into it. For the nine that are PM's,
+  those texts were read against PM as the companion project's comments quote it; the other
+  twelve are formula-building rules and the machinery for definitions, with no quoted PM
+  text behind them. No page images were opened, and the theorems' statements were not
+  compared with PM here.
 - As in *Known gaps*, checkmm, mmj2's jar and mmverify.py were fetched from their default
   branches, and their file hashes were not recorded in this run.
 

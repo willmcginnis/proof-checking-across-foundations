@@ -6,9 +6,9 @@
 
 Proving a checker for the whole of Lean sound is a large project, and others are already
 far along with it ([docs/upstream.md](upstream.md)). This work aims lower and further at
-once: a checker for only the part of Lean the Principia Mathematica derivations use, proved
-sound against foundations weaker than the ones upstream relies on, after a first proof on
-upstream's own base.
+once: a checker for only the part of Lean the Principia Mathematica derivations use, first proved
+sound on upstream's own base, and then, as further goals, soundness results against other
+foundations. The plain ZF goal is for one named file, not for every file the checker accepts.
 
 The fragment was measured on 2026-10-15 ([docs/progress.md](progress.md)): no axioms, universe
 levels up to 2, no quotients, and a short list of kernel features. In that measurement of the
@@ -23,7 +23,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 | Lane | What it proves | Milestones |
 |---|---|---|
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
-| Z | Soundness against plain ZF, stated in Lean. Its riskiest step is gate U: building the fragment's types and universes from the plain ZF axioms alone | U, Z |
+| Z | Soundness against plain ZF, stated in Lean. Its riskiest step is gate U: building the first subject's types and universes from the plain ZF axioms alone | U, Z |
 | S | The same kind of result in Metamath's set.mm, so that Lean is not in the trust chain at all | S1, S2 |
 | P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1, P |
 
@@ -61,8 +61,9 @@ honest negative result.
 1. a written set interface whose every law is a theorem of ZF (stages of the cumulative
    hierarchy in place of universes; no inaccessible cardinal; no choice), together with a
    proof checked by Lean, with no `sorry` and no axiom beyond Lean's standard three, that
-   each type the subject reaches has a value in it: the sorts at levels 0 to 3, the six
-   inductive types, and `List` eliminated at levels 1 and 2; or
+   each type the subject reaches has a value in it: the sorts at levels 0 to 3 (the
+   subject's own sorts reach level 2; level 3 is the type of a level-2 sort), the six
+   inductive types, and `List` eliminated at levels 0, 1 and 2; or
 2. a located failure: one named declaration of the subject and one named rule, with a
    written, reviewed argument that no such interface can give that declaration's type a
    value.
@@ -73,7 +74,10 @@ ones; nor does a claim about Lean in general.
 **Lane Z: soundness against plain ZF.** First stage: a Lean development with no `sorry` and
 no axiom declaration, its printed axioms limited to Lean's standard three, proves that,
 for the first subject, in any structure satisfying the gate-U interface, the declarations
-the checker accepts have a model, so the file does not prove `False`. The result is
+the checker accepts have a model, so the file does not prove `False`. This is for that
+file only, not every file the checker accepts; the reason is in the note on
+`ms-fragment-zf` in
+[docs/progress.md](progress.md#checking-work-for-the-principia-formalization). The result is
 labelled "ZF-style axioms stated in Lean", not "plain ZF". The goal is the same statement
 strengthened in three ways, each reported separately when it lands: every accepted theorem
 is true in the model; the
@@ -138,13 +142,17 @@ The work is done at the level of what a checker accepts. It does not verify comp
 assemblers or hardware itself, and a machine-code-verified checker of its own is not
 planned. For the question of whether a checker's binary is faithful to its proof, it relies on
 upstream's three stacks, each built a different way: con-leche, written and proved in Lean;
-con-ron, a Rust port whose proof goes through Aeneas; and con-agua, x86-64 machine code
-whose proof rests on a model of x86-64 ([docs/upstream.md](upstream.md)). It records what each of those trusts, and will check
-their proofs for itself ([docs/verification.md](verification.md)).
+con-ron, a Rust port whose proof goes through Aeneas; and con-agua, an x86-64 assembly file
+whose proof rests on a model of x86-64 ([docs/upstream.md](upstream.md)). It records what each of those trusts. It built
+all three on 2026-11-29 and had Lean print the axioms of the theorems named in
+[docs/verification.md](verification.md); the axiom prints of the remaining main theorems and
+the runs on the Principia export are still to do.
 
 ## What is still open
 
-The exact statement the soundness theorem will prove is not chosen yet (milestone A). The
+This project decided on 2026-11-28 what acceptance must imply (milestone A): never accepting a proof
+of `False` is the gate, and the strongest option below stays the goal. The exact theorem
+about the checker is not written yet. The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;
