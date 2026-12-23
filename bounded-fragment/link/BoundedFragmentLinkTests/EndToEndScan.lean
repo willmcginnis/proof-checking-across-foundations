@@ -14,7 +14,8 @@ review), and of the no-proof-of-False corollary's `no_closed_proof_of_forallProp
 three ✱9 no-proof-of-False statements (twenty-seven), and (0.4.1) of
 `stringKept_annotations_identity` (twenty-eight), and (0.4.2) of
 `no_proof_of_False_constant_of`, `run_no_proof_of_False_constant_bounded` and the two subjects' statements for the
-constant `False` (it now wants thirty-two), every constant whose last name
+constant `False` (thirty-two), and (0.6.0, in place of 0.5.0's six) of the ten theorems and
+clauses of `Good` named at the end of the list below (forty-two wanted now), every constant whose last name
 component is a judgment (the list below, never copied) must be `Fragment.<that judgment>`, the
 unchanged upstream one; and each statement must name at least one such constant (so the scan is not
 vacuous). Control: a statement over a fake `Checks` defined here must be reported by the same scan.
@@ -30,6 +31,7 @@ import BoundedFragmentLink.FirstSubjectExact
 import BoundedFragmentLink.QFEnd
 import BoundedFragmentLink.Star9End
 import BoundedFragmentLink.Star9NoProofOfFalse
+import BoundedFragmentLink.EveryFile
 
 namespace BoundedFragmentLinkTests.EndToEndScan
 
@@ -88,7 +90,13 @@ run_cmd do
       ``BoundedFragmentLink.no_proof_of_False_constant_of,
       ``BoundedFragmentLink.run_no_proof_of_False_constant_bounded,
       ``BoundedFragmentLink.stringKept_no_proof_of_False_constant,
-      ``BoundedFragmentLink.star9_no_proof_of_False_constant] do
+      ``BoundedFragmentLink.star9_no_proof_of_False_constant,
+      -- link 0.6.0: the theorem for every file: its proof from the judgments, the clauses of `Good` that name a judgment,
+      -- and what follows from them
+      ``BoundedFragmentLink.staysBelow_rec, ``BoundedFragmentLink.no_proof_of_falseStatement,
+      ``BoundedFragmentLink.good_of_checks, ``BoundedFragmentLink.Good.checked, ``BoundedFragmentLink.Good.proofs,
+      ``BoundedFragmentLink.Good.model, ``BoundedFragmentLink.Good.covered, ``BoundedFragmentLink.Good.no_proof,
+      ``BoundedFragmentLink.Good.no_constant_proves, ``BoundedFragmentLink.Good.consistent] do
     match scanStatement env d with
     | none => throwError "SCAN {d} FAIL missing"
     | some (judg, bad) =>

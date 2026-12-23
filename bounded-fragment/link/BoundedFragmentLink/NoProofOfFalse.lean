@@ -1,10 +1,13 @@
 /-
 SPDX-License-Identifier: Apache-2.0
+(Apache-2.0 only: one step of a proof below, the call of `Checks.blockModel` and its arguments, is that of con-leche's
+`no_empty_prop_inhabitant`, whitepaper/Fragment/Main.lean at con-leche 4d39834, Apache-2.0, a copy in
+bounded-fragment/LICENSE-con-leche, modified.)
 Part of bounded-fragment, the link package bounded-fragment/link/.
-New, but for one step (below): the first subject's no-proof-of-False corollary, in place of the consistency
+New, but for that step: the first subject's no-proof-of-False corollary, in place of the consistency
 corollaries the bounded copy dropped (`BoundedFragment/Main.lean`'s header: upstream's forms need a
 declared empty proposition, which the first subject does not declare).
-Added in link 0.2.0. One step of a proof here, the call of `Checks.blockModel` and its arguments, is that of con-leche's `no_empty_prop_inhabitant` (whitepaper/Fragment/Main.lean at 4d39834, Apache-2.0, a copy in bounded-fragment/LICENSE-con-leche), modified.
+Added in link 0.2.0.
 -/
 import BoundedFragmentLink.NoProofOfFalseModel
 import BoundedFragmentLink.EndToEnd

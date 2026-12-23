@@ -5,13 +5,20 @@ Part of proved-core (2026-11-30). Adapted from the small checker
 `checkFile`, `checkArgs`, `main`); first written (0.2.0, 2026-11-29)
 from the same file at a87db5ac1. 0.5.0 (2026-12-03):
 `readFile` is proved-core's reader layer,
-`ProvedCore.Reader.readFile`.
+`ProvedCore.Reader.readFile`. 0.7.1 (2026-12-22): the command `verify`.
+0.7.2 (2026-12-22): `verify` reads the header, counts the theorems, lists them on request, and says more fully what its yes means.
+0.7.3 (2026-12-22): the yes names the file's equality types, and says at which level values the model is.
+0.7.4 (2026-12-22): the header is read as JSON; the yes says of which types' constructors it speaks.
+0.7.5 (2026-12-23): the yes says of which terms the model tells different constructors apart: those within the bound.
+0.7.6 (2026-12-23): the yes says closed terms there, and its example of an equation is between constructor terms.
 -/
 import Checker.Export
+import Checker.Json
 import Checker.Filter
 import Checker.Read
 import Checker.Translate
 import ProvedCore
+import ProvedCore.EveryFile
 
 /-!
 # The command line
@@ -96,14 +103,60 @@ still declines `nested` and `mutual`).
 binder types (`outParam`, `semiOutParam`, `optParam`, `autoParam`) that is
 not the identity on its type argument is declined, after its own check
 (`ProvedCore.annNameWhy`).
+
+(0.7.1) `proved-core verify [--budget N] FILE` reads the file the same way
+and answers with `ProvedCore.checkFile` (`ProvedCore/EveryFile.lean`), the
+function the theorem for every file is about
+(`BoundedFragmentLink.verify_yes`, package `bounded-fragment/link/`): the
+proved core accepts every declaration, and the file's universe levels stay
+below a bound for which a model is proved to exist. `check` is unchanged,
+and its yes says nothing about levels. `verify` prints ACCEPTED with the
+bound and what that means, REJECTED or DECLINED with the reason; exit
+codes as for `check`.
+
+(0.7.2) `verify` refuses a file without a header line, an empty one
+included (exit 3), and declines one whose header does not state the format
+version this reader was written for, `3.1.0` (exit 2). (`check` still takes
+both, as the vendored reader does.) Its yes gives the number of theorems and
+the last declaration, and `verify --list` the theorems' names: the format has
+no end mark, so a file cut off at the end of a line reads as a complete
+shorter file, and only these numbers show it. A file with an axiom or an
+opaque constant is declined by both commands.
+
+(0.7.3) The yes of `verify` names the file's types of the shape of Lean's
+`Eq` (`ProvedCore.equalityTypes`), or says that there are none: they are found
+by shape, never by name, and the sentence about false equations is about
+them alone. No verdict and no bound changed.
+
+(0.7.4) `verify` reads the header line with the vendored reader's own JSON
+code (`Checker.Json`), which `check` only balances, and takes the format
+version at `meta.format.version` alone, as the string it is. Before, it
+looked for the text `"format":{"version":"` with white space left out, so
+that a version `3. 1.0`, or one stated inside another object, was taken
+for `3.1.0`; such a header is declined now, and so is one that states a
+version twice or that has a format version in a second place. The yes says
+that the terms it calls different are well-typed, fully applied terms of
+different constructors of an inductive type that is never a proposition:
+in a proposition any two terms are equal, and a file may prove it. No other
+verdict and no bound changed.
+
+(0.7.5) The yes says that such terms have different values in the model when
+they use constants only at the level values it speaks of and sorts only below
+the bound, which is what `Good.model` asks; before, the sentence left that out.
+Only that sentence changed: no verdict and no bound.
+
+(0.7.6) The yes says that these are closed terms, which is what `Good.model`
+asks, and its example of a false equation is `Nat.zero = Nat.succ Nat.zero`
+in place of `0 = 1`, which Lean writes with `OfNat.ofNat` and not with
+constructors. Only these words changed: no verdict and no bound.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.7.0 (released 2026-12-21)"
+def version : String := "proved-core 0.7.6 (released 2026-12-23)"
 
 def usage : String :=
-  version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core --version"
+  version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"
 
 /-- the exit code and the lines of the message, unescaped (`main` prints each through
 `ProvedCore.escapeLine`); the reader layer's outcome (0.5.0) -/
@@ -121,6 +174,109 @@ def render (s : ProvedCore.Summary) : Outcome := ⟨s.code, s.first :: s.detail�
 def checkFile (path : String) (list : Bool) (budget : Nat) : IO Outcome := do
   match ← readFile path with
   | .ok (_, _, tr) => pure (render (ProvedCore.checkTranslated tr list budget))
+  | .error o => pure o
+
+/-- The format version `verify` knows. -/
+def knownFormat : String := "3.1.0"
+
+/-- Is this the value of a member `format` that states a version: an object with a member `version`? -/
+def statesVersion : Json.Value → Bool
+  | .obj kvs => kvs.any fun kv => kv.1 == "version"
+  | _ => false
+
+mutual
+/-- How many members called `format` that state a version a JSON value holds, at any depth. -/
+def formatCount : Json.Value → Nat
+  | .obj kvs => formatCountObj kvs
+  | .arr xs => formatCountArr xs
+  | _ => 0
+/-- The same for the items of an array. -/
+def formatCountArr : List Json.Value → Nat
+  | [] => 0
+  | x :: xs => formatCount x + formatCountArr xs
+/-- The same for the members of an object. -/
+def formatCountObj : List (String × Json.Value) → Nat
+  | [] => 0
+  | (k, v) :: kvs => (if k == "format" && statesVersion v then 1 else 0) + formatCount v + formatCountObj kvs
+end
+
+/-- The value of the member `key`, when the value is an object with exactly one member of that name. -/
+def onlyMember (key : String) : Json.Value → Option Json.Value
+  | .obj kvs => match kvs.filter fun kv => kv.1 == key with
+    | [kv] => some kv.2
+    | _ => none
+  | _ => none
+
+/-- The format version a header line states: the string at `meta.format.version`, as it is written, white space included.
+None when the line is no JSON, when a member on that path is missing or there twice, when the version is no string, and when
+a second member `format` of the header, at any depth, states a version. (`Json.parseLine`, with which the reader reads its
+lines, skips the value of a line's own `meta`; `Json.parseValue` is the same code and reads it.) -/
+def headerFormat (header : String) : Option String :=
+  let b := header.toUTF8
+  match Json.parseValue b (b.size + 2) 0 0 with
+  | .ok (v, j) =>
+    if Json.skipWs b j < b.size || formatCount v != 1 then none
+    else match (onlyMember "meta" v).bind (onlyMember "format") |>.bind (onlyMember "version") with
+      | some (.str s) => some s
+      | _ => none
+  | .error _ => none
+
+/-- Why `verify` does not take a file with this header line, if so: no line at all, or not exactly one format version, the
+known one. -/
+def headerProblem : Option String → Option Outcome
+  | none => some ⟨3, ["ERROR: malformed input: the file is empty: no header line", "bound: none"]⟩
+  | some h => match headerFormat h with
+    | some v => if v == knownFormat then none else
+        some ⟨2, [s!"DECLINED: the header states the export format {v}, and this program was written for {knownFormat}", "bound: none"]⟩
+    | none => some ⟨2, [s!"DECLINED: the header does not state one export format; this program was written for {knownFormat}", "bound: none"]⟩
+
+/-- The declaration's name; for an inductive block its first type's. -/
+def declName : Translate.FDecl → String
+  | .defn c _ => c.name
+  | .thm c _ => c.name
+  | .induct ts _ _ => (ts.head?.map (·.c.name)).getD ""
+
+/-- The terms the yes speaks of: `BoundedFragmentLink.Apart`, for typed terms. (Where two differ further in, at a field of the
+same constructor, the condition on the type holds at every step of the way there.) -/
+def apartWords : String := "of different constructors of an inductive type that is never a proposition"
+
+/-- What `verify` prints for a file's declarations: `r` is `checkFile`'s answer, and nothing else decides whether the
+first word is ACCEPTED. For a no the reasons are those `check` prints. -/
+def verifyReport (decls : List Translate.FDecl) (r : ProvedCore.FileCheck) (list : Bool := false) : Outcome :=
+  match r.bound? with
+  | some n =>
+    let thms := ProvedCore.theoremNames decls
+    let own := match ProvedCore.emptyTypes decls with
+      | [] => " (every inductive type of the file has a constructor)"
+      | ns => ", or an inductive type of the file that has no constructor (" ++ ", ".intercalate ns ++ ")"
+    let eqs := match ProvedCore.equalityTypes decls with
+      | [] => ", or ∀ P : A → Prop, P a → P b for well-typed, fully applied terms a, b " ++ apartWords ++ " (the file has no equality of the shape of Lean's Eq, whatever its types are called: of a theorem stated with one of another shape nothing is said)."
+      | ns => ", or an equation, such as Nat.zero = Nat.succ Nat.zero, between well-typed, fully applied terms " ++ apartWords ++ ", by an equality of the shape of Lean's Eq (in this file: " ++ ", ".intercalate ns ++ ")."
+    ⟨0, [s!"ACCEPTED: all {decls.length} records of the file (theorems: {thms.length}), universe levels below {n}",
+      s!"bound: {n}",
+      s!"last declaration read: {(decls.getLast?.map declName).getD "none"} (a file cut off at the end of a line reads as a complete shorter one: compare this and the counts with what was exported)",
+      "what this yes means: every proof was checked by con-leche's rules for Lean; the declarations have a model in set theory (Mathlib's ZFSet), at those level values at which a declaration, and everything it is built from, uses only sorts below the bound, and in it closed, well-typed, fully applied terms " ++ apartWords ++ " have different values, if they use constants only at such level values and sorts only below the bound; and no theorem among them states ∀ p : Prop, p" ++ own ++ eqs,
+      "proved in Lean (BoundedFragmentLink.verify_yes) about the function this program runs, from Lean's three standard axioms and Lean's own universes; trusted: that the compiled program computes that function, and that the declarations read are what the file says. A file with axioms is declined before the check."]
+      ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
+  | none =>
+    let s := ProvedCore.summarize r.st false
+    if s.code == 0 then
+      ⟨2, [s!"DECLINED: the proved core accepts every declaration, but the file's universe levels are not shown to stay below {ProvedCore.verifyBounds.foldl max 0}: they reach it, or the search for them ran out of its budget", "bound: none"]⟩
+    else ⟨s.code, s.first :: "bound: none (levels are looked at only when every declaration is accepted)" :: s.detail⟩
+
+/-- `verify`: read, look at the header, then `ProvedCore.checkFile`. When the projection rewrite stopped, the report is
+`check`'s, which is never a yes there. -/
+def verifyFile (path : String) (budget : Nat) (list : Bool := false) : IO Outcome := do
+  match ← readFile path with
+  | .ok (f, _, tr) =>
+    match headerProblem f.header, tr with
+    | some o, _ => pure o
+    | none, .ok r =>
+      let decls := r.decls.toList
+      pure (verifyReport decls (ProvedCore.checkFile ProvedCore.verifyBounds decls budget) list)
+    | none, .error e =>
+      let s := ProvedCore.checkTranslated (.error e) false budget
+      pure ⟨if s.code == 0 then 2 else s.code, s.first :: "bound: none" :: s.detail⟩
   | .error o => pure o
 
 def parseNat? (s : String) : Option Nat :=
@@ -145,6 +301,15 @@ def main (args : List String) : IO UInt32 := do
     | some (list, budget, path) =>
       let o ← checkFile path list budget
       -- one report line per physical line, no control character raw
+      IO.println ("\n".intercalate (o.lines.map ProvedCore.escapeLine))
+      pure o.code
+    | none =>
+      IO.eprintln usage
+      pure 4
+  | "verify" :: rest =>
+    match checkArgs false defaultBudget rest with
+    | some (list, budget, path) =>
+      let o ← verifyFile path budget list
       IO.println ("\n".intercalate (o.lines.map ProvedCore.escapeLine))
       pure o.code
     | none =>

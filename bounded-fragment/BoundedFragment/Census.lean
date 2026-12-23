@@ -255,8 +255,8 @@ def closureGo (ents : HashTrie (Name × List Name × List Expr)) (blocks : HashT
 (a closed declaration's is `[]`), closed under the constant nodes of reached syntax and
 block-uniform, by a work-list loop of at most `fuel` steps (each step takes one pair off the list).
 Its correctness needs no proof: its output is meant to be checked by `levelCensus`, whose soundness
-is what a theorem uses. If the fuel runs out, the result is incomplete and the census will in general
-reject it. -/
+is what a theorem uses. If the fuel runs out, the result may lack pairs that the census asks for, and then the
+census rejects it. -/
 def censusClosure (fuel : Nat) (ds : List Decl) : List (Name × List Nat) :=
   let ents := ds.flatMap declEntries
   let entsT := ents.foldl (fun t e => t.insert e (nameHash e.1)) (HashTrie.empty 10)

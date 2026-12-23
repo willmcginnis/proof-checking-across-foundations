@@ -13,14 +13,16 @@ about the universe `univ n` is asked only up to a bound `N`, and it builds them 
 1. **This directory holds no soundness theorem and no model theorem.** The model
    statement of [`proved-core/`](../proved-core/README.md) still assumes an instance of
    con-leche's unbounded `IndLib` (or of a hypothesis that gives one), and nothing here
-   changes that. Model theorems over these classes, for three named files
+   changes that. A theorem over these classes about every file that `proved-core verify` says yes to, at the bound 3 or 4, is in
+   [`bounded-fragment/`](../bounded-fragment/README.md#every-file). Older model theorems over them, for three named files
    (195 of the
    218 theorems of ✱1 to ✱5 on this project's list, with `String` swapped for `Nat` and with `String` kept, and 27 of ✱9's 28
    propositions, ✱9·31 absent in every form, with the swap) at bound 3,
    given that the compiled proved core accepts the file (established by running it, outside
    Lean) and with constants that have level parameters covered only at listed level values, are in [`bounded-fragment/`](../bounded-fragment/README.md);
    [`kernel-acceptance/`](../kernel-acceptance/README.md) proves them without assuming
-   that acceptance, and theorems of the same kinds for a fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed); the limit on level values stays.
+   that acceptance, and theorems of the same kinds for a fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed); the limit on level values stays in these, and by themselves they do not exclude a false equation such as `0 = 1`
+   ([why](../docs/progress.md#what-the-older-theorems-leave-open)).
 2. **It is not a result about this project's proof checker**, about Lean in general, or
    about plain ZF. The instances are built in Mathlib's `ZFSet`, inside Lean's own type
    theory, one Lean universe per stage of the chain.

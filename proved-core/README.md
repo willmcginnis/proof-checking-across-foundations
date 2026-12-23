@@ -2,7 +2,7 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** This is version 0.7.0 of a Lean
+**ALPHA: work in progress, published as it stands.** This is version 0.7.6 of a Lean
 development: a re-implementation of the checks of the small checker 0.6.0, proved against
 con-leche's fragment: precisely, against a pinned, unchanged copy of con-leche's
 `whitepaper/Fragment` at its commit `4d39834`, kept in
@@ -17,9 +17,13 @@ step by step; its agreement with it was measured on the comparison sets describe
 *What was measured*, not proved. Nothing here is a verified checker, and nothing it prints should be
 relied on as a proof check.
 
+**Since version 0.7.1 there is a command `verify`, and a theorem about every file it says yes to**
+([below](#the-command-verify)). Unlike the model statement in condition 1, that theorem assumes no universe structure.
+The core and the command `check` are those of version 0.7.0, unchanged.
+
 **The conditions, which matter as much as the result:**
 
-1. **The model statement is conditional, and its assumption is not removed.** It holds
+1. **The model statement for `check` is conditional, and its assumption is not removed.** It holds
    for every `V` with an instance of con-leche's `IndLib`. Version 0.4.0 replaces that
    assumption by an instance of con-leche's `UnivLib`, a chain of universes (`UnivLib` and
    `IndLib` each give the other), or by a hypothesis that suffices for it (an instance of
@@ -37,25 +41,60 @@ relied on as a proof check.
    a model with no such assumption is proved in
    [`bounded-fragment/`](../bounded-fragment/README.md), given that this core, compiled,
    accepts the file (established by running it, outside Lean), and with constants that have
-   level parameters covered only at listed level values.
+   level parameters covered only at listed level values. By itself that model does not exclude a false equation such as `0 = 1` in the file
+   ([why](../docs/progress.md#what-the-older-theorems-leave-open)); the theorem about `verify` does.
    [`kernel-acceptance/`](../kernel-acceptance/README.md) proves the same without assuming that
    acceptance; the limit on level values stays. It does not prove that this core accepts the files. It
    also has such theorems for a fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), which this core does **not** accept
    ([below](#what-was-measured)).
 2. **The reader and the projection rewrite are trusted**, outside every theorem: the
    theorems are about the declarations the reader produces, not about the file. The reader
-   also decides what a number literal means ([below](#number-literals)). So are the
-   report (the step from an accepted item to a printed ACCEPTED line, and the exit code)
-   and Lean's compiled code and runtime.
+   also decides what a number literal means ([below](#number-literals)). So is Lean's compiled code and runtime, and for `check` also the
+   report (the step from an accepted item to a printed ACCEPTED line, and the exit code). What is proved about the exit code of
+   `verify` is [below](#the-command-verify).
 3. **Agreement with checker 0.6.0 is measured, not proved**, and only on the comparison
    sets described under *What was measured*.
 4. **Mutual and nested inductive blocks are declined, not covered.** There is no
    completeness result: the core may reject or decline what Lean accepts. The cases we know
    of are in the [checker's README](../checker/README.md#valid-files-that-are-refused).
 
-## What changed since version 0.4.1
+## The command `verify`
 
-Version 0.4.1 was the last one published before this. Four parts of Lean are now covered:
+`proved-core verify FILE` checks a file as `check` does and then looks at its universe levels. Starting from every constant at level values 0,
+it follows every constant that a statement, value, proof or recursor rule uses, at the level values it is used at. If the proved core accepts every
+declaration and `verify` finds every sort met to be below 3, the answer is yes at the bound 3; if not, but below 4, yes at the bound 4; otherwise no. It is a no when the core runs
+out of its work budget. The search through the levels has a largest number of steps too: if it stops there, its list can lack something the check needs, and then the answer is no.
+
+What a yes means is proved in Lean, for every file. In short:
+
+> If `proved-core verify` says yes to a file, its proofs follow con-leche's rules for Lean, its declarations have a
+> model in Mathlib's set theory at a limited range of level values, and none of its theorems states `∀ p : Prop, p`, an
+> inductive type of the file that has no constructor, or one of certain false equations, such as
+> `Nat.zero = Nat.succ Nat.zero` with Lean's own `Nat` and `Eq`. Lean proves this of the checking function; that the
+> compiled program computes it, and that the file is read right, is trusted. This short form leaves out which level values and which equations are meant, what is said of
+> proofs that are not in the file, and what the model rests on.
+
+The full statement, and what a yes does not say, is on the
+[progress page](../docs/progress.md#one-theorem-for-every-file); the theorem (`verify_yes`) and its clauses are in
+[`bounded-fragment/`](../bounded-fragment/README.md#every-file). Five more theorems, in `ProvedCoreTests/EveryFileCommand.lean`, tie the command to it: the
+command's definition is the reader followed by the function the theorem is about, and, for a file that was read and whose header was taken, its exit code is 0 exactly when that function says yes. With a header that is not taken it is
+never 0. Of the exit code of a file that could not be read nothing is proved.
+All of this is about the Lean definitions; the compiled program and the reader are trusted.
+
+The answer names the bound, the number of theorems, the last declaration read, the file's types without constructors and the types with the
+shape of Lean's `Eq` (found by shape, not by name). `--list` prints every theorem's name. The export format has no end mark, so a file cut off at the
+end of a line reads as a complete shorter one: compare these with what was exported. `verify` refuses an empty file and one without a header, and declines
+one whose header does not state format version 3.1.0 in its place. A file with an axiom or an opaque constant is declined, as by `check`.
+
+A no says nothing about the file.
+
+**On some small files `verify` can take very long.** The part that looks at the universe levels walks every term and every level as a tree, without a budget: `--budget` does not
+limit it, and one step of its search through the levels can be such a walk. So a small file whose terms or levels are heavily shared can keep it busy for a very long time. That
+can delay an answer; it cannot make a wrong yes.
+
+## What changed from version 0.4.1 to version 0.7.0
+
+Version 0.4.1 was the last one published before 0.7.0. Four parts of Lean were added:
 
 - **K-like reduction.** A recursor with the K flag (that of `Eq`, for example) reduces when
   its argument's type is the constructor's, by the fragment's rule `Red.iotaK`.
@@ -259,7 +298,7 @@ Its limits:
   [`bounded-fragment/`](../bounded-fragment/README.md) proves models of the first subject and
   of two more files in `ZFSet.{3}`, given their acceptance by this proved core, at listed level valuations
   ([`kernel-acceptance/`](../kernel-acceptance/README.md) proves them without assuming that acceptance; the limit
-  on level values stays);
+  on level values stays). By themselves those models do not exclude a false equation such as `0 = 1` in a file ([why](../docs/progress.md#what-the-older-theorems-leave-open));
   this directory's own model statement is unchanged and still assumes an instance of
   con-leche's unbounded classes.
 - ω inaccessible cardinals are sufficient for the Mathlib form. That they are necessary is
@@ -282,24 +321,37 @@ tested. The 8 `IndLib` fields are written against the `UnivLib` interface alone.
 
 ## What was measured
 
-The figures are entered by hand from the logs of this project's runs of version 0.7.0, in
-throwaway Linux containers; the logs are not published. The name of each check is beside its
-figure. The build run (2026-12-22) made 51 checks and all passed; so did the same 51 on the
-published copy of the code, whose comments differ. The build run, the run of the Mathlib
-package, the comparison with checker 0.6.0, con-leche and nanoda, and this core's runs on the
-✱9 files were made the same day on the project's own copy, one commit before the one this code
-was taken from; every source file they read has the same hash at both. The runs on the
-published copy came after them.
+The figures are entered by hand from the logs of this project's runs, in
+throwaway Linux containers; the logs are not published. They are of 2026-12-22 and 2026-12-23.
 
+- *Of version 0.7.6, on the published copy of the code* (whose comments differ from the project's own copy): the tests of `verify`, 14 checks, and the
+  build run, 51 checks; all passed. An item below that names its checks in brackets is of that build run.
+- *Of version 0.7.0, on the project's own copy*: the comparison with checker 0.6.0, con-leche and nanoda, and the run on the slice of all 28
+  propositions of ✱9. The versions since, up to 0.7.6, change neither the core nor the command `check`.
+- *Of version 0.7.3, on the project's own copy*: the run of the Mathlib package.
+
+The items:
+
+- **The command `verify`**:
+  - it says yes at the bound 3 to the three subjects below and to a small test file, and no to the full ✱9 file (run here at 2,000,000 steps a declaration;
+    the core does not accept that file at any budget tried). The yes for the `String`-kept file and for the ✱9 file names `Eq` as the one equality of
+    the file; the other two have none;
+  - of 335 small files, among them the Lean Kernel Arena's tests that con-leche carries and this project's crafted ones, 140 get a yes, 2 of them at the bound 4. **None of the 130
+    labelled false gets one.** One more file has "false" in its name but states nothing false, and gets a yes. con-leche (`4d39834`) and nanoda (`0da9f98`) accept
+    the 140, except two that nanoda's reader cannot read;
+  - of the 22 altered copies of the first subject, the 19 wrong ones get a no and the 3 harmless ones a yes; `2 + 2 = 5`, added to the `String`-kept file as a theorem, gets a no,
+    and `2 + 2 = 4` a yes;
+  - two files that prove two constructors of a proposition equal, rightly, get a yes; con-leche and nanoda accept them too, and all three refuse the same proof for a type that is
+    not a proposition;
+  - 41 hand-made files, those of [`verify-tests/`](../verify-tests/README.md), each give the answer written beside it.
 - **The vendored copy** (`vendored-fragment`, `fragment-from-vendor`): before the build, the
   74 files of con-leche's fragment were checked against `SHA256SUMS`, and that file against
   the digest the script pins; after it, Lake's manifest named con-leche as a local path
   package at `vendor/con-leche-fragment-4d39834`.
 - **Build** (`build`, `no-warnings`, `no-sorry`, `no-axiom-declarations`,
   `no-unsafe-escapes`): 37 source files of this package scanned with nothing
-  found, and no warning in the build but one notice from Lake, that the vendored small checker
-  has no manifest file, which the check leaves out. (Two of the 37, which only print axioms, are
-  not published; every name in them is in `ProvedCoreTests/Axioms.lean`.) The scan for `sorry`, axiom declarations and `native_decide` is a text test and has
+  found, and no warning in the build but one notice from Lake, given for the vendored small checker and for
+  `bounded-fragment/`, that a package has no manifest file, which the check leaves out. The scan for `sorry`, axiom declarations and `native_decide` is a text test and has
   limits; the axiom print below is what shows the axioms a theorem uses.
 - **Axioms** (`axioms`): Lean printed the axioms of 228 declarations, checked against a
   separately kept list of the 228 names required; every list is within `propext`,
@@ -310,7 +362,8 @@ published copy came after them.
   720 Mathlib modules were built from source.
 - **Unit tests** (`unit-tests`, `widen-tests`): both passed; the second has 297
   cases: 86 of annotations, 150 of literals, 24 of K-like reduction and 37 of reflexive fields.
-- **The three subjects**, every declaration accepted:
+- **The three subjects**, every declaration accepted (the first two in the build run; the ✱9 file in the run of
+  [`bounded-fragment/`](../bounded-fragment/README.md#what-was-measured), with version 0.7.6 too):
 
   | Subject | Declarations accepted | Theorems | Work budget, in steps a declaration |
   |---|---|---|---|
@@ -320,7 +373,7 @@ published copy came after them.
 
   At the default budget version 0.6.0 declined three theorems of the ✱9 file (`PM.F9.f9_5`,
   `PM.F9.f9_3`, `PM.F9.f9_501`) because the budget ran out; that was not run again with 0.7.0.
-- **✱9·31 is not among them.** On the slice of all 28 propositions of ✱9, at 200,000,000 steps, this version
+- **✱9·31 is not among them.** On the slice of all 28 propositions of ✱9, at 200,000,000 steps, version 0.7.0
   answers DECLINED: 655 of the 657 declarations are accepted. The proof of ✱9·31
   uses a truth-table evaluation (`PM.F9.Star9_31Printed.tautF_thm`) that an earlier version (0.6.0)
   still declined at 2,000,000,000 and at 20,000,000,000 steps. That these budgets ran out is what was
@@ -339,23 +392,27 @@ published copy came after them.
     exit the same; the other 8 are the stricter ones below. The ✱9 file and the slice of all 28
     propositions, run apart, also give the same output in both programs, and con-leche and nanoda
     accept the ✱9 file;
-  - this core accepts 264 of the 1,012. Of these, 16 are exceptions, listed next. Of the other
-    248, con-leche (`4d39834`, `--verified`) and nanoda (`0da9f98`) both accept 234, nanoda
-    refuses the form of 10, and con-leche declines 4;
-  - on the 16 exceptions a reference checker or official Lean rejects a file this core accepts:
+  - this core accepts 264 of the 1,012. Of these, 17 are exceptions, listed next. Of the other
+    247, con-leche (`4d39834`, `--verified`) and nanoda (`0da9f98`) both accept 234, nanoda
+    refuses the form of 10, and con-leche declines 3;
+  - on the 17 exceptions a reference checker or official Lean rejects a file this core accepts:
     - 10 fixtures con-leche rejects and, by its own notes, official Lean accepts, for names
       con-leche reserves or definitions it fixes: `corner_andpin_swapped_bad`,
       `corner_andpin_type_bad`, `corner_andpin_def_bad`, `natop_foreign_thm`,
       `natop_foreign_former`, `natop_dep_thm`, `bool_ctor_name_former`, `reduce_name_def`,
       `reduce_name_thm`, `sorry_name_def`;
-    - `empty_redefined`, which con-leche rejects because it reserves the name `Empty`; nanoda accepts it,
-      and official Lean's verdict was not measured;
+    - `empty_redefined`, which con-leche rejects because it reserves the name `Empty`; nanoda and official Lean 4.36.0
+      accept it;
     - 3 files nanoda rejects over a number or flag in a type record that no typing rule uses:
       `flags-type-ignored` of each ✱1 to ✱5 file, and `ind_numparams_indices`;
-    - 2 files official Lean rejects, described in the
+    - 3 files official Lean rejects, described in the
       [checker's README](../checker/README.md#where-it-differs-from-official-lean):
-      `basis_eq_rec_motive_name` (con-leche accepts it, nanoda refuses its form), and our file
-      `l1-max-imax`, the definition with two equal levels (con-leche and nanoda both accept it).
+      `basis_eq_rec_motive_name` (con-leche accepts it, nanoda refuses its form), `level_fuel_const` (con-leche
+      declines it, nanoda accepts it), and our file `l1-max-imax`, the definition with two equal levels (con-leche
+      and nanoda both accept it).
+
+    Official Lean's verdicts on the fixtures are of a later run, of 4.36.0 on the 170 of them that this core and the checker accept
+    ([`checker/corpus/`](../checker/corpus/README.md#every-file-we-accept-against-official-lean)). It was not run on every one of this project's own files.
 
 On some of con-leche's fixtures this core is stricter than the small checker (8 of the 329). They have one cause. When a declaration is declined, both programs store it
 as an assumption of its declared type; the small checker does so unchecked, and this core must
@@ -388,6 +445,7 @@ proofs, and what is proved is what Lean checked, stated above.
 | `ProvedCore/EndToEnd.lean` | the theorems through the fragment's `model_exists` and `solution_model_exists` |
 | `ProvedCore/IndModel/TupleTag.lean`, `FromConLeche.lean`, `EndToEnd.lean` | `IndLib` from `UnivLib`; `UnivLib` from con-leche's `ConLeche.SetTheory`; `run_model` restated under each |
 | `bridge-mathlib/` | a separate Lake package: `run_model` restated for Mathlib's `ZFSet` under ω inaccessible cardinals (`BridgeMathlib.lean`), and checks of that statement (`Checks.lean`). The proved core itself does not depend on Mathlib |
+| `ProvedCore/EveryFile.lean` | the function behind `verify` (`checkFile`), and the lists the answer names |
 | `ProvedCore/Proj.lean`, `CheckFile.lean`, `Report.lean`, `ProvedCoreMain.lean` | the projection judge, the report (the small checker's, copied, plus the escape) and the command line |
 | `ProvedCoreTests/` | unit tests, tests of the four new parts (`Widen*.lean`), the axiom print with the list of names it must cover, `IndModelAudit.lean` (which laws each field of the instances reaches), and `hole-deps.jq`, a dependency measurement |
 | `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and an unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
@@ -413,7 +471,9 @@ lake exe proved-core-tests                # the unit tests: exit 0 when every gr
 lake exe proved-core-widen-tests          # the tests of annotations, literals, K-like reduction and reflexive fields
 lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of the main declarations
 lake env lean ProvedCoreTests/IndModelAudit.lean # prints which laws each field reaches
+lake env lean ProvedCoreTests/EveryFileCommand.lean # five facts about the command verify, and their axioms
 lake exe proved-core check [--list] [--budget N] FILE
+lake exe proved-core verify [--list] [--budget N] FILE
 lake exe proved-core --version
 ```
 
@@ -422,8 +482,9 @@ The Mathlib package is built on its own, in `bridge-mathlib/`: `lake build`, the
 commits its `lakefile.lean` pins, and typed so, Lake downloads Mathlib's prebuilt cache; with
 `MATHLIB_NO_CACHE_ON_UPDATE=1` set, Mathlib is built from source (720 modules in the run above).
 
-These commands were run as typed on a fresh copy of the published files on 2026-12-22, `check` on the
-three subjects among them, and each exited 0.
+These commands were run as typed on a fresh copy of the published files on 2026-12-23, `check` and `verify` on the
+three subjects among them, and each exited 0. `lake build` also builds the package [`../bounded-fragment/`](../bounded-fragment/README.md) in part, which
+`verify` takes its check of universe levels from. Tests of `verify` that need no file of ours are in [`../verify-tests/`](../verify-tests/README.md).
 
 `FILE` is a lean4export 3.1 stream. The exit codes are the small checker's (0 accepted, 1
 rejected, 2 declined, 3 malformed input, 4 usage). The subject files, and the scripts that

@@ -9,6 +9,54 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.15.0] - 2026-12-23
+
+**One theorem now covers every file that the command `proved-core verify` says yes to** (milestone EF1). In short:
+
+> If `proved-core verify` says yes to a file, its proofs follow con-leche's rules for Lean, its declarations have a
+> model in Mathlib's set theory at a limited range of level values, and none of its theorems states `∀ p : Prop, p`, an
+> inductive type of the file that has no constructor, or one of certain false equations, such as
+> `Nat.zero = Nat.succ Nat.zero` with Lean's own `Nat` and `Eq`. Lean proves this of the checking function; that the
+> compiled program computes it, and that the file is read right, is trusted. This short form leaves out which level values and which equations are meant, what is said of
+> proofs that are not in the file, and what the model rests on.
+
+The full statement, with what a yes does not say: [docs/progress.md](docs/progress.md#one-theorem-for-every-file). It is not about the checker in `checker/`, not about
+plain ZF, and not a derivation. The same is proved of four named files with no program involved (milestone EF2).
+
+### Corrected
+
+- **The theorems published before about named files (milestones BF1 to BF5) do not by themselves exclude a false equation such as `0 = 1`.** They say that
+  a file has a model, and that nothing within a bound proves `False`. They ask the model about a constant only at listed level
+  values, and at those alone it may read two different elements of a type as one. They are true as stated, and say less than a reader could take from
+  them; this record did not point that out. The new theorems exclude such equations, of the kind that the full statement names, for the same files too. Which theorems this concerns:
+  [docs/progress.md](docs/progress.md#what-the-older-theorems-leave-open). It is now said in the README, on that page, in `docs/approach.md`, in the notes of the milestones, and in the READMEs of
+  `bounded-chain/`, `bounded-fragment/`, `kernel-acceptance/` and `proved-core/`.
+- **Lane S does not promise a soundness result.** It was described as the same kind of result as soundness against ZF, in set.mm. Its milestones are about
+  whether Principia's propositions match assertions of set.mm, and it now says so ([docs/approach.md](docs/approach.md#pass-conditions-for-lane-s)).
+
+### Added
+
+- Milestone EF1, met: `proved-core/` 0.7.6 with the command `verify`, and the theorem in `bounded-fragment/link/` 0.6.2. The pass condition was
+  worded after the result, and says so.
+- Milestone EF2, met: `kernel-acceptance/link/` 0.5.1. For the first subject it says less than it seems to, since that file has no
+  `Eq` and no type without constructors. nanoda was not run on the new theorems.
+- [`verify-tests/`](verify-tests/README.md): tests of the command that a reader can run.
+- A known limit of `verify`: its look at the universe levels has no budget for the walk through a term or a level, so a small file whose terms or levels are heavily shared
+  can take very long ([`proved-core/`](proved-core/README.md#the-command-verify)). It cannot make a wrong yes.
+- Pass conditions for milestones S1 and S2, worded after the statements had been compared. S1 is met: ✱4·21 has the text of set.mm's `bicom`. S2
+  is in progress. The comparison is this project's own, its programs and tables are not published, and nobody has repeated it independently.
+
+### Changed
+
+- [`checker/corpus/`](checker/corpus/README.md): both lists made again with checker 0.6.0; until now they were of 0.3.2. 72 rows have another outcome. Of the 170
+  fixtures the checker accepts, official Lean 4.36.0 refuses two, each over the name of a bound level parameter only. A known fault of the
+  checker wrongly refuses two valid fixtures; its cause is now measured for both.
+- [docs/upstream.md](docs/upstream.md) and [docs/progress.md](docs/progress.md): con-leche at its commit `2605918` gives the same verdicts on the first subject and
+  its 22 altered copies as at `4d39834`, which this project stays at.
+- Milestone S2's title, which said "certified in set.mm". The notes of milestones A, PC3 and BF1 to BF5 and of three taken-in tasks.
+- `README.md`, the pages under `docs/` and the READMEs of the directories concerned: what was said to hold only of named files, or of no
+  file in general, now points to the theorem for every file.
+
 ## [0.14.0] - 2026-12-22
 
 Theorems of the kinds that release 0.12.0 proved are now also proved for a file with all 28

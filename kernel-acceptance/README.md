@@ -3,13 +3,18 @@
 [&larr; back to the README](../README.md)
 
 **ALPHA: work in progress, published as it stands.** Version 0.3.0 of a Lean development,
-with its link package `link/` 0.4.0. The theorems of
+with its link package `link/` 0.5.1. The theorems of
 [`bounded-fragment/`](../bounded-fragment/README.md) about three files assume that the
 compiled proved core accepts the file, which was established by running a program outside
 Lean. Here each of those 19 theorems is proved again without that assumption and with nothing
 else changed. **Since release 0.14.0 there is a fourth file, with all 28 propositions of ✱9**
 (✱9·31 only under the definitions as printed), and seven theorems of the same kind about it.
-The proved core does not accept that file, so those seven have no older version with the assumption. In the assumption's place stand theorems, proved for each file:
+The proved core does not accept that file, so those seven have no older version with the assumption.
+**Since release 0.15.0 the whole statement of the theorem for every file is proved of each of the four, with no hypothesis**
+([below](#the-four-files-in-full)). The older theorems by themselves do not exclude a false equation such as `0 = 1`
+([why](../docs/progress.md#what-the-older-theorems-leave-open)); the new statement does, for the equations it names.
+
+In the assumption's place stand theorems, proved for each file:
 
 - **the file's declarations pass con-leche's checks** (`…_checks`): one after another, from
   the empty environment, each satisfies the rules of con-leche's proof fragment;
@@ -26,7 +31,7 @@ An untrusted program writes the derivations as proof terms, and Lean's kernel ch
 | the first subject (`FirstSubject`) | 195 of the 218 theorems of ✱1 to ✱5 on this project's list, with everything they use, `String` swapped for `Nat` | 378 | 399 |
 | the first subject with `String` kept (`StringKept`) | the same 195, without the swap | 631 | 726 |
 | the ✱9 file (`Star9`) | ✱9 without ✱9·31: 27 of its 28 propositions, with ✱9·31 absent in every form, `String` swapped for `Nat` | 237 | 361 |
-| the full ✱9 file (`Star9Full`) | all 28 propositions of ✱9: ✱9·31 only under the definitions as printed, the other 27 for every [reading of ✱9](../docs/progress.md#where-it-stands), with everything they use, `String` swapped for `Nat` | 502 | 657 |
+| the full ✱9 file (`Star9Full`) | all 28 propositions of ✱9: ✱9·31 only under the definitions as printed, the other 27 for every [reading of ✱9](../docs/progress.md#the-files-and-the-older-theorems-about-them), with everything they use, `String` swapped for `Nat` | 502 | 657 |
 
 (A record is one entry of the file: a definition, a theorem, or an inductive type with its
 constructors and recursor, which together count as several declarations. "The ✱9 file" always means the one
@@ -39,7 +44,7 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
    steps a declaration, version 0.7.0 ran out of its work budget on two of the 657, one of them a lemma that ✱9·31's proof uses
    ([below](#the-full-9-file-and-why-it-could-be-done)). It is not about the checker in
    [`checker/`](../checker/README.md) either: this project has no soundness proof of it.
-2. **Coverage is limited, as in `bounded-fragment/`.** Constants with level parameters are covered only at listed level
+2. **Coverage is limited, as in `bounded-fragment/`** (this and the numbers here are of the older theorems; for `…_good` see [below](#the-four-files-in-full)). Constants with level parameters are covered only at listed level
    values: 17 at 32 entries (each a constant with its level values), 165 at 244, 103 at 197 and 204 at 332, in the table's order. At any other
    values nothing is said. The statements that nothing proves `False` are only about closed terms
    whose sorts are below 3 and whose constants occur at the listed values.
@@ -77,7 +82,7 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
   ([bounded-fragment/README.md](../bounded-fragment/README.md)).
 - *Lean's kernel,* and the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
   A second checker, nanoda, accepted the two facts above for each file with everything they
-  depend on. It was not run on the 19 theorems, nor on the seven about the full ✱9 file, so not on
+  depend on. It was not run on the 19 theorems, nor on the seven about the full ✱9 file, nor on the five new ones, so not on
   the two theorems that `outParam` is stored as the identity.
 
 ## What is proved
@@ -149,6 +154,40 @@ a derivation once and refers to it wherever it is needed again. The lemma's deri
 22,236 distinct reduction steps. Written out with no step shared it would have 66,201,080. Both numbers were counted on the
 derivation checked here, by a Lean program that is not published. Why the proved core ran out of its budget was not measured.
 
+### The four files in full
+
+| Theorem (`link/KernelAcceptanceLink/…Good.lean`) | The file |
+|---|---|
+| `firstSubject_good` | the first subject |
+| `stringKept_good` | the first subject with `String` kept |
+| `star9_good` | the ✱9 file |
+| `star9Full_good` | the full ✱9 file |
+
+Each is `Good 3 ZFSet.{3} <file>.decls`, what a yes of `proved-core verify` at the bound 3 gives for any file, here with no program: no hypothesis, and
+`ProvedCore.run` is not among the constants the proofs use. What `Good` says is on the
+[progress page](../docs/progress.md#one-theorem-for-every-file), clause by clause in
+[`bounded-fragment/`](../bounded-fragment/README.md#every-file). Each is proved by `good_of_checks` from the two facts above, the check
+of the file's level list, and one or two more evaluations by Lean's kernel.
+
+An example of use: `star9Full_no_proof_of_zero_eq_one`, for the full ✱9 file. No closed term within the bound proves `0 = 1`, written with the file's own `Eq`, `Nat.zero` and
+`Nat.succ`. (`0 = 0`, written the same way, does have such a proof: `GoodStar9Full.lean`.)
+
+Two controls. For the full ✱9 file with one theorem's statement altered to `0 = 1`, `Good` is proved false (`altered_not_good`, in the same test file). And Lean's kernel refuses
+each of the four proofs for the list with one declaration altered (`MustFail/Good….lean`); that shows only that the proof is about that very list, since a harmless
+change would be refused too.
+
+What this adds to the older theorems: the model covers a constant at every choice of level values at which it, and everything it is built
+from, uses only sorts below 3, not at those of a list; and more false statements are excluded than `False`, false equations such as `0 = 1` among them. Which ones, and under which
+conditions, is in the full statement on the progress page.
+
+What remains:
+
+- What the full statement leaves open stays open here ([what a yes does not say](../docs/progress.md#one-theorem-for-every-file)). The bound is 3. Some constants reach
+  `Sort 3` already at level values 0 and 1 (`List.below` is one).
+- **`firstSubject_good` says less than it seems to.** That file has no type without constructors and no `Eq`, so of the false statements only
+  `∀ p : Prop, p` and equations written `∀ P : A → Prop, P a → P b` concern it.
+- Everything in conditions 1 and 3 to 7 above, and everything that stays outside Lean, holds here too.
+
 ### The older theorems
 
 The theorems of `bounded-fragment/link/` stay as they are, with their assumption. So does
@@ -174,10 +213,14 @@ statement of `…_annotations_identity`; the functions that the statements name 
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
-containers; the logs and the script that ran them are not published. Two runs of 2026-12-22, on
-proved-core 0.7.0: one on the first three files, with link 0.4.3 of `bounded-fragment/` (68 checks), and one on the full ✱9 file, with
-link 0.4.4 (24 checks). Controls are among the checks, and all passed. The table is from these runs. The checks on
-all four files were then run together on the published copy: 90, all passed.
+containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last, on the published copy of this release, which is of 2026-12-23; controls are among the checks, and all passed.
+
+- *Two runs with proved-core 0.7.0*, before the theorems named `…_good` were there: one on the first three files, with link 0.4.3 of `bounded-fragment/`
+  (68 checks), and one on the full ✱9 file, with link 0.4.4 (24 checks). The table, nanoda's answers, and the replay of the modules of the two facts are of these runs.
+- *One run on the published copy of release 0.14.0*, the same checks on all four files together: 90 checks.
+- *One run on the published copy of this release* (link 0.5.1, with proved-core 0.7.5 and link 0.6.2 of `bounded-fragment/`), all four files, the new theorems
+  among them: 102 checks. nanoda, and the replay of the modules of the two facts, were not part of it. After it proved-core became 0.7.6, which changes only words that
+  the command `verify` prints, and two comments in `bounded-fragment/` were reworded; nothing here imports that command.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file |
 |---|---|---|---|---|
@@ -205,6 +248,11 @@ all four files were then run together on the published copy: 90, all passed.
   besides Lean's own, one process per module. In an earlier run on the first subject, its own
   module passed, and one process for the 73 modules it then imported crashed (exit 139) at each of the five
   settings tried; we do not know why. It was not run on the modules that hold the 19 theorems or the seven.
+- **The four theorems `…_good`** (in the run on the published copy of this release). A Lean program finds that the statement of each is `Good 3 ZFSet.{3}` of that file's list, with no hypothesis, and
+  that it is another one with 2 in place of 3, or with another file's list. Lean printed the three standard axioms only for the four and for
+  `star9Full_no_proof_of_zero_eq_one`, and following every constant found no use of `ProvedCore.run`. The check of each file's level list, and the check that
+  every constant is in it at level values 0, were also evaluated alone, and pass. The first fails at the bound 1, the second with the list's first pair taken out.
+  `leanchecker` re-checked the four modules.
 - **nanoda can say no.** Given the same export with the proof of one fact in place of the other's,
   it stops with a type error.
 - **The 28 propositions by name.** A text search finds each of the formalization's 28 names once, as a theorem, in the full ✱9 file's
@@ -234,8 +282,8 @@ lake build                                     # the rule lemmas and the produce
 
 The link package also needs Mathlib at commit `fc4f59e` (tag `v4.36.0`, fetched by Lake), and
 `../bounded-fragment/`, `../bounded-chain/` and `../proved-core/` by path. The two ✱9 files are heavy: the
-module of the ✱9 file took 7 to 11 minutes of processor time in our runs, and about 5 GB of memory; that of the full ✱9
-file about 10 minutes and 7 GB. Lake may build both at once: our
+module of the ✱9 file took 6 to 11 minutes of processor time in our runs, and 5 to 6 GB of memory; that of the full ✱9
+file 9 to 11 minutes and 7 to 8 GB. Lake may build both at once: our
 run of the commands below used up to 11 GB. In `link/`:
 
 ```sh
@@ -243,15 +291,16 @@ lake build                                     # the two facts of each file, the
 lake build KernelAcceptanceLinkTests           # the comparison of the statements, the axioms, what the proofs use
 lake env lean -s 900000 MustFail/WrongDeclaration.lean        # must fail: the producer finds no derivation
 lake env lean -s 900000 MustFail/WrongDeclarationKernel.lean  # must fail: the kernel refuses the proof
+lake env lean -s 900000 MustFail/GoodFirstSubjectWrongDeclaration.lean  # must fail: the same for `firstSubject_good`
 ```
 
 In our run, after the commands of `proved-core/bridge-mathlib/`, `bounded-chain/` and `bounded-fragment/`, `lake build` in
 `link/` built no Mathlib module from source: Mathlib's prebuilt cache was used. The
-commands were run as typed on a fresh copy of the published files on 2026-12-22, after those: each came out as its
-comment says. On a machine with other work running, the first
-command in `link/` took 18 minutes and the second 10. The two `MustFail/` files of each of the other three
+commands were run as typed on a fresh copy of the published files on 2026-12-23, after those: each came out as its
+comment says. On a machine with other work running and 8 processor threads, the first
+command in `link/` took 14 minutes and the second 6. The three `MustFail/` files of each of the other three
 files work the same way; the build script runs them, and two are heavy too: `MustFail/Star9WrongDeclaration.lean`,
-about 4.5 minutes of processor time and 3.2 GB, and `MustFail/Star9FullWrongDeclaration.lean`, about 7 minutes and up to 5 GB.
+4 to 5 minutes of processor time and about 3 GB, and `MustFail/Star9FullWrongDeclaration.lean`, about 7 minutes and up to 5 GB.
 
 The comments of the published files were rewritten from the project's work copy; the code is the same
 (*What was measured*).

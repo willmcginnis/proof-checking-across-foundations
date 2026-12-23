@@ -25,14 +25,14 @@ the target is the fragment at that pinned commit, not con-leche as it stands tod
 | Front door: declines a file that uses one of a listed set of features outside the supported part (axioms, opaque, unsafe and partial declarations, quotients, mutual and nested inductive types, string literals) | `Checker/Filter.lean` |
 | Number literals: read as terms built from `Nat.zero`, `Nat.succ`, `Nat.add` and `Nat.mul`; and the guard: a file with a literal is accepted only if its `Nat`, and the listed `Nat` operations it declares, have the text of Lean 4.34.1's own, once read, and a literal above 256 only after the file's `Nat.add` and `Nat.mul` | `Checker/NatLit.lean`, `Checker/NatArith.lean`, `Checker/NatPin.lean` |
 | Universe levels: deciding `≤` and `=`; a comparison that splits on more than 16 parameters is declined | `Checker/Level.lean` |
-| Projection rewrite: projections are rewritten as recursor applications where the rewrite can build one; it stops where it cannot (with version 0.3.2, 26 files of the [corpus](corpus/README.md) stopped there). It carries its own small type inference and head reduction. The core checks the rewritten declarations; applying that verdict to the original file also relies on the rewrite preserving each projection's meaning | `Checker/Translate.lean` |
+| Projection rewrite: projections are rewritten as recursor applications where the rewrite can build one; it stops where it cannot (44 files of the [corpus](corpus/README.md) stop there). It carries its own small type inference and head reduction. The core checks the rewritten declarations; applying that verdict to the original file also relies on the rewrite preserving each projection's meaning | `Checker/Translate.lean` |
 | The trusted core: inference, head reduction (β, ζ, δ, ι), definitional equality, definition and theorem checks, and inductive blocks | `Checker/Core.lean`, `Checker/Reduce.lean`, `Checker/Typing.lean`, `Checker/Check.lean`, `Checker/Induct.lean` |
 | Writing a stream back out | `Checker/Emit.lean` |
 | Command line | `Main.lean` |
 | Tests and test tooling | `Tests/`, and the fixtures in `corpus/fixtures-reader/` |
 
 New since version 0.3.2, the version published before (each is described, with its limits,
-in the [proved core's README](../proved-core/README.md#what-changed-since-version-041), which
+in the [proved core's README](../proved-core/README.md#what-changed-from-version-041-to-version-070), which
 does the same):
 
 - **K-like reduction**, through the fragment's `Red.iotaK`.
@@ -75,7 +75,7 @@ propositions), which this project also has theorems about, two declarations exha
 
 | Kind of file | Answer | Cause |
 |---|---|---|
-| a projection out of a recursive structure (con-leche's fixtures `ind_rec_struct_proj` and `direct_fix_struct_proj`) | rejected | the reader's rewrite of projections leaves out the induction hypothesis (for the second fixture this cause is inferred from the same message) |
+| a projection out of a recursive structure (con-leche's fixtures `ind_rec_struct_proj` and `direct_fix_struct_proj`) | rejected | the reader's rewrite of projections leaves out the induction hypothesis (measured on both files, [corpus page](corpus/README.md#three-rows-a-known-fault-of-ours-refuses)) |
 | a function-valued recursive field whose own argument type carries an annotation such as `outParam`, as Lean writes it | rejected | Lean removes the annotation inside the induction hypothesis; these programs do not |
 | an inductive type, a constructor or a theorem itself named `outParam`, or a definition of that name that is not the identity and is used by nothing | declined; rejected if the block's own recursor has the name where an annotation would stand | its name is taken for the annotation |
 | an annotation stored as an identity in another shape than the plain identity function | declined | the test for the identity is on the shape |
@@ -104,7 +104,8 @@ These are the differences we know of. So "this checker accepts" does not imply "
   accepts, con-leche declines and this checker rejects.
 - con-leche's fixture `basis_eq_rec_motive_name` holds `Eq.rec` with a level parameter under
   another name than Lean gives it. This checker and con-leche compare recursors up to those
-  names and accept it; official Lean, by con-leche's notes, does not.
+  names and accept it; official Lean 4.36.0 does not. Official Lean refuses the fixture `level_fuel_const` too, over the name of a level parameter of a recursor; this checker accepts it, and con-leche declines it, over its level-comparison fuel. These are the two files, of the 170 of con-leche's
+  fixtures that this checker accepts, that official Lean 4.36.0 refuses ([corpus page](corpus/README.md#every-file-we-accept-against-official-lean)).
 
 ## What was measured
 
@@ -140,15 +141,12 @@ code was taken from, and every source file they read has the same hash at both.
   [proved core's README](../proved-core/README.md#what-was-measured).
 - **Tests**, on the published copy: 145 core tests and 80 reader tests passed, and the level tests
   passed. Lean printed the axioms of 59 definitions, none beyond its standard three.
+- **con-leche's fixtures against its expected verdicts** (one run on 2026-12-22 on the project's own copy, 153 checks passed): of the 355 fixtures read as inside the supported part and
+  44 more that are declined at the projection rewrite, none is accepted where con-leche expects a reject, and none rejected
+  where it expects an accept, outside 21 rows whose causes are on the [corpus page](corpus/README.md). Two of the 21 are valid files that
+  this checker wrongly refuses. The two lists on that page are from this run.
 
-**Measured with version 0.3.2** (one run, started 2026-11-29 in California time, 2026-11-30 in
-UTC; 106 of 106 checks passed), and not repeated in this form since: on 303 of con-leche's
-fixtures read as inside that version's supported part and 26 more that it declined at the
-projection rewrite, no row was accepted where con-leche expects a reject, and none rejected where it
-expects an accept, outside 19 rows whose causes are on the [corpus page](corpus/README.md).
-The two lists on that page are from that run.
-
-On the first subject's 22 altered copies (19 faults, 3 controls) con-leche, nanoda and
+**Measured with version 0.3.2**, and not repeated in this form since: on the first subject's 22 altered copies (19 faults, 3 controls) con-leche, nanoda and
 version 0.3.2 agreed except on one control, `flags-type-ignored`: it changes two fields of
 a type record that Lean's kernel does not read, con-leche does not check them, and nanoda
 compares them and rejects.

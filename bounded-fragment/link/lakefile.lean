@@ -50,6 +50,28 @@ open Lake DSL
 -- 0.4.4: new data and facts for ✱9 with ✱9·31, all 28 roots (BoundedFragmentLink/Star9Full/{Decls,A}.lean, generated;
 -- Star9FullCensus.lean; the test Star9FullControls.lean). No theorem with an acceptance hypothesis is stated for it; the theorems are in
 -- kernel-acceptance/link/. Of the existing files only comments changed: two licence tags, and sentences in Star9End.lean, StringKeptEnd.lean and NoProofOfFalse.lean.
+-- 0.5.0 (not published): one theorem for every file. New: BoundedFragmentLink/EveryFile.lean (about ProvedCore.checkFile, the
+-- function `proved-core verify` runs, proved-core 0.7.1), EmptyType.lean, RunInLean.lean; tests EveryFileTiny and
+-- EveryFileControls; the control pairs MustFail/EveryFileNoBound and EveryFileNoAccept. No existing statement or generated file changed.
+-- 0.6.0: `Good` says more: the proofs were checked; the model is asked about every constant at
+-- every choice of level values that stays below the bound (StaysBelow.lean, no list), and gives different values to closed, well-typed terms
+-- that are `Apart` (FalseStatement.lean), if both are within the bound (ConstructorsApart.lean); more false
+-- statements are excluded, equations among them: for the file's declarations `Good.no_false`, for closed terms `Good.no_proof`, with the conditions stated in `Good`. New:
+-- those three modules and EnvGrows.lean (con-leche's judgments in a larger environment), `good_of_checks`; tests EveryFileDegenerate
+-- (what 0.5.0's statement allowed), its control pair. Gone: EmptyType.lean and RunInLean.lean (0.5.0's; the first is a case of
+-- ConstructorsApart.lean, the second had lemmas with which Lean's kernel evaluated the proved core on a very small file; the tests
+-- now evaluate the core with Lean's interpreter only, by `#guard`, and prove `Good` with `good_of_checks`). `every_file_terms` and
+-- `every_file_constants` are now `Good.no_proof` and `Good.no_constant_proves`, over more terms and more statements.
+-- 0.6.1: the statement `Good` is unchanged, and so is every theorem but one: `Good.consistent` is now
+-- for a refutation `A → E` with any false statement `E`, where 0.6.0 had `∀ p : Prop, p` alone. New: `isEqualityShape_iff`, `equalityTypes_iff`
+-- (the equalities the program names, proved-core 0.7.3), `inst_liftN_one`; tests EveryFileTwo (`Good` for a file with an inductive type) and
+-- EveryFileZeroOne (`0 = 1` as Lean writes it, for files with Lean's own `Nat`, `Eq`, `OfNat`, `OfNat.ofNat` and `instOfNatNat`). The words say at which level values the model is, and which equalities are meant.
+-- 0.6.2: `Good` and every theorem that concludes it are unchanged.
+-- `member_is_ctor` keeps that the member is the constructor's value; new: `oracle_unique`, and in the tests `firstSubject_below_not_covered`
+-- (`List.below` at level values 0 and 2). The words say: closed, well-typed, fully applied terms of different constructors of an inductive type
+-- that is never a proposition; the model at those level values at which a declaration, and all it is built from, uses only sorts below
+-- the bound; what the marked spans of the control files show and what they do not. EveryFile.lean and ConstructorsApart.lean are Apache-2.0
+-- only, as StaysBelow.lean, NoProofOfFalse.lean and NoProofOfFalseRun.lean are: the headers of all five say what is con-leche's.
 package «bounded-fragment-link» where
 
 -- Mathlib first (Lake resolves a shared transitive dependency to the first pin it meets), at the rev

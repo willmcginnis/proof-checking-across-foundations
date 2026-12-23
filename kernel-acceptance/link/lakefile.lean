@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
--- kernel-acceptance-link 0.4.0: the
+-- kernel-acceptance-link 0.5.0: the
 -- headline theorems of bounded-fragment/link/ for the first subject, the first subject with String kept and ✱9 without
 -- ✱9·31, without the hypothesis that the proved core's run accepted it. `KernelAcceptanceLink/<Subject>Accepted.lean`
 -- proves, by terms Lean's kernel checks, that the subject's declarations pass con-leche's judgments (no Mathlib);
@@ -10,6 +10,9 @@ open Lake DSL
 -- with its unpublished build script. 0.3.1: a control for the closure check and two docstrings; no statement or
 -- proof of a theorem of the package changed.
 -- 0.4.0: a fourth subject, ✱9 with ✱9·31 (Star9FullAccepted.lean, Star9Full.lean and their tests). Of the existing files only comments changed: the licence tag of General.lean, and sentences in FirstSubject.lean, Star9.lean, Star9Accepted.lean, StringKept.lean and StringKeptAccepted.lean.
+-- 0.5.0: for each subject, the whole statement of the theorem for every file (`Good 3 ZFSet.{3} <Subject>.decls`, bounded-fragment/link/
+-- 0.6.0) with no hypothesis: <Subject>Good.lean, their tests and must-fail files. No existing Lean file changed.
+-- 0.5.1: comments only, in <Subject>Good.lean and MustFail/Good<Subject>WrongDeclaration.lean; the README.
 package «kernel-acceptance-link» where
 
 -- the order of bounded-fragment/link/lakefile.lean: a dependency shared by several packages resolves to the

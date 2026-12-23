@@ -24,7 +24,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 |---|---|---|
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
 | Z | Soundness against plain ZF, stated in Lean. Its riskiest step was gate U: giving the first subject's types and universes values in sets that ZF has. Gate U is met, one of its clauses by an argument on paper ([below](#pass-conditions-for-gate-u-lane-z-and-lane-p)) | U, Z |
-| S | The same kind of result in Metamath's set.mm, so that Lean is not in the trust chain at all | S1, S2 |
+| S | It compares statements: does each of Principia's propositions of ✱1 to ✱5, as formalized, match an assertion (a theorem, an axiom or the rule) of set.mm, the main library of Metamath? Shown for one so far (S1); the table for all of them is in progress (S2). This is not about a proof checker. A soundness result in set.mm belongs to lane Z's later goal ([below](#pass-conditions-for-lane-s)) | S1, S2 |
 | P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1, P |
 
 ## The order of work
@@ -35,7 +35,9 @@ on this project's list, those that do not use the hypothesis rule, with `String`
 is the same slice with `String` kept, then ✱9; since release 0.11.0 both programs cover the
 first subject, that slice with `String` kept, and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat` (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)). Neither program
 accepts the file with all 28 (✱9·31 only under the definitions as printed). Since release 0.14.0 Lean proves theorems of the same kinds about it without assuming that a program accepts it
-(milestone BF5, [docs/progress.md](progress.md#new-in-release-0140)).
+(milestone BF5, [docs/progress.md](progress.md#new-in-release-0140)). Since release 0.15.0 there is also a theorem about every
+file that `proved-core verify` says yes to, below a universe bound of 3 or 4 (milestone EF1,
+[docs/progress.md](progress.md#one-theorem-for-every-file)).
 
 The same rule orders the foundations. The first soundness proof is planned against the base
 that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
@@ -58,7 +60,10 @@ project supplies one. Milestones BF1 and BF2 add, for three named files only, a 
 core, constants with level parameters only at listed level values. BF3 adds, under the same condition and
 within a stated bound, that no closed term proves `False` after each file. BF4 removes that condition
 for the three files: Lean proves instead that their declarations follow the rules of con-leche's fragment. BF5 proves the same for a
-fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). All of these are
+fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). EF1 has a model with no assumed instance, at a limited range of level values, for every file that
+`proved-core verify` says yes to, and EF2 the same for the four files with no program involved. By themselves, BF1 to BF5 leave a false equation such as
+`0 = 1` open ([why](progress.md#what-the-older-theorems-leave-open)); EF1 and EF2 exclude it, for the equations that the
+[full statement](progress.md#one-theorem-for-every-file) names. All of these are
 built in Lean's type theory and are not results about plain ZF. Nor is what met gate U: that ZF
 proves its laws is argued on paper only, and the proof from them uses Lean's logic.
 
@@ -164,6 +169,47 @@ Any subject with an infinite inductive type forces the axiom of infinity into th
 and the first result may be a located failure for the full subject, or a pass for a
 smaller one; the board will say which.
 
+## Pass conditions for lane S
+
+Until release 0.15.0 lane S was described as "the same kind of result" as soundness against ZF, in set.mm. Its two milestones are not
+that. They ask whether Principia's propositions, as the Lean formalization states them, match assertions of
+[set.mm](https://github.com/metamath/set.mm): its theorems, whose proofs small independent programs check at every step, its axioms and its rule. Soundness in set.mm stays where
+it was, in lane Z's goal: the interface's laws, each proved in set.mm.
+
+Both conditions were worded on 2026-12-22, after this project had compared the statements; their full text is in the table of
+[docs/progress.md](progress.md#milestones). They rest on a translation fixed in advance:
+
+- each letter p, q, r … becomes a set.mm letter for a formula, different letters for different letters;
+- the five signs go over one for one: ∼ to `-.`, ∨ to `\/`, ⊃ to `->`, the dot to `/\`, ≡ to `<->`;
+- a premise of a derived rule becomes a hypothesis of the set.mm assertion.
+
+Principia starts from ∼ and ∨ and defines the other three; set.mm starts from `-.` and `->`. Principia's definitions, read as
+equivalences, are set.mm theorems with exactly the translated text: `imor` for ✱1·01, `anor` for ✱3·01, `dfbi2` for ✱4·01.
+
+**What a match does not say.**
+
+- It is a match of formulas. The Lean theorem says that a formula has a derivation in Principia's system; the set.mm assertion
+  states the formula, for any formulas of set theory in place of its letters. Neither gives the other without a further argument.
+- A Metamath verifier checks that each proof follows from the file's assumptions, not that a statement is Principia's or that the
+  translation is right.
+- The matches are with set.mm's own theorems, axioms and rule of inference; it proves the theorems in its own way, from that rule and its three axioms of propositional logic. Principia's own
+  proofs are not checked by this, and no axiom of set theory is used.
+- **Nothing here is about a proof checker, its soundness, or the consistency of Lean.**
+
+*State on 2026-12-22.* S1 is met for ✱4·21, "p ≡ q is equivalent to q ≡ p", whose text is that of set.mm's `bicom` at commit `405ce88`.
+
+S2 is in progress. Every entry of its table has an assertion of set.mm with exactly the translated text:
+
+- the 193 theorems of ✱2 to ✱5 on the formalization's list of 218. They state 188 numbered propositions; five are there under two names. Three of the 188, ✱2·02,
+  ✱2·17 and ✱2·77, are set.mm's own three axioms of propositional logic, `ax-1`, `ax-3` and `ax-2`. The others are theorems there;
+- ✱1·1, which is set.mm's rule of inference; ✱1·2 to ✱1·6; and the three definitions, read as equivalences.
+
+What is missing for S2: the two programs that compared the texts are by one author and read set.mm in much the same way, and 31 of the entries were read by one
+of them only (22 of the 193, and the nine of ✱1 and the definitions). And for one definition, ✱4·01, only one program has listed the axioms that the set.mm theorem uses.
+
+These counts are from this project's own comparison, whose programs and tables are not published. **Nobody has repeated it
+independently.**
+
 ## Where trust stops
 
 The work is done at the level of what a checker accepts. It does not verify compilers,
@@ -181,9 +227,11 @@ This project decided on 2026-11-28 what acceptance must imply (milestone A): nev
 of `False` is the gate, and the strongest option below stays the goal. The exact theorem
 about the checker is not written yet. Milestone BF3 is about the re-implementation in
 `proved-core/`, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
-say nothing about what either program accepts. The
+say nothing about what either program accepts. Milestone EF1 is about every file that `proved-core verify` says yes to ([docs/progress.md](progress.md#one-theorem-for-every-file)).
+One part of it is what this gate asks, for the re-implementation's checking function in Lean: no theorem of such a file states
+`∀ p : Prop, p` or an inductive type without constructors. For the checker in `checker/` the gate is still open. The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;
 code for one may come earlier, as the checker's did ([docs/progress.md](progress.md)).
-The wordings for gate U, lane Z and lane P are [above](#pass-conditions-for-gate-u-lane-z-and-lane-p).
+The wordings for gate U, lane Z and lane P are [above](#pass-conditions-for-gate-u-lane-z-and-lane-p), and so are [those for lane S](#pass-conditions-for-lane-s).

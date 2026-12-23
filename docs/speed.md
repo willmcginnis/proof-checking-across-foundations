@@ -103,7 +103,7 @@ type or a comparison it has already worked out.
 
 - **Files**, by the first 16 digits of their sha256: the first subject `6fd53cecd4b17387`, the first
   subject with `String` kept `a3e70c8abdbf1548`, the ✱9 file `c22754433a8b4079`, the Principia export
-  `63c1f8c3ba467be0`. What the first three hold is in [docs/progress.md](progress.md#where-it-stands). The start-up file,
+  `63c1f8c3ba467be0`. What the first three hold is in [docs/progress.md](progress.md#the-files-and-the-older-theorems-about-them). The start-up file,
   `82023f63efe0d75e`, is not this project's: it is a test of the kernel arena that con-leche's repository carries
   ([speed-test/](../speed-test/README.md#what-a-reader-can-and-cannot-repeat)).
 - **Order.** One run of each program on each file to warm up, then 15 rounds in shuffled order. A program that took more

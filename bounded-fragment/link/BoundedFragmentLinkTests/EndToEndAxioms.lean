@@ -8,7 +8,7 @@ it GENERATES from the names list link/BoundedFragmentLinkTests/axioms-required-n
 work directory as LinkAxioms.lean), reading only `lake env lean`'s standard output. That names list is the
 one source of the required names, and the gate takes its count from it. This file is imported by nothing and
 no step of those two scripts builds it; it is kept (not deleted) because the library glob of
-BoundedFragmentLinkTests covers it, and it prints the same 59 names as that list at link 0.4.2, in the
+BoundedFragmentLinkTests covers it, and it prints the same names as that list (96 at link 0.6.2), in the
 same order and with the same imports as the generated file (it printed 12 of them before).
 -/
 import BoundedFragmentLink.EndToEnd
@@ -19,6 +19,7 @@ import BoundedFragmentLink.FirstSubjectExact
 import BoundedFragmentLink.QFEnd
 import BoundedFragmentLink.Star9End
 import BoundedFragmentLink.Star9NoProofOfFalse
+import BoundedFragmentLink.EveryFile
 
 #print axioms BoundedFragmentLink.run_model_bounded
 #print axioms BoundedFragmentLink.run_model_bounded_of
@@ -79,3 +80,40 @@ import BoundedFragmentLink.Star9NoProofOfFalse
 #print axioms BoundedFragmentLink.run_no_proof_of_False_constant_bounded
 #print axioms BoundedFragmentLink.stringKept_no_proof_of_False_constant
 #print axioms BoundedFragmentLink.star9_no_proof_of_False_constant
+#print axioms BoundedFragmentLink.StaysBelow
+#print axioms BoundedFragmentLink.StaysBelow.declsBelow
+#print axioms BoundedFragmentLink.staysBelow_rec
+#print axioms BoundedFragmentLink.Grows.infer
+#print axioms BoundedFragmentLink.Apart
+#print axioms BoundedFragmentLink.FalseStatement
+#print axioms BoundedFragmentLink.numeral_apart
+#print axioms BoundedFragmentLink.members_apart
+#print axioms BoundedFragmentLink.ctor_value
+#print axioms BoundedFragmentLink.member_is_ctor
+#print axioms BoundedFragmentLink.Apart.value_ne
+#print axioms BoundedFragmentLink.FalseStatement.no_value
+#print axioms BoundedFragmentLink.no_proof_of_falseStatement
+#print axioms BoundedFragmentLink.coversZero_sound
+#print axioms BoundedFragmentLink.checkFile_yes
+#print axioms BoundedFragmentLink.checked_at
+#print axioms BoundedFragmentLink.oracle_unique
+#print axioms BoundedFragmentLink.good_of_checks
+#print axioms BoundedFragmentLink.every_file
+#print axioms BoundedFragmentLink.every_file_3
+#print axioms BoundedFragmentLink.every_file_4
+#print axioms BoundedFragmentLink.verify_yes
+#print axioms BoundedFragmentLink.classesUpTo4
+#print axioms BoundedFragmentLink.Good
+#print axioms BoundedFragmentLink.Good.emptyTypes_spec
+#print axioms BoundedFragmentLink.Good.emptyTypes_complete
+#print axioms BoundedFragmentLink.Good.no_all
+#print axioms BoundedFragmentLink.Good.no_own_empty
+#print axioms BoundedFragmentLink.Good.no_false_numeral_equation
+#print axioms BoundedFragmentLink.Good.no_false_member_equation
+#print axioms BoundedFragmentLink.Good.no_proof_of_all
+#print axioms BoundedFragmentLink.Good.no_proof_of_own_empty
+#print axioms BoundedFragmentLink.Good.no_constant_proves
+#print axioms BoundedFragmentLink.Good.consistent
+#print axioms BoundedFragmentLink.isEqualityShape_iff
+#print axioms BoundedFragmentLink.equalityTypes_iff
+#print axioms BoundedFragmentLink.inst_liftN_one

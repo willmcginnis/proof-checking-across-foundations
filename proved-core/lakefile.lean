@@ -1,6 +1,23 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.7.6 (2026-12-23): the yes of `verify` says closed terms where it speaks of different values in the model, and its example of a
+-- false equation is `Nat.zero = Nat.succ Nat.zero`. Two printed clauses and comments; `checkFile`, the core and `check` are unchanged.
+-- proved-core 0.7.5 (2026-12-23): the yes of `verify` says that terms of different constructors have different values in the model
+-- when they are within the bound, as the theorem does. One printed sentence and comments; `checkFile`, the core and `check` are unchanged.
+-- proved-core 0.7.4 (2026-12-22): `verify` reads the header line as JSON and takes the
+-- format version at `meta.format.version` alone (a header that only looked like the known one is declined now); its yes says
+-- that the constructors it speaks of are those of a type that is never a proposition. `checkFile`, the core and `check` are unchanged.
+-- proved-core 0.7.3 (2026-12-22): the yes of `verify` names the file's equality types
+-- (new `equalityTypes` in ProvedCore/EveryFile.lean, by shape and not by name) and says at which level values the model is.
+-- `checkFile`, the core and `check` are unchanged, and so is every verdict.
+-- proved-core 0.7.2 (2026-12-22): `verify` refuses an empty file, declines a header
+-- with another format version, prints the number of theorems and the last declaration, and with `--list` the theorems;
+-- `emptyTypes` takes every inductive type without a constructor. `checkFile`, the core and `check` are unchanged.
+-- proved-core 0.7.1 (2026-12-22): the command `verify`, over the new
+-- ProvedCore/EveryFile.lean (`checkFile`: the core accepts every declaration and the file's universe levels stay below a
+-- bound), the function the theorem for every file in bounded-fragment/link/ is about. The core, the reader and the command
+-- `check` are 0.7.0's, unchanged. One new requirement, the local package bounded-fragment (its level census only).
 -- proved-core 0.7.0 (2026-12-21): a declaration of one of the names Lean's
 -- kernel removes from binder types (outParam, semiOutParam, optParam, autoParam) that is not the identity on its type
 -- argument is declined, after its own check: a verdict changes (files 0.6.3 accepted and official Lean rejects). New
@@ -54,6 +71,10 @@ require «con-leche» from "vendor/con-leche-fragment-4d39834"
 -- the small checker 0.3.2 at commit 65a990d (reader, projection rewrite, mutant tool, and the
 -- unproved core the verdicts are compared against), its code unchanged
 require «small-checker» from "vendor/small-checker-65a990d"
+
+-- (0.7.1) the bounded copy of the fragment, for its check of universe levels (`BoundedFragment.Census`: no Mathlib, no
+-- set theory), which `ProvedCore/EveryFile.lean` calls
+require «bounded-fragment» from "../bounded-fragment"
 
 @[default_target]
 lean_lib ProvedCore where
