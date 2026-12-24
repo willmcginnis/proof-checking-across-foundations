@@ -1,6 +1,26 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.9.3 (2026-12-23): two charges that cost a valid file its yes at the usual budget are gone or smaller; two walks go over stored parts, or come after
+-- the caps. No statement about the run changed.
+-- proved-core 0.9.2 (2026-12-23): Nat.zero and Nat.succ count as different only when they are Lean's own; two stuck sides are compared as
+-- proofs; four valid blocks are declined, not rejected; lists of levels, constructors, fields and names are charged. No statement about the run changed.
+-- proved-core 0.9.1 (2026-12-23): the reader alone. Projections out of recursive structures (Rewrite.lean, in place of DepProj.lean), lone
+-- surrogates, Lean's own exports in any order, and what a file may cost before the core starts (ReaderScan.lean). New executable proved-core-reader-passes (measurement).
+-- proved-core 0.9.0 (2026-12-23): arithmetic on numerals of any size by con-leche's rules
+-- (Numbers/, NumStep.lean), where the stored Nat and operations have what the theorems ask; string literals (StrLit.lean, StrPin.lean) and dependent projections (DepProj.lean) in the reader. More
+-- files are accepted, and more false equations of large numbers rejected. No statement about the run changed.
+-- proved-core 0.8.2 (2026-12-23): levels with a hash and a size (LevelShare.lean); parameters looked up in tables, lists
+-- charged; an η capped only where another attempt follows, and no budget failure kept as an answer; the level check of `verify` by
+-- stored parts, on a budget of 20,000,000 steps (LevelSearch.lean, `checkFile_eq`). No statement about the run changed.
+-- proved-core 0.8.1 (2026-12-22): levels walked by their stored parts and charged where they are
+-- compared (LevelShare.lean); two large equal terms compared part by stored part; every result of a replacement shared; the
+-- scope test of a hole on the core's terms; the arguments of a spine at one depth; an η that is only tried has 1000 ticks.
+-- No statement about the run changed.
+-- proved-core 0.8.0 (2026-12-22): own terms with a hash and a variable reach (Tm.lean), tables
+-- whose entries carry their derivations (Memo.lean), several variables replaced in one walk (Subst.lean), answers kept for the part of the context a term reaches (Weaken.lean), η. con-leche's
+-- vendored part unchanged. More files are accepted; no
+-- statement about the run changed.
 -- proved-core 0.7.6 (2026-12-23): the yes of `verify` says closed terms where it speaks of different values in the model, and its example of a
 -- false equation is `Nat.zero = Nat.succ Nat.zero`. Two printed clauses and comments; `checkFile`, the core and `check` are unchanged.
 -- proved-core 0.7.5 (2026-12-23): the yes of `verify` says that terms of different constructors have different values in the model
@@ -97,6 +117,16 @@ lean_exe «proved-core-widen-tests» where
 
 -- (0.5.0) the three test groups the executable above imports (an executable's imports must belong to a library);
 -- (0.6.0) and the fourth, reflexive fields
+/-- (0.9.0) The number functions, and the core's `whnf` and `defEq` with them, on the constants of an export. -/
+@[default_target]
+lean_exe «proved-core-numbers-tests» where
+  root := `ProvedCoreTests.Numbers.NumbersTests
+
+/-- (0.9.1) What each pass of the reader costs on a file (measurement). -/
+@[default_target]
+lean_exe «proved-core-reader-passes» where
+  root := `ProvedCoreTests.ReaderPasses
+
 lean_lib ProvedCoreWidenTests where
   roots := #[`ProvedCoreTests.WidenAnnTests, `ProvedCoreTests.WidenLitTests, `ProvedCoreTests.WidenKTests,
     `ProvedCoreTests.WidenReflTests]

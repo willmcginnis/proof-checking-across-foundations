@@ -1,0 +1,15 @@
+String.ofList
+Char.ofNat
+List.cons
+Nat.pow
+Nat.sub
+Nat.beq
+Nat.ble
+Nat.decEq
+String.decEq
+instDecidableEqChar
+Decidable.decide
+of_decide_eq_true
+Eq.refl
+True.intro
+Nat.decLt

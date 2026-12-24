@@ -24,11 +24,13 @@ namespace ProvedCore
 
 open Fragment
 
+variable {E : Env}
+
 /-! ## By membership -/
 
 /-- Every element passes its step: `∀ x ∈ xs, P x`. -/
-def allMem {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM (PLift (P x))) →
-    CM (PLift (∀ x ∈ xs, P x))
+def allMem {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM E (PLift (P x))) →
+    CM E (PLift (∀ x ∈ xs, P x))
   | [], _ => pure ⟨fun _ h => by simp at h⟩
   | x :: xs, k => do
     let ⟨hx⟩ ← k x (by simp)
@@ -40,8 +42,8 @@ def allMem {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM 
 
 /-- `allMem` with a step that may not apply: `none` as soon as one
 element's step answers `none`. -/
-def allMem? {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM (Option (PLift (P x)))) →
-    CM (Option (PLift (∀ x ∈ xs, P x)))
+def allMem? {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM E (Option (PLift (P x)))) →
+    CM E (Option (PLift (∀ x ∈ xs, P x)))
   | [], _ => pure (some ⟨fun _ h => by simp at h⟩)
   | x :: xs, k => do
     match ← k x (by simp) with
@@ -57,7 +59,7 @@ def allMem? {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM
 /-! ## By position -/
 
 def allIdxGo {α : Type} : (P : Nat → α → Prop) → (xs : List α) →
-    (∀ i x, xs[i]? = some x → CM (PLift (P i x))) → CM (PLift (∀ i x, xs[i]? = some x → P i x))
+    (∀ i x, xs[i]? = some x → CM E (PLift (P i x))) → CM E (PLift (∀ i x, xs[i]? = some x → P i x))
   | _, [], _ => pure ⟨fun _ _ h => by simp at h⟩
   | P, x :: xs, k => do
     let ⟨h0⟩ ← k 0 x (by simp)
@@ -72,12 +74,12 @@ def allIdxGo {α : Type} : (P : Nat → α → Prop) → (xs : List α) →
 
 /-- Every position passes its step: `∀ i x, xs[i]? = some x → P i x`. -/
 def allIdx {α : Type} {P : Nat → α → Prop} (xs : List α)
-    (k : ∀ i x, xs[i]? = some x → CM (PLift (P i x))) : CM (PLift (∀ i x, xs[i]? = some x → P i x)) :=
+    (k : ∀ i x, xs[i]? = some x → CM E (PLift (P i x))) : CM E (PLift (∀ i x, xs[i]? = some x → P i x)) :=
   allIdxGo P xs k
 
 def allIdxGo? {α : Type} : (P : Nat → α → Prop) → (xs : List α) →
-    (∀ i x, xs[i]? = some x → CM (Option (PLift (P i x)))) →
-    CM (Option (PLift (∀ i x, xs[i]? = some x → P i x)))
+    (∀ i x, xs[i]? = some x → CM E (Option (PLift (P i x)))) →
+    CM E (Option (PLift (∀ i x, xs[i]? = some x → P i x)))
   | _, [], _ => pure (some ⟨fun _ _ h => by simp at h⟩)
   | P, x :: xs, k => do
     match ← k 0 x (by simp) with
@@ -95,8 +97,8 @@ def allIdxGo? {α : Type} : (P : Nat → α → Prop) → (xs : List α) →
 
 /-- `allIdx` with a step that may not apply. -/
 def allIdx? {α : Type} {P : Nat → α → Prop} (xs : List α)
-    (k : ∀ i x, xs[i]? = some x → CM (Option (PLift (P i x)))) :
-    CM (Option (PLift (∀ i x, xs[i]? = some x → P i x))) :=
+    (k : ∀ i x, xs[i]? = some x → CM E (Option (PLift (P i x)))) :
+    CM E (Option (PLift (∀ i x, xs[i]? = some x → P i x))) :=
   allIdxGo? P xs k
 
 /-! ## Along a zip -/
@@ -115,8 +117,8 @@ have the list's length, and the fact holds along the zip. With
 `R x t := ∀ o, @Infer o env Γ x t` this is the shape of `Red.iotaSlot`'s
 `∀ p ∈ margs.zip tys', Infer env Γ p.1 p.2` with the oracle inside;
 `forall_zip_oracle` moves it out. -/
-def collect {α β : Type} {R : α → β → Prop} : (xs : List α) → (∀ x ∈ xs, CM {t : β // R x t}) →
-    CM {ts : List β // ts.length = xs.length ∧ ∀ q ∈ xs.zip ts, R q.1 q.2}
+def collect {α β : Type} {R : α → β → Prop} : (xs : List α) → (∀ x ∈ xs, CM E {t : β // R x t}) →
+    CM E {ts : List β // ts.length = xs.length ∧ ∀ q ∈ xs.zip ts, R q.1 q.2}
   | [], _ => pure ⟨[], rfl, fun _ h => by simp at h⟩
   | x :: xs, k => do
     let ⟨t, ht⟩ ← k x (by simp)

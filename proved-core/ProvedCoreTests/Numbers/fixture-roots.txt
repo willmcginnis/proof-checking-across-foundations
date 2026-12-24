@@ -1,0 +1,4 @@
+Char.ofNat
+Nat.pow
+Nat.sub
+Nat.beq

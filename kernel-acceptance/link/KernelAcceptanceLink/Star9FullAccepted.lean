@@ -12,8 +12,8 @@ As `Star9Accepted.lean`, for `BoundedFragmentLink.Star9Full.decls` (502 records,
 roots of ✱9 in the Principia formalization, `PM.F9.f9_31_printed` included, with `String` swapped for `Nat`. The untrusted
 producer writes the derivations into the namespace `KernelAcceptance.OutStar9Full`, and Lean's kernel checks each. The two
 statements after the command are what `ProvedCore.run_accepts` and `ProvedCore.run_blocks_faithful` conclude, for this
-subject. They do not say that `ProvedCore.run` accepts it: the compiled proved core declines
-`PM.F9.Star9_31Printed.tautF_thm`, a `decide` over a truth table, at every work budget tried.
+subject. They do not say that `ProvedCore.run` accepts it. The compiled proved core of versions 0.6.0 and 0.7.0 declined
+`PM.F9.Star9_31Printed.tautF_thm`, a `decide` over a truth table, at every work budget tried; version 0.9.3 accepts the subject.
 
 **This module is heavy**, more so than `Star9Accepted.lean`. Import it only where its theorems are used.
 

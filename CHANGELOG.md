@@ -9,6 +9,52 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.16.0] - 2026-12-23
+
+**The command `proved-core verify` now says yes to a file with most of the theorems of one release of the Principia formalization**
+(milestone EF3). In short:
+
+> `proved-core verify` says yes, at the bound 4 (universe levels below 4), to a file with 2,231 of the 2,282 theorems whose
+> names begin with `PM.` in release 3.0.0 of the Principia formalization, so the theorem for every file applies to it. The
+> 2,231 count theorem records, with helper theorems, lemmas that Lean generates, self-checks and restated copies; all 744
+> numbered propositions of volume I that this release proves, by its own count, are among them. The file holds these theorems
+> and everything they use, each record as in the release's full export. The other 51 theorems are left out: 14 because they
+> need, or use a theorem that needs, a rule that the proved core lacks, and 37 because they use axioms of Lean's. The run used
+> ten times the usual work budget; at the usual one, `verify` says yes to a smaller file, cut in the same way, with 2,224 of
+> these theorems. A yes gives a model, not a derivation in Principia's system. The compiled program and its reader are
+> trusted. Later releases of the formalization are larger, and this measurement does not cover them.
+
+The file, the theorems left out by name, the measurements and what this does not say:
+[docs/progress.md](docs/progress.md#2231-theorems-of-the-principia-formalization-in-one-file). The [theorem for every file](docs/progress.md#one-theorem-for-every-file)
+is the one of release 0.15.0, its statement unchanged. The program it is about is new.
+
+### Added
+
+- Milestone EF3, met. Its pass condition was worded after the result, and says so.
+- `proved-core/` 0.9.3, rebuilt to check large files. It can use again what it has worked out for a declaration; it computes with whole numbers,
+  by theorems about con-leche's rules; it uses η for functions; and its reader takes string literals and projections whose type depends on an earlier field.
+  The reader is trusted, as before, and now for these two as well. The theorems about a run that were published before keep their statements.
+- The proved core now accepts the file with all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), at the usual work budget, and `verify` says yes to it at the bound 3.
+  Until now the proof of ✱9·31 was beyond it. The theorems of milestones BF5 and EF2 about that file never depended on this.
+- [`principia-file/`](principia-file/README.md): the slicer that cuts an export down to a list of theorems, with its tests; the programs that compare the file with the full export and count the book's propositions; and the steps
+  from the formalization's public release to the file and its yes. The file itself is not published.
+- [`proved-core/README.md`](proved-core/README.md) has new sections: on the rebuilt core, on string literals and projections, on what a run costs, with its caps, and on the kinds of valid file that we know to get no yes.
+
+### Changed
+
+- **The proved core and the checker in `checker/` have parted.** Of 1,012 test files the proved core accepts the 264 that the checker accepts and 14 more, which con-leche and nanoda accept too.
+  Of the others, it declines 19 files that the checker rejects, eight of them files that con-leche and nanoda accept, and rejects 14 that the checker declines.
+- Three kinds of valid file that the proved core used to reject are no longer rejected: one is accepted, the other two are declined ([proved-core/](proved-core/README.md#what-changed-from-version-076-to-version-093)).
+- `verify` remembers larger shared parts of terms and levels when it follows the universe levels, and has a budget for that search. The limit named in release 0.15.0, that a small file could keep it busy
+  there for a very long time by sharing the parts of its levels, is gone. A file made to be awkward may still take long or be declined ([what a run costs](proved-core/README.md#what-a-run-costs)); that is never a yes. When the search runs out, the answer is that the bound is not decided, which is no yes.
+- [docs/speed.md](docs/speed.md): the tables are of the proved core 0.7.0, as they were, and now say that the version published here is another; with what was measured of the new one.
+- `README.md`, [docs/progress.md](docs/progress.md), [docs/approach.md](docs/approach.md), [docs/maintaining.md](docs/maintaining.md), the notes of milestones A, B1, BF1, BF2, BF5, EF1, EF2 and PC4 and of the taken-in
+  task `lk-checker`, and the READMEs of `proved-core/`, `bounded-fragment/`, `kernel-acceptance/`, `checker/`, `verify-tests/` and `speed-test/`: what was said of the proved core as it was is now dated or corrected. `proved-core/README.md` says less of how the program works inside, and no longer has its section on the changes from version 0.2.0 to version 0.4.1.
+
+### Corrected
+
+- The note of milestone PC4 said that 16 of the 264 files accepted by the proved core 0.7.0 were exceptions listed by name, and that con-leche declines 4 of the others. `proved-core/README.md` lists 17, with 3 of the others declined, which is right. The note now says the same.
+
 ## [0.15.0] - 2026-12-23
 
 **One theorem now covers every file that the command `proved-core verify` says yes to** (milestone EF1). In short:

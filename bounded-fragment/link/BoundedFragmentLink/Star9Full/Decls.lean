@@ -6,7 +6,7 @@ Input: star9-28.string-as-nat.ndjson
 Input sha256: 1e0efde91c2dd485ae2b51d52c13d6864e9538acda548c238c38edb824056505
 Read with proved-core's reader layer (`ProvedCore.Reader.readBytes`: the vendored small checker
 0.3.2's reader, Nat literals read as `ProvedCore.natLitTerm`; the front-door reasons it does not
-decline: natLit, reflexive), as `proved-core check` reads it.
+decline: natLit, reflexive, strLit), as `proved-core check` reads it.
 -/
 import Checker.Translate
 

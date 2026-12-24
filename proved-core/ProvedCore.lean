@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-proved-core 0.7.0: a re-implementation of the small checker's checks (0.3.2's and, for what is new since, 0.6.0's),
+proved-core 0.9.3 (2026-12-23). What each version brought, the oldest first. Up to 0.7.0: a re-implementation of the small checker's checks (0.3.2's and, for what was new after that, 0.6.0's),
 proved by construction against con-leche's proof fragment (whitepaper/Fragment at commit 4d39834, vendored unchanged
 since 0.4.1). 0.3.0 added inductive blocks (`Decl.ind` with `IndOk`) and ι. 0.4.0 added `ProvedCore/IndModel/`, which
 restates the model theorem under `UnivLib` (`UnivLib` and `IndLib` each give the other) and under
@@ -21,7 +21,43 @@ U+206F and U+FEFF; texts that said more than it does narrowed. No statement chan
 removes from binder types (`outParam`, `semiOutParam`, `optParam`, `autoParam`) that is not the identity on its type
 argument is declined (`InductSpec`, `Check`); two new theorems say that no accepted declaration is one
 (`accepted_annotation_names`, `run_annotation_names`). No existing statement changed.
+proved-core 0.8.0 (2026-12-22): the core remembers. It computes on terms of
+its own that carry a hash and how far their variables reach, and map to con-leche's (`Tm`); it keeps what it has worked
+out, each entry with its derivation (`Memo`); it replaces several variables in one walk (`Subst`); what it finds for a term it finds in the part of the context that the term reaches, and may use
+in a longer one (`Weaken`, proved for every rule of the fragment); and it uses η (`Typing`). More files are accepted. No statement in `Check.lean`, `EndToEnd.lean`, `InductSpec.lean` or
+`IndModel/`
+changed; the inner functions now return their derivations about con-leche's terms of the core's own.
+proved-core 0.8.1 (2026-12-22): walks that spend no budget and followed a large term or level as a tree remember its larger stored parts (`Tm`,
+`LevelShare`, `Env`), the arguments of a spine are typed at one depth, and an η that is only tried has a budget of its own (`Typing`). No statement
+changed.
+proved-core 0.8.2 (2026-12-23): levels of the core's own, with a hash and a size kept (`LevelShare`), so that many
+large levels, or constants with many level parameters, cost less; lists gone through are charged (`Basics`);
+an η is capped only in lazy δ's try, and a budget that ran out is never taken for an answer (`trying`). The level check of `verify` remembers the larger stored parts (`LevelSearch`, `EveryFile`). No
+statement in `Check.lean`, `EndToEnd.lean`, `InductSpec.lean` or `IndModel/` changed.
+proved-core 0.9.0 (2026-12-23): arithmetic. For numbers of any
+size, `Nat.ble`, `Nat.beq`, `Nat.add`, `Nat.mul`, `Nat.sub`, `Nat.pred` and `Nat.pow` give what ordinary arithmetic gives by
+con-leche's own rules, proved by induction (`Numbers/`), given facts about the stored constants that the core checks when a constant is stored (`PEnv.num`). It compares and decides numbers with it
+(`NumStep`), and goes the ordinary way where a fact fails. The
+reader takes string literals (`StrLit`, `StrPin`) and projections whose type depends on an earlier field. No statement in
+`Check.lean`, `EndToEnd.lean`, `InductSpec.lean` or `IndModel/` changed.
+proved-core 0.9.1 (2026-12-23): the reader. A projection out of a recursive structure is written rightly, and the
+rewrite has a budget (`Rewrite`, in place of `DepProj` and of the vendored pass); surrogate escapes without a partner are malformed, and long numbers
+and names are declined before they cost anything (`ReaderScan`, `Reader.nameTable`); the pins of the numbers are compared whatever the
+order of the lines, and their closure is found in one walk (`Reader`). The core and every statement are unchanged.
+proved-core 0.9.2 (2026-12-23). Two valid files are no longer rejected or declined: one that declares something of its own under the names
+`Nat.zero` and `Nat.succ` (`NumStep.numCmp`: two numbers differ only where these are known to be Lean's constructors), and one with a projection out of a proof whose field
+types name earlier fields (`Typing.orProofs`: where congruence shows nothing, are both sides proofs?). Four blocks that Lean accepts and this core cannot derive are declined, not
+rejected (`Induct.binderBoundP`, `InductSpec.eqOrAnn`). And more walks along lists are charged. No statement changed.
+proved-core 0.9.3 (2026-12-23). Two kinds of valid files that 0.9.2 no longer accepted at the usual budget are accepted again: to ask whether two stuck
+terms are proofs has a quarter of what is left (`Typing.orProofs`), and the comparison of two levels is charged only for the branches it goes into (`Basics.chargeLevels`). The conversion
+of a term remembers a constant or a sort with a long level (`Tm.exprRoom`), and the caps of a block come before its heads are looked for (`Check.chargeParamLevels`). No statement
+changed.
 -/
+import ProvedCore.LevelShare
+import ProvedCore.Tm
+import ProvedCore.Subst
+import ProvedCore.Memo
+import ProvedCore.Weaken
 import ProvedCore.Basics
 import ProvedCore.Lists
 import ProvedCore.Env
@@ -31,6 +67,10 @@ import ProvedCore.LevelDefs
 import ProvedCore.LevelSound
 import ProvedCore.LevelFacts
 import ProvedCore.Reduce
+import ProvedCore.Numbers.Eval
+import ProvedCore.Numbers.Chars
+import ProvedCore.Numbers.Strings
+import ProvedCore.NumStep
 import ProvedCore.Typing
 import ProvedCore.Iota
 import ProvedCore.Induct
@@ -41,4 +81,8 @@ import ProvedCore.Report
 import ProvedCore.CheckFile
 import ProvedCore.IndModel
 import ProvedCore.NatLit
+import ProvedCore.StrLit
+import ProvedCore.StrPin
+import ProvedCore.ReaderScan
+import ProvedCore.Rewrite
 import ProvedCore.Reader

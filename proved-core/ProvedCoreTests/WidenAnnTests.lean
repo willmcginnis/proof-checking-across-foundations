@@ -134,9 +134,9 @@ def hasSub (s pat : String) : Bool := (s.splitOn pat).length > 1
 /-- 0.3.2's recursor message as the first line of a reject (the `(` right after it: nothing appended). -/
 def recMsg (I : Name) : String :=
   s!"REJECTED: inductive block {I}: {I}.rec's type is not the recursor generated from the block ("
-/-- The annotation message. -/
+/-- The annotation message (since 0.9.2 a decline). -/
 def annMsg (I n : Name) : String :=
-  s!"REJECTED: inductive block {I}: {I}.rec's type is not the recursor generated from the block: it consumes the annotation {n}, which is not stored as the identity on its type argument"
+  s!"ASSUMED inductive type {I} (a member of a declined block: the recursor generated for {I} consumes the annotation {n}, which is not stored as the identity on its type argument"
 /-- (0.7.0) The reason a declaration of the name `n` is declined, written out here (the text both programs print). -/
 def nameWhy (n : Name) : String :=
   s!"{n} is a name Lean's kernel removes from binder types, and it is not declared as the identity on its type argument"
@@ -250,8 +250,10 @@ def runCases : List (String × Bool) := [
     let s := summ [outParamBeta, blkLean (specP outT)] true
     s.detail.any (·.startsWith "ASSUMED inductive type P ") && !s.detail.contains "ACCEPTED inductive type P"),
   -- the annotation message itself, on a block whose check never needs the annotation unfolded (an ordinary field);
-  -- the reject follows the decline of outParam
-  ("c3-consumed-name-not-the-identity-rejected", rejectsWith [outParamBeta, blkLean specR] (annMsg "R" "outParam")),
+  -- it is declined after outParam, which is declined where it is declared (until 0.9.1 it was rejected, and con-leche and nanoda accept such files)
+  ("c3-consumed-name-not-the-identity-declined",
+    let s := summ [outParamBeta, blkLean specR] true
+    s.code == 2 && s.detail.any (hasSub · (annMsg "R" "outParam"))),
   -- (4) outParam at two level parameters: (0.7.0) declined where it is declared, identity or not (until 0.6.3 the
   -- block was rejected: an annotation at two levels is not consumed, so the file's consumed recursor differs from
   -- the generated one); annIdentB is false on it (identCases)
@@ -278,7 +280,7 @@ def runCases : List (String × Bool) := [
     rejectsWith [outParamDef, blkWith specW (replaceFirstDom (.pi (.sort one) (.sort one)) specW.recType) (rulesOf specW id)]
       (recMsg "W")),
   -- positive controls: the same block without annotations accepted; with no outParam declared before it,
-  -- an annotated block rejected with the annotation message
+  -- an annotated block rejected
   ("pos-no-annotation-accepted", accepts [blkLean (specP (.sort one))]),
   ("pos-no-annotation-kept-is-Lean", accepts [blkKept (specP (.sort one))]),
   ("pos-annotated-field-accepted", accepts [outParamDef, blkLean specR]),

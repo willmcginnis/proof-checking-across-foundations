@@ -5,6 +5,9 @@
 Five programs that check Lean export files, run on the same four files on 2026-12-22 (milestone B1). Each was timed on the
 files it accepts; two of the five decline the fourth.
 
+**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (0.9.3, since release 0.16.0), and much faster on the ✱9 file. It has not been run
+with this script; what was measured of it is [below](#the-proved-core-since-release-0160).
+
 **Read the tables with these conditions.**
 
 - **The programs do different work, and different things are proved about them**
@@ -16,7 +19,7 @@ files it accepts; two of the five decline the fourth.
   file's declarations one after another. con-leche and nanoda can use more; their runs with 8 are in the raw data.
 - **Peak memory below about 7 MiB is not reliable.** That is every figure for nanoda but the last one.
 - **This project's two programs are slow where a proof needs much computing, and they decline the whole
-  Principia.** On the ✱9 file the checker takes 63 times con-leche's processor time, and the proved core 72 times.
+  Principia.** On the ✱9 file the checker takes 63 times con-leche's processor time, and the proved core, in version 0.7.0, 72 times.
 - All four files come from one project, the Principia formalization. They say little about other mathematics.
 
 Each time is the middle value of the runs, with the lowest and highest in brackets. Processor
@@ -82,19 +85,36 @@ declarations: they count each constructor and recursor by itself.
 
 Both of this project's programs read the whole Principia export before they decline it: it uses axioms,
 mutual and nested inductive types, opaque constants, quotients and string literals, which they do not
-cover. The kernel arena, a public set of test files, has 16 valid files made to test speed. With
-one file of Lean's own library beside them, con-leche and nanoda accept all 17. This project's proved core accepts 4 of them,
-with a limit of 200,000,000 steps a declaration.
+cover (the proved core has taken string literals since release 0.16.0, and none of the others). The kernel arena, a public set of test files, has 16 valid files made to test speed. With
+one file of Lean's own library beside them, con-leche and nanoda accept all 17. This project's proved core 0.7.0 accepted 4 of them,
+with a limit of 200,000,000 steps a declaration. Version 0.9.3 accepts 6, with the same limit.
 
-Why this project's programs are slower was not tested. One known difference is that neither remembers a
-type or a comparison it has already worked out.
+Why these two programs are slower was not tested. One known difference is that neither remembers a
+type or a comparison it has already worked out. The rebuilt proved core does.
+
+## The proved core since release 0.16.0
+
+These figures are of other runs than the tables above, made on 2026-12-23 on the same machine, also shared and busy. So set them beside the tables only roughly.
+
+| File | Runs | Work budget, steps a declaration | Processor time of `check`, s | Peak memory, MiB |
+|---|---|---|---|---|
+| the first subject | 3 | 20,000,000, the usual one | 0.08 (0.07 to 0.08) | 12 |
+| the first subject with `String` kept | 3 | 20,000,000 | 0.20 (0.20 to 0.20) | 17 |
+| the ✱9 file | 3 | 20,000,000 | 1.03 (0.94 to 1.14) | 30 |
+| all 28 propositions of ✱9 | 3 | 20,000,000 | 1.45 (1.37 to 1.46) | 41 |
+
+The two versions of the first subject are too small to say more than that the new core is not slower. On the ✱9 file it takes about a seventh of what version 0.7.0 took, and still some ten times con-leche's
+processor time in the table above.
+
+On the file with 2,231 theorems of the Principia formalization's release 3.0.0, `verify` took 181 seconds of processor time and con-leche 4.9, one run each, some 37 times as long
+([docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). The whole export of that release it still declines.
 
 ## What each program checks
 
 | Program | What it does with the file | What is proved about it |
 |---|---|---|
 | this project's checker 0.6.0 | Reads the file, rewrites projections and number literals into plain terms, checks every definition, theorem and inductive type; declines a file that uses parts of Lean it lacks | This project has no soundness proof for it. Its verdicts were compared with the proved core's, not proved equal |
-| this project's proved core 0.7.0 | The same, with separate code for the checks | Whatever its core accepts follows the rules of con-leche's fragment ([proved-core/](../proved-core/README.md)). Not covered: reading the file, the rewriting, the compiled program |
+| this project's proved core, 0.7.0 in the tables | The same, with separate code for the checks | Whatever its core accepts follows the rules of con-leche's fragment, and since release 0.15.0 a yes of its command `verify` has [a theorem](progress.md#one-theorem-for-every-file) ([proved-core/](../proved-core/README.md)). Not covered: reading the file, the rewriting, the compiled program |
 | con-leche `4d39834`, with `--verified` | Reads the file and checks every record. This mode makes some extra comparisons that its proof needs | As its README states: given a suitable set theory, the declarations of an accepted file have a model ([docs/upstream.md](upstream.md)). What it trusts is listed there. Its theorem is stated for the command without `--jobs=1`, which was added here |
 | nanoda `0da9f98` | Reads the file and checks every declaration | Nothing that we know of |
 | official Lean 4.36.0, `leanchecker --from-export` | Reads the file with Lean's reader and hands each definition, theorem and inductive type to Lean's own kernel, except declarations marked unsafe or partial, which it skips. It takes any axiom a file declares as an assumption | Nothing that we know of. It is the reference the others are compared with |
@@ -119,7 +139,7 @@ type or a comparison it has already worked out.
   not published), it was between 24 and 125. Two fixed jobs were timed among the others: their middle processor time
   was within 5% of their lowest, and their highest 25 to 32% above their middle.
 
-The programs of this project are the versions published here. con-leche and nanoda were built by this project from
+The checker is the version published here. The proved core 0.7.0 was published in releases 0.11.0 to 0.14.0 and is in this repository's history. con-leche and nanoda were built by this project from
 the commits named.
 
 ## Milestone B1
@@ -130,4 +150,5 @@ the script asks each program for one thread, and three of the five have no optio
 
 The condition does not ask that others can repeat the runs, and for three of the four files they cannot. The script is
 published ([speed-test/](../speed-test/README.md)), but the first subject, the version with `String` kept and the ✱9 file
-are not in this repository, and neither is the tool that cuts them from the Principia formalization's code.
+are not in this repository. The tool that cut them is, since release 0.16.0 ([principia-file/](../principia-file/README.md)); the lists of theorems it was given for
+these three are not.

@@ -22,8 +22,9 @@ import ProvedCore
    read as `natLitTerm`; a file with a literal above 256 and no `Nat.add` (or no `Nat.mul`, or
    both declared only after the literal) declines with the guard's exact line, and with both
    declared first it is accepted; the guard names a block by its first type former; the front
-   door still declines `strLit` (and no longer `natLit`: the control is 0.3.2's
-   `Filter.reasons`, which lists it); malformed input is exit 3; on a file with no literal the
+   door declines `natLit` no longer, nor (0.9.0) `strLit` (the control is 0.3.2's
+   `Filter.reasons`, which lists both): a file with a string literal and without the constants it
+   is read with is declined by the string guard's exact line; malformed input is exit 3; on a file with no literal the
    node table equals 0.3.2's `Read.exprTerms`.
 3. **Arithmetic by the core**: with `Nat` (a block), `Nat.add` (by `Nat.rec`) and `Eq` (a
    block), `theorem t : Eq Nat (Nat.add 2 2) 4 := Eq.refl Nat 4` is accepted, and the altered
@@ -356,6 +357,11 @@ def defnValue (n : Name) (b : ByteArray) : Option Expr :=
     | _ => none
   | _ => none
 
+/-- (0.9.0) The string guard's line for a file whose first record with a string literal is `s` and that declares none of the
+constants. -/
+def strGuardLine : String :=
+  "DECLINED: a string literal is read with String.ofList, Char.ofNat, List.cons, List.nil, Char, and String.ofList is not declared before s"
+
 def guardLine (missing decl : String) : String :=
   s!"DECLINED: a Nat literal above 256 is read with Nat.add and Nat.mul, and {missing} is not declared before {decl}"
 
@@ -421,11 +427,10 @@ def readerCases : List (String × Bool) :=
    litCheck "guard-silent-at-256" (runBytes fileSmallNoAdd) 0 none,
    (s!"guard-names-a-block-by-its-former (got {ProvedCore.Reader.largeLiteralGuard guardBlockFile #["", "B"]})",
       ProvedCore.Reader.largeLiteralGuard guardBlockFile #["", "B"] == some (guardLine "Nat.add" "B")),
-   litCheck "front-door-declines-strLit" (runBytes fileStr) 2 (some "DECLINED: outside the supported part: strLit"),
-   litCheck "front-door-strLit-with-natLit" (runBytes fileStrAndNat) 2
-     (some "DECLINED: outside the supported part: strLit"),
-   (s!"front-door-control-0.3.2-lists-natLit (got {parsedReasons fileStrAndNat})",
-      parsedReasons fileStrAndNat == (["natLit", "strLit"], ["strLit"])),
+   litCheck "string-guard-declines-strLit" (runBytes fileStr) 2 (some strGuardLine),
+   litCheck "string-guard-strLit-with-natLit" (runBytes fileStrAndNat) 2 (some strGuardLine),
+   (s!"front-door-control-0.3.2-lists-natLit-and-strLit (got {parsedReasons fileStrAndNat})",
+      parsedReasons fileStrAndNat == (["natLit", "strLit"], [])),
    (s!"front-door-natLit-alone-passes (got {parsedReasons fileTwo})",
       parsedReasons fileTwo == (["natLit"], [])),
    litCheck "malformed-input-exit-3" (runBytes "not a stream".toUTF8) 3 none,
@@ -574,7 +579,7 @@ def declsOf (b : ByteArray) : Array Checker.Translate.FDecl :=
 
 /-- The file and its translation, read with `readBytesUnpinned`. -/
 def readUnpinned (b : ByteArray) :
-    Option (Export.File × Except Checker.Translate.Failure Checker.Translate.Result) :=
+    Option (Export.File × Except Checker.Translate.Failure ProvedCore.Reader.Rewrite.Result) :=
   match ProvedCore.Reader.readBytesUnpinned b with
   | .ok (f, _, tr) => some (f, tr)
   | _ => none
@@ -709,7 +714,79 @@ def pinCases : List (String × Bool) :=
    ("pin-hand-written-add-mul-not-pinned",
       ProvedCore.Reader.natPinsDecline basis ops (declsOf fileBigOk) == some (opLine "Nat.add"))]
 
+/-! ## (0.9.1) The reader's own passes, against the vendored ones they replace -/
+
+/-- Every level of depth `n` at most over 0, `u` and `v`. -/
+def levelsTo : Nat → List Level
+  | 0 => [.zero, .param "u", .param "v"]
+  | n + 1 =>
+    let ls := levelsTo n
+    ls ++ ls.map .succ ++ ls.flatMap fun a => ls.flatMap fun b => [.max a b, .imax a b]
+
+def isZero? (l : Level) : Option Bool :=
+  match (ProvedCore.Reader.Rewrite.isZero 100 l).run 100000 with
+  | .ok (b, _) => some b
+  | .error _ => none
+
+def substL? (l : Level) : Option Level :=
+  match (ProvedCore.Reader.Rewrite.substL ["u", "v"] [.succ (.param "w"), .max (.param "u") (.param "v")] 100 l).run 100000 with
+  | .ok (l, _) => some l
+  | .error _ => none
+
+/-- A name table by random choice (a linear congruential generator), with parts that make different names print alike. -/
+def randomNames (seed : Nat) : Array Export.NameEnt := Id.run do
+  let parts := #["a", "1", "2x", "1».«2x", "", "a.1", "«a", "1».«1", "α", "2x».«1"]
+  let mut s := seed
+  let mut out : Array Export.NameEnt := #[.anon]
+  for _ in [0:12] do
+    s := (s * 1103515245 + 12345) % 2147483648
+    let r := s / 256
+    let pre := r % out.size
+    let r := r / 16
+    out := out.push (if r % 4 == 0 then .num pre (r / 4 % 3) else .str pre (parts.getD (r / 4 % 10) ""))
+  return out
+
+/-- Do `nameTable` and `Read.nameStrings` say the same of a table: the same strings, or both a clash? -/
+def namesAgree (ns : Array Export.NameEnt) : Bool :=
+  match ProvedCore.Reader.nameTable ns 0, Read.nameStrings ns with
+  | .ok a, (b, none) => a == b
+  | .error e, (_, some _) => e.startsWith "DECLINED: two different names both render as "
+  | _, _ => false
+
+def namesClash (ns : Array Export.NameEnt) : Bool := (Read.nameStrings ns).2.isSome
+
+/-- What the scan says of a file of these lines: `none` for nothing. -/
+def scanSays (ls : List String) : Option (Nat × Bool) :=
+  match ProvedCore.Reader.scan ("\n".intercalate ls).toUTF8 with
+  | .ok () => none
+  | .error (l, .malformed _) => some (l, true)
+  | .error (l, .declined _) => some (l, false)
+
+def readerPassCases : List (String × Bool) :=
+  let lv := levelsTo 2
+  let tables := (List.range 4000).map randomNames
+  let clashes := (tables.filter namesClash).length
+  let str (n : Nat) := "\"" ++ String.ofList (List.replicate n 'a') ++ "\""
+  let digits (n : Nat) := String.ofList (List.replicate n '7')
+  let quoted (n : Nat) := "\"" ++ digits n ++ "\""
+  let escaped (n : Nat) := "\"" ++ String.join (List.replicate n "\\u0037") ++ "\""
+  let obj (n : Nat) := "{" ++ ",".intercalate ((List.range n).map fun i => s!"\"{i}\":0") ++ "}"
+  [(s!"rewrite-isZero-is-the-level-procedure's ({lv.length} levels)",
+      lv.length > 1000 && lv.all (fun l => isZero? l == Checker.Level.eqD l .zero) && lv.any (isZero? · == some true) && lv.any (isZero? · == some false)),
+   ("rewrite-substL-is-the-fragment's", lv.all fun l => substL? l == some (l.subst ["u", "v"] [.succ (.param "w"), .max (.param "u") (.param "v")])),
+   (s!"names-as-the-vendored-pass ({tables.length} tables, {clashes} with a clash)",
+      tables.all namesAgree && 50 < clashes && clashes < 3900),
+   ("scan-passes-what-is-in-order", scanSays ["{\"meta\":{}}", "{\"ie\":0,\"strVal\":\"\\ud83d\\ude00 \\u00e9 \\\\ud800 \\\"\"}"] == none),
+   ("scan-lone-surrogates", scanSays ["{}", "\"\\ud800\""] == some (2, true) && scanSays ["\"\\udc00\""] == some (1, true) &&
+      scanSays ["\"\\ud800\\u0041\""] == some (1, true) && scanSays ["\"\\ud800\\ud800\""] == some (1, true) && scanSays ["\"\\udbff\\udfff\""] == none),
+   ("scan-caps", scanSays [str 20000] == none && scanSays [quoted 10000] == none && scanSays [quoted 10001] == some (1, false) &&
+      scanSays [escaped 10001] == some (1, false) && scanSays ["\"7a" ++ digits 10000 ++ "\""] == none && scanSays [digits 10000] == none &&
+      scanSays [digits 10001] == some (1, false) && scanSays ["[]", obj 64] == none && scanSays ["[]", obj 65] == some (2, true)),
+   ("scan-header-objects-not-counted", scanSays ["{\"meta\":" ++ obj 1000 ++ "}"] == none && scanSays [obj 65] == some (1, true)),
+   ("scan-reads-no-bracket-in-a-string", scanSays ["{\"a\":\"" ++ String.ofList (List.replicate 100 ':') ++ "{[\"}"] == none),
+   ("scan-ends-with-the-file", scanSays ["\"abc"] == none && scanSays ["\"abc\\"] == none && scanSays ["\"\\u12"] == none && scanSays [""] == none)]
+
 /-- (name, passed) for every test of this group; the runner fails an empty list. -/
-def cases : List (String × Bool) := readingCases ++ readerCases ++ pinCases
+def cases : List (String × Bool) := readingCases ++ readerCases ++ pinCases ++ readerPassCases
 
 end WidenTests.Lit

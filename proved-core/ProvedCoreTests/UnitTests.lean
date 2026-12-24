@@ -7,6 +7,7 @@ block that is not K-like.
 import Checker.Level
 import Checker.Check
 import ProvedCore
+import ProvedCore.EveryFile
 
 /-!
 # Unit tests
@@ -39,13 +40,14 @@ import ProvedCore
 5. (0.3.2) Rendering: a name holding a line feed
    or a carriage return gives one physical line per report line, with
    `\n`/`\r` written out; a line with neither prints unchanged.
-6. (0.3.2) The work budget: on small files (blocks with parameters,
-   fields, a recursive field and an index; ι; definitions), every budget
-   from 0 until 50 past the first at which checker 0.3.2 gives its full
-   verdict gives the proved core the same exit code, first line and
-   listed lines as the vendored 0.3.2 (`Checker.Check.runDecls`/
-   `summarize`); controls show each case reaches its expected verdict
-   and declines for its budget on the way.
+6. The work budget: on small files (blocks with parameters, fields, a
+   recursive field and an index; ι; definitions) the full verdict is
+   checker 0.3.2's, and every budget from 0 until 50 past the first full
+   verdict gives that verdict or a decline that names the budget; controls
+   show each case reaches its expected verdict and declines for its budget
+   on the way. (Until 0.7.0: equal to 0.3.2's at every budget. The cache
+   spends less, so since 0.8.0 the budgets where a run is cut short
+   differ.)
 7. (0.3.2) Which ι rule is taken: on a block in `Type` the proved step
    is `Red.iotaStrict`, on the block in `Prop` `Red.iotaSlot` (read
    through `ProvedCore.iotaRule`), and a theorem that checks only by
@@ -56,6 +58,21 @@ import ProvedCore
    that holds an accepting summary line and terminal sequences prints on
    one line that starts with REJECTED; when the projection rewrite stops,
    a false theorem before the projection is rejected.
+9. (0.8.0) The core's own terms (`Tm`): converting gives the same term
+   back, equality and the values kept at a node are con-leche's, a table
+   answers only the question it was asked; two separately built 60-level
+   towers convert and compare at once. η: accepted where the λ is the
+   other side applied to the variable, on either side, not otherwise.
+10. (0.8.1) Levels with shared parts: the walks give the plain functions'
+   answers and end on 60-level towers. (0.8.2) What is kept with a level is
+   right, and levels that differ only below their first thousand layers have
+   different hashes. A try inside a try never takes the outer one's budget
+   running out for an answer. The level check that the program runs answers
+   as the one the theorems speak of, on both sides of the size where it
+   changes method. Terms nested 2900 deep in the last
+   of 1, 3, 9 and 300 arguments are accepted. (Files that would hang, run
+   out of depth or stop early are made and run by this project's
+   build script, which is not published.)
 
 Exit code: 0 when every test passes, else 1.
 -/
@@ -171,10 +188,13 @@ def capFailures : List String := Id.run do
   if declined != 4 then fails := fails ++ [s!"cap control: {declined} of the pairs declined by leD, want 4"]
   return fails
 
-def ok {α : Type} (x : ProvedCore.CM α) : Option α :=
+def ok {α : Type} (x : ProvedCore.CM Env.empty α) : Option α :=
   match ProvedCore.runCM 1000000 x with
   | .ok a => some a
   | .error _ => none
+
+/-- The core's term of one of con-leche's (0.8.0), on an empty pool. -/
+def toT (e : Expr) : ProvedCore.Tm := (ProvedCore.toTm (Squash.mk {}) e).1
 
 def termSamples : List Expr :=
   [.bvar 0, .bvar 3, .app (.bvar 1) (.lam (.sort .zero) (.bvar 0)),
@@ -186,10 +206,179 @@ def termFailures : List String := Id.run do
   let a : Expr := .app (.const "f" [u]) (.bvar 0)
   for e in termSamples do
     for k in [0, 1, 2] do
-      if (ok (ProvedCore.liftN 2 e k)).map (·.1) != some (e.liftN 2 k) then fails := fails ++ ["liftN"]
-      if (ok (ProvedCore.instGo a ProvedCore.termDepth e k)).map (·.1) != some (e.inst a k) then fails := fails ++ ["inst"]
-    if (ok (ProvedCore.instL ["u", "v"] [one, .zero] e)).map (·.1) != some (e.instL ["u", "v"] [one, .zero]) then
+      if (ok (ProvedCore.liftN 2 (toT e) k)).map (·.1.toExpr) != some (e.liftN 2 k) then fails := fails ++ ["liftN"]
+      if (ok (ProvedCore.subGo (.cons (toT a) .nil) ProvedCore.termDepth (toT e) k)).map (·.1.toExpr) != some (e.inst a k) then fails := fails ++ ["inst"]
+    -- (0.8.0) three variables in one walk are three single ones
+    let b : Expr := .app (.bvar 1) (.lam (.bvar 0) (.bvar 2))
+    let c : Expr := .pi (.bvar 0) (.bvar 0)
+    let rs : ProvedCore.Ctx := .cons (toT a) (.cons (toT b) (.cons (toT c) .nil))
+    if (ok (ProvedCore.sub rs (toT e))).map (·.1.toExpr) != some (((e.inst c 2).inst b 1).inst a 0) then
+      fails := fails ++ ["sub"]
+    if (ok (ProvedCore.instL ["u", "v"] [.succ .zero, .zero] (toT e))).map (·.1.toExpr) != some (e.instL ["u", "v"] [one, .zero]) then
       fails := fails ++ ["instL"]
+  return fails
+
+/-! ## The core's own terms (0.8.0) -/
+
+/-- Every number below which a free index of `e` can lie, by con-leche's `closedAt`: the least `k` that closes `e`. -/
+def leastClosed (e : Expr) : Nat := ((List.range 20).find? fun k => e.closedAt k).getD 99
+
+/-- `toTm` gives con-leche's term back, keeps equal terms equal and different ones different, and the values at a
+node are what they say; a comparison or a table lookup never says yes to different terms, even at one hash. -/
+def ownTermFailures : List String := Id.run do
+  let mut fails : List String := []
+  let more : List Expr := [.sort .zero, .sort (.succ .zero), .sort (.param "u"), .const "c" [], .const "c" [u], .const "d" [],
+    .app (.bvar 0) (.bvar 1), .app (.bvar 1) (.bvar 0), .lam (.bvar 0) (.bvar 1), .pi (.bvar 0) (.bvar 1),
+    .letE (.bvar 0) (.bvar 1) (.bvar 2), .letE (.bvar 0) (.bvar 1) (.bvar 0), .lam (.sort .zero) (.lam (.sort .zero) (.bvar 0))]
+  let all := termSamples ++ more
+  for (e, i) in all.zip (List.range all.length) do
+    let t := toT e
+    if t.toExpr != e then fails := fails ++ [s!"toTm: sample {i} is not given back"]
+    if t.loose != leastClosed e then fails := fails ++ [s!"loose: sample {i}: {t.loose}, want {leastClosed e}"]
+    if t.noPar != e.lparamsIn [] then fails := fails ++ [s!"noPar: sample {i}"]
+    for (e', j) in all.zip (List.range all.length) do
+      let same := decide (t = toT e')
+      if same != (i == j) then fails := fails ++ [s!"equality of samples {i} and {j}: {same}"]
+  -- the tables: a question is answered only by an entry for the same question, whatever the hash
+  let x := toT (.const "c" [])
+  let y := toT (.const "d" [])
+  let entry : ProvedCore.EqE Env.empty := ⟨.nil, x, x, fun _ => .refl⟩
+  if (ProvedCore.findEq .nil x x [entry]).isNone then fails := fails ++ ["findEq: the entry's own question is not found"]
+  if (ProvedCore.findEq .nil x y [entry]).isSome then fails := fails ++ ["findEq: another term's entry was used"]
+  if (ProvedCore.findEq (.cons x .nil) x x [entry]).isSome then fails := fails ++ ["findEq: another context's entry was used"]
+  let red : ProvedCore.RedE Env.empty := ⟨.nil, x, x, fun _ => .refl⟩
+  if (ProvedCore.findRed .nil x [red]).isNone then fails := fails ++ ["findRed: the entry's own question is not found"]
+  if (ProvedCore.findRed .nil y [red]).isSome then fails := fails ++ ["findRed: another term's entry was used"]
+  let inf : ProvedCore.InferE Env.empty := ⟨.nil, toT (.sort .zero), toT (.sort one), fun _ => .sort⟩
+  if (ProvedCore.findInfer .nil (toT (.sort .zero)) [inf]).isNone then fails := fails ++ ["findInfer: the entry's own question is not found"]
+  let su : ProvedCore.SubE := ⟨.cons x .nil, 0, toT (.bvar 0), x, rfl⟩
+  if (ProvedCore.findSub (.cons x .nil) 0 (toT (.bvar 0)) [su]).isNone then fails := fails ++ ["findSub: its own question is not found"]
+  if (ProvedCore.findSub (.cons y .nil) 0 (toT (.bvar 0)) [su]).isSome then fails := fails ++ ["findSub: other terms' entry was used"]
+  if (ProvedCore.findSub (.cons x .nil) 1 (toT (.bvar 0)) [su]).isSome then fails := fails ++ ["findSub: another depth's entry was used"]
+  if (ProvedCore.findInfer .nil (toT (.sort one)) [inf]).isSome then fails := fails ++ ["findInfer: another term's entry was used"]
+  return fails
+
+/-! ## Levels with shared parts (0.8.1; what is kept with a level, 0.8.2) -/
+
+/-- `max l l`, `n` times over `l`: `n` objects, a tree of `2^n` leaves. -/
+def levelTower : Nat → Level → Level
+  | 0, l => l
+  | n + 1, l => let t := levelTower n l; .max t t
+
+def succs : Nat → Level → Level
+  | 0, l => l
+  | n + 1, l => .succ (succs n l)
+
+/-- The core's level of one of con-leche's. -/
+def toL (l : Level) : ProvedCore.Lev := (ProvedCore.Lev.ofLevel l).1
+
+def treeSize : Level → Nat
+  | .succ l => treeSize l + 1
+  | .max a b => treeSize a + treeSize b + 1
+  | .imax a b => treeSize a + treeSize b + 1
+  | _ => 1
+
+/-- The walks of `LevelShare.lean` give the plain functions' answers, on both sides of the sizes where they change method, and
+end on 60-level towers; a comparison of such levels ends the run on its budget. -/
+def levelShareFailures : List String := Id.run do
+  let mut fails : List String := []
+  let mut s := 4242
+  let mut large := 0
+  for i in List.range 300 do
+    let (a0, s1) := genLevel (1 + i % 5) s
+    let (b0, s2) := genLevel (1 + i % 5) s1
+    s := s2
+    -- every third pair large: over 1000 nodes as a tree
+    let a := if i % 3 == 0 then .imax (.max b0 (levelTower 10 a0)) a0 else a0
+    let b := if i % 3 == 0 then .imax (.max b0 (levelTower 10 (if i % 2 == 0 then a0 else .succ a0))) a0 else b0
+    let a' := toL a
+    if a'.l != a then fails := fails ++ [s!"ofLevel: level {i} is not given back"]
+    if a'.size != treeSize a then fails := fails ++ [s!"size: level {i}: {a'.size}, want {treeSize a}"]
+    if a'.noPar != a.paramsIn [] then fails := fails ++ [s!"noPar: level {i}"]
+    if a'.size ≥ 1000 then large := large + 1
+    for ps in [["u"], ["u", "v"], ["w", "u", "v"], [], (List.range 20).map (s!"x{·}") ++ ["u", "w"]] do
+      if ProvedCore.Level.declared ps a != a.paramsIn ps then fails := fails ++ [s!"declared: level {i}"]
+    for (ps, ls) in [(["u", "w"], [Level.max u one, .imax v w]),
+        ((List.range 20).map (s!"x{·}") ++ ["u", "w", "u"], (List.range 20).map (fun _ => Level.zero) ++ [Level.max u one, .imax v w, .zero])] do
+      let us := ls.map toL
+      let got := (ProvedCore.Lev.instGo (ProvedCore.ParamMap.make ps us) a' (ProvedCore.LMem.none _)).1.1
+      if got.l != a.subst ps ls then fails := fails ++ [s!"inst: level {i}, {ps.length} parameters"]
+      if !decide (got = toL (a.subst ps ls)) then fails := fails ++ [s!"inst: level {i}: another hash or size than the same level's"]
+    if (decide (a' = toL b)) != (a == b) then fails := fails ++ [s!"equality: levels {i} and the next"]
+    if a != b && a'.size ≥ 8 && a'.code == (toL b).code then fails := fails ++ [s!"hash: levels {i} and the next differ and have one hash"]
+    -- a copy that shares no object
+    if !(decide (a' = toL (a.subst [] []))) then fails := fails ++ [s!"equality: level {i} and its copy"]
+  if large < 100 then fails := fails ++ [s!"control: only {large} of the levels are large"]
+  let t := levelTower 60 u
+  let t' := levelTower 60 u
+  if !decide (toL t = toL t') then fails := fails ++ ["two equal level towers compared different"]
+  if decide (toL t = toL (levelTower 60 v)) then fails := fails ++ ["two different level towers compared equal"]
+  if decide (toL t = toL (.max (levelTower 59 u) (.max (levelTower 58 u) v))) then
+    fails := fails ++ ["a level tower and one changed at a side compared equal"]
+  if !ProvedCore.Level.declared ["u"] t || ProvedCore.Level.declared ["v"] t then fails := fails ++ ["declared on a level tower"]
+  if (toL t).size != ProvedCore.Lev.big then fails := fails ++ ["the size of a level tower"]
+  let ti := (ProvedCore.Lev.instGo (ProvedCore.ParamMap.make ["u"] [toL v]) (toL t) (ProvedCore.LMem.none _)).1.1
+  if !decide (ti = toL (levelTower 60 v)) then fails := fails ++ ["inst on a level tower"]
+  if (toT (.sort t)).noPar || !decide (toT (.sort t) = toT (.sort t')) then fails := fails ++ ["a sort at a level tower"]
+  -- (0.8.2) many large levels, many hashes: until 0.8.1 the first ten layers of a level of a thousand nodes were hashed
+  let codes := (List.range 200).map fun i => (toT (.sort (succs (1010 + i) .zero))).hcode
+  if codes.eraseDups.length != 200 then fails := fails ++ [s!"200 large levels have {codes.eraseDups.length} hashes"]
+  match ProvedCore.runCM (E := Env.empty) 100000 (ProvedCore.chargeLevels t t') with
+  | .error (.limit m) => if !m.startsWith "budget: " then fails := fails ++ [s!"charge for a level tower: {m}"]
+  | _ => fails := fails ++ ["charge for a level tower: not ended"]
+  if (ok (ProvedCore.chargeLevels (.imax u v) (.max one u))).isNone then fails := fails ++ ["charge for small levels"]
+  return fails
+
+/-! ## A budget that ran out is no answer (0.8.2) -/
+
+/-- `n` ticks, then not known. -/
+def burn (n : Nat) : ProvedCore.CM Env.empty (ProvedCore.R True) := do
+  ProvedCore.spend n
+  pure (.unk "burnt")
+
+/-- `trying` answers for its own cap running out, never for a budget around it. -/
+def tryingFailures : List String := Id.run do
+  let mut fails : List String := []
+  -- the outer try's rest runs out inside the inner one: the inner one gives no answer, the outer one does
+  let inner (n : Nat) : ProvedCore.CM Env.empty (ProvedCore.R True) := do
+    ProvedCore.spend 600
+    match ← ProvedCore.trying 1000 (burn n) with
+    | .unk w => pure (.unk ("inner: " ++ w))
+    | r => pure r
+  let run (left n : Nat) : String × Nat :=
+    match ProvedCore.runCMLeft (E := Env.empty) left (ProvedCore.trying 1000 (inner n)) with
+    | (.ok (.unk w), k) => (w, k)
+    | (.ok _, k) => ("ok", k)
+    | (.error e, k) => ("ended: " ++ e.msg, k)
+  let budget := "budget: the work budget for this declaration ran out"
+  for (left, n, want) in [(5000, 100, ("inner: burnt", 4300)), (5000, 700, (budget, 4000)), (900, 700, ("ended: " ++ budget, 0)),
+      (1000, 700, ("ended: " ++ budget, 0)), (5000, 5000, (budget, 4000))] do
+    let got := run left n
+    if got != want then fails := fails ++ [s!"trying: budget {left}, burning {n}: {got}, want {want}"]
+  -- an inner cap that ran out, with more left around it, is the inner one's answer
+  match ProvedCore.runCMLeft (E := Env.empty) 5000 (ProvedCore.trying 3000 (inner 2000)) with
+  | (.ok (.unk w), 3400) => unless w == "inner: " ++ budget do fails := fails ++ [s!"trying: the inner cap: {w}"]
+  | (_, k) => fails := fails ++ [s!"trying: the inner cap: {k} left"]
+  return fails
+
+/-- (0.9.0) `capped`: an answer; its own cap or depth running out: none, and counted; a budget around it running out: raised. After one that
+gave up the next has half the cap. -/
+def cappedFailures : List String := Id.run do
+  let mut fails : List String := []
+  let run (left : Nat) (x : ProvedCore.CM Env.empty (Option Nat)) : String × Nat :=
+    match ProvedCore.runCMLeft (E := Env.empty) left (do let r ← x; pure (r, (← get).lost)) with
+    | (.ok (r, l), k) => (s!"{r}, {l} lost", k)
+    | (.error e, k) => ("ended: " ++ e.msg, k)
+  let use (n : Nat) : ProvedCore.CM Env.empty Nat := do ProvedCore.spend n; pure n
+  let budget := "ended: budget: the work budget for this declaration ran out"
+  for (what, got, want) in [
+      ("an answer", run 5000 (ProvedCore.capped 1000 (use 900)), ("(some 900), 0 lost", 4100)),
+      ("its own cap", run 5000 (ProvedCore.capped 1000 (use 1100)), ("none, 1 lost", 4000)),
+      ("depth", run 5000 (ProvedCore.capped 1000 (do ProvedCore.spend 10; ProvedCore.outOfDepth)), ("none, 1 lost", 4990)),
+      ("the budget around it", run 800 (ProvedCore.capped 1000 (use 900)), (budget, 0)),
+      ("the second attempt", run 5000 (do let _ ← ProvedCore.capped 1000 (use 1100); ProvedCore.capped 1000 (use 600)), ("none, 2 lost", 3500)),
+      ("a budget inside", run 5000 (ProvedCore.capped 1000 (do ProvedCore.spend 600; let _ ← ProvedCore.capped 1000 (use 500); pure 0)), ("none, 1 lost", 4000))] do
+    if got != want then fails := fails ++ [s!"capped: {what}: {got}, want {want}"]
   return fails
 
 /-! ## The scope decision on shared terms -/
@@ -224,6 +413,15 @@ def scopeFailures : List String := Id.run do
      ("tower over a constant not stored", [], 0, tower 60 (.const "c" []), false)]
   for (name, ps, k, e, want) in cases do
     if scopedSome ps k e != want then fails := fails ++ [s!"scoped?: {name}: want {want}"]
+  -- (0.8.0) converting and comparing two separately built towers finishes: one pool gives them one object
+  let two := ProvedCore.toTm2 (Squash.mk {}) (tower 60 (.sort .zero)) (tower 60 (.sort .zero))
+  if two.1.1 != two.2.1 then fails := fails ++ ["two equal towers compared different"]
+  -- (0.8.1) and on two pools, so that no part of one is a part of the other: the comparison ends
+  if toT (tower 60 (.sort .zero)) != toT (tower 60 (.sort .zero)) then fails := fails ++ ["two equal towers of two pools compared different"]
+  if toT (tower 60 (.sort .zero)) == toT (.app (.app towerK (tower 59 (.sort .zero))) (tower 59 (.sort one))) then
+    fails := fails ++ ["two different towers of two pools compared equal"]
+  let other := ProvedCore.toTm2 (Squash.mk {}) (tower 60 (.sort .zero)) (tower 60 (.sort one))
+  if other.1.1 == other.2.1 then fails := fails ++ ["two different towers compared equal"]
   return fails
 
 /-! ## Declarations -/
@@ -500,6 +698,10 @@ def reportCases : List (String × Bool) :=
       points.all fun n => (escapeLine (one n) != one n) == escapedPoints.contains n),
     ("escape: undone exactly on each of those characters, alone and beside backslashes",
       (points.all fun n => back (one n) && back ("\\" ++ one n ++ "\\u{1b}\\")) && escapeTable.all fun (s, _) => back s),
+    ("escape: the command line's one pass gives the same text",
+      (points.all fun n => ProvedCore.escapeText (one n) == escapeLine (one n) && ProvedCore.escapeText ("a" ++ one n ++ "\\b") == escapeLine ("a" ++ one n ++ "\\b")) &&
+        escapeTable.all fun (s, w) => ProvedCore.escapeText s == w),
+    ("reasons counted in the order of the first time", ProvedCore.countEach ["b", "a", "b", "", "b", "a"] == [("b", 3), ("a", 2), ("", 1)] && ProvedCore.countEach [] == []),
     ("escape: no printed character is one it must not print raw", points.all fun n => !holdsRaw (escapeLine (one n))),
     ("forging name, control: unescaped, a physical line reads as an accepting summary",
       (("\n".intercalate (forged.first :: forged.detail)).splitOn "\n").any (·.startsWith forgedSummary) &&
@@ -549,7 +751,8 @@ def iotaRuleFailures : List String := Id.run do
   unless (ProvedCore.summarize st false).code == 0 do
     fails := fails ++ [s!"iota-rule: the two blocks are not accepted: {(ProvedCore.summarize st false).first}"]
   let rule (c : Name) (Γ : List Expr) (args : List Expr) : Option (Option Bool) :=
-    match ProvedCore.runCM 1000000 (ProvedCore.iotaRule st.env ProvedCore.fuel Γ c [one] args) with
+    match ProvedCore.runCM 1000000
+      (ProvedCore.iotaRule st.env ProvedCore.fuel (ProvedCore.toCtx st.env.pool Γ).1 c [.succ .zero] (args.map toT)) with
     | .ok r => some r
     | .error _ => none
   let strict := rule "T.rec" [] [.lam (.const "T" []) (.sort .zero), .const "B" [], .const "T.mk" []]
@@ -565,7 +768,74 @@ def iotaRuleFailures : List String := Id.run do
     fails := fails ++ [s!"iota-strict theorem: {s.code} {s.first}"]
   return fails
 
-/-! ## (0.3.2) The work budget, against checker 0.3.2 -/
+/-! ## Deep terms (0.8.0) -/
+
+/-- `Prop → … → Prop` (`n` arrows), and `fun x₁ … xₙ => xₙ`, or the function applied `n` deep. -/
+def deepLam (n : Nat) : Checker.Translate.FDecl :=
+  let p : Expr := .sort .zero
+  let ty := (List.range n).foldl (fun e _ => .pi p e) p
+  let v := (List.range n).foldl (fun e _ => .lam p e) (.bvar 0)
+  .defn (fc "deepLam" [] ty) v
+def deepApp (n : Nat) : Checker.Translate.FDecl :=
+  let p : Expr := .sort .zero
+  let v := (List.range n).foldl (fun e _ => .app (.bvar 1) e) (.bvar 0)
+  .defn (fc "deepApp" [] (.pi (.pi p p) (.pi p p))) (.lam (.pi p p) (.lam p v))
+
+/-- `fun (f : Prop → … → Prop) (a : Prop) => f a … a (f a … a (…))`: `k` arguments, `n` deep in the last. -/
+def deepArgs (k n : Nat) : Checker.Translate.FDecl :=
+  let p : Expr := .sort .zero
+  let f := (List.range k).foldl (fun e _ => .pi p e) p
+  let v := (List.range n).foldl (fun e _ => .app ((List.range (k - 1)).foldl (fun g _ => .app g (.bvar 0)) (.bvar 1)) e) (.bvar 0)
+  .defn (fc "deepArgs" [] (.pi f (.pi p p))) (.lam f (.lam p v))
+
+/-- Terms 2900 deep are accepted, as in 0.7.0 (a term nested in the last of `k` arguments as one nested in the only one,
+since 0.8.1), those past the bound on term walks (3000) declined for depth; neither overflows the stack. -/
+def deepFailures : List String := Id.run do
+  let mut fails : List String := []
+  for (name, d) in [("1900 λs", deepLam 1900), ("application 2900 deep", deepApp 2900), ("1 argument, 2900 deep", deepArgs 1 2900),
+      ("3 arguments, 2900 deep", deepArgs 3 2900), ("9 arguments, 2900 deep", deepArgs 9 2900),
+      ("300 arguments, 2900 deep", deepArgs 300 2900)] do
+    let s := ProvedCore.summarize (ProvedCore.run [d] 20000000) true
+    unless s.code == 0 do fails := fails ++ [s!"{name}: {s.code} {s.first} {s.detail.map (·.take 300)}"]
+  for (name, d) in [("3100 λs", deepLam 3100), ("application 3100 deep", deepApp 3100),
+      ("9 arguments, 3100 deep", deepArgs 9 3100)] do
+    let s := ProvedCore.summarize (ProvedCore.run [d] 20000000) true
+    unless s.code == 2 && s.detail.any (hasSub · "depth: ") do
+      fails := fails ++ [s!"{name}: {s.code} {s.first} {s.detail.map (·.take 300)}"]
+  return fails
+
+/-! ## η (0.8.0) -/
+
+/-- `∀ (q : (Prop → Prop) → Prop) (f : Prop → Prop), q f → q g`, proved by `fun q f h => h`; with `flip`,
+`q g → q f`. `g` is written under `q`, `f` and `h`. -/
+def etaThm (n : Name) (g : Expr) (flip : Bool := false) : Checker.Translate.FDecl :=
+  let p : Expr := .sort .zero
+  let pp : Expr := .pi p p
+  let l : Expr := .app (.bvar 1) (.bvar 0)
+  let r : Expr := .app (.bvar 2) g
+  -- unflipped: `q f → q g`; flipped: `q g' → q f`, `g'` being `g` one binder up
+  let ty := if flip then .pi (.app (.bvar 1) (g.inst (.const "unused" []) 0)) (.app (.bvar 2) (.bvar 1)) else .pi l r
+  .thm (fc n [] (.pi (.pi pp p) (.pi pp ty)))
+    (.lam (.pi pp p) (.lam pp (.lam (if flip then .app (.bvar 1) (g.inst (.const "unused" []) 0) else l) (.bvar 0))))
+
+/-- η is used when the λ's body is the function applied to the variable, on either side; not when the body is the
+function applied twice, applied to something else, or another function: those are declined, never accepted. -/
+def etaFailures : List String := Id.run do
+  let mut fails : List String := []
+  let p : Expr := .sort .zero
+  let good : Expr := .lam p (.app (.bvar 2) (.bvar 0))
+  let bad : List (Name × Expr) := [("twice", .lam p (.app (.bvar 2) (.app (.bvar 2) (.bvar 0)))),
+    ("constant-argument", .lam p (.app (.bvar 2) (.pi p (.bvar 0)))), ("identity", .lam p (.bvar 0))]
+  for flip in [false, true] do
+    let s := ProvedCore.summarize (ProvedCore.run [etaThm "eta" good flip] 1000000) true
+    unless s.code == 0 do fails := fails ++ [s!"eta (flip {flip}): {s.code} {s.first} {s.detail}"]
+    for (n, g) in bad do
+      let s := ProvedCore.summarize (ProvedCore.run [etaThm n g flip] 1000000) true
+      if s.code == 0 then fails := fails ++ [s!"eta: {n} (flip {flip}) accepted: {s.first}"]
+      unless s.detail.any (hasSub · "η") || s.code == 1 do fails := fails ++ [s!"eta: {n} (flip {flip}): not for η: {s.detail}"]
+  return fails
+
+/-! ## The work budget -/
 
 /-- `L (α : Type) : Type` with `L.nil : L α` and `L.cons : L α → α → L α`
 (the recursive field first, so the later field's domain is tested
@@ -594,15 +864,7 @@ def blkE : Checker.Translate.FDecl :=
     [{ c := fc "E.refl" [] (specE.ctorType reflE), induct := "E", numParams := 2, numFields := 0 }]
     [⟨fc "E.rec" ["u"] specE.recType, 2, 1, 1, 1, specE.isK, specE.rules.map fun r => ⟨r.ctor, r.nfields, r.rhs⟩⟩]
 
-/-- (name, declarations, the full verdict's exit code)
-
-(0.5.0) "iota stuck" was `[blkGen genRules, iotaStuck]`, which differs from 0.3.2 by design since
-proved-core 0.5.0: `B` is K-like, so the proved core takes ι by K and accepts `iotaStuck` at a full
-budget, and on the way spends budget on K's type check, which 0.3.2 does not take; 0.3.2 declines it
-(measured 2026-12-03: 50 budgets differ, the first at budget 114, the first five with
-the same first line and other listed lines). The case now holds the non-K block's stuck theorem, which keeps the
-point against 0.3.2 (ι does not fire on a variable major); K under every budget is tested against
-itself in `WidenKTests`. -/
+/-- (name, declarations, the full verdict's exit code) -/
 def budgetCases : List (String × List Checker.Translate.FDecl × UInt32) :=
   [("definitions", [T0, pid, k], 0), ("block then theorem", [blkGen genRules, useB], 0),
    ("block rule differs", [blkBadRule, useB], 1), ("iota slot", [blkGen genRules, iotaThm], 0),
@@ -611,52 +873,102 @@ def budgetCases : List (String × List Checker.Translate.FDecl × UInt32) :=
    ("mutual block", [mutualBlk, useXrec], 2), ("list block", [blkL], 0), ("indexed block", [blkE], 0),
    ("both blocks", [blkL, blkE], 0)]
 
-/-- The sweep stops 50 budgets after 0.3.2 first gives the full verdict,
-and fails a case that has not reached it by this budget. -/
+/-- The sweep stops 50 budgets after the first full verdict, and fails a case that has not reached it by this. -/
 def maxBudget : Nat := 50000
 
-/-- At every budget from 0 until 50 past the one where 0.3.2 first gives
-its full verdict, the proved core's summary (exit code, first line,
-listed lines) is checker 0.3.2's; each case reaches its expected full
-verdict; and each case but the mutual block declines for its budget on
-the way (the sweep crosses the threshold). -/
+/-- (0.8.0) With a full budget the summary (exit code, first line, listed lines) is checker 0.3.2's. At every
+budget from 0 until 50 past the first full verdict, the summary is the full one, or it is a decline and names the
+budget: never an accept the full run does not give, never a reject it does not give, never another reason. Each
+case but the mutual block declines for its budget on the way. (Until 0.7.0 the two were equal at every budget; the
+cache and the values kept with each term spend less, so the budgets where a run is cut short now differ.) -/
 def budgetFailures : List String := Id.run do
   let mut fails : List String := []
   for (name, ds, wantCode) in budgetCases do
-    let full := Checker.Check.summarize (Checker.Check.runDecls ds.toArray 1000000) true
+    let ref := Checker.Check.summarize (Checker.Check.runDecls ds.toArray 1000000) true
+    let full := ProvedCore.summarize (ProvedCore.run ds 1000000) true
     unless full.code == wantCode do
-      fails := fails ++ [s!"budget case {name}: 0.3.2's full verdict is {full.code} {full.first}, want exit {wantCode}"]
+      fails := fails ++ [s!"budget case {name}: the full verdict is {full.code} {full.first}, want exit {wantCode}"]
+    if full.code != ref.code || full.first != ref.first || full.detail != ref.detail then
+      fails := fails ++ [s!"budget case {name}: full budget: proved {full.code} {full.first}; 0.3.2 {ref.code} {ref.first}"]
     let mut nBudget := 0
     let mut after := 0
     let mut b := 0
-    let mut nDiff := 0
+    let mut nBad := 0
     while after < 50 && b ≤ maxBudget do
       let ours := ProvedCore.summarize (ProvedCore.run ds b) true
-      let ref := Checker.Check.summarize (Checker.Check.runDecls ds.toArray b) true
-      if ours.code != ref.code || ours.first != ref.first || ours.detail != ref.detail then
-        nDiff := nDiff + 1
-        if nDiff ≤ 5 then
-          fails := fails ++ [s!"budget {b}, {name}: proved {ours.code} {ours.first}; 0.3.2 {ref.code} {ref.first}"]
-      if ref.detail.any (hasSub · "budget: the work budget") then nBudget := nBudget + 1
-      if ref.code == full.code && ref.first == full.first && ref.detail == full.detail then after := after + 1
-      else after := 0
+      let isFull := ours.code == full.code && ours.first == full.first && ours.detail == full.detail
+      let forBudget := ours.detail.any (hasSub · "budget: the work budget")
+      if forBudget then nBudget := nBudget + 1
+      unless isFull || (forBudget && ours.code == 2) do
+        nBad := nBad + 1
+        if nBad ≤ 5 then fails := fails ++ [s!"budget {b}, {name}: {ours.code} {ours.first}; full {full.code} {full.first}"]
+      if isFull then after := after + 1 else after := 0
       b := b + 1
-    if nDiff > 5 then fails := fails ++ [s!"budget, {name}: {nDiff} budgets differ in all"]
+    if nBad > 5 then fails := fails ++ [s!"budget, {name}: {nBad} budgets in all"]
     if after < 50 then
       fails := fails ++ [s!"budget control, {name}: no full verdict by budget {maxBudget}"]
     if name != "mutual block" && nBudget == 0 then
-      fails := fails ++ [s!"budget control, {name}: 0.3.2 never declined for its budget on the way (to {b})"]
+      fails := fails ++ [s!"budget control, {name}: never declined for its budget on the way (to {b})"]
+  return fails
+
+/-! ## The level check of `verify` (0.8.2) -/
+
+/-- Files for the level check: those of the budget cases that are accepted, and some with level parameters, large levels,
+sorts at the bounds, shared parts. -/
+def levelCheckFiles : List (String × List Checker.Translate.FDecl) :=
+  let lc (n : Name) (lps : List Name) (T v : Expr) : Checker.Translate.FDecl := .defn (fc n lps T) v
+  let ty1 : Expr := .sort one
+  -- d.{u}: Type := Prop; and uses of it
+  let d := lc "d" ["u"] ty1 (.sort .zero)
+  let many := (List.range 12).map (s!"x{·}")
+  [("definitions", [T0, pid, k]), ("block then theorem", [blkGen genRules, useB]), ("both blocks", [blkL, blkE]),
+   ("sort 1", [lc "s" [] (.sort (succs 2 .zero)) (.sort one)]), ("sort 2", [lc "s" [] (.sort (succs 3 .zero)) (.sort (succs 2 .zero))]),
+   ("sort 3", [lc "s" [] (.sort (succs 4 .zero)) (.sort (succs 3 .zero))]),
+   ("two constants", [d, lc "e" ["v", "w"] ty1 (.pi (.const "d" [.succ (.param "v")]) (.const "d" [.imax (.param "w") (.param "v")]))]),
+   ("a level that grows", [lc "g" ["u"] (.sort (succs 2 (.param "u"))) (.sort (.succ (.param "u"))),
+     lc "h" [] (.sort (succs 3 .zero)) (.const "g" [one])]),
+   ("twelve parameters", [lc "p" many ty1 (.sort .zero), lc "q" many ty1 (.const "p" (many.map fun x => .max (.param x) one)),
+     lc "r" [] ty1 (.const "q" (many.map fun _ => one))]),
+   ("a tower", [T0, .thm (fc "t" [] (.pi (.sort .zero) (.sort .zero))) (tower 60 (.sort .zero))]),
+   ("a tower with levels", [d, lc "t" ["u"] ty1 (tower 40 (.const "d" [levelTower 40 (.param "u")]))])]
+
+/-- `LevelSearch.below`, which the compiled program runs for `levelsBelow`, against `levelsBelow` as it is written (the plain census
+of `bounded-fragment/`), where that one ends; the two searches; and the search on its budget. The census is asked at pairs that the
+search found, at some fewer, at some more. (That the two functions are equal is `checkFile_eq`; this runs the compiled code.) -/
+def levelCheckFailures : List String := Id.run do
+  let mut fails : List String := []
+  let mut yes := 0
+  let mut no := 0
+  for (name, decls) in levelCheckFiles do
+    let ds := ProvedCore.fileDecls decls
+    let xs := ProvedCore.LevelSearch.sums ds
+    let start := (ds.flatMap BoundedFragment.declEntries).map fun e => (e.1, e.2.1.map fun _ => 0)
+    let some A := ProvedCore.LevelSearch.search (.make ds xs) 100000 start [] {} | fails := fails ++ [s!"level search: {name}: not done"]
+    if A.isEmpty then fails := fails ++ [s!"level search: {name}: nothing found"]
+    if (ProvedCore.LevelSearch.search (.make ds xs) 1 start [] {}).isSome then fails := fails ++ [s!"level search: {name}: done in one step"]
+    let big := hasSub name "a tower"
+    unless big do
+      let B := BoundedFragment.censusClosure 100000 ds
+      unless A.length == B.length && A.all B.contains do fails := fails ++ [s!"level search: {name}: other pairs than the plain search: {A.length}, {B.length}"]
+    for (what, A) in [("found", A), ("one fewer", A.drop 1), ("the last left out", A.dropLast), ("one more", ("d", [1]) :: A), ("none", [])] do
+      for N in [0, 1, 2, 3, 4] do
+        let got := ProvedCore.LevelSearch.below N (.make A) ds xs
+        if got then yes := yes + 1 else no := no + 1
+        if big then
+          if got != (what != "none" && what != "one fewer" && what != "the last left out" && N ≥ 2) then fails := fails ++ [s!"level check: {name}, {what}, bound {N}: {got}"]
+        else if got != ProvedCore.levelsBelow N A ds then fails := fails ++ [s!"level check: {name}, {what}, bound {N}: {got}, the census otherwise"]
+  if yes < 20 || no < 20 then fails := fails ++ [s!"level check control: {yes} yes, {no} no"]
   return fails
 
 end UnitTests
 
 open UnitTests in
 def main : IO UInt32 := do
-  IO.println "proved-core-tests 0.7.0 (released 2026-12-21)"
+  IO.println "proved-core-tests 0.9.3 (released 2026-12-23)"
   let groups := [("levels", levelFailures), ("capped levels", capFailures), ("terms", termFailures),
-    ("scope", scopeFailures), ("declarations", declFailures),
+    ("own terms", ownTermFailures), ("shared levels", levelShareFailures), ("tries", tryingFailures), ("capped", cappedFailures), ("scope", scopeFailures), ("declarations", declFailures),
     ("empty-block", emptyBlockFailures), ("render", renderFailures), ("report", reportFailures), ("iota rules", iotaRuleFailures),
-    ("budget against 0.3.2", budgetFailures)]
+    ("deep terms", deepFailures), ("eta", etaFailures), ("budget", budgetFailures), ("level check", levelCheckFailures)]
   let mut n : Nat := 0
   for (g, fs) in groups do
     IO.println s!"{g}: {fs.length} failures"

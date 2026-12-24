@@ -6,9 +6,8 @@
 checker for the part of Lean that the Principia Mathematica derivations use. It is not a
 verified checker, and nothing it prints should be relied on as a proof check.
 **This project has no soundness proof of this checker.** [`proved-core/`](../proved-core/README.md)
-is a re-implementation of this version's checks, proved against con-leche's fragment; its
-agreement with this checker was measured on the comparison sets its README describes, not
-proved. It is separate code, and not a proof about this checker.
+began as a re-implementation of this checker's checks, proved against con-leche's fragment. It has been rebuilt since and accepts
+more ([how the two compare](../docs/progress.md#new-in-release-0160)). It is separate code, and not a proof about this checker.
 
 ## What exists at this version
 
@@ -32,8 +31,8 @@ the target is the fragment at that pinned commit, not con-leche as it stands tod
 | Tests and test tooling | `Tests/`, and the fixtures in `corpus/fixtures-reader/` |
 
 New since version 0.3.2, the version published before (each is described, with its limits,
-in the [proved core's README](../proved-core/README.md#what-changed-from-version-041-to-version-070), which
-does the same):
+in the [proved core's README](../proved-core/README.md#what-changed-from-version-041-to-version-070); its version 0.7.0
+did the same):
 
 - **K-like reduction**, through the fragment's `Red.iotaK`.
 - **Recursors are compared after Lean's binder annotations are removed** (`outParam`,
@@ -67,16 +66,20 @@ Left out (a comparison that might need one of them declines): η, structure η a
 ## Valid files that are refused
 
 A wrong refusal is a gap, not a false acceptance. These are the kinds of valid file we know
-that both this checker and the proved core refuse, besides files that use a feature left out
-above, files with a projection that the rewrite does not handle, and files with a declaration
-that exhausts the work budget. None is in the first
+that this checker refuses, besides files that use a feature left out
+above, files with a projection that the rewrite does not handle, comparisons that come down to whether the two terms are proofs, where that depends on a universe parameter, inductive types that have the right form only after computation (the proved core
+declines both too, and [its list](../proved-core/README.md#valid-files-that-get-no-yes) describes them), and files with a declaration
+that exhausts the work budget. The list may not be complete. None of these is in the first
 subject, with `String` swapped or kept, or, at 200,000,000 steps a declaration, in the ✱9 file. In the full ✱9 file (all 28
 propositions), which this project also has theorems about, two declarations exhaust that budget.
+
+The proved core refused the same kinds until version 0.7.6. Version 0.9.3 accepts the first kind and declines the others. A file of the last kind it no longer declines for the order of
+its declarations alone ([its own list](../proved-core/README.md#valid-files-that-get-no-yes)).
 
 | Kind of file | Answer | Cause |
 |---|---|---|
 | a projection out of a recursive structure (con-leche's fixtures `ind_rec_struct_proj` and `direct_fix_struct_proj`) | rejected | the reader's rewrite of projections leaves out the induction hypothesis (measured on both files, [corpus page](corpus/README.md#three-rows-a-known-fault-of-ours-refuses)) |
-| a function-valued recursive field whose own argument type carries an annotation such as `outParam`, as Lean writes it | rejected | Lean removes the annotation inside the induction hypothesis; these programs do not |
+| a function-valued recursive field whose own argument type carries an annotation such as `outParam`, as Lean writes it | rejected | Lean removes the annotation inside the induction hypothesis; this checker does not |
 | an inductive type, a constructor or a theorem itself named `outParam`, or a definition of that name that is not the identity and is used by nothing | declined; rejected if the block's own recursor has the name where an annotation would stand | its name is taken for the annotation |
 | an annotation stored as an identity in another shape than the plain identity function | declined | the test for the identity is on the shape |
 | one of the four annotation names declared as an identity with another number of level parameters than one | declined or rejected | the test asks for exactly one; Lean's own have one |
@@ -131,14 +134,14 @@ code was taken from, and every source file they read has the same hash at both.
   subject's, the 19 with a deliberate fault are rejected and the 3 controls accepted. Of the other
   22, 20 have a fault: 18 are rejected and 2 declined (by the guard on number literals); the 2
   controls are accepted.
-- **The comparison with the proved core**: 1,012 files, namely con-leche's 755 fixtures, 211
+- **The comparison with the proved core of that time, version 0.7.0**: 1,012 files, namely con-leche's 755 fixtures, 211
   crafted, cut or altered files of this project, the two ✱1 to ✱5 files and their 44 altered
   copies, each run on both programs. On 1,004 the two print the same and exit the same; on the
   other 8 this checker declines and the proved core rejects. con-leche and nanoda were run on
   all of these but the fixtures; of those, con-leche on the 170 that both programs accept and
   nanoda on the same 170 and 17 more. The ✱9 file was run separately, with the same output from both
-  programs. The results are in the
-  [proved core's README](../proved-core/README.md#what-was-measured).
+  programs. On the same files with the proved core as published now, see
+  [its README](../proved-core/README.md#what-was-measured).
 - **Tests**, on the published copy: 145 core tests and 80 reader tests passed, and the level tests
   passed. Lean printed the axioms of 59 definitions, none beyond its standard three.
 - **con-leche's fixtures against its expected verdicts** (one run on 2026-12-22 on the project's own copy, 153 checks passed): of the 355 fixtures read as inside the supported part and

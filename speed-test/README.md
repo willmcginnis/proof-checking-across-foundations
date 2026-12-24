@@ -15,6 +15,9 @@ The run was made by version 1.0.0 of the first script, in which the programs' an
 fixed paths of this project's test container. In version 1.1.0, here, they are options. What is run, in what order,
 and how it is timed have not changed. The new version was tried on the first subject with two rounds.
 
+The runs are of `proved-core/` at version 0.7.0. The version in this repository now is another, rebuilt one; it has not been timed with this script
+([docs/speed.md](../docs/speed.md#the-proved-core-since-release-0160)).
+
 ## What a reader can and cannot repeat
 
 To compute the table again from the runs:
@@ -34,7 +37,7 @@ To time the programs again you need Python 3.11 or later, GNU time as `/usr/bin/
   [principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean) at commit `11fd166` with
   [lean4export](https://github.com/leanprover/lean4export), as that repository's own
   `scripts/external_checkers.py` does (modules `PM` and `Checks.PinnedStatements`). **The first subject, the version with `String`
-  kept and the ✱9 file are not published**, and neither is the tool that cuts them. So the runs on
+  kept and the ✱9 file are not published**. The tool that cut them is, since release 0.16.0 ([`principia-file/`](../principia-file/README.md)); the lists of theorems it was given for these three are not. So the runs on
   those three cannot be repeated outside this project.
 
 ```

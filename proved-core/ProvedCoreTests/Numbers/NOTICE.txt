@@ -1,0 +1,12 @@
+SPDX-License-Identifier: Apache-2.0
+
+char-and-numbers.ndjson, string-and-char.ndjson.xz and chars.stored.txt hold parts of the library of Lean 4
+(https://github.com/leanprover/lean4), version 4.34.1, Copyright (c) the Lean 4 authors (Lean FRO, Microsoft Corporation
+and contributors), licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0; the text
+of it is also in proved-core/vendor/con-leche-fragment-4d39834/LICENSE).
+
+Changed: written out by lean4export as records, cut to the declarations that the names listed beside them need
+(fixture-roots.txt for the first, string-and-char-roots.txt for the second), and renumbered, with the slicer in
+principia-file/ of this repository. Both were cut from exports of the Principia formalization, whose modules use this
+part of Lean's library; none of the formalization's own declarations is in them. chars.stored.txt is six of the
+definitions as canonical text.

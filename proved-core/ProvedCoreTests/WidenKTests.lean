@@ -250,16 +250,19 @@ def isReject {α : Type} : Except ProvedCore.Fail α → Bool
 def env1 : ProvedCore.PEnv := (ProvedCore.run [blkB, blkE] 1000000).env
 
 def ruleAt (env : ProvedCore.PEnv) (budget depth : Nat) (Γ : List Expr) (c : Name) (args : List Expr) : String :=
-  tagOf (ProvedCore.runCM budget (ProvedCore.iotaRule env depth Γ c [one] args))
+  tagOf (ProvedCore.runCM budget
+    (ProvedCore.iotaRule env depth (ProvedCore.toCtx env.pool Γ).1 c [.succ .zero] (ProvedCore.toTms env.pool args).1))
 
 def args1 (major : Expr) : List Expr := [.bvar 2, .bvar 1, motive1, B, .bvar 1, major]
 def args2 (major : Expr) : List Expr := [.bvar 3, .bvar 2, motive2, B, .bvar 1, major]
 
 def whnfOf (env : ProvedCore.PEnv) (Γ : List Expr) (e : Expr) : Except ProvedCore.Fail Expr :=
-  (ProvedCore.runCM 1000000 (ProvedCore.whnf env ProvedCore.fuel Γ e)).map (·.1)
+  (ProvedCore.runCM 1000000 (ProvedCore.whnf env ProvedCore.fuel (ProvedCore.toCtx env.pool Γ).1
+    (ProvedCore.toTm env.pool e).1)).map (·.1.toExpr)
 
 def defEqTag (env : ProvedCore.PEnv) (Γ : List Expr) (a b : Expr) : String :=
-  match ProvedCore.runCM 1000000 (ProvedCore.defEq env ProvedCore.fuel Γ a b false) with
+  match ProvedCore.runCM 1000000 (ProvedCore.defEq env ProvedCore.fuel (ProvedCore.toCtx env.pool Γ).1
+    (ProvedCore.toTm env.pool a).1 (ProvedCore.toTm env.pool b).1 .all) with
   | .ok (.yes _) => "yes"
   | .ok .no => "no"
   | .ok (.unk w) => s!"unk: {w}"
@@ -284,7 +287,7 @@ def functionCases : List (String × Bool) := Id.run do
     (match w2 with | .ok _ => "ok, another term" | e => errTag e)]
   -- 6. ill-typed majors: no step, not a reject
   for (nm, bad) in [("unbound-variable", Expr.bvar 7), ("proof-applied-to-proof", Expr.app Bmk Bmk)] do
-    let inf := ProvedCore.runCM big (ProvedCore.infer env1 fu Γ1 bad)
+    let inf := ProvedCore.runCM big (ProvedCore.inferE env1 fu Γ1 bad)
     cs := cs ++ [check s!"control-infer-rejects-{nm}" (isReject inf) (errTag inf)]
     let t := ruleAt env1 big fu Γ1 "E.rec" (args1 bad)
     cs := cs ++ [check s!"ill-typed-major-{nm}-no-step" (t == "none") t]

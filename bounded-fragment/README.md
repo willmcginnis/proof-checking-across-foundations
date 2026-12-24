@@ -8,7 +8,8 @@ with its link package `link/` 0.6.2. It edits a copy of
 universe laws are asked only up to a bound, and restates the fragment's soundness and model
 theorem over bounded level values. Two kinds of result rest on it.
 
-**A theorem about every file that `proved-core verify` says yes to** (new in release 0.15.0; [below](#every-file), with its limits). It assumes only that yes.
+**A theorem about every file that `proved-core verify` says yes to** (since release 0.15.0; [below](#every-file), with its limits). It assumes only that yes. Since release 0.16.0 the proved core is a rebuilt one. The
+theorem has the same statement about it, and its proof was not changed.
 
 **Older theorems about three files, given that the proved core accepts the file:**
 
@@ -21,7 +22,7 @@ constant only at listed level values, and at those alone it may read two differe
 
 [`kernel-acceptance/`](../kernel-acceptance/README.md) proves each of these theorems about the first
 three files below again, without the condition that the proved core accepts the file, and the same kinds of theorem
-about a file with all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), which the proved core does not accept. The theorems in this
+about a file with all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), which the proved core did not accept until release 0.16.0. The theorems in this
 directory keep the condition.
 
 | File | What it holds | Declarations |
@@ -36,15 +37,13 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
 **What the older theorems are not, and their conditions, which matter as much as the result** (those of the theorem for every file are [below](#every-file)):
 
 1. **It is about the proved core, not the checker.** The hypothesis is acceptance by
-   `ProvedCore.run`, the re-implementation of the checker's checks in
-   [`proved-core/`](../proved-core/README.md), at version 0.7.6, whose core is that of 0.7.0. Nothing here is a proof
-   about checker 0.6.0 in [`checker/`](../checker/README.md); the agreement
-   of the two was measured, not proved: of 1,012 files they gave the same output on 1,004; on
-   the other 8 the checker declined and the proved core rejected.
+   `ProvedCore.run`, the checking function of the program in
+   [`proved-core/`](../proved-core/README.md), at version 0.9.3. Nothing here is a proof
+   about checker 0.6.0 in [`checker/`](../checker/README.md). How the two answer on the same files was measured, not proved
+   ([proved-core/](../proved-core/README.md#what-was-measured)).
 2. **The hypothesis of the theorems here is met outside Lean,** by running the compiled proved core on the file.
-   Version 0.7.6 accepts all four files that have a model theorem here (*What was measured*). The ✱9
-   file was run at a work budget of 200,000,000 steps a declaration, which is not a measured
-   minimum; the others at the default of 20,000,000. Acceptance by another version does not meet the hypothesis.
+   Version 0.9.3 accepts all four files that have a model theorem here (*What was measured*). The ✱9
+   file was run at a work budget of 200,000,000 steps a declaration (it is accepted at the default too, [proved-core/](../proved-core/README.md#what-was-measured)); the others at the default of 20,000,000. Acceptance by another version does not meet the hypothesis.
 3. **Constants with level parameters are covered only at listed level values.** At any other
    values nothing is said. `List` in the first subject, for example, is modelled only at universe 0.
 
@@ -63,12 +62,12 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
    and `Quot.sound`.
 5. **✱9·31 is missing from the ✱9 file.** It says `((∃x)φx ∨ (∃x)φx) ⊃ (∃x)φx`, the existential case of ✱1·2,
    and it is not in that file in any form. Its proof uses a truth-table evaluation that
-   version 0.6.0 of the proved core did not finish within 2,000,000,000 or 20,000,000,000
-   steps, and the theorem needs every declaration accepted. Whether a larger budget would be enough is not known.
+   the proved core did not finish when the file was cut (version 0.6.0, within 2,000,000,000 or 20,000,000,000
+   steps), and the theorem needs every declaration accepted.
    Since link 0.4.4 this directory also holds the full ✱9 file (`Star9Full`: all 28 propositions, 657 declarations, `String` swapped for
    `Nat`) as a Lean term, with its list of level values, the checks of that list, and a theorem that ✱9·31 is
-   stored in it, under the definitions as printed. No theorem here takes that file's acceptance as its hypothesis,
-   since the proved core declines it. Its theorems, without that hypothesis, are in
+   stored in it, under the definitions as printed. No theorem here takes that file's acceptance as its hypothesis:
+   when they were written the proved core declined it. (Version 0.9.3 accepts it.) Its theorems, without that hypothesis, are in
    [`kernel-acceptance/`](../kernel-acceptance/README.md#the-full-9-file-and-why-it-could-be-done).
 6. **It rests on our edited copy of con-leche's fragment,** made from the unchanged copy
    this repository holds (`proved-core/vendor/con-leche-fragment-4d39834/`, at con-leche's
@@ -194,7 +193,7 @@ stored, and what the model is a model of, is the generated block.
 
 - In the first subject nothing is removed from any block (`firstSubject_blocks_exact`,
   proved), so there the second half of the theorem says exactly what it said. Its hypothesis
-  is now acceptance by proved-core 0.7.6, whose core is that of 0.7.0.
+  is now acceptance by proved-core 0.9.3.
 - With `String` kept, `outParam` is removed twice in each of six blocks: `HPow`, `HAdd`, `HMod`, `HSub`, `HMul`
   and `HDiv` (`stringKept_blocks_annotations`). That it is stored there as the identity is
   a separate theorem, `stringKept_annotations_identity`. That the file's own recursor type is definitionally equal to
@@ -347,7 +346,7 @@ statements against con-leche's; they are not proofs.
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. The name of each check is
-beside its figure. The build run was made on 2026-12-23 on the published copy (link 0.6.2, proved-core 0.7.6), with the generators' header comments
+beside its figure. The build run was made on 2026-12-23 on the published copy (link 0.6.2, proved-core 0.9.3), with the generators' header comments
 rewritten as the published ones: 441 checks, its own self-tests and planted controls among them, and all passed. It builds the modules of the full ✱9
 file too; the rest of what is said of that file was checked in
 [`kernel-acceptance/`](../kernel-acceptance/README.md#what-was-measured)'s runs.

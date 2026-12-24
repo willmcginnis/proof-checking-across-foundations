@@ -49,8 +49,8 @@ returns `IndOk env.env S` at every level oracle.
 * **Lean's choice of the elimination level** (0.3.2 396-399) is a
   reject read by no derivation.
 
-The derivation depth is 0.3.2's `fuel` (`ProvedCore.fuel`, defined here and
-used by `Check.lean` too, one definition). **The work budget is 0.3.2's**
+The derivation depth is `ProvedCore.fuel` (defined here and
+used by `Check.lean` too, one definition; 0.3.2's until 0.7.0, twice that since). **The work budget is 0.3.2's**
 (since proved-core 0.3.2): the scope tests `closedAt` and the stored
 constants are the fragment's pure functions, each run after `walkTicks`,
 which spends the ticks 0.3.2's walk spends; the recursive-field test
@@ -67,11 +67,13 @@ namespace ProvedCore
 
 open Fragment
 
-/-- The bound on the depth of a derivation (and on the steps of one head
-reduction): 0.3.2's `fuel` (`checker/Checker/Core.lean` 72). The one
-definition, read by the block check here and by `checkDefOk`
-(`Check.lean`). -/
-def fuel : Nat := 4000
+variable {E : Env}
+
+/-- The bound on the depth of the recursion in checking (and on the steps of one head
+reduction). The one definition, read by the block check here and by `checkDefOk`
+(`Check.lean`). (0.8.0) Twice 0.3.2's `fuel` (`checker/Checker/Core.lean` 72), which was the value until 0.7.0:
+a function that looks its question up and then works it out now takes two levels where it took one. -/
+def fuel : Nat := 8000
 
 namespace Induct
 
@@ -80,7 +82,8 @@ namespace Induct
 /-- 0.3.2's `levelLe` (`Induct.lean` 73): `le`, declining above the cap;
 a `true` is the oracle's `le` at every oracle. -/
 def levelLeP (a b : Level) :
-    CM {r : Bool // r = true → ∀ o : LevelOracle, @LevelOracle.le o a b = true} :=
+    CM E {r : Bool // r = true → ∀ o : LevelOracle, @LevelOracle.le o a b = true} := do
+  chargeLevels a b
   match h : ProvedCore.Level.leD a b with
   | some r => pure ⟨r, fun hr o => by
       subst hr
@@ -89,7 +92,8 @@ def levelLeP (a b : Level) :
 
 /-- 0.3.2's `levelEq` (`Induct.lean` 76). -/
 def levelEqP (a b : Level) :
-    CM {r : Bool // r = true → ∀ o : LevelOracle, @LevelOracle.eq o a b = true} :=
+    CM E {r : Bool // r = true → ∀ o : LevelOracle, @LevelOracle.eq o a b = true} := do
+  chargeLevels a b
   match h : ProvedCore.Level.eqD a b with
   | some r => pure ⟨r, fun hr o => by
       subst hr
@@ -99,17 +103,28 @@ def levelEqP (a b : Level) :
 /-- 0.3.2's `fieldBound` (294-297): the family is a proposition, or the
 field's sort is at most the family's; else a reject. -/
 def fieldBoundP (S : IndSpec) (v : Level) (cn : Name) :
-    CM (PLift (∀ o : LevelOracle, @IndSpec.FieldBound o S v)) := do
+    CM E (PLift (∀ o : LevelOracle, @IndSpec.FieldBound o S v)) := do
   let ⟨z, hz⟩ ← levelEqP S.sort .zero
   if hz' : z = true then return ⟨fun o => Or.inl (hz hz' o)⟩
   let ⟨l, hl⟩ ← levelLeP v S.sort
   if hl' : l = true then pure ⟨fun o => Or.inr (hl hl' o)⟩
   else reject s!"the universe level of a field of constructor {cn} is too big for {S.name}"
 
+/-- The same of a binder of a field that is a function into the block's type. (0.9.2) A failure is a decline: the fragment asks it of each
+binder (`IndSpec.Ok`), Lean asks it of the field alone, which has passed by then (`fieldStep`), and the two differ for a type that may be a
+proposition: in `P.{u} : Sort u` with `mk : (Two → P) → P` the field fits at every `u`, and `Two : Type` does not at `u = 0`. (Until
+0.9.1 such a valid block was rejected.) -/
+def binderBoundP (S : IndSpec) (v : Level) (cn : Name) :
+    CM E (PLift (∀ o : LevelOracle, @IndSpec.FieldBound o S v)) := do
+  match ← attempt (fieldBoundP S v cn) with
+  | .ok h => pure h
+  | .error (.reject _) => decline s!"a binder of a recursive field of constructor {cn} is in a universe that may be too big for {S.name}; the fragment asks this of every binder, Lean of the field alone"
+  | .error e => throw e
+
 /-- 0.3.2's `sub` (`indOk` 382): the field is an index of the result, or
 a proposition. -/
 def subOf (idx : List Expr) (i : Nat) (v : Level) :
-    CM {b : Bool // b = true → ∀ o : LevelOracle, @LevelOracle.eq o v .zero = true ∨ Expr.bvar i ∈ idx} :=
+    CM E {b : Bool // b = true → ∀ o : LevelOracle, @LevelOracle.eq o v .zero = true ∨ Expr.bvar i ∈ idx} :=
   if h : idx.contains (.bvar i) = true then
     pure ⟨true, fun _ _ => .inr (by simpa using h)⟩
   else do
@@ -140,7 +155,7 @@ order, under the depth bound. Run before the fragment's pure test, so
 that the budget (or the depth bound) runs out where 0.3.2's does; it
 returns nothing and no theorem reads it, so it can only end a check,
 never pass one (since proved-core 0.3.2). -/
-def walkTicks : Nat → Expr → CM Unit
+def walkTicks : Nat → Expr → CM E Unit
   | 0, _ => outOfDepth
   | d + 1, e => do
     tick
@@ -153,7 +168,7 @@ def walkTicks : Nat → Expr → CM Unit
 
 /-- 0.3.2's `usesVarGo` (`Core.lean` 229-243), line for line, ticks and
 all: run only for its cost by `noRecDepTicks`. -/
-def usesVarTicks : Nat → Nat → Expr → CM Bool
+def usesVarTicks : Nat → Nat → Expr → CM E Bool
   | 0, _, _ => outOfDepth
   | d + 1, i, e => do
     tick
@@ -173,7 +188,7 @@ def usesVarTicks : Nat → Nat → Expr → CM Bool
 all. Its answer is not used: `ctorScopeP` runs it for its cost (so the
 budget runs out where 0.3.2's does) and decides by the proved Boolean
 `noRecDepB`, which computes the same answer. -/
-def noRecDepTicks (earlier : List Field) : Field → CM Bool
+def noRecDepTicks (earlier : List Field) : Field → CM E Bool
   | .ordinary A => do
     for (f, i) in earlier.zip (List.range earlier.length) do
       if f.isRec then
@@ -189,26 +204,49 @@ def noRecDepTicks (earlier : List Field) : Field → CM Bool
     pure true
   | .container => pure true
 
+/-- Is every constant of `e` one of which `ok` holds? The fragment's `Expr.consts`, without the list: that one copies the list of a spine's
+head once for each argument, the square of a long spine (0.9.2). -/
+def constsAll (ok : Name → Bool) : Expr → Bool
+  | .bvar _ => true
+  | .sort _ => true
+  | .const c _ => ok c
+  | .app f a => constsAll ok f && constsAll ok a
+  | .lam A b => constsAll ok A && constsAll ok b
+  | .pi A B => constsAll ok A && constsAll ok B
+  | .letE T v b => (constsAll ok T && constsAll ok v) && constsAll ok b
+
+theorem constsAll_eq (ok : Name → Bool) : ∀ e : Expr, constsAll ok e = e.consts.all ok
+  | .bvar _ => rfl
+  | .sort _ => rfl
+  | .const c _ => by simp [constsAll, Expr.consts]
+  | .app f a => by rw [constsAll, constsAll_eq ok f, constsAll_eq ok a, Expr.consts, List.all_append]
+  | .lam A b => by rw [constsAll, constsAll_eq ok A, constsAll_eq ok b, Expr.consts, List.all_append]
+  | .pi A B => by rw [constsAll, constsAll_eq ok A, constsAll_eq ok B, Expr.consts, List.all_append]
+  | .letE T v b => by
+    rw [constsAll, constsAll_eq ok T, constsAll_eq ok v, constsAll_eq ok b, Expr.consts, List.all_append, List.all_append]
+
 /-- 0.3.2's `scopedOr` (257-260): `Expr.Scoped env ps k e`, by its three
-tests in order, each with 0.3.2's reject. The first two are the
-fragment's pure functions, each after `walkTicks` (0.3.2's ticks for
-that walk); the third is the core's ticked `lparamsIn`. -/
+tests in order, each with 0.3.2's reject. The first is the
+fragment's pure function, the second `constsAll`, each after `walkTicks` (0.3.2's ticks for
+that walk); the third is the core's ticked `lparamsIn`, after the conversion is charged (0.9.2). -/
 def scopedOr (env : PEnv) (ps : List Name) (k : Nat) (e : Expr) (what : String) :
-    CM (PLift (Expr.Scoped env.env ps k e)) := do
+    CM E (PLift (Expr.Scoped env.env ps k e)) := do
   walkTicks termDepth e
   let ⟨h1⟩ ← need (e.closedAt k) s!"{what} has a bound variable with no binder"
   walkTicks termDepth e
-  let ⟨h2⟩ ← need (e.consts.all fun c => (env.lookup c).1.isSome)
+  let ⟨h2⟩ ← need (constsAll (fun c => (env.lookup c).1.isSome) e)
     s!"{what} mentions a constant not declared before the block"
-  let ⟨r, hr⟩ ← lparamsIn ps e
+  chargeNodes [e]
+  let t := toTm env.pool e
+  let ⟨r, hr⟩ ← lparamsIn ps t.1
   let ⟨h3⟩ ← need r s!"{what} uses an undeclared universe parameter"
   pure ⟨⟨h1, fun c hc => by
-    have := List.all_eq_true.mp h2 c hc
-    simpa [PEnv.isSome_lookup] using this, hr h3⟩⟩
+    have := List.all_eq_true.mp ((constsAll_eq _ e).symm.trans h2) c hc
+    simpa [PEnv.isSome_lookup] using this, by have h := hr h3; rw [t.2] at h; exact h⟩⟩
 
 /-- 0.3.2's `fieldScoped` (263-271): `IndSpec.fieldScoped env k f`. -/
 def fieldScopedP (env : PEnv) (S : IndSpec) (k : Nat) (cn : Name) :
-    (f : Field) → CM (PLift (S.fieldScoped env.env k f))
+    (f : Field) → CM E (PLift (S.fieldScoped env.env k f))
   | .ordinary A => scopedOr env S.lparams (S.nP + k) A s!"a field of constructor {cn}"
   | .reflexive tele es => do
     let ⟨h1⟩ ← allIdx (P := fun t T => Expr.Scoped env.env S.lparams (S.nP + k + (tele.length - 1 - t)) T)
@@ -282,11 +320,12 @@ abbrev CtorScope (env : Env) (S : IndSpec) (c : CtorSpec) : Prop :=
 /-- 0.3.2 `indOk` 354-362, one constructor: its fields in scope, then no
 field reads an earlier recursive field (a decline), then the result's
 index count, then the result's indices in scope. -/
-def ctorScopeP (env : PEnv) (S : IndSpec) (c : CtorSpec) : CM (PLift (CtorScope env.env S c)) := do
+def ctorScopeP (env : PEnv) (S : IndSpec) (c : CtorSpec) : CM E (PLift (CtorScope env.env S c)) := do
   let ⟨a⟩ ← allIdx (P := fun i f => S.fieldScoped env.env (c.fields.length - 1 - i) f) c.fields
     (fun i f _ => fieldScopedP env S (c.fields.length - 1 - i) c.name f)
   let ⟨b⟩ ← allIdx (P := fun i f => IndSpec.fieldNoRecDep (c.fields.drop (i + 1)) f) c.fields
     (fun i f _ => do
+      if c.fields.length ≥ 64 then spend (c.fields.length / 64)
       let _ ← noRecDepTicks (c.fields.drop (i + 1)) f
       if h : noRecDepB (c.fields.drop (i + 1)) f = true then pure ⟨noRecDepB_sound h⟩
       else decline s!"constructor {c.name}: a field depends on an earlier recursive field (IndSpec.fieldNoRecDep)")
@@ -377,11 +416,13 @@ end Conj
 /-- 0.3.2 `indOk` 380-385, one field: its domain's sort in the context
 of the earlier fields and the parameters (in the environment holding the
 former), the field bound, the subsingleton test, and its reject. Returns
-the field's `sub` for Lean's choice of the elimination level. -/
-def fieldStep (env : PEnv) (S : IndSpec) (np : Bool)
-    (hnp : np = true → ∀ o : LevelOracle, @IndSpec.NeverProp o S) (c : CtorSpec) (i : Nat)
-    (A : Expr) : CM (Bool × PLift (∀ o : LevelOracle, @FieldConj o env.env S c i A)) := do
-  let ⟨v, hv⟩ ← sortOf (env.addInd S) fuel ((S.fieldCtx c.fields).drop (i + 1) ++ S.params) A
+the field's `sub` for Lean's choice of the elimination level. (0.9.2) `G` is the context of all the fields and the parameters, converted. -/
+def fieldStep (env : PEnv) (S : IndSpec) (eI : {E : PEnv // E.env = S.envInd env.env}) (np : Bool)
+    (hnp : np = true → ∀ o : LevelOracle, @IndSpec.NeverProp o S) (c : CtorSpec)
+    (G : {G : Ctx // G.toExprs = S.fieldCtx c.fields ++ S.params}) (i : Nat)
+    (A : Expr) (hA : (S.fieldCtx c.fields)[i]? = some A) : CM E (Bool × PLift (∀ o : LevelOracle, @FieldConj o env.env S c i A)) := do
+  have hi : i < (S.fieldCtx c.fields).length := (List.getElem?_eq_some_iff.mp hA).1
+  let ⟨v, hv⟩ ← atEnv (sortInCtx eI.1 fuel G.1 i A (by rw [G.2, List.getElem?_append_left hi]; exact hA))
   let ⟨hb⟩ ← fieldBoundP S v c.name
   let ⟨sub, hsub⟩ ← subOf c.idx i v
   if hrej : S.large = true ∧ np = false ∧ sub = false then
@@ -389,34 +430,44 @@ def fieldStep (env : PEnv) (S : IndSpec) (np : Bool)
   else
     pure (sub, ⟨fun o => by
       obtain ⟨s, h1, h2⟩ := hv
+      rw [eI.2, G.2, List.drop_append_of_le_length hi] at h1 h2
       exact ⟨s, v, h1 o, h2 o, hb o,
         subsingleton_of (fun h => hnp h o) (fun h => hsub h o) hrej⟩⟩)
 
 /-- 0.3.2's `teleBounds` (333-338): every binder of a reflexive field's
-telescope has a sort within the bound. -/
-def teleBoundsP (env : PEnv) (S : IndSpec) (c : CtorSpec) (i : Nat) :
-    (f : Field) → CM (PLift (∀ o : LevelOracle, @TeleConj o env.env S c i f))
-  | .reflexive tele es => do
+telescope has a sort within the bound. (0.9.2) `G` as in `fieldStep`; the binders are converted once on what of it stands before the field. -/
+def teleBoundsP (env : PEnv) (S : IndSpec) (eI : {E : PEnv // E.env = S.envInd env.env}) (c : CtorSpec)
+    (G : {G : Ctx // G.toExprs = S.fieldCtx c.fields ++ S.params}) (i : Nat) :
+    (f : Field) → c.fields[i]? = some f → CM E (PLift (∀ o : LevelOracle, @TeleConj o env.env S c i f))
+  | .reflexive tele es, hf => do
+    have hi : i < (S.fieldCtx c.fields).length := by rw [IndSpec.length_fieldCtx]; exact (List.getElem?_eq_some_iff.mp hf).1
+    chargePast i
+    chargeNodes tele
+    let H := toCtxOn eI.1.pool tele (G.1.drop (i + 1))
+    have hH : H.1.toExprs = tele ++ (S.fieldCtx c.fields).drop (i + 1) ++ S.params := by
+      rw [H.2, Ctx.toExprs_drop, G.2, List.drop_append_of_le_length hi, List.append_assoc]
     let ⟨h⟩ ← allIdx (P := fun t T => ∀ o : LevelOracle, @SortBound o (S.envInd env.env) S
         (tele.drop (t + 1) ++ (S.fieldCtx c.fields).drop (i + 1) ++ S.params) T) tele
-      (fun t T _ => do
-        let ⟨w, hw⟩ ← sortOf (env.addInd S) fuel
-          (tele.drop (t + 1) ++ (S.fieldCtx c.fields).drop (i + 1) ++ S.params) T
-        let ⟨hb⟩ ← fieldBoundP S w c.name
+      (fun t T hT => do
+        have ht : t < tele.length := (List.getElem?_eq_some_iff.mp hT).1
+        let ⟨w, hw⟩ ← atEnv (sortInCtx eI.1 fuel H.1 t T (by
+          rw [hH, List.append_assoc, List.getElem?_append_left ht]; exact hT))
+        let ⟨hb⟩ ← binderBoundP S w c.name
         pure ⟨fun o => by
           obtain ⟨s, h1, h2⟩ := hw
+          rw [eI.2, hH, List.append_assoc, List.drop_append_of_le_length ht, ← List.append_assoc] at h1 h2
           exact ⟨s, w, h1 o, h2 o, hb o⟩⟩)
     pure ⟨fun o tele' es' hf t T hT => by
       cases hf
       exact h t T hT o⟩
-  | .ordinary _ => pure ⟨fun _ _ _ hf => by cases hf⟩
-  | .container => pure ⟨fun _ _ _ hf => by cases hf⟩
+  | .ordinary _, _ => pure ⟨fun _ _ _ hf => by cases hf⟩
+  | .container, _ => pure ⟨fun _ _ _ hf => by cases hf⟩
 
 /-- `allIdx`, the steps also returning a Boolean: the conjunction of
 the steps' Booleans, every step run in order. -/
 def allIdxBGo {α : Type} : (P : Nat → α → Prop) → (xs : List α) →
-    (∀ i x, xs[i]? = some x → CM (Bool × PLift (P i x))) →
-    CM (Bool × PLift (∀ i x, xs[i]? = some x → P i x))
+    (∀ i x, xs[i]? = some x → CM E (Bool × PLift (P i x))) →
+    CM E (Bool × PLift (∀ i x, xs[i]? = some x → P i x))
   | _, [], _ => pure (true, ⟨fun _ _ h => by simp at h⟩)
   | P, x :: xs, k => do
     let (b0, ⟨h0⟩) ← k 0 x (by simp)
@@ -430,13 +481,13 @@ def allIdxBGo {α : Type} : (P : Nat → α → Prop) → (xs : List α) →
       | succ i => exact hs i y (by simpa using hy)⟩)
 
 def allIdxB {α : Type} {P : Nat → α → Prop} (xs : List α)
-    (k : ∀ i x, xs[i]? = some x → CM (Bool × PLift (P i x))) :
-    CM (Bool × PLift (∀ i x, xs[i]? = some x → P i x)) :=
+    (k : ∀ i x, xs[i]? = some x → CM E (Bool × PLift (P i x))) :
+    CM E (Bool × PLift (∀ i x, xs[i]? = some x → P i x)) :=
   allIdxBGo P xs k
 
 /-- `allMem`, the steps also returning a Boolean (their conjunction). -/
-def allMemB {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM (Bool × PLift (P x))) →
-    CM (Bool × PLift (∀ x ∈ xs, P x))
+def allMemB {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM E (Bool × PLift (P x))) →
+    CM E (Bool × PLift (∀ x ∈ xs, P x))
   | [], _ => pure (true, ⟨fun _ h => by simp at h⟩)
   | x :: xs, k => do
     let (b, ⟨hx⟩) ← k x (by simp)
@@ -450,22 +501,26 @@ def allMemB {α : Type} {P : α → Prop} : (xs : List α) → (∀ x ∈ xs, CM
 sort (in the environment holding the former), every field (O5b), every
 reflexive telescope (O5c), the rule's type (in the environment holding
 the former and the constructors). Returns the conjunction of the fields'
-`sub`. -/
-def ctorStep (env : PEnv) (S : IndSpec) (np : Bool)
+`sub`. (0.8.0) The two environments (`eI`, `eC`) are made once for the block, not once for each constructor. -/
+def ctorStep (env : PEnv) (S : IndSpec) (eI : {E : PEnv // E.env = S.envInd env.env})
+    (eC : {E : PEnv // E.env = S.envCtors env.env}) (np : Bool)
     (hnp : np = true → ∀ o : LevelOracle, @IndSpec.NeverProp o S) (c : CtorSpec) :
-    CM (Bool × PLift (∀ o : LevelOracle, @CtorConj o env.env S c)) := do
-  let ⟨u, hu⟩ ← sortOf (env.addInd S) fuel [] (S.ctorType c)
+    CM E (Bool × PLift (∀ o : LevelOracle, @CtorConj o env.env S c)) := do
+  let ⟨u, hu⟩ ← atEnv (sortOfE eI.1 fuel [] (S.ctorType c))
+  chargeNodes (S.fieldCtx c.fields ++ S.params)
+  let G := toCtx eI.1.pool (S.fieldCtx c.fields ++ S.params)
   let (sub, ⟨hF⟩) ← allIdxB (P := fun i A => ∀ o : LevelOracle, @FieldConj o env.env S c i A)
-    (S.fieldCtx c.fields) (fun i A _ => fieldStep env S np hnp c i A)
+    (S.fieldCtx c.fields) (fun i A h => fieldStep env S eI np hnp c G i A h)
   let ⟨hR⟩ ← allIdx (P := fun i f => ∀ o : LevelOracle, @TeleConj o env.env S c i f) c.fields
-    (fun i f _ => teleBoundsP env S c i f)
-  let ⟨T, hT⟩ ← infer (env.addCtors S) fuel [] (S.ruleType c)
+    (fun i f h => teleBoundsP env S eI c G i f h)
+  let ⟨T, hT⟩ ← atEnv (inferE eC.1 fuel [] (S.ruleType c))
   pure (sub, ⟨fun o => by
     obtain ⟨s, h1, h2⟩ := hu
+    rw [eI.2] at h1 h2
     have hT' := hT o
-    rw [PEnv.addCtors_env] at hT'
+    rw [eC.2] at hT'
     exact ⟨⟨s, u, h1 o, h2 o⟩, fun i A h => hF i A h o,
-      fun i tele es h t T' hT'' => hR i _ h o tele es rfl t T' hT'', ⟨T, hT'⟩⟩⟩)
+      fun i tele es h t T' hT'' => hR i _ h o tele es rfl t T' hT'', ⟨T.toExpr, hT'⟩⟩⟩)
 
 /-! ## Assembling `IndOk` -/
 
@@ -502,7 +557,7 @@ telescope, its rule's type; the large-elimination test; the recursor's
 type; Lean's choice of the elimination level. 0.3.2's order and
 messages throughout. -/
 def checkIndOk (env : PEnv) (S : IndSpec) (hn : S.nest = none) :
-    CM (PLift (∀ o : LevelOracle, @IndOk o env.env S)) := do
+    CM E (PLift (∀ o : LevelOracle, @IndOk o env.env S)) := do
   -- the block's names are distinct and fresh (O1, O2)
   let ⟨h1⟩ ← need (distinct (S.name :: S.recName :: S.ctors.map (·.name)))
     s!"the block {S.name} names one constant twice"
@@ -516,7 +571,7 @@ def checkIndOk (env : PEnv) (S : IndSpec) (hn : S.nest = none) :
     (fun i A _ => scopedOr env S.lparams (S.nP - 1 - i) A s!"a parameter of {S.name}")
   let ⟨hI⟩ ← allIdx (P := fun t T => Expr.Scoped env.env S.lparams (S.nP + (S.nI - 1 - t)) T) S.indices
     (fun t T _ => scopedOr env S.lparams (S.nP + (S.nI - 1 - t)) T s!"an index of {S.name}")
-  let ⟨hS⟩ ← need (S.sort.paramsIn S.lparams) s!"{S.name}'s sort uses an undeclared universe parameter"
+  let ⟨hS⟩ ← need (Level.declared S.lparams S.sort) s!"{S.name}'s sort uses an undeclared universe parameter"
   let ⟨hC⟩ ← allMem (P := fun c => CtorScope env.env S c) S.ctors (fun c _ => ctorScopeP env S c)
   let ⟨hL⟩ : PLift (S.large = true → S.elim ∉ S.lparams) ←
     if h : S.large = true ∧ S.elim ∈ S.lparams then
@@ -525,11 +580,14 @@ def checkIndOk (env : PEnv) (S : IndSpec) (hn : S.nest = none) :
   let ⟨hD⟩ ← need (distinct S.lparams) "a universe parameter is named twice"
   unless specSizeOk S do decline s!"the specification of {S.name} is larger than the checker's cap"
   -- the generated type former's type has a type, in the environment as it stands (O4)
-  let ⟨T4, hT4⟩ ← infer env fuel [] S.indType
+  let ⟨T4, hT4⟩ ← atEnv (inferE env fuel [] S.indType)
   let ⟨np, hnp⟩ ← levelLeP (.succ .zero) S.sort
+  let eI : {E : PEnv // E.env = S.envInd env.env} := ⟨env.addInd S, env.addInd_env S⟩
+  let eC : {E : PEnv // E.env = S.envCtors env.env} := ⟨PEnv.addCtorList S S.ctors eI.1, by
+    rw [PEnv.addCtorList_env, eI.2]; rfl⟩
   -- each constructor (O5a-O5d)
   let (sub, ⟨hK⟩) ← allMemB (P := fun c => ∀ o : LevelOracle, @CtorConj o env.env S c) S.ctors
-    (fun c _ => ctorStep env S np hnp c)
+    (fun c _ => ctorStep env S eI eC np hnp c)
   -- a large eliminator on a block whose sort may be `Prop` has at most one constructor (O6)
   let ⟨h6⟩ : PLift (∀ o : LevelOracle, S.large = true → ¬ @IndSpec.NeverProp o S → S.ctors.length ≤ 1) ←
     if h : S.large = true ∧ np = false ∧ S.ctors.length > 1 then
@@ -540,15 +598,15 @@ def checkIndOk (env : PEnv) (S : IndSpec) (hn : S.nest = none) :
       | false => exact Nat.not_lt.mp (fun hlt => h ⟨hl, rfl, hlt⟩)⟩
   -- the generated recursor's type has a type, in the environment holding the former and the
   -- constructors (O7)
-  let ⟨T7, hT7⟩ ← infer (env.addCtors S) fuel [] S.recType
+  let ⟨T7, hT7⟩ ← atEnv (inferE eC.1 fuel [] S.recType)
   -- Lean's choice of the elimination level (`elim_only_at_universe_zero`): read by no derivation
   let leanLarge := np || S.ctors.isEmpty || (S.ctors.length == 1 && sub)
   unless S.large == leanLarge do
     reject s!"{S.recName} eliminates into {if S.large then "any sort" else "Prop only"}; Lean's kernel generates one that eliminates into {if leanLarge then "any sort" else "Prop only"}"
   pure ⟨fun o => by
     have h7 := hT7 o
-    rw [PEnv.addCtors_env] at h7
-    exact indOk_of hn (distinct_nodup h1) h2 (scoped_of hn hP hI hS hC hL (distinct_nodup hD))
-      ⟨T4, hT4 o⟩ (fun c hc => hK c hc o) (h6 o) ⟨T7, h7⟩⟩
+    rw [eC.2] at h7
+    exact indOk_of hn (distinct_nodup h1) h2 (scoped_of hn hP hI ((Level.declared_eq _ _).symm.trans hS) hC hL (distinct_nodup hD))
+      ⟨T4.toExpr, hT4 o⟩ (fun c hc => hK c hc o) (h6 o) ⟨T7.toExpr, h7⟩⟩
 
 end ProvedCore

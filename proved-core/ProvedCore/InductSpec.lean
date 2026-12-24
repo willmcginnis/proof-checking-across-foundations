@@ -100,6 +100,8 @@ namespace ProvedCore
 open Fragment
 open Checker.Translate (FIndType FCtor FRec FRule)
 
+variable {E : Env}
+
 namespace InductSpec
 
 /-- The pure counterpart of the core's monad, with no work budget. -/
@@ -366,8 +368,8 @@ run uses it only to fail where 0.3.2 fails (a budget decline above
 all) and to leave 0.3.2's remaining budget for the rest of the block's
 check; its result is discarded and no theorem reads it. -/
 def specTicked (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
-    (recs : List Checker.Translate.FRec) : CM IndBase :=
-  InductSpec.specBase (m := CM) tick types ctors recs
+    (recs : List Checker.Translate.FRec) : CM E IndBase :=
+  InductSpec.specBase (m := CM E) tick types ctors recs
 
 theorem specOfE_nest {types : List Checker.Translate.FIndType}
     {ctors : List Checker.Translate.FCtor} {recs : List Checker.Translate.FRec} {S : IndSpec}
@@ -408,7 +410,7 @@ Lean also consumes in the binders of that field's inductive hypothesis, in
 the minor premise and in the rule's hypothesis value (Lean 4.34.1,
 `inductive.cpp` 696 and 775, `mk_local_decl_for`); rules 1 to 3 do not. So
 such a block as Lean writes it, for example with a field
-`(outParam Nat → W2) → W2`, is rejected here (a false reject), and the same
+`(outParam Nat → W2) → W2`, is declined here (`eqOrAnn`; until 0.9.1 it was rejected, wrongly), and the same
 block with the annotation kept in the hypothesis, which Lean never writes,
 is accepted. That accept agrees with Lean only because, in a file with
 every declaration accepted, a constant with one of the four names is the
@@ -734,35 +736,88 @@ theorem BlockMatches_iff_exact {types : List Checker.Translate.FIndType} {ctors 
 
 namespace InductSpec
 
-/-- Syntactic equality, a difference rejecting. -/
-def eqOrReject (a b : Expr) (msg : String) : CM (PLift (a = b)) := do
-  let ⟨r, h⟩ ← ProvedCore.synEq a b
-  if hr : r = true then pure ⟨h hr⟩ else reject msg
+/-- Are two of con-leche's terms equal? (0.8.0) Both converted with `p`, in one conversion, then `synEq`. (0.9.2) The conversion is
+charged: a block's check makes one for each constructor and each rule. -/
+def exprEq (p : SPool) (a b : Expr) : CM E {r : Bool // r = true → a = b} := do
+  chargeNodes [a, b]
+  let t := toTm2 p a b
+  let ⟨r, h⟩ ← ProvedCore.synEq t.1.1 t.2.1
+  pure ⟨r, fun hr => t.1.2.symm.trans ((congrArg Tm.toExpr (h hr)).trans t.2.2)⟩
+
+/-- The annotations off the head of a binder's domain by name and number of arguments alone, as Lean's own function goes: at any number of levels, where
+`Expr.consumeHeadAnn` asks for one. -/
+def consumeHeadAnyLevels : Expr → Expr
+  | .app (.const n ls) a => if n == "outParam" || n == "semiOutParam" then consumeHeadAnyLevels a else .app (.const n ls) a
+  | .app (.app (.const n ls) a) d => if n == "optParam" || n == "autoParam" then consumeHeadAnyLevels a else .app (.app (.const n ls) a) d
+  | e => e
+
+/-- `f` at the domains of a term's leading Πs, but for the first `k`. -/
+def mapDomsFrom (f : Expr → Expr) : Nat → Expr → Expr
+  | 0, .pi A B => .pi (f A) (mapDomsFrom f 0 B)
+  | k + 1, .pi A B => .pi A (mapDomsFrom f k B)
+  | _, e => e
+
+def mapLamDoms (f : Expr → Expr) : Expr → Expr
+  | .lam A b => .lam (f A) (mapLamDoms f b)
+  | e => e
+
+def mapArgs (f : Expr → Expr) : Expr → Expr
+  | .app g a => .app (mapArgs f g) (f a)
+  | e => e
+
+/-- (0.9.2) The generated recursor's type or rule as Lean writes it: the annotations consumed at the three kinds of places that the section above names, and where
+`consumeRecAnn` leaves them: in the binders of each induction hypothesis (in the minor premises after the constructor's fields, and in a rule's values of the
+hypotheses, which are its body's only arguments that are λs), and at any number of levels. `i` is the outer position. Read by no proof: it tells apart two
+reasons why there is no equation. -/
+def leanRecAnn (S : IndSpec) : (i : Nat) → Expr → Expr
+  | i, .pi A B => .pi (dom i A) (leanRecAnn S (i + 1) B)
+  | i, .lam A b => .lam (dom i A) (leanRecAnn S (i + 1) b)
+  | _, e => mapArgs (mapLamDoms consumeHeadAnyLevels) e
+where
+  dom (i : Nat) (A : Expr) : Expr :=
+    let A := consumeHeadAnyLevels A
+    if S.nP ≤ i ∧ i ≤ S.nP + S.n then
+      let A := mapDomsFrom consumeHeadAnyLevels 0 A
+      match i - S.nP with
+      | 0 => A
+      | j + 1 => match S.ctors[j]? with
+        | some c => mapDomsFrom (mapDomsFrom consumeHeadAnyLevels 0) c.fields.length A
+        | none => A
+    else A
+
+/-- Syntactic equality of a recursor's type or rule with the generated one. A difference rejects; but (0.9.2) a term that is exactly what Lean writes
+(`leanRecAnn`) declines: it is right, and there is no proof here that it may stand for the generated one. (Until 0.9.1 it was rejected.) -/
+def eqOrAnn (p : SPool) (S : IndSpec) (a b : Expr) (msg : String) : CM E (PLift (a = b)) := do
+  let ⟨r, h⟩ ← exprEq p a b
+  if hr : r = true then return ⟨h hr⟩
+  if (← exprEq p a (leanRecAnn S 0 b)).1 then
+    decline s!"{msg}: Lean takes an annotation (outParam, optParam and the like) off a binder where this comparison leaves it (in an induction hypothesis, or at another number of levels than one)"
+  reject msg
 
 /-- Syntactic equality, a difference declining. -/
-def eqOrDecline (a b : Expr) (msg : String) : CM (PLift (a = b)) := do
-  let ⟨r, h⟩ ← ProvedCore.synEq a b
+def eqOrDecline (p : SPool) (a b : Expr) (msg : String) : CM E (PLift (a = b)) := do
+  let ⟨r, h⟩ ← exprEq p a b
   if hr : r = true then pure ⟨h hr⟩ else decline msg
 
 /-- A fact that holds by construction of the specification: its failure
 is an internal decline. -/
-def needEq {α : Type} [DecidableEq α] (a b : α) (msg : String) : CM (PLift (a = b)) :=
+def needEq {α : Type} [DecidableEq α] (a b : α) (msg : String) : CM E (PLift (a = b)) :=
   if h : a = b then pure ⟨h⟩ else decline msg
 
 /-- 0.3.2's loop over the rules (`compareRecords` 421-425), along the zip;
 (0.5.0) each generated right-hand side with Lean's annotations consumed
 (`consumeRecAnn S`). -/
-def rulesMatch (S : IndSpec) (rn : Name) : (rs : List FRule) → (gs : List RecRule) →
-    CM (PLift (∀ p ∈ rs.zip gs, p.1.ctor = p.2.ctor ∧ p.1.nfields = p.2.nfields ∧
+def rulesMatch (p : SPool) (S : IndSpec) (rn : Name) : (rs : List FRule) → (gs : List RecRule) →
+    CM E (PLift (∀ p ∈ rs.zip gs, p.1.ctor = p.2.ctor ∧ p.1.nfields = p.2.nfields ∧
       p.1.rhs = consumeRecAnn S p.2.rhs))
   | [], _ => pure ⟨fun p hp => by simp at hp⟩
   | _ :: _, [] => pure ⟨fun p hp => by simp at hp⟩
   | rl :: rs, gl :: gs => do
     let ⟨hcn⟩ ← if h : rl.ctor = gl.ctor ∧ rl.nfields = gl.nfields then pure (PLift.up h)
       else reject s!"a rule of {rn} is not for constructor {gl.ctor} with {gl.nfields} fields"
-    let ⟨hrhs⟩ ← eqOrReject rl.rhs (consumeRecAnn S gl.rhs)
+    let ⟨hrhs⟩ ← eqOrAnn p S rl.rhs (consumeRecAnn S gl.rhs)
       s!"the rule of {rn} for {gl.ctor} is not the generated one"
-    let ⟨hs⟩ ← rulesMatch S rn rs gs
+    let ⟨hs⟩ ← rulesMatch p S rn rs gs
     pure ⟨fun p hp => by
       rcases (by simpa using hp : p = (rl, gl) ∨ p ∈ rs.zip gs) with h | h
       · subst h; exact ⟨hcn.1, hcn.2, hrhs⟩
@@ -796,40 +851,41 @@ are compared with the generated ones after Lean's annotations are
 consumed (`consumeRecAnn`), and before the recursor's type every name
 the comparison consumes (`annConsumedRec S`, in order) must be stored
 in `env` as the identity on its type argument (`annIdentB`): the first
-that is not rejects. Neither step spends work budget. (0.7.0) In a run
+that is not declines (0.9.2; until 0.9.1 it rejected, also where the name is the block's own: Lean goes by the name alone, and such a
+file, whose declaration of the name is declined anyway, may be valid). Neither step spends work budget. (0.7.0) In a run
 a constant with one of those names that is not the identity was declined
 where it was declared and is stored as an assumption, so the file is not
 accepted whatever this comparison says. -/
 def compareRecords (env : PEnv) (S : IndSpec) (types : List Checker.Translate.FIndType)
     (ctors : List Checker.Translate.FCtor) (recs : List Checker.Translate.FRec)
     (hS : specOfE types ctors recs = .ok S) :
-    CM (PLift (BlockMatches types ctors recs S ∧
+    CM E (PLift (BlockMatches types ctors recs S ∧
       ∀ n ∈ annConsumedRec S, annIdentB env.env.find? n = true)) :=
   have hnest : S.nest = none := specOfE_nest hS
   match types, recs with
   | [t], [r] => do
-    let ⟨hT⟩ ← eqOrDecline t.c.type S.indType
+    let ⟨hT⟩ ← eqOrDecline env.pool t.c.type S.indType
       s!"internal: {S.name}'s type is not the one generated from its specification"
     let ⟨hC⟩ ← allMem (P := fun c => ∃ cr, ctors.find? (·.c.name == c.name) = some cr ∧
         cr.c.lparams = S.lparams ∧ cr.c.type = S.ctorType c) S.ctors (fun c _ => do
       match hf : ctors.find? (·.c.name == c.name) with
       | none => decline s!"internal: no record for {c.name}"
       | some cr =>
-        let ⟨hct⟩ ← eqOrDecline cr.c.type (S.ctorType c)
+        let ⟨hct⟩ ← eqOrDecline env.pool cr.c.type (S.ctorType c)
           s!"internal: constructor {c.name}'s type is not the one generated from its specification"
         let ⟨hcl⟩ ← needEq cr.c.lparams S.lparams
           s!"internal: constructor {c.name}'s level parameters are not {S.name}'s"
         pure ⟨⟨cr, hf, hcl, hct⟩⟩)
     let ⟨hA⟩ ← allMem (P := fun n => annIdentB env.env.find? n = true) (annConsumedRec S) (fun n _ =>
       if h : annIdentB env.env.find? n = true then pure ⟨h⟩
-      else reject s!"{r.c.name}'s type is not the recursor generated from the block: it consumes the annotation {n}, which is not stored as the identity on its type argument")
-    let ⟨hR⟩ ← eqOrReject r.c.type (consumeRecAnn S S.recType)
+      else decline s!"the recursor generated for {S.name} consumes the annotation {n}, which is not stored as the identity on its type argument")
+    let ⟨hR⟩ ← eqOrAnn env.pool S r.c.type (consumeRecAnn S S.recType)
       s!"{r.c.name}'s type is not the recursor generated from the block"
     let ⟨hK⟩ ← if h : r.k = S.isK then pure (PLift.up h)
       else reject s!"{r.c.name} declares the K flag {r.k}; the generated recursor's is {S.isK}"
     let ⟨hN⟩ ← if h : r.rules.length = S.ctors.length then pure (PLift.up h)
       else reject s!"{r.c.name} has {r.rules.length} rules; the block has {S.ctors.length} constructors"
-    let ⟨hRl⟩ ← rulesMatch S r.c.name r.rules S.rules
+    let ⟨hRl⟩ ← rulesMatch env.pool S r.c.name r.rules S.rules
     let ⟨h1⟩ ← needEq t.c.name S.name s!"internal: {S.name}'s record has another name"
     let ⟨h2⟩ ← needEq t.c.lparams S.lparams
       s!"internal: {S.name}'s record has other level parameters"

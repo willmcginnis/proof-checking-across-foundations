@@ -25,7 +25,7 @@ Exit code 0 means that every test passed. A longer test run of this project, wit
 [`proved-core/README.md`](../proved-core/README.md#what-was-measured).
 
 Both commands were run as typed on a fresh copy of the published files on 2026-12-23, after the commands of `proved-core/`, and every test passed. Of the arena's 66
-files under `bad/` none got a yes; of the 116 under `good/`, 78 did. Why the other 38 did not is not looked at by this test.
+files under `bad/` none got a yes; of the 116 under `good/`, 83 did (78 with the version of release 0.15.0). Why the other 33 did not is not looked at by this test.
 
 ## Licence
 

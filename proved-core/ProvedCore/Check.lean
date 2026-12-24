@@ -67,6 +67,8 @@ namespace ProvedCore
 
 open Fragment
 
+variable {E : Env}
+
 /-- `DefOk` at every level oracle. -/
 abbrev DefOkAll (env : Env) (c : Name) (ci : ConstInfo) : Prop := ∀ o : LevelOracle, @DefOk o env c ci
 
@@ -78,7 +80,7 @@ abbrev PropSortAll (env : Env) (T : Expr) : Prop :=
 /-- (0.7.0) Declines with `annNameWhy`'s reason when it gives one; otherwise the proof that it gives none. Spends no
 work budget. -/
 def notAnnName (find? : Name → Option ConstInfo) (n : Name) (lps : List Name) (v : Option Expr) :
-    CM (PLift (annNameWhy find? n lps v = none)) :=
+    CM E (PLift (annNameWhy find? n lps v = none)) :=
   match annNameWhy find? n lps v with
   | some why => decline why
   | none => pure ⟨rfl⟩
@@ -94,33 +96,47 @@ guard. Last (0.7.0), once all that has succeeded, a definition or theorem
 of one of Lean's four annotation names is declined unless it is a
 definition with the identity's value (`annNameWhy`). -/
 def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : Bool) :
-    CM (PLift (DefOkAll env.env c.name ⟨c.lparams, c.type, .defn v⟩ ∧
+    CM env.env (PLift (DefOkAll env.env c.name ⟨c.lparams, c.type, .defn v⟩ ∧
       (isThm = true → PropSortAll env.env c.type) ∧
       annNameWhy env.env.find? c.name c.lparams (bif isThm then none else some v) = none)) := do
   let some ⟨hfresh⟩ := env.isFresh c.name | reject s!"{c.name} is declared twice"
   unless distinct c.lparams do reject "a universe parameter is named twice"
-  let ⟨lt, hlt⟩ ← lparamsIn c.lparams c.type
+  usePool env.pool
+  -- (0.8.0) the core's terms of both, in one conversion
+  let t := toTm2 env.pool c.type v
+  let ⟨lt, hlt⟩ ← lparamsIn c.lparams t.1.1
   let ⟨hlt'⟩ ← need lt "the type uses an undeclared universe parameter"
-  let ⟨lv, hlv⟩ ← lparamsIn c.lparams v
+  let ⟨lv, hlv⟩ ← lparamsIn c.lparams t.2.1
   let ⟨hlv'⟩ ← need lv "the value uses an undeclared universe parameter"
-  let ⟨u, hu⟩ ← sortOf env fuel [] c.type
-  let hthm : PLift (isThm = true → ProvedCore.Level.eq u .zero = true) ←
+  let ⟨u, hu⟩ ← sortOf env fuel .nil t.1.1
+  if isThm then chargeLevels u.l .zero
+  let hthm : PLift (isThm = true → ProvedCore.Level.eq u.l .zero = true) ←
     if hi : isThm = true then
-      match h : ProvedCore.Level.eqD u .zero with
+      match h : ProvedCore.Level.eqD u.l .zero with
       | some true => pure ⟨fun _ => LevelFacts.eqD_sound h⟩
       | some false => reject "a theorem's statement is not a proposition"
       | none => decline levelCapWhy
     else pure ⟨fun h => absurd h hi⟩
-  let ⟨T, hT⟩ ← infer env fuel [] v
-  match ← defEq env fuel [] T c.type false with
+  let ⟨T, hT⟩ ← infer env fuel .nil t.2.1
+  match ← defEq env fuel .nil T t.1.1 .all with
   | .yes hd =>
     let ⟨hn⟩ ← notAnnName env.env.find? c.name c.lparams (bif isThm then none else some v)
     pure ⟨⟨fun o => by
         obtain ⟨s, h1, h2⟩ := hu
-        exact ⟨hfresh, ⟨s, u, h1 o, h2 o⟩, ⟨v, T, rfl, hT o, hd o, hlv hlv'⟩, hlt hlt'⟩,
+        have h1 := h1 o
+        have h2 := h2 o
+        have hT := hT o
+        have hd := hd o
+        have hlv := hlv hlv'
+        have hlt := hlt hlt'
+        rw [t.1.2] at h1 hd hlt
+        rw [t.2.2] at hT hlv
+        exact ⟨hfresh, ⟨s.toExpr, u.l, h1, h2⟩, ⟨v, T.toExpr, rfl, hT, hd, hlv⟩, hlt⟩,
       fun hi o => by
         obtain ⟨s, h1, h2⟩ := hu
-        exact ⟨s, u, h1 o, h2 o, LevelFacts.oracle_eq (hthm.down hi)⟩, hn⟩⟩
+        have h1 := h1 o
+        rw [t.1.2] at h1
+        exact ⟨s.toExpr, u.l, h1, h2 o, LevelFacts.oracle_eq (hthm.down hi)⟩, hn⟩⟩
   | .no => reject "the value's type is not the declared type"
   | .unk why => decline why
 
@@ -142,7 +158,7 @@ the reason. -/
 def checkBlockP (env : PEnv) (S : IndSpec) (types : List Checker.Translate.FIndType)
     (ctors : List Checker.Translate.FCtor) (recs : List Checker.Translate.FRec)
     (hS : specOfE types ctors recs = .ok S) :
-    CM (PLift ((∀ o : LevelOracle, @IndOk o env.env S) ∧ BlockMatches types ctors recs S ∧
+    CM E (PLift ((∀ o : LevelOracle, @IndOk o env.env S) ∧ BlockMatches types ctors recs S ∧
       (∀ n ∈ annConsumedRec S, annIdentB env.env.find? n = true) ∧
       ∀ n ∈ blockNames types ctors recs, annNameWhy env.env.find? n [] none = none)) := do
   let ⟨h1⟩ ← checkIndOk env S (specOfE_nest hS)
@@ -153,49 +169,55 @@ def checkBlockP (env : PEnv) (S : IndSpec) (types : List Checker.Translate.FIndT
 
 /-! ## The declined-recursor scan (0.3.2 `Check.lean` 104-168) -/
 
+/-- The parts already walked, by hash (`scanned`): none of them mentions such a recursor. -/
+abbrev Walked := Tbl Tm
+
+def Walked.has (w : Walked) (e : Tm) : Bool := e.worthTable && (w.getD e.hcode []).any fun x => decide (x = e)
+
+/-- Two parts scanned one after the other, by `f`. -/
+def scanTwo {E : Env} (f : Tm → Walked → CM E (Option Name × Walked)) (a b : Tm) (w : Walked) :
+    CM E (Option Name × Walked) := do
+  match ← f a w with
+  | (some n, w) => pure (some n, w)
+  | (none, w) => f b w
+
+/-- A part that mentions none is remembered. -/
+def scanned {E : Env} (e : Tm) : Option Name × Walked → CM E (Option Name × Walked)
+  | (some n, w) => pure (some n, w)
+  | (none, w) => pure (none, if e.worthTable then w.put e.hcode e else w)
+
 /-- The first constant `e` mentions that is the recursor of a block that
 was not accepted (`Role.assumedRec`), looked up in the checker's own
-environment; a tick per node. -/
-def assumedRecInGo (env : PEnv) : Nat → Expr → CM (Option Name)
-  | 0, _ => outOfDepth
-  | _ + 1, .bvar _ => do tick; pure none
-  | _ + 1, .sort _ => do tick; pure none
-  | _ + 1, .const c _ => do
+environment; a tick per node. (0.8.0) A part walked before is not walked again. -/
+def assumedRecInGo (env : PEnv) : Nat → Tm → Walked → CM E (Option Name × Walked)
+  | 0, _, _ => outOfDepth
+  | d + 1, e, w => do
     tick
-    match env.role? c with
-    | some ⟨_, .assumedRec _, _⟩ => pure (some c)
-    | _ => pure none
-  | d + 1, .app f a => do
-    tick
-    match ← assumedRecInGo env d f with
-    | some n => pure (some n)
-    | none => assumedRecInGo env d a
-  | d + 1, .lam A b => do
-    tick
-    match ← assumedRecInGo env d A with
-    | some n => pure (some n)
-    | none => assumedRecInGo env d b
-  | d + 1, .pi A B => do
-    tick
-    match ← assumedRecInGo env d A with
-    | some n => pure (some n)
-    | none => assumedRecInGo env d B
-  | d + 1, .letE T v b => do
-    tick
-    match ← assumedRecInGo env d T with
-    | some n => pure (some n)
-    | none =>
-      match ← assumedRecInGo env d v with
-      | some n => pure (some n)
-      | none => assumedRecInGo env d b
+    match e with
+    | .bvar _ => pure (none, w)
+    | .sort _ => pure (none, w)
+    | .const c _ =>
+      match env.role? c with
+      | some en => match en.role with
+        | .assumedRec _ => pure (some c, w)
+        | _ => pure (none, w)
+      | none => pure (none, w)
+    | .app f a => if w.has e then pure (none, w) else scanned e (← scanTwo (assumedRecInGo env d) f a w)
+    | .lam A b => if w.has e then pure (none, w) else scanned e (← scanTwo (assumedRecInGo env d) A b w)
+    | .pi A B => if w.has e then pure (none, w) else scanned e (← scanTwo (assumedRecInGo env d) A B w)
+    | .letE T v b =>
+      if w.has e then pure (none, w) else
+      match ← scanTwo (assumedRecInGo env d) T v w with
+      | (some n, w) => pure (some n, w)
+      | (none, w) => scanned e (← assumedRecInGo env d b w)
 
 /-- `assumedRecInGo` over each of the terms, in order. -/
-def assumedRecIn (env : PEnv) : List Expr → CM (Option Name)
-  | [] => pure none
-  | e :: es => do
-    match ← assumedRecInGo env termDepth e with
-    | some n => pure (some n)
-    | none => assumedRecIn env es
+def assumedRecIn (env : PEnv) : List Tm → Walked → CM E (Option Name)
+  | [], _ => pure none
+  | e :: es, w => do
+    match ← assumedRecInGo env termDepth e w with
+    | (some n, _) => pure (some n)
+    | (none, w) => assumedRecIn env es w
 
 def assumedRecWhy (n : Name) : String :=
   s!"mentions the recursor of a block that was not accepted: {n} belongs to an inductive block whose check was declined, stored as an assumption; a projection out of that block is rewritten with it, and then does not stand for Lean's projection rule"
@@ -206,7 +228,7 @@ accepted. It runs on its own `budget`; when it cannot finish (the budget
 or the depth bound), the declaration is declined, never checked without
 it. Read by no derivation: it only declines. -/
 def declinedRecScan (env : PEnv) (budget : Nat) (es : List Expr) : Option String :=
-  match runCM budget (assumedRecIn env es) with
+  match runCM (E := env.env) budget (assumedRecIn env (toTms env.pool es).1 {}) env.pool with
   | .ok none => none
   | .ok (some n) => some (assumedRecWhy n)
   | .error e => some e.msg
@@ -216,6 +238,41 @@ def blockTerms (types : List Checker.Translate.FIndType) (ctors : List Checker.T
     (recs : List Checker.Translate.FRec) : List Expr :=
   types.map (·.c.type) ++ ctors.map (·.c.type) ++ recs.map (·.c.type) ++
     recs.foldr (fun r acc => r.rules.map (·.rhs) ++ acc) []
+
+/-- (0.8.1) A tick for each node of `e` as a tree, and the levels in it charged (`chargeLevels`). -/
+def levelTicks : Nat → Expr → CM E Unit
+  | 0, _ => outOfDepth
+  | d + 1, e => do
+    tick
+    match e with
+    | .sort u => chargeLevels u .zero
+    | .const _ ls => do chargeList ls.length; ls.forM fun l => chargeLevels l .zero
+    | .app f a => do levelTicks d f; levelTicks d a
+    | .lam A b => do levelTicks d A; levelTicks d b
+    | .pi A B => do levelTicks d A; levelTicks d B
+    | .letE T v b => do levelTicks d T; levelTicks d v; levelTicks d b
+    | .bvar _ => pure ()
+
+/-- (0.8.1) The cost of the levels that reading a block's specification compares as trees, with a tick for the sort and none for its
+level: those in the parameters' domains of each constructor (`InductSpec.ctorSpec`). Charged before the specification is read, so
+that such a level, small as stored and huge as a tree, ends the check on its budget. (0.9.2) And the lists of levels: of every constant in those
+domains, by its length, and of the head of each field's type and of the result, which are compared with the block's own. (0.9.3) With the binders and the
+arguments gone through to find that head; and nothing is looked at that the reading stops before (`ctorCap`, `fieldCap`). -/
+def chargeParamLevels (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor) : CM E Unit :=
+  if ctors.length > InductSpec.ctorCap then pure ()
+  else ctors.forM fun c =>
+    if c.numFields > InductSpec.fieldCap then pure () else go ((types.head?.map (·.numParams)).getD 0) c.c.type
+where
+  go : Nat → Expr → CM E Unit
+    | k + 1, .pi A B => do levelTicks termDepth A; go k B
+    | 0, .pi A B => do chargeList (steps A 0); go 0 B
+    | _, e => chargeList (steps e 0)
+  /-- The binders of a type, the arguments of its head, and the head's levels. -/
+  steps : Expr → Nat → Nat
+    | .pi _ B, n => steps B (n + 1)
+    | .app f _, n => steps f (n + 1)
+    | .const _ ls, n => n + ls.length
+    | _, n => n
 
 /-! ## Declarations with holes -/
 
@@ -598,7 +655,7 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
         -- `blockSpec` (`specTicked`): its failure is the block's outcome, and
         -- `IndOk` and the records get the budget it leaves; the specification
         -- the proofs name and the run stores is the pure `specOfE`
-        match runCMLeft budget (specTicked types ctors recs) with
+        match runCMLeft (E := st.env.env) budget (do chargeParamLevels types ctors; specTicked types ctors recs) st.env.pool with
         | (.error (.reject m), _) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
         | (.error e, _) => Judged.assume st types ctors recs e.msg
         | (.ok _, left) =>
@@ -606,7 +663,7 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
           | .error (.reject m) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
           | .error e => Judged.assume st types ctors recs e.msg
           | .ok S =>
-            match runCM left (checkBlockP st.env S types ctors recs hS) with
+            match runCM (E := st.env.env) left (checkBlockP st.env S types ctors recs hS) st.env.pool with
             | .ok ⟨⟨hok, hm, ha, hb⟩⟩ => Judged.ind st types ctors recs S hS hok hm ha hb
             | .error (.reject m) => Judged.reject st (.induct types ctors recs) (ns.headD "") m rfl
             | .error e => Judged.assume st types ctors recs e.msg

@@ -1,10 +1,11 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.7.6 (2026-12-23). New in 0.7.1: the check of a whole file, one computable function, which the command
+Part of proved-core 0.9.0 (2026-12-23). New in 0.7.1: the check of a whole file, one computable function, which the command
 `verify` runs and the theorems of bounded-fragment/link/ (`BoundedFragmentLink/EveryFile.lean`) are about.
 -/
 import ProvedCore.Check
 import BoundedFragment.Census
+import ProvedCore.LevelSearch
 
 /-!
 # The check of a whole file
@@ -17,15 +18,20 @@ bound (`bound? = some N`), or no (`none`). A yes at `N` means that two things we
    parameters set to 0, follow every constant each statement, value, proof and recursor rule uses at the level values it
    is used at, and every sort met on the way is `Sort k` with `k < N`.
 
-What a yes implies is proved, for every list of declarations, in the package `bounded-fragment/link/`, module
-`BoundedFragmentLink.EveryFile`; nothing here is proved, and nothing there is about any other function: the command
-`proved-core verify` (`ProvedCoreMain.lean`) calls `checkFile`, and so do the theorems.
+What a yes implies is proved, for every list of declarations, in the package `bounded-fragment/link/`, module `BoundedFragmentLink.EveryFile`. This module proves
+the two checking functions below equal (`checkFile_eq`). The command `proved-core verify` (`ProvedCoreMain.lean`) calls `checkFile`, and the theorems are about
+it.
 
 The list of level values (`levelPairs`) is found by an unproved search and then checked, so the theorems need nothing
 of the search. It is no part of what a yes means: it only makes sure that every constant is covered at level values 0. The
 model speaks of each constant at every choice of level values at which it, and everything it is built from, stays below
 the bound (`BoundedFragmentLink.StaysBelow`). Until 0.7.1 it was asked only at the listed values, which could leave a
 type's elements identified (`BoundedFragmentLinkTests/EveryFileDegenerate.lean`).
+
+(0.8.2) The definitions here are the ones the theorems speak of, and Lean's kernel can run them on a small file. The compiled
+program does not run `levelsBelow` as it is written, since it walks terms and levels as trees: `checkFile_eq` proves `checkFile` equal to `checkFileFast`, which
+remembers the larger stored parts (`LevelSearch.lean`), and its attribute `csimp` has Lean's compiler put the second for the first, which it does only with such a
+proof.
 
 A file has definitions, theorems and inductive blocks here and nothing else (`Checker.Translate.FDecl` has these three
 constructors): a file with an axiom or an opaque constant is declined by the reader and never reaches `checkFile`.
@@ -47,9 +53,14 @@ def allAccepted (st : St) : Bool :=
     | _ => false
 
 /-- The pairs (constant, level values) the file reaches from every stored constant at level values 0. Found by a
-search of at most `levelBudget` steps; checked afterwards by `levelsBelow`. -/
+search of at most `levelBudget` steps (`LevelSearch.pairs`; none at all when it is not done by then); checked afterwards by
+`levelsBelow`. -/
 def levelPairs (decls : List Checker.Translate.FDecl) (levelBudget : Nat) : List (Name × List Nat) :=
-  BoundedFragment.censusClosure levelBudget (fileDecls decls)
+  LevelSearch.pairs levelBudget (fileDecls decls) (LevelSearch.sums (fileDecls decls))
+
+/-- Did the search for the level values run out of its budget? (For the report.) -/
+def levelsUndecided (decls : List Checker.Translate.FDecl) (levelBudget : Nat) : Bool :=
+  !(fileDecls decls).isEmpty && (levelPairs decls levelBudget).isEmpty
 
 /-- Every stored constant is in the list at level values 0. -/
 def coversZero (A : List (Name × List Nat)) (ds : List Decl) : Bool :=
@@ -61,8 +72,11 @@ def coversZero (A : List (Name × List Nat)) (ds : List Decl) : Bool :=
 def levelsBelow (N : Nat) (A : List (Name × List Nat)) (ds : List Decl) : Bool :=
   BoundedFragment.levelCensus N A ds && coversZero A ds
 
-/-- The search's budget when the caller names none (a step is one use of a constant). -/
-def defaultLevelBudget : Nat := 1000000000
+/-- The search's budget when the caller names none. In the search with tables, each pair taken off the
+list of work costs one step, and a new one what `LevelSearch.Maps.cost` says besides. The check of what was found is not
+charged to it. (Until 0.8.1 it was 10^9, of steps that could each walk a declaration as a tree.)
+-/
+def defaultLevelBudget : Nat := 20000000
 
 /-- The answer of `checkFile`, with the run it rests on (kept for the report). -/
 structure FileCheck where
@@ -83,6 +97,27 @@ def checkFile (bounds : List Nat) (decls : List Checker.Translate.FDecl) (budget
         let A := levelPairs decls levelBudget
         bounds.find? fun N => levelsBelow N A ds
       else none }
+
+/-- `checkFile`, the larger stored parts of the file's terms and levels remembered in the level check. -/
+def checkFileFast (bounds : List Nat) (decls : List Checker.Translate.FDecl) (budget : Nat)
+    (levelBudget : Nat := defaultLevelBudget) : FileCheck :=
+  let st := run decls budget
+  { st := st
+    bound? := if allAccepted st then
+        let ds := fileDecls decls
+        let xs := LevelSearch.sums ds
+        let ix := LevelSearch.Index.make (LevelSearch.pairs levelBudget ds xs)
+        bounds.find? fun N => LevelSearch.below N ix ds xs
+      else none }
+
+/-- **The program's check is `checkFile`.** -/
+@[csimp] theorem checkFile_eq : @checkFile = @checkFileFast := by
+  funext bounds decls budget levelBudget
+  unfold checkFile checkFileFast
+  have h : ∀ N, levelsBelow N (levelPairs decls levelBudget) (fileDecls decls) =
+      LevelSearch.below N (LevelSearch.Index.make (LevelSearch.pairs levelBudget (fileDecls decls) (LevelSearch.sums (fileDecls decls))))
+        (fileDecls decls) (LevelSearch.sums (fileDecls decls)) := fun N => (LevelSearch.below_eq N _ _).symm
+  simp only [h]
 
 /-- The bounds the command line tries, in order: the two at which the theorems have a model with no assumption. -/
 def verifyBounds : List Nat := [3, 4]

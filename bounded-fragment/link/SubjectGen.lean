@@ -4,7 +4,7 @@ Part of bounded-fragment, the link package bounded-fragment/link/.
 New in link 0.3.0: the general generator of a subject's declarations.
 0.2.0 (link 0.4.0): the generated header no longer says "proved-core 0.5.0's
 reader layer"; it names the reader layer without a version and prints the front-door reasons the linked reader
-does not decline (`ProvedCore.Reader.widenedReasons`: `natLit, reflexive` from proved-core 0.6.0), so a file read
+does not decline (`ProvedCore.Reader.widenedReasons`: `natLit, reflexive` from proved-core 0.6.0, `strLit` too from 0.9.0), so a file read
 through 0.6.0's door (a reflexive block) does not claim 0.5.0's; the package line says 0.4.0. The terms, the
 serialization and the exit codes are unchanged.
 0.2.1 (link 0.4.3): the generated header no longer names a design record. The terms, the serialization and the exit

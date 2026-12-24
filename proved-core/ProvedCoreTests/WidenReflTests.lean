@@ -47,7 +47,7 @@ Cases:
    U0"; `N0` with 0.3.2's "a constructor field has a non-positive occurrence of N0" (and 0.3.2's same line).
 5. **Under every work budget** on a sweep, the file with `dIota` gives the full verdict or a budget
    decline, never a reject.
-6. **The front door**: `widenedReasons = ["natLit", "reflexive"]`; on streams written here with the vendored
+6. **The front door**: `widenedReasons = ["natLit", "reflexive", "strLit"]` (0.9.0: `strLit`); on streams written here with the vendored
    `Checker.Emit` (the type records flagged `isReflexive` as Lean flags them), the reflexive file is read and
    accepted whole, 0.3.2's `Filter.reasons` listing `reflexive` (control) and the front door nothing; a
    reflexive block that is also nested is still declined ("nested"), and hand-made files keep `nested` and
@@ -56,7 +56,8 @@ Cases:
    known difference from Lean, today's verdicts pinned. Lean consumes the annotation in the inductive hypothesis's own
    binder (4.34.1, `inductive.cpp` 696, 775) and our comparison does not (`InductSpec.lean`, section "Lean's consumed
    binder annotations", the exception). With the recursor as Lean writes it (`w2Lean`, by hand) the block is
-   **rejected: a false reject** (con-leche and nanoda accept it). With the annotation kept, which
+   **declined** (0.9.2; until 0.9.1 rejected, wrongly: con-leche and nanoda accept it), and with any other
+   difference rejected. With the annotation kept, which
    Lean never writes, it is **accepted beside an `outParam` that is the identity**: the file's recursor is then exactly
    the generated one, which is what is stored; it is definitionally equal to Lean's, and official Lean accepts such a
    file (measured on a crafted file, not published). (0.7.0) **Beside an `outParam` that is not the identity**
@@ -256,11 +257,13 @@ def declinesOut (name : String) (ds : List Checker.Translate.FDecl) : String × 
 def annotatedBinderCases : List (String × Bool) :=
   let pre := [outParamDef, blockOf Lit.specNat]
   let preArr := [outParamArr, blockOf Lit.specNat]
-  let bad := ourSummary (pre ++ [w2Lean])
-  [rejects "annotated-hypothesis-binder-as-Lean-writes-it-FALSE-REJECT" (pre ++ [w2Lean]) "REJECTED inductive block W2"
+  let lean := ourSummary (pre ++ [w2Lean])
+  [check "annotated-hypothesis-binder-as-Lean-writes-it-declined"
+     (lean.code == 2 && lean.detail.any (hasSub · "Lean takes an annotation (outParam, optParam and the like) off a binder where this comparison leaves it")) (got lean),
+   check "annotated-hypothesis-binder-declined-is-not-the-identity-message"
+     (!(lean.first :: lean.detail).any (hasSub · "consumes the annotation")) (got lean),
+   rejects "annotated-hypothesis-binder-at-another-type-rejected" (pre ++ [w2With (.sort .zero)]) "REJECTED inductive block W2"
      "W2.rec's type is not the recursor generated from the block",
-   check "annotated-hypothesis-binder-false-reject-is-not-the-identity-message"
-     (!(bad.first :: bad.detail).any (hasSub · "consumes the annotation")) (got bad),
    accepts "annotated-hypothesis-binder-kept-beside-the-identity-accepted" (pre ++ [w2Kept]) "ACCEPTED recursor W2.rec",
    accepts "annotated-hypothesis-binder-kept-beside-the-identity-definition-at-the-kept-type-accepted"
      (pre ++ [w2Kept, useRec outNat]) "ACCEPTED definition useRec",
@@ -383,7 +386,7 @@ def streamCases : List (String × Bool) :=
   let fNest := doorOf (flagFile [flagType 1 false 1])
   let fBoth := doorOf (flagFile [flagType 1 true 1])
   let fMut := doorOf (flagFile [flagType 1 true 0, flagType 2 false 0])
-  [check "widenedReasons-natLit-and-reflexive" (ProvedCore.Reader.widenedReasons == ["natLit", "reflexive"])
+  [check "widenedReasons-natLit-reflexive-strLit" (ProvedCore.Reader.widenedReasons == ["natLit", "reflexive", "strLit"])
      (toString ProvedCore.Reader.widenedReasons),
    check "stream-reflexive-file-accepted-whole" (acc.1 == 0 && acc.2.startsWith "ACCEPTED: all ") s!"{acc}",
    check "stream-front-door-control-0.3.2-lists-reflexive-ours-nothing" (pAcc == (["reflexive"], [])) s!"{pAcc}",

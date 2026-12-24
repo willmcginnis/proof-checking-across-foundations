@@ -33,11 +33,13 @@ At each step the work builds the least that unlocks the next step, goes on, and 
 earlier step in afterwards. The first subject is the slice of 195 of the 218 theorems of ✱1 to ✱5
 on this project's list, those that do not use the hypothesis rule, with `String` swapped for `Nat`: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The step after it
 is the same slice with `String` kept, then ✱9; since release 0.11.0 both programs cover the
-first subject, that slice with `String` kept, and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat` (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)). Neither program
-accepts the file with all 28 (✱9·31 only under the definitions as printed). Since release 0.14.0 Lean proves theorems of the same kinds about it without assuming that a program accepts it
+first subject, that slice with `String` kept, and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat` (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)). The file
+with all 28 (✱9·31 only under the definitions as printed) is accepted by the proved core since release 0.16.0 and not by the checker. Since release 0.14.0 Lean proves theorems of the same kinds about it without assuming that a program accepts it
 (milestone BF5, [docs/progress.md](progress.md#new-in-release-0140)). Since release 0.15.0 there is also a theorem about every
 file that `proved-core verify` says yes to, below a universe bound of 3 or 4 (milestone EF1,
-[docs/progress.md](progress.md#one-theorem-for-every-file)).
+[docs/progress.md](progress.md#one-theorem-for-every-file)). Since release 0.16.0 that command says yes to one file
+with 2,231 of the 2,282 theorems whose names begin with `PM.` in the formalization's release 3.0.0 (milestone EF3, [docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). For this the proved core
+was rebuilt, and it no longer follows the checker in `checker/` step by step.
 
 The same rule orders the foundations. The first soundness proof is planned against the base
 that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
@@ -229,7 +231,9 @@ about the checker is not written yet. Milestone BF3 is about the re-implementati
 `proved-core/`, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
 say nothing about what either program accepts. Milestone EF1 is about every file that `proved-core verify` says yes to ([docs/progress.md](progress.md#one-theorem-for-every-file)).
 One part of it is what this gate asks, for the re-implementation's checking function in Lean: no theorem of such a file states
-`∀ p : Prop, p` or an inductive type without constructors. For the checker in `checker/` the gate is still open. The
+`∀ p : Prop, p` or an inductive type without constructors. One such file, of milestone EF3, has 2,231 theorems of the
+Principia formalization's release 3.0.0. That its records are those of the release's export, unchanged, was compared by a program and is not part of the theorem.
+For the checker in `checker/` the gate is still open. The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;

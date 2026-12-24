@@ -6,6 +6,7 @@ Part of proved-core 0.1.0 (2026-11-29). Adapted from the small checker's
 import Std.Data.HashMap
 import Fragment.Decl
 import ProvedCore.Basics
+import ProvedCore.Numbers.Eval
 
 /-!
 # The environment
@@ -50,10 +51,52 @@ inductive Role where
   | block
   deriving Inhabited
 
+/-- (0.8.0) A stored recursor's rule, with its right-hand side as the core's term. -/
+structure TRule where
+  rule : RecRule
+  rhs : Tm
+  h : rhs.toExpr = rule.rhs
+
+/-- The rules of a stored recursor; none for anything else. -/
+def rulesOf : ConstKind → List RecRule
+  | .recursor _ _ _ _ rules => rules
+  | _ => []
+
+/-- A stored constant: con-leche's record of it (`info`, what the fragment's environment holds), the bookkeeping,
+and (0.8.0) its type, value and rules' right-hand sides as the core's terms, each with its equation. -/
 structure Entry where
   info : ConstInfo
   role : Role
   order : Nat
+  ty : Tm
+  hty : ty.toExpr = info.type
+  val : Option Tm
+  hval : val.map Tm.toExpr = info.kind.value?
+  rules : List TRule
+  hrules : rules.map TRule.rule = rulesOf info.kind
+
+/-- The rules with their right-hand sides converted. -/
+def TRule.convList : (rs : List RecRule) → Squash ConvSt → {ts : List TRule // ts.map TRule.rule = rs} × Squash ConvSt
+  | [], s => (⟨[], rfl⟩, s)
+  | r :: rs, s =>
+    let (t, s) := convGo r.rhs s
+    let (ts, s) := TRule.convList rs s
+    (⟨⟨r, t.1, t.2⟩ :: ts.1, by rw [List.map_cons, ts.2]⟩, s)
+
+/-- The value of a definition, converted. -/
+def convVal : (k : ConstKind) → Squash ConvSt → {o : Option Tm // o.map Tm.toExpr = k.value?} × Squash ConvSt
+  | .defn v, s => let (t, s) := convGo v s; (⟨some t.1, congrArg some t.2⟩, s)
+  | .induct _ _ _ _, s => (⟨none, rfl⟩, s)
+  | .ctor _ _ _, s => (⟨none, rfl⟩, s)
+  | .recursor _ _ _ _ _, s => (⟨none, rfl⟩, s)
+  | .assumed, s => (⟨none, rfl⟩, s)
+
+/-- An entry for `ci`, its terms converted with the pool `p`; and the pool after it. -/
+def Entry.make (p : SPool) (ci : ConstInfo) (role : Role) (order : Nat) : {e : Entry // e.info = ci} × SPool :=
+  let (t, s) := convGo ci.type p.start
+  let (v, s) := convVal ci.kind s
+  let (rs, s) := TRule.convList (rulesOf ci.kind) s
+  (⟨⟨ci, role, order, t.1, t.2, v.1, v.2, rs.1, rs.2⟩, rfl⟩, SPool.stop s)
 
 /-- The fragment's environment, indexed. -/
 structure PEnv where
@@ -61,26 +104,50 @@ structure PEnv where
   map : Std.HashMap Name Entry
   size : Nat
   inv : ∀ c, (map[c]?).map Entry.info = env.find? c
+  /-- (0.8.0) The pool of the stored constants' terms (`Tm.lean`). -/
+  pool : SPool
+  /-- (0.9.0) The operations on numbers of which `env` has what their lemmas ask, each with those facts about `env`
+  (`NumEnv.check`, `Numbers/Eval.lean`). Any other operation is not here, and is reduced as any definition. -/
+  num : Numbers.NumEnv env
 
 def PEnv.empty : PEnv where
   env := Env.empty
   map := {}
   size := 0
   inv := by intro c; simp
+  pool := Squash.mk {}
+  num := .none
+
+/-- (0.9.0) What is known of the numbers after `c` is stored: asked again when `c` is a name that can complete an operation
+(`NumEnv.triggers`), else as before, which needs `c` new. A name stored twice: nothing is known. `map` is the index after
+`c` is stored. -/
+def numAfter {env : Env} (N : Numbers.NumEnv env) (c : Name) (ci : ConstInfo) (map : Std.HashMap Name Entry)
+    (inv : ∀ x, (map[x]?).map Entry.info = (env.add c ci).find? x) (old : {o : Option ConstInfo // o = env.find? c}) :
+    Numbers.NumEnv (env.add c ci) :=
+  if Numbers.NumEnv.triggers.contains c then .check fun x => ⟨(map[x]?).map Entry.info, inv x⟩
+  else match old with
+    | ⟨none, h⟩ => N.mono (.add ci h.symm)
+    | ⟨some _, _⟩ => .none
 
 /-- `Env.add`, in both. -/
-def PEnv.add (E : PEnv) (c : Name) (ci : ConstInfo) (role : Role) : PEnv where
-  env := E.env.add c ci
-  map := E.map.insert c ⟨ci, role, E.size⟩
-  size := E.size + 1
-  inv := by
+def PEnv.add (E : PEnv) (c : Name) (ci : ConstInfo) (role : Role) : PEnv :=
+  let r := Entry.make E.pool ci role E.size
+  let old : {o : Option ConstInfo // o = E.env.find? c} := ⟨(E.map[c]?).map Entry.info, E.inv c⟩
+  let map := E.map.insert c r.1.1
+  have inv : ∀ x, (map[x]?).map Entry.info = (E.env.add c ci).find? x := by
     intro x
     rw [Env.find?_add]
     by_cases h : x = c
     · subst h
-      simp
+      simp [map, r.1.2]
     · have h' : c ≠ x := Ne.symm h
-      simp [Std.HashMap.getElem?_insert, h, h', E.inv x]
+      simp [map, Std.HashMap.getElem?_insert, h, h', E.inv x]
+  { env := E.env.add c ci
+    map
+    size := E.size + 1
+    inv
+    pool := r.2
+    num := numAfter E.num c ci map inv old }
 
 /-- The entry at a name, with what it says about the list. -/
 def PEnv.lookup (E : PEnv) (c : Name) : {o : Option Entry // o.map Entry.info = E.env.find? c} :=
@@ -117,300 +184,182 @@ term read from an export is a DAG: a subterm used twice is stored once
 walk of it is exponential in its stored size. The proved core asks
 `Expr.Scoped` of every type it stores as a hole (`Judged.hole`,
 `addHoles`), so a theorem or block declined for running out of budget on
-such a term never finished (measured on some rows of the
-corpus). `PEnv.scoped?` decides the same facts by one walk (`okC`) that
-remembers the compound subterms it has just found in scope, with their
-binder depth, and skips them when met again. The memory is compared
-pointer first: Lean core's `withPtrEq`, which the compiled code runs as
-a pointer test (`implemented_by` a pointer-equality primitive) before
-falling back to the structural comparison, while its meaning in the
-logic is that structural comparison (its continuation). So the theorems
-are about the structural comparison, and only speed depends on the
-pointer test. The memory keeps the `memoCap` most
-recent pairs, so a lookup costs at most `memoCap` comparisons. Only a
-`true` is used, and it is proved to mean `Expr.Scoped` (`okC_sound`,
-`okAt_scoped`); the answers are those of the three walks. -/
+such a term never finished. `PEnv.scoped?` decides the same facts on the core's own term
+of
+the type (0.8.0; until 0.7.0 on con-leche's, with a memory of the 64
+parts met last): that every variable has its binder is kept at each node
+(`Tm.loose`), and whether the constants are stored and the level
+parameters declared does not depend on the binders above, so `okGo` asks
+it with a memory of the larger stored parts, each with its proof. It spends no work budget. Only a
+success
+is used, and it carries `Expr.Scoped`; the answers are those of the
+three walks. -/
 
-/-- The three facts of `Expr.Scoped` as one structural walk. -/
-def okAt (E : PEnv) (ps : List Name) : Nat → Expr → Bool
-  | k, .bvar i => decide (i < k)
-  | _, .sort u => u.paramsIn ps
-  | _, .const c ls => (E.lookup c).1.isSome && ls.all (·.paramsIn ps)
-  | k, .app f a => okAt E ps k f && okAt E ps k a
-  | k, .lam A b => okAt E ps k A && okAt E ps (k + 1) b
-  | k, .pi A B => okAt E ps k A && okAt E ps (k + 1) B
-  | k, .letE T v b => okAt E ps k T && okAt E ps k v && okAt E ps (k + 1) b
+theorem Tm.closedAt_loose : ∀ (e : Tm) (k : Nat), e.loose ≤ k → e.toExpr.closedAt k = true
+  | .bvar i, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_bvar, Expr.closedAt, decide_eq_true_eq]; omega
+  | .sort _, _, _ => rfl
+  | .const _ _, _, _ => rfl
+  | .app f a, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_app, Expr.closedAt, closedAt_loose f k (by omega), closedAt_loose a k (by omega), Bool.and_self]
+  | .lam A b, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_lam, Expr.closedAt, closedAt_loose A k (by omega), closedAt_loose b (k + 1) (by omega), Bool.and_self]
+  | .pi A b, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_pi, Expr.closedAt, closedAt_loose A k (by omega), closedAt_loose b (k + 1) (by omega), Bool.and_self]
+  | .letE T v b, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_letE, Expr.closedAt, closedAt_loose T k (by omega), closedAt_loose v k (by omega),
+      closedAt_loose b (k + 1) (by omega), Bool.and_self]
 
-theorem okAt_closed (E : PEnv) (ps : List Name) :
-    (k : Nat) → (e : Expr) → okAt E ps k e = true → e.closedAt k = true
-  | k, .bvar i, h => by simpa [okAt, Expr.closedAt] using h
-  | _, .sort _, _ => by simp [Expr.closedAt]
-  | _, .const _ _, _ => by simp [Expr.closedAt]
-  | k, .app f a, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.closedAt, okAt_closed E ps k f h.1, okAt_closed E ps k a h.2]
-  | k, .lam A b, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.closedAt, okAt_closed E ps k A h.1, okAt_closed E ps (k + 1) b h.2]
-  | k, .pi A B, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.closedAt, okAt_closed E ps k A h.1, okAt_closed E ps (k + 1) B h.2]
-  | k, .letE T v b, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.closedAt, okAt_closed E ps k T h.1.1, okAt_closed E ps k v h.1.2,
-      okAt_closed E ps (k + 1) b h.2]
+/-- What does not depend on the binders above: every constant stored, every level parameter one of `ps`. -/
+structure PartOk (E : PEnv) (ps : List Name) (e : Expr) : Prop where
+  consts : ∀ c ∈ e.consts, (E.env.find? c).isSome = true
+  lparams : e.lparamsIn ps = true
 
-theorem okAt_lparams (E : PEnv) (ps : List Name) :
-    (k : Nat) → (e : Expr) → okAt E ps k e = true → e.lparamsIn ps = true
-  | _, .bvar _, _ => by simp [Expr.lparamsIn]
-  | _, .sort _, h => by simpa [okAt, Expr.lparamsIn] using h
-  | _, .const _ _, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simpa [Expr.lparamsIn] using h.2
-  | k, .app f a, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.lparamsIn, okAt_lparams E ps k f h.1, okAt_lparams E ps k a h.2]
-  | k, .lam A b, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.lparamsIn, okAt_lparams E ps k A h.1, okAt_lparams E ps (k + 1) b h.2]
-  | k, .pi A B, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.lparamsIn, okAt_lparams E ps k A h.1, okAt_lparams E ps (k + 1) B h.2]
-  | k, .letE T v b, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    simp [Expr.lparamsIn, okAt_lparams E ps k T h.1.1, okAt_lparams E ps k v h.1.2,
-      okAt_lparams E ps (k + 1) b h.2]
-
-theorem okAt_consts (E : PEnv) (ps : List Name) :
-    (k : Nat) → (e : Expr) → okAt E ps k e = true → ∀ c ∈ e.consts, (E.env.find? c).isSome = true
-  | _, .bvar _, _ => by simp [Expr.consts]
-  | _, .sort _, _ => by simp [Expr.consts]
-  | _, .const n _, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    intro c hc
-    simp only [Expr.consts, List.mem_singleton] at hc
-    subst hc
-    simpa [PEnv.isSome_lookup] using h.1
-  | k, .app f a, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    intro c hc
+theorem PartOk.app {E : PEnv} {ps : List Name} {f a : Expr} (h1 : PartOk E ps f) (h2 : PartOk E ps a) :
+    PartOk E ps (.app f a) :=
+  ⟨fun c hc => by
     simp only [Expr.consts, List.mem_append] at hc
-    rcases hc with hc | hc
-    · exact okAt_consts E ps k f h.1 c hc
-    · exact okAt_consts E ps k a h.2 c hc
-  | k, .lam A b, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    intro c hc
+    exact hc.elim (h1.consts c) (h2.consts c), by simp [Expr.lparamsIn, h1.lparams, h2.lparams]⟩
+
+theorem PartOk.lam {E : PEnv} {ps : List Name} {f a : Expr} (h1 : PartOk E ps f) (h2 : PartOk E ps a) :
+    PartOk E ps (.lam f a) :=
+  ⟨fun c hc => by
     simp only [Expr.consts, List.mem_append] at hc
-    rcases hc with hc | hc
-    · exact okAt_consts E ps k A h.1 c hc
-    · exact okAt_consts E ps (k + 1) b h.2 c hc
-  | k, .pi A B, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    intro c hc
+    exact hc.elim (h1.consts c) (h2.consts c), by simp [Expr.lparamsIn, h1.lparams, h2.lparams]⟩
+
+theorem PartOk.pi {E : PEnv} {ps : List Name} {f a : Expr} (h1 : PartOk E ps f) (h2 : PartOk E ps a) :
+    PartOk E ps (.pi f a) :=
+  ⟨fun c hc => by
     simp only [Expr.consts, List.mem_append] at hc
-    rcases hc with hc | hc
-    · exact okAt_consts E ps k A h.1 c hc
-    · exact okAt_consts E ps (k + 1) B h.2 c hc
-  | k, .letE T v b, h => by
-    simp only [okAt, Bool.and_eq_true] at h
-    intro c hc
+    exact hc.elim (h1.consts c) (h2.consts c), by simp [Expr.lparamsIn, h1.lparams, h2.lparams]⟩
+
+theorem PartOk.letE {E : PEnv} {ps : List Name} {T v b : Expr} (h1 : PartOk E ps T) (h2 : PartOk E ps v)
+    (h3 : PartOk E ps b) : PartOk E ps (.letE T v b) :=
+  ⟨fun c hc => by
     simp only [Expr.consts, List.mem_append] at hc
-    rcases hc with (hc | hc) | hc
-    · exact okAt_consts E ps k T h.1.1 c hc
-    · exact okAt_consts E ps k v h.1.2 c hc
-    · exact okAt_consts E ps (k + 1) b h.2 c hc
+    exact hc.elim (fun h => h.elim (h1.consts c) (h2.consts c)) (h3.consts c), by
+      simp [Expr.lparamsIn, h1.lparams, h2.lparams, h3.lparams]⟩
 
-/-- A `true` of `okAt` gives `Expr.Scoped`. -/
-theorem okAt_scoped {E : PEnv} {ps : List Name} {k : Nat} {e : Expr} (h : okAt E ps k e = true) :
-    Expr.Scoped E.env ps k e :=
-  ⟨okAt_closed E ps k e h, okAt_consts E ps k e h, okAt_lparams E ps k e h⟩
+/-- The parts found in order, each with its proof, by hash; and the levels' parts met, by address. -/
+structure OkParts (E : PEnv) {ps : List Name} (P : ParamSet ps) where
+  parts : Std.HashMap UInt64 (List {t : Tm // PartOk E ps t.toExpr}) := {}
+  levels : LMem (Level.declaredAlg P) := LMem.none _
 
-/-- The memory of `okC`: pairs (subterm, binder depth) found in scope. -/
-abbrev Memo := List (Expr × Nat)
+def findOk {E : PEnv} {ps : List Name} (e : Tm) : List {t : Tm // PartOk E ps t.toExpr} →
+    Option (PLift (PartOk E ps e.toExpr))
+  | [] => none
+  | x :: xs => match tmDec x.1 e with
+    | .isTrue h => some ⟨h ▸ x.2⟩
+    | .isFalse _ => findOk e xs
 
-/-- Every remembered pair is in scope. -/
-abbrev MemoOk (E : PEnv) (ps : List Name) (c : Memo) : Prop := ∀ p ∈ c, okAt E ps p.2 p.1 = true
+abbrev OkRes (E : PEnv) {ps : List Name} (P : ParamSet ps) (e : Tm) := Option (PLift (PartOk E ps e.toExpr)) × OkParts E P
 
-/-- How many pairs the memory keeps (the most recent). -/
-def memoCap : Nat := 64
+/-- `k`'s answer for `e`, unless `e` was found in order before. A small `e` is asked again. -/
+@[inline] def okMemo {E : PEnv} {ps : List Name} {P : ParamSet ps} (e : Tm) (c : OkParts E P) (k : OkParts E P → OkRes E P e) :
+    OkRes E P e :=
+  if !e.worthTable then k c else
+  match findOk e (c.parts.getD e.hcode []) with
+  | some h => (some h, c)
+  | none => match k c with
+    | (some h, c) => (some h, { c with parts := c.parts.insert e.hcode (⟨e, h.down⟩ :: c.parts.getD e.hcode []) })
+    | (none, c) => (none, c)
 
-/-- The first `n` pairs. -/
-def memoKeep : Nat → Memo → Memo
-  | 0, _ => []
-  | _ + 1, [] => []
-  | n + 1, p :: ps => p :: memoKeep n ps
-
-theorem mem_memoKeep : (n : Nat) → (l : Memo) → (p : Expr × Nat) → p ∈ memoKeep n l → p ∈ l
-  | 0, _, _, h => by simp [memoKeep] at h
-  | _ + 1, [], _, h => by simp [memoKeep] at h
-  | n + 1, q :: qs, p, h => by
-    simp only [memoKeep, List.mem_cons] at h ⊢
-    rcases h with h | h
-    · exact Or.inl h
-    · exact Or.inr (mem_memoKeep n qs p h)
-
-/-- Is `(e, k)` remembered? Pointer first: Lean core's `withPtrEq` is
-`implemented_by` a pointer test in the compiled code, but its value in
-the logic is its continuation, the structural comparison `e = e'`; so
-only speed depends on the pointer test. -/
-def memoSeen (e : Expr) (k : Nat) : Memo → Bool
-  | [] => false
-  | (e', k') :: rest =>
-    (decide (k = k') && withPtrEq e e' (fun _ => decide (e = e')) (fun h => by subst h; simp)) ||
-      memoSeen e k rest
-
-theorem memoSeen_ok {E : PEnv} {ps : List Name} {e : Expr} {k : Nat} :
-    (c : Memo) → MemoOk E ps c → memoSeen e k c = true → okAt E ps k e = true
-  | [], _, h => by simp [memoSeen] at h
-  | (e', k') :: rest, hc, h => by
-    simp only [memoSeen, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-    rcases h with ⟨hk, he⟩ | h
-    · have he' : decide (e = e') = true := he
-      have hee : e = e' := of_decide_eq_true he'
-      subst hk
-      subst hee
-      exact hc (e, k) (by simp)
-    · exact memoSeen_ok rest (fun p hp => hc p (by simp [hp])) h
-
-/-- Remember `(e, k)` when the check found it in scope. -/
-def memoPush (e : Expr) (k : Nat) : Bool × Memo → Bool × Memo
-  | (true, c) => (true, memoKeep memoCap ((e, k) :: c))
-  | (false, c) => (false, c)
-
-/-- Two checks in order, the memory threaded; the first `false` stops. -/
-def memoSeq (r : Bool × Memo) (k2 : Memo → Bool × Memo) : Bool × Memo :=
-  match r with
-  | (true, c) => k2 c
-  | (false, c) => (false, c)
-
-/-- `okAt` with the memory. -/
-def okC (E : PEnv) (ps : List Name) : Nat → Expr → Memo → Bool × Memo
-  | k, .bvar i, c => (decide (i < k), c)
-  | _, .sort u, c => (u.paramsIn ps, c)
-  | _, .const n ls, c => ((E.lookup n).1.isSome && ls.all (·.paramsIn ps), c)
-  | k, e@(.app f a), c =>
-    if memoSeen e k c then (true, c)
-    else memoPush e k (memoSeq (okC E ps k f c) fun c1 => okC E ps k a c1)
-  | k, e@(.lam A b), c =>
-    if memoSeen e k c then (true, c)
-    else memoPush e k (memoSeq (okC E ps k A c) fun c1 => okC E ps (k + 1) b c1)
-  | k, e@(.pi A B), c =>
-    if memoSeen e k c then (true, c)
-    else memoPush e k (memoSeq (okC E ps k A c) fun c1 => okC E ps (k + 1) B c1)
-  | k, e@(.letE T v b), c =>
-    if memoSeen e k c then (true, c)
-    else memoPush e k
-      (memoSeq (okC E ps k T c) fun c1 => memoSeq (okC E ps k v c1) fun c2 => okC E ps (k + 1) b c2)
-
-theorem memoPush_ok {E : PEnv} {ps : List Name} {e : Expr} {k : Nat} {r : Bool × Memo}
-    (h : (r.1 = true → okAt E ps k e = true) ∧ MemoOk E ps r.2) :
-    ((memoPush e k r).1 = true → okAt E ps k e = true) ∧ MemoOk E ps (memoPush e k r).2 := by
-  obtain ⟨b, c⟩ := r
-  cases b with
-  | false => exact ⟨fun h' => by simp [memoPush] at h', by simpa [memoPush] using h.2⟩
-  | true =>
-    have hok : okAt E ps k e = true := h.1 rfl
-    refine ⟨fun _ => hok, ?_⟩
-    intro p hp
-    simp only [memoPush] at hp
-    have hp' := mem_memoKeep memoCap _ p hp
-    simp only [List.mem_cons] at hp'
-    rcases hp' with rfl | hp'
-    · exact hok
-    · exact h.2 p hp'
-
-theorem memoSeq_ok {E : PEnv} {ps : List Name} {P Q : Prop} {r : Bool × Memo} {k2 : Memo → Bool × Memo}
-    (h1 : (r.1 = true → P) ∧ MemoOk E ps r.2)
-    (h2 : ∀ c1, MemoOk E ps c1 → ((k2 c1).1 = true → Q) ∧ MemoOk E ps (k2 c1).2) :
-    ((memoSeq r k2).1 = true → P ∧ Q) ∧ MemoOk E ps (memoSeq r k2).2 := by
-  obtain ⟨b, c⟩ := r
-  cases b with
-  | false => exact ⟨fun h => by simp [memoSeq] at h, by simpa [memoSeq] using h1.2⟩
-  | true =>
-    have hP : P := h1.1 rfl
-    have hk := h2 c h1.2
-    exact ⟨fun h => ⟨hP, hk.1 (by simpa [memoSeq] using h)⟩, by simpa [memoSeq] using hk.2⟩
-
-/-- **`okC` is sound**: a `true` is `okAt`, and the memory stays in scope. -/
-theorem okC_sound (E : PEnv) (ps : List Name) :
-    (k : Nat) → (e : Expr) → (c : Memo) → MemoOk E ps c →
-      ((okC E ps k e c).1 = true → okAt E ps k e = true) ∧ MemoOk E ps (okC E ps k e c).2
-  | k, .bvar i, c, hc => ⟨fun h => by simpa [okC, okAt] using h, by simpa [okC] using hc⟩
-  | _, .sort _, c, hc => ⟨fun h => by simpa [okC, okAt] using h, by simpa [okC] using hc⟩
-  | _, .const _ _, c, hc => ⟨fun h => by simpa [okC, okAt] using h, by simpa [okC] using hc⟩
-  | k, .app f a, c, hc => by
-    simp only [okC]
-    by_cases hs : memoSeen (.app f a) k c = true
-    · rw [ite_eq_left hs]
-      exact ⟨fun _ => memoSeen_ok c hc hs, hc⟩
-    · rw [ite_eq_right hs]
-      apply memoPush_ok
-      have h := memoSeq_ok (k2 := fun c1 => okC E ps k a c1) (okC_sound E ps k f c hc)
-        (fun c1 h1 => okC_sound E ps k a c1 h1)
-      exact ⟨fun hr => by
-        obtain ⟨h1, h2⟩ := h.1 hr
-        simp only [okAt, h1, h2, Bool.and_self], h.2⟩
-  | k, .lam A b, c, hc => by
-    simp only [okC]
-    by_cases hs : memoSeen (.lam A b) k c = true
-    · rw [ite_eq_left hs]
-      exact ⟨fun _ => memoSeen_ok c hc hs, hc⟩
-    · rw [ite_eq_right hs]
-      apply memoPush_ok
-      have h := memoSeq_ok (k2 := fun c1 => okC E ps (k + 1) b c1) (okC_sound E ps k A c hc)
-        (fun c1 h1 => okC_sound E ps (k + 1) b c1 h1)
-      exact ⟨fun hr => by
-        obtain ⟨h1, h2⟩ := h.1 hr
-        simp only [okAt, h1, h2, Bool.and_self], h.2⟩
-  | k, .pi A B, c, hc => by
-    simp only [okC]
-    by_cases hs : memoSeen (.pi A B) k c = true
-    · rw [ite_eq_left hs]
-      exact ⟨fun _ => memoSeen_ok c hc hs, hc⟩
-    · rw [ite_eq_right hs]
-      apply memoPush_ok
-      have h := memoSeq_ok (k2 := fun c1 => okC E ps (k + 1) B c1) (okC_sound E ps k A c hc)
-        (fun c1 h1 => okC_sound E ps (k + 1) B c1 h1)
-      exact ⟨fun hr => by
-        obtain ⟨h1, h2⟩ := h.1 hr
-        simp only [okAt, h1, h2, Bool.and_self], h.2⟩
-  | k, .letE T v b, c, hc => by
-    simp only [okC]
-    by_cases hs : memoSeen (.letE T v b) k c = true
-    · rw [ite_eq_left hs]
-      exact ⟨fun _ => memoSeen_ok c hc hs, hc⟩
-    · rw [ite_eq_right hs]
-      apply memoPush_ok
-      have h := memoSeq_ok
-        (k2 := fun c1 => memoSeq (okC E ps k v c1) fun c2 => okC E ps (k + 1) b c2)
-        (okC_sound E ps k T c hc)
-        (fun c1 h1 => memoSeq_ok (k2 := fun c2 => okC E ps (k + 1) b c2)
-          (okC_sound E ps k v c1 h1) (fun c2 h2 => okC_sound E ps (k + 1) b c2 h2))
-      exact ⟨fun hr => by
-        obtain ⟨h1, h2, h3⟩ := h.1 hr
-        simp only [okAt, h1, h2, h3, Bool.and_self], h.2⟩
+/-- Every part in order? The first that is not ends the walk. -/
+def okGo (E : PEnv) {ps : List Name} (P : ParamSet ps) : (e : Tm) → OkParts E P → OkRes E P e
+  | .bvar _, c => (some ⟨⟨by simp, rfl⟩⟩, c)
+  | .sort u, c =>
+    let (b, k) := Level.declaredGo P u c.levels
+    let c := { c with levels := k }
+    if h : b.1 = true then
+      (some ⟨⟨by simp, b.2.symm.trans h⟩⟩, c)
+    else (none, c)
+  | .const n ls, c => okMemo (.const n ls) c fun c =>
+    let (b, k) := Level.allDeclaredGo P ls c.levels
+    let c := { c with levels := k }
+    if h : (E.lookup n).1.isSome = true ∧ b.1 = true then
+      (some ⟨⟨fun c hc => by
+        simp only [Tm.toExpr_const, Expr.consts, List.mem_singleton] at hc
+        subst hc
+        simpa [PEnv.isSome_lookup] using h.1, by
+        have h2 := h.2
+        rw [b.2] at h2
+        exact h2⟩⟩, c)
+    else (none, c)
+  | .app f a, c => okMemo (.app f a) c fun c =>
+    match okGo E P f c with
+    | (none, c) => (none, c)
+    | (some h1, c) => match okGo E P a c with
+      | (none, c) => (none, c)
+      | (some h2, c) => (some ⟨h1.down.app h2.down⟩, c)
+  | .lam A b, c => okMemo (.lam A b) c fun c =>
+    match okGo E P A c with
+    | (none, c) => (none, c)
+    | (some h1, c) => match okGo E P b c with
+      | (none, c) => (none, c)
+      | (some h2, c) => (some ⟨h1.down.lam h2.down⟩, c)
+  | .pi A B, c => okMemo (.pi A B) c fun c =>
+    match okGo E P A c with
+    | (none, c) => (none, c)
+    | (some h1, c) => match okGo E P B c with
+      | (none, c) => (none, c)
+      | (some h2, c) => (some ⟨h1.down.pi h2.down⟩, c)
+  | .letE T v b, c => okMemo (.letE T v b) c fun c =>
+    match okGo E P T c with
+    | (none, c) => (none, c)
+    | (some h1, c) => match okGo E P v c with
+      | (none, c) => (none, c)
+      | (some h2, c) => match okGo E P b c with
+        | (none, c) => (none, c)
+        | (some h3, c) => (some ⟨h1.down.letE h2.down h3.down⟩, c)
 
 /-- A term in scope (`Expr.Scoped`, `Decl.lean`): closed, its constants
-stored, its level parameters declared. What a hole needs. Decided by
-`okC` (one walk, shared subterms remembered), proved by `okC_sound`. -/
+stored, its level parameters declared. What a hole needs. -/
 def PEnv.scoped? (E : PEnv) (ps : List Name) (k : Nat) (T : Expr) :
     Option (PLift (Expr.Scoped E.env ps k T)) :=
-  if h : (okC E ps k T []).1 = true then
-    some ⟨okAt_scoped ((okC_sound E ps k T [] (fun _ hp => by simp at hp)).1 h)⟩
+  let t := toTm E.pool T
+  if hk : t.1.loose ≤ k then
+    match (okGo E (ParamSet.make ps) t.1 {}).1 with
+    | some ⟨h⟩ => some ⟨by
+        have h1 := t.1.closedAt_loose k hk
+        rw [t.2] at h h1
+        exact ⟨h1, h.consts, h.lparams⟩⟩
+    | none => none
   else none
 
 def distinct : List Name → Bool
   | [] => true
   | x :: xs => !xs.contains x && distinct xs
 
-theorem distinct_nodup : ∀ {xs : List Name}, distinct xs = true → xs.Nodup
-  | [], _ => List.nodup_nil
-  | x :: xs, h => by
-    simp only [distinct, Bool.and_eq_true] at h
-    obtain ⟨h1, h2⟩ := h
-    refine List.nodup_cons.mpr ⟨?_, distinct_nodup h2⟩
-    simpa using h1
+theorem distinct_iff : ∀ {xs : List Name}, distinct xs = true ↔ xs.Nodup
+  | [] => by simp [distinct]
+  | x :: xs => by simp [distinct, distinct_iff (xs := xs)]
+
+theorem distinct_nodup {xs : List Name} (h : distinct xs = true) : xs.Nodup := distinct_iff.mp h
+
+/-- `distinct`; more than sixteen names in one pass, with a table (`distinctGo`). -/
+def distinctFast (xs : List Name) : Bool := if xs.length ≤ 16 then distinctShort xs else distinctGo xs {}
+where
+  distinctShort : List Name → Bool
+    | [] => true
+    | x :: xs => !xs.contains x && distinctShort xs
+
+/-- (0.8.2) What the compiled program runs for `distinct`, which compares each name with all those after it: Lean's compiler
+puts one for the other only with this proof. -/
+@[csimp] theorem distinct_eq : @distinct = @distinctFast := by
+  funext xs
+  have h : ∀ xs : List Name, distinctFast.distinctShort xs = distinct xs := fun xs => by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => rw [distinct, distinctFast.distinctShort, ih]
+  unfold distinctFast
+  split
+  · exact (h xs).symm
+  · exact Bool.eq_iff_iff.mpr (distinct_iff.trans ((distinctGo_iff xs {}).trans ⟨fun h => h.1, fun h => ⟨h, fun _ _ => by simp⟩⟩).symm)
 
 /-! ## Installing an accepted inductive block
 

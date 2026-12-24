@@ -9,7 +9,7 @@ compiled proved core accepts the file, which was established by running a progra
 Lean. Here each of those 19 theorems is proved again without that assumption and with nothing
 else changed. **Since release 0.14.0 there is a fourth file, with all 28 propositions of ✱9**
 (✱9·31 only under the definitions as printed), and seven theorems of the same kind about it.
-The proved core does not accept that file, so those seven have no older version with the assumption.
+When they were proved, the proved core did not accept that file, so those seven have no older version with the assumption. (Since release 0.16.0 it does.)
 **Since release 0.15.0 the whole statement of the theorem for every file is proved of each of the four, with no hypothesis**
 ([below](#the-four-files-in-full)). The older theorems by themselves do not exclude a false equation such as `0 = 1`
 ([why](../docs/progress.md#what-the-older-theorems-leave-open)); the new statement does, for the equations it names.
@@ -40,9 +40,8 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
 **What this is not, and the conditions, which matter as much as the result:**
 
 1. **It does not say that the proved core accepts a file.** That is not proved in Lean. What is
-   proved is what that acceptance was used for. **The full ✱9 file it does not accept**: at 200,000,000
-   steps a declaration, version 0.7.0 ran out of its work budget on two of the 657, one of them a lemma that ✱9·31's proof uses
-   ([below](#the-full-9-file-and-why-it-could-be-done)). It is not about the checker in
+   proved is what that acceptance was used for. Version 0.9.3 of the proved core accepts all four files, by running it; version 0.7.0
+   did not accept the full ✱9 file ([below](#the-full-9-file-and-why-it-could-be-done)). It is not about the checker in
    [`checker/`](../checker/README.md) either: this project has no soundness proof of it.
 2. **Coverage is limited, as in `bounded-fragment/`** (this and the numbers here are of the older theorems; for `…_good` see [below](#the-four-files-in-full)). Constants with level parameters are covered only at listed level
    values: 17 at 32 entries (each a constant with its level values), 165 at 244, 103 at 197 and 204 at 332, in the table's order. At any other
@@ -148,11 +147,11 @@ formalization's added rules.
 
 The proof is the formalization's own; its source says that it takes another way than Principia's printed one, under these definitions.
 It needs one propositional tautology in four letters, and Lean's proof of that evaluates a truth table
-(`PM.F9.Star9_31Printed.tautF_thm`). On that lemma the proved core ran out of its work budget at every budget tried:
-version 0.6.0 at 2,000,000,000 and 20,000,000,000 steps, version 0.7.0 at 200,000,000. The program here writes each step of
+(`PM.F9.Star9_31Printed.tautF_thm`). On that lemma the proved core of that time ran out of its work budget at every budget tried:
+version 0.6.0 at 2,000,000,000 and 20,000,000,000 steps, version 0.7.0 at 200,000,000. (The rebuilt core of release 0.16.0 remembers what it has worked out, and accepts the file at 20,000,000.) The program here writes each step of
 a derivation once and refers to it wherever it is needed again. The lemma's derivation has
 22,236 distinct reduction steps. Written out with no step shared it would have 66,201,080. Both numbers were counted on the
-derivation checked here, by a Lean program that is not published. Why the proved core ran out of its budget was not measured.
+derivation checked here, by a Lean program that is not published. Why the older core ran out of its budget was not measured.
 
 ### The four files in full
 
@@ -213,14 +212,14 @@ statement of `…_annotations_identity`; the functions that the statements name 
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
-containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last, on the published copy of this release, which is of 2026-12-23; controls are among the checks, and all passed.
+containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last two, which are of 2026-12-23; controls are among the checks, and all passed.
 
 - *Two runs with proved-core 0.7.0*, before the theorems named `…_good` were there: one on the first three files, with link 0.4.3 of `bounded-fragment/`
   (68 checks), and one on the full ✱9 file, with link 0.4.4 (24 checks). The table, nanoda's answers, and the replay of the modules of the two facts are of these runs.
 - *One run on the published copy of release 0.14.0*, the same checks on all four files together: 90 checks.
-- *One run on the published copy of this release* (link 0.5.1, with proved-core 0.7.5 and link 0.6.2 of `bounded-fragment/`), all four files, the new theorems
-  among them: 102 checks. nanoda, and the replay of the modules of the two facts, were not part of it. After it proved-core became 0.7.6, which changes only words that
-  the command `verify` prints, and two comments in `bounded-fragment/` were reworded; nothing here imports that command.
+- *One run on the published copy of release 0.15.0* (link 0.5.1, with link 0.6.2 of `bounded-fragment/`), all four files, the theorems named `…_good`
+  among them: 102 checks. nanoda, and the replay of the modules of the two facts, were not part of it.
+- *The same run again on the published copy of this release*, over the rebuilt proved core 0.9.3: 102 checks. Nothing in this directory changed but two comments.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file |
 |---|---|---|---|---|
@@ -298,7 +297,7 @@ In our run, after the commands of `proved-core/bridge-mathlib/`, `bounded-chain/
 `link/` built no Mathlib module from source: Mathlib's prebuilt cache was used. The
 commands were run as typed on a fresh copy of the published files on 2026-12-23, after those: each came out as its
 comment says. On a machine with other work running and 8 processor threads, the first
-command in `link/` took 14 minutes and the second 6. The three `MustFail/` files of each of the other three
+command in `link/` took 19 minutes and the second 6. The three `MustFail/` files of each of the other three
 files work the same way; the build script runs them, and two are heavy too: `MustFail/Star9WrongDeclaration.lean`,
 4 to 5 minutes of processor time and about 3 GB, and `MustFail/Star9FullWrongDeclaration.lean`, about 7 minutes and up to 5 GB.
 

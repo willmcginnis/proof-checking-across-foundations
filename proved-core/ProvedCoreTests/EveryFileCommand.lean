@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.7.6 (2026-12-23). Elaborated alone (`lake env lean ProvedCoreTests/EveryFileCommand.lean`, after
+Part of proved-core 0.9.0 (2026-12-23). Elaborated alone (`lake env lean ProvedCoreTests/EveryFileCommand.lean`, after
 `lake build ProvedCoreMain`) by verify-tests/run.sh; no library and no executable builds it.
 
 The command `verify` runs the function the theorem for every file is about: `verifyFile` is, by definition, the reader
@@ -33,7 +33,7 @@ theorem verifyReport_code (decls : List Checker.Translate.FDecl) (r : ProvedCore
   | none =>
     simp only [reduceCtorEq, exists_false, iff_false]
     split
-    · decide
+    · exact (by decide : (2 : UInt32) ≠ 0)
     · rename_i h
       simpa using h
 

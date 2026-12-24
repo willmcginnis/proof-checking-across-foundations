@@ -20,9 +20,9 @@ printed and no added rule (`Reading.printed`; its closure has `f9_31_printed_any
 (`Star9Full/Decls.lean`, generated); `Star9Full.A` its admissible (constant, valuation) pairs (`Star9Full/A.lean`, generated from
 `censusClosure`).
 
-There is no theorem here with an acceptance hypothesis: the compiled proved core declines one lemma of this subject,
-`PM.F9.Star9_31Printed.tautF_thm`, at every work budget tried (version 0.6.0 up to 2×10¹⁰ steps on its closure, 0.7.0 at 2×10⁸), so such a hypothesis has
-not been established. `Star9` (`Star9Census.lean`, `Star9End.lean`) is the subject without ✱9·31. The two files number the
+There is no theorem here with an acceptance hypothesis: when this was written the compiled proved core declined one lemma of this subject,
+`PM.F9.Star9_31Printed.tautF_thm`, at every work budget tried (version 0.6.0 up to 2×10¹⁰ steps on its closure, 0.7.0 at 2×10⁸), so such a hypothesis had
+not been established (proved-core 0.9.3 accepts the subject at the default budget). `Star9` (`Star9Census.lean`, `Star9End.lean`) is the subject without ✱9·31. The two files number the
 atoms differently (`"p"` is 0 there and 1 here), so neither list is a part of the other.
 
 Each fact is closed by kernel evaluation (`decide +kernel`, never `native_decide`), or follows from one; they are the facts

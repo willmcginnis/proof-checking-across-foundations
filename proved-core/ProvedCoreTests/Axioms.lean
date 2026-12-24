@@ -5,6 +5,7 @@ Part of proved-core 0.5.0 (2026-12-03; until then 0.4.0). Run with
 apart, in `axioms-required-names.txt` (this project's build script compares the two).
 -/
 import ProvedCore
+import ProvedCore.EveryFile
 
 -- One line per result where Lean allows it (the build script also reads wrapped lists).
 set_option format.width 100000
@@ -126,9 +127,8 @@ set_option format.width 100000
 #print axioms ProvedCore.residualAt
 #print axioms ProvedCore.defEqPairs
 -- the scope decision on shared terms (`Env.lean`)
-#print axioms ProvedCore.okAt_scoped
-#print axioms ProvedCore.memoSeen_ok
-#print axioms ProvedCore.okC_sound
+#print axioms ProvedCore.Tm.closedAt_loose
+#print axioms ProvedCore.PartOk.letE
 #print axioms ProvedCore.PEnv.scoped?
 -- proved-core 0.4.0: `IndLib` from `UnivLib`, `UnivLib` from con-leche's `SetTheory`,
 -- and `run_model` restated under each (`ProvedCore/IndModel/`)
@@ -202,7 +202,7 @@ set_option format.width 100000
 #print axioms ProvedCore.HasConst
 #print axioms ProvedCore.natSuccChain_consts
 #print axioms ProvedCore.natLitTerm_consts
--- the reader layer and the front door (Reader.lean, outside the trusted path)
+-- the reader layer and the front door (Reader.lean, trusted, outside every theorem)
 #print axioms ProvedCore.Reader.Outcome
 #print axioms ProvedCore.Reader.readNode
 #print axioms ProvedCore.Reader.readNode_natVal
@@ -217,8 +217,8 @@ set_option format.width 100000
 #print axioms ProvedCore.Reader.largeLiteralGuard
 #print axioms ProvedCore.Reader.readBytes
 #print axioms ProvedCore.Reader.readFile
--- the literal pins (proved-core 0.5.0 with the pins: Reader.lean and NatPin.lean, outside the
--- trusted path)
+-- the literal pins (proved-core 0.5.0: Reader.lean and NatPin.lean, trusted,
+-- outside every theorem)
 #print axioms ProvedCore.Reader.PinM
 #print axioms ProvedCore.Reader.pinTick
 #print axioms ProvedCore.Reader.pinQuote
@@ -238,6 +238,7 @@ set_option format.width 100000
 #print axioms ProvedCore.Reader.natBasisLine
 #print axioms ProvedCore.Reader.natOpLine
 #print axioms ProvedCore.Reader.natClosureIsPinned
+#print axioms ProvedCore.Reader.closureLines
 #print axioms ProvedCore.Reader.declaresName
 #print axioms ProvedCore.Reader.redeclaredName?
 #print axioms ProvedCore.Reader.redeclaredNote
@@ -249,3 +250,134 @@ set_option format.width 100000
 #print axioms ProvedCore.Reader.readBytesUnpinned
 #print axioms ProvedCore.NatPin.natBasisPins
 #print axioms ProvedCore.NatPin.natOpPins
+
+-- (0.8.0) the core's own terms, the tables, one walk for several variables, a longer context
+#print axioms ProvedCore.Tm.toExpr_inj
+#print axioms ProvedCore.Tm.toExpr_mkAppN
+#print axioms ProvedCore.Tm.liftN_loose
+#print axioms ProvedCore.Tm.subAt_loose
+#print axioms ProvedCore.Tm.instL_noPar
+#print axioms ProvedCore.Tm.lparamsIn_noPar
+#print axioms ProvedCore.tmDec
+#print axioms ProvedCore.ctxDec
+#print axioms ProvedCore.Ctx.trim
+#print axioms ProvedCore.convGo
+#print axioms ProvedCore.toTm
+#print axioms ProvedCore.toCtx
+#print axioms ProvedCore.Entry.make
+#print axioms ProvedCore.PEnv.add
+#print axioms ProvedCore.subAt_nil
+#print axioms ProvedCore.subAt_inst
+#print axioms ProvedCore.subAt_one
+#print axioms ProvedCore.liftN_succ_inst
+#print axioms ProvedCore.findInfer
+#print axioms ProvedCore.findRed
+#print axioms ProvedCore.findEq
+#print axioms ProvedCore.findInst
+#print axioms ProvedCore.findSub
+#print axioms ProvedCore.findLift
+#print axioms ProvedCore.Weaken.red_append
+#print axioms ProvedCore.Weaken.defEq_append
+#print axioms ProvedCore.Weaken.defEqLams_append
+#print axioms ProvedCore.Weaken.defEqIn_append
+#print axioms ProvedCore.Weaken.infer_append
+#print axioms ProvedCore.TDer.weaken
+#print axioms ProvedCore.TRed.weaken
+#print axioms ProvedCore.TEq.weaken
+#print axioms ProvedCore.share
+#print axioms ProvedCore.atEnv
+#print axioms ProvedCore.sub
+#print axioms ProvedCore.betaMany
+#print axioms ProvedCore.inferRaw
+#print axioms ProvedCore.inferArgs
+#print axioms ProvedCore.whnfCoreRaw
+#print axioms ProvedCore.whnfRaw
+#print axioms ProvedCore.defEqRaw
+#print axioms ProvedCore.etaLam
+#print axioms ProvedCore.inferE
+#print axioms ProvedCore.sortOfE
+
+-- (0.8.1) walks by stored parts, the charge for levels, a tried η
+#print axioms ProvedCore.Level.declared_eq
+#print axioms ProvedCore.tmFar
+#print axioms ProvedCore.okGo
+#print axioms ProvedCore.part
+#print axioms ProvedCore.chargeLevels
+#print axioms ProvedCore.trying
+#print axioms ProvedCore.etaTry
+
+-- (0.8.2) levels with a hash, walks with one memory, parameters in tables, and the level check that `verify` runs
+#print axioms ProvedCore.Lev.ext
+#print axioms ProvedCore.Lev.ofLevelGo
+#print axioms ProvedCore.Lev.instGo
+#print axioms ProvedCore.Lev.instsGo
+#print axioms ProvedCore.Level.declaredGo
+#print axioms ProvedCore.Level.allDeclaredGo
+#print axioms ProvedCore.ParamSet.make
+#print axioms ProvedCore.ParamMap.make
+#print axioms ProvedCore.levDec
+#print axioms ProvedCore.levsDec
+#print axioms ProvedCore.lvs_inj
+#print axioms ProvedCore.convLevel
+#print axioms ProvedCore.instLGo
+#print axioms ProvedCore.lparamsInGo
+#print axioms ProvedCore.sortAt
+#print axioms ProvedCore.LevelSearch.collectM
+#print axioms ProvedCore.LevelSearch.usesOf
+#print axioms ProvedCore.LevelSearch.good_collectAll
+#print axioms ProvedCore.LevelSearch.declared_collectAll
+#print axioms ProvedCore.LevelSearch.Sum.scoped_eq
+#print axioms ProvedCore.LevelSearch.Sum.closed_eq
+#print axioms ProvedCore.LevelSearch.below_eq
+#print axioms ProvedCore.checkFile_eq
+#print axioms ProvedCore.distinct_eq
+
+-- (0.9.0) arithmetic on numerals by the rules, and its place in the core; string literals
+#print axioms ProvedCore.Numbers.ble_red
+#print axioms ProvedCore.Numbers.beq_red
+#print axioms ProvedCore.Numbers.add_num
+#print axioms ProvedCore.Numbers.mul_num
+#print axioms ProvedCore.Numbers.sub_num
+#print axioms ProvedCore.Numbers.pred_num
+#print axioms ProvedCore.Numbers.pow_num
+#print axioms ProvedCore.Numbers.IsNum.defEq
+#print axioms ProvedCore.Numbers.NumEnv.check
+#print axioms ProvedCore.Numbers.numVal?
+#print axioms ProvedCore.Numbers.evalNum
+#print axioms ProvedCore.Numbers.boolRed
+#print axioms ProvedCore.Numbers.evalCmp
+#print axioms ProvedCore.Numbers.evalNumGo_zero
+#print axioms ProvedCore.Numbers.Budget.charge_stops
+#print axioms ProvedCore.Numbers.Budget.charge_takes
+#print axioms ProvedCore.Numbers.Extends.add
+#print axioms ProvedCore.Numbers.cmpNum
+#print axioms ProvedCore.Numbers.natLe_red
+#print axioms ProvedCore.Numbers.natLt_red
+#print axioms ProvedCore.Numbers.numLit_num
+#print axioms ProvedCore.Numbers.charOfNat_red
+#print axioms ProvedCore.Numbers.charLit_red
+#print axioms ProvedCore.Numbers.strDenote_strLit
+#print axioms ProvedCore.Numbers.CharOk.check
+#print axioms ProvedCore.Numbers.charRed
+#print axioms ProvedCore.Numbers.NumEnv.mono
+#print axioms ProvedCore.Numbers.CharOk.mono
+#print axioms ProvedCore.numAfter
+#print axioms ProvedCore.num_tick_eq
+#print axioms ProvedCore.numRed
+#print axioms ProvedCore.numCmp
+#print axioms ProvedCore.capped
+#print axioms ProvedCore.numLit_eq
+#print axioms ProvedCore.natLitShared
+#print axioms ProvedCore.strLitShared
+#print axioms ProvedCore.strDenote_shared
+#print axioms ProvedCore.Reader.readNode_strVal
+
+-- (0.9.2) lists of levels, contexts converted once, constants asked without a list, proofs compared where congruence shows nothing
+#print axioms ProvedCore.levsEq_iff
+#print axioms ProvedCore.Ctx.toExprs_drop
+#print axioms ProvedCore.toCtxOn
+#print axioms ProvedCore.sortInCtx
+#print axioms ProvedCore.Induct.constsAll_eq
+#print axioms ProvedCore.Induct.binderBoundP
+#print axioms ProvedCore.InductSpec.eqOrAnn
+#print axioms ProvedCore.orProofs

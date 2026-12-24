@@ -25,7 +25,7 @@ import ProvedCore.EveryFile
 
 `proved-core check [--list] [--budget N] FILE` reads a lean4export 3.1
 stream with the small checker 0.3.2's reader (vendored from commit
-65a990d, its code unchanged: `Export`, `Filter`, `Read`, `Translate`, which rewrites
+65a990d, its code unchanged: `Export`, `Filter`, `Read`; since 0.9.1 `Rewrite.lean` rewrites
 the projections), then checks the translated declarations in order with
 the proved core (`ProvedCore.run`), stopping at the first rejection. The reader is not covered
 by the theorems: they are about the declarations it produces. Output and
@@ -52,20 +52,19 @@ the proved core's functions, which only rejects or declines): exit 1
 with 0.3.2's line when it rejects, 2 otherwise.
 
 (0.5.0) The file is read by proved-core's reader layer
-(`ProvedCore.Reader.readFile`, outside the trusted path like the vendored
-reader it wraps), which reads Nat literals: a literal `n ≤ 256` as
+(`ProvedCore.Reader.readFile`, trusted and outside every theorem, like the
+vendored reader it wraps), which reads Nat literals: a literal `n ≤ 256` as
 `Nat.succ` applied `n` times to `Nat.zero`, a larger one as
 `Nat.add (Nat.mul 257 q) r` (`ProvedCore.natLitTerm`, proved to denote `n`
 when the four constants mean zero, successor, addition and multiplication;
 that the file's constants mean them is a stated reading obligation). The
-front door no longer declines `natLit` (it still declines `strLit` and the
-rest). A large-literal guard declines the file (exit 2) when, in file
+front door no longer declines `natLit` (nor, since 0.6.0, `reflexive`, and since 0.9.0, `strLit`). A large-literal guard declines the file (exit 2) when, in file
 order, a declaration whose types or values reach a literal above 256
 comes before `Nat.add` or `Nat.mul` is declared: one line, `DECLINED: a Nat
 literal above 256 is read with Nat.add and Nat.mul, and Nat.add (or
-Nat.mul) is not declared before <declaration>`. For a file with no literal
-and (since 0.6.0) no reflexive block this layer reads exactly what 0.4.1
-read; the core's own changes since 0.4.1 still apply.
+Nat.mul) is not declared before <declaration>`. (What this
+layer has changed since then is said in
+`ProvedCore/Reader.lean`.)
 
 (0.5.0, with the literal pins)
 When the projection rewrite succeeds, a file with any Nat literal is read only
@@ -149,11 +148,58 @@ Only that sentence changed: no verdict and no bound.
 asks, and its example of a false equation is `Nat.zero = Nat.succ Nat.zero`
 in place of `0 = 1`, which Lean writes with `OfNat.ofNat` and not with
 constructors. Only these words changed: no verdict and no bound.
+
+(0.8.0) The core remembers what it has worked out in a declaration, each
+entry with its derivation, and uses η for functions (`DefEq.eta`). So a work
+budget goes further, and some files that were declined are accepted, or
+rejected where they are wrong. The output's form is unchanged.
+
+(0.8.1) Walks of the core that spend no budget and followed a large term or level
+as a tree remember its larger stored parts, a term nested in the last of many
+arguments is no deeper than in the only one, and an η that is only tried does not
+end a check.
+
+(0.8.2) Every level is kept with a hash and a size, so that
+files of many large levels, or of constants with many level parameters, take
+less time; an η is capped only where
+another attempt follows, and a budget that ran out is never taken for an
+answer; and the level check of `verify` remembers the larger stored parts, has a budget of 20,000,000
+steps, and says so when that runs out (`not decided`) instead of leaving open which of the two it
+was.
+
+(0.9.0) Arithmetic: where the stored `Nat` and operations have what the theorems about them
+ask (`NumEnv.check`), two numbers are compared, and `Nat.ble` and `Nat.beq` decided, with
+con-leche's derivation (`ProvedCore/Numbers/`), instead of one by one; numbers found to be
+different are rejected where they were declined.
+A string literal is read
+(`ProvedCore/StrLit.lean`): the front door declines it no longer, and a file with one is
+read only when its `String.ofList`, `Char.ofNat` and `List`, with all they use, have the
+recorded text (`ProvedCore/StrPin.lean`; of a theorem its name, level parameters and
+statement, not its proof), and only when the names in `strLitNames` are declared before the
+first declaration that uses one: else one `DECLINED:` line that says so. A projection whose type depends on an earlier field is rewritten. The output's form is
+unchanged.
+
+(0.9.1) All of it is the reader's. A projection out of a recursive
+structure is read rightly: such a valid file was rejected (`ProvedCore/Rewrite.lean`). A
+string with a surrogate escape that has no partner is malformed input (exit 3): two
+such strings were read as one. Lean 4.34.1's own exports with a literal are
+read in whatever order they list the library. And before the core
+starts there are caps: the rewrite has a budget, and a number of more than 10,000 digits, a string literal of more than 10,000 characters that a declaration reaches, a
+name in use of more than 4,000 bytes, and names together of more than four times the file's bytes and a million, are declined with one line. The output's form is
+unchanged.
+
+(0.9.2) A file that declares its own `Nat.zero` and `Nat.succ` is judged by what they are: a valid
+one could be rejected. A proof projected out of a structure whose field types name earlier fields is accepted. Four
+kinds of valid inductive blocks for which there is no derivation here are declined (exit 2), not rejected. The
+output's form is unchanged.
+
+(0.9.3) Two kinds of valid files that ran out of the usual budget in 0.9.2 are accepted again, and
+two kinds of files take less time. The output's form is unchanged.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.7.6 (released 2026-12-23)"
+def version : String := "proved-core 0.9.3 (released 2026-12-23)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"
@@ -165,7 +211,7 @@ abbrev Outcome := ProvedCore.Reader.Outcome
 /-- Read, run the front door, the large-literal guard and the projection
 rewrite: proved-core's reader layer (0.5.0). -/
 def readFile (path : String) :
-    IO (Except Outcome (Export.File × Array String × Except Translate.Failure Translate.Result)) :=
+    IO (Except Outcome (Export.File × Array String × Except Translate.Failure ProvedCore.Reader.Rewrite.Result)) :=
   ProvedCore.Reader.readFile path
 
 def render (s : ProvedCore.Summary) : Outcome := ⟨s.code, s.first :: s.detail⟩
@@ -261,7 +307,11 @@ def verifyReport (decls : List Translate.FDecl) (r : ProvedCore.FileCheck) (list
   | none =>
     let s := ProvedCore.summarize r.st false
     if s.code == 0 then
-      ⟨2, [s!"DECLINED: the proved core accepts every declaration, but the file's universe levels are not shown to stay below {ProvedCore.verifyBounds.foldl max 0}: they reach it, or the search for them ran out of its budget", "bound: none"]⟩
+      let top := ProvedCore.verifyBounds.foldl max 0
+      let why := if ProvedCore.levelsUndecided decls ProvedCore.defaultLevelBudget
+        then s!"whether the file's universe levels stay below {top} is not decided: the search for the level values it uses ran out of its budget of {ProvedCore.defaultLevelBudget} steps"
+        else s!"the file's universe levels do not stay below {top}"
+      ⟨2, [s!"DECLINED: the proved core accepts every declaration, but {why}", "bound: none"]⟩
     else ⟨s.code, s.first :: "bound: none (levels are looked at only when every declaration is accepted)" :: s.detail⟩
 
 /-- `verify`: read, look at the header, then `ProvedCore.checkFile`. When the projection rewrite stopped, the report is
@@ -301,7 +351,7 @@ def main (args : List String) : IO UInt32 := do
     | some (list, budget, path) =>
       let o ← checkFile path list budget
       -- one report line per physical line, no control character raw
-      IO.println ("\n".intercalate (o.lines.map ProvedCore.escapeLine))
+      for l in o.lines do IO.println (ProvedCore.escapeText l)
       pure o.code
     | none =>
       IO.eprintln usage
@@ -310,7 +360,7 @@ def main (args : List String) : IO UInt32 := do
     match checkArgs false defaultBudget rest with
     | some (list, budget, path) =>
       let o ← verifyFile path budget list
-      IO.println ("\n".intercalate (o.lines.map ProvedCore.escapeLine))
+      for l in o.lines do IO.println (ProvedCore.escapeText l)
       pure o.code
     | none =>
       IO.eprintln usage

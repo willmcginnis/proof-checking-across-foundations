@@ -8,8 +8,8 @@ import ProvedCore.Basics
 /-!
 # Nat literals as constructor terms: the reading, proved
 
-The fragment's terms have no literal node, so the reader (`ProvedCore.Reader`, outside the
-trusted path) writes each Nat literal of a file as a term built from four constants at no
+The fragment's terms have no literal node, so the reader (`ProvedCore.Reader`, trusted, outside
+every theorem) writes each Nat literal of a file as a term built from four constants at no
 levels, `Nat.zero`, `Nat.succ`, `Nat.add`, `Nat.mul`:
 
 * a literal `n ≤ 256` (`natLitSmall`) is `Nat.succ` applied `n` times to `Nat.zero`

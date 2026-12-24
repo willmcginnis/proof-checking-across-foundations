@@ -14,8 +14,8 @@ Each statement is its namesake in `Star9.lean` (`star9_…_proved`) with `Star9.
 `Star9Full.decls` and `Star9Full.A` and nothing else changed, but for two whose twin is elsewhere: `star9Full_closed_iff`
 (`BoundedFragmentLink.star9_closed_iff`) and `star9Full_annotations_identity_proved` (the String-kept subject's, in
 `StringKept.lean`). `KernelAcceptanceLinkTests/SameStatementStar9Full.lean` compares them all, but not the helper `star9Full_annotationsIdentB`. There is
-no older theorem with an acceptance hypothesis for this subject: the compiled proved core does not finish on one of its
-lemmas, so the hypothesis was never established. The two model theorems use both `star9Full_checks` and `star9Full_blocks`
+no older theorem with an acceptance hypothesis for this subject: the compiled proved core of that time did not finish on one of its
+lemmas, so the hypothesis had not been established. The two model theorems use both `star9Full_checks` and `star9Full_blocks`
 (`Star9FullAccepted.lean`), theorems Lean's kernel checked; the four about `False` use the first only;
 `star9Full_annotations_identity_proved` and `star9Full_closed_iff` use neither.
 
@@ -27,7 +27,7 @@ lemmas, so the hypothesis was never established. The two model theorems use both
 * **`String` is swapped for `Nat`.** The atoms `""`, `"p"`, `"q"`, `"r"`, `"s"` are 0, 1, 2, 3, 4 there. That ✱9's propositional
   content does not depend on what an atom is is an argument, checked by no machine. The literals are read as `Nat.succ` chains
   over `Nat.zero`.
-* Not that the proved core's `run` accepts this subject; at the budgets tried it does not. What is proved is that its
+* Not that the proved core's `run` accepts this subject, which is a matter of running it. What is proved is that its
   declarations pass con-leche's judgments and that its blocks' records agree with the generated blocks that are stored.
 * **Three blocks consume an annotation** (`HAdd`, `Membership`, `HAppend`: `outParam`, twice each;
   `BoundedFragmentLink.star9Full_blocks_annotations`): their recursors are compared after it is removed. That `outParam` is stored as

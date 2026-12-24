@@ -28,29 +28,40 @@ open Fragment
 
 /-- The definition at the head of `e`, if δ applies there: its name, its
 levels and its position. -/
-def deltaHead? (env : PEnv) (e : Expr) : Option {p : Name × List Level × Nat // headOf e = .const p.1 p.2.1} :=
-  match headOf e with
+def deltaHead? (env : PEnv) (e : Tm) : Option {p : Name × List Lev × Nat // Tm.headOf e = .const p.1 p.2.1} :=
+  match Tm.headOf e with
   | .const c ls =>
     match env.role? c with
-    | some ⟨⟨lps, _, .defn _⟩, _, o⟩ => if ls.length == lps.length then some ⟨(c, ls, o), rfl⟩ else none
-    | _ => none
+    | some en =>
+      match en.info.kind with
+      | .defn _ => if ls.length == en.info.lparams.length then some ⟨(c, ls, en.order), rfl⟩ else none
+      | _ => none
+    | none => none
   | _ => none
 
 /-- One δ step at the head, under `Red.appFn`: `c.{ls} args ↦ v.instL lps ls args`
 (`Red.delta`). `none` when the head is not a definition. -/
-def unfold? (env : PEnv) (e : Expr) : CM (Option {e' : Expr // ∀ Γ, DerRed env.env Γ e e'}) := do
-  match hs : spine e with
+def unfold? (env : PEnv) (e : Tm) : CM env.env (Option {e' : Tm // ∀ Γ, TRed env.env Γ e e'}) := do
+  match hs : Tm.spine e with
   | (.const c ls, args) =>
     match env.find? c with
-    | some ⟨⟨⟨lps, _, .defn v⟩, _, _⟩, hf⟩ =>
-      if hl : ls.length = lps.length then
-        tick
-        let ⟨v', hv⟩ ← instL lps ls v
-        pure (some ⟨Expr.mkAppN v' args, fun _ o => by
-          rw [eq_of_spine hs]
-          subst hv
-          exact red_mkAppN args (.delta hf rfl hl)⟩)
-      else pure none
+    | some ⟨en, hf⟩ =>
+      match hv : en.val with
+      | some v =>
+        chargeList ls.length
+        if hl : ls.length = en.info.lparams.length then
+          tick
+          chargeArgs args
+          let ⟨v', hv'⟩ ← instL en.info.lparams ls v
+          let ⟨r, hr⟩ ← shareApps v' args
+          pure (some ⟨r, fun _ o => by
+            rw [hr, Tm.eq_of_spine hs, Tm.toExpr_mkAppN, Tm.toExpr_mkAppN, hv']
+            refine red_mkAppN _ (.delta hf ?_ ((List.length_map _).trans hl))
+            have h := en.hval
+            rw [hv] at h
+            exact h.symm⟩)
+        else pure none
+      | none => pure none
     | _ => pure none
   | _ => pure none
 
@@ -61,20 +72,22 @@ block applied to all its arguments, a definition whose own check was
 declined (its δ is withheld), or a definition used at the wrong number
 of levels. `none` when the head is rigid. Read by no
 derivation: it only turns a failure into a decline. -/
-def stuck? (env : PEnv) (e : Expr) : Option String :=
-  match spine e with
+def stuck? (env : PEnv) (e : Tm) : Option String :=
+  match Tm.spine e with
   | (.const c ls, args) =>
     match env.role? c with
-    | some ⟨⟨_, _, .recursor nP nMot nMin nI _⟩, _, _⟩ =>
-      if args.length ≥ nP + nMot + nMin + nI + 1 then
-        some s!"ι did not fire: {c} applied to its whole telescope (its major is not a constructor application, or a certificate of the fragment's ι was not shown; structure η or K might still reduce it)"
-      else none
-    | some ⟨_, .assumedRec arity, _⟩ =>
-      if args.length ≥ arity then some s!"depends on a declined inductive block: {c} applied to all its arguments" else none
-    | some ⟨_, .declined, _⟩ => some s!"depends on a declined definition: {c}"
-    | some ⟨⟨lps, _, .defn _⟩, _, _⟩ =>
-      if ls.length != lps.length then some s!"wrong number of levels: {c}" else none
-    | _ => none
+    | some en =>
+      match en.info.kind, en.role with
+      | .recursor nP nMot nMin nI _, _ =>
+        if args.length ≥ nP + nMot + nMin + nI + 1 then
+          some s!"ι did not fire: {c} applied to its whole telescope (its major is not a constructor application, or a certificate of the fragment's ι was not shown; structure η or K might still reduce it)"
+        else none
+      | _, .assumedRec arity =>
+        if args.length ≥ arity then some s!"depends on a declined inductive block: {c} applied to all its arguments" else none
+      | _, .declined => some s!"depends on a declined definition: {c}"
+      | .defn _, _ => if ls.length != en.info.lparams.length then some s!"wrong number of levels: {c}" else none
+      | _, _ => none
+    | none => none
   | _ => none
 
 end ProvedCore

@@ -6,7 +6,7 @@ Input: d-qf.ndjson
 Input sha256: eb683d02ee2470009df0a14fedd81c13658d7afad7c9b74a98f2e0044348a6cd
 Read with proved-core's reader layer (`ProvedCore.Reader.readBytes`: the vendored small checker
 0.3.2's reader, Nat literals read as `ProvedCore.natLitTerm`; the front-door reasons it does not
-decline: natLit, reflexive), as `proved-core check` reads it.
+decline: natLit, reflexive, strLit), as `proved-core check` reads it.
 -/
 import Checker.Translate
 

@@ -23,6 +23,7 @@ block) also asks here that every item's outcome is `.accepted`
 (`Item.isAccepted`); on the items `judge` produces that is implied by
 the other four, so the exit code is 0.3.2's.
 -/
+import Std.Data.HashMap
 import ProvedCore.Check
 
 namespace ProvedCore
@@ -91,10 +92,14 @@ def reasonClass (why : String) : String :=
   | c :: _ => c
   | [] => why
 
-def addCount (acc : List (String × Nat)) (k : String) : List (String × Nat) :=
-  match acc.find? (·.1 == k) with
-  | some _ => acc.map fun (k', n) => if k' == k then (k', n + 1) else (k', n)
-  | none => acc ++ [(k, 1)]
+/-- How often each string is in the list, in the order of the first time. (0.9.1: counted in a table; until 0.9.0 each string was
+compared with all the different ones before it, and a reason can hold a name of the file.) -/
+def countEach (ks : List String) : List (String × Nat) :=
+  let (order, counts) := ks.foldl (fun (acc : Array String × Std.HashMap String Nat) k =>
+    match acc.2[k]? with
+    | some n => (acc.1, acc.2.insert k (n + 1))
+    | none => (acc.1.push k, acc.2.insert k 1)) (#[], {})
+  order.toList.map fun k => (k, counts.getD k 0)
 
 structure Summary where
   code : UInt32
@@ -121,15 +126,15 @@ def summarize (st : St) (list : Bool) : Summary := Id.run do
   detail := detail ++ [s!"accepted: {accepted.length} of {ls.length} declarations: {(accepted.filter isDefOrThm).length} of {nDT} definitions and theorems, {(accepted.filter (!isDefOrThm ·)).length} of {nMembers} members of inductive blocks ({blocks} blocks); {thmLine}"]
   unless assumed.isEmpty do
     detail := detail ++ [s!"assumed, not checked: {assumed.length} members of {declinedBlocks} inductive blocks whose check was declined, stored as assumptions (holes) of the types the file gives them; the blocks' reasons:"]
-    let counts := assumed.foldl (fun acc l => match l.verdict with
-      | .assumed w => addCount acc (reasonClass w)
-      | _ => acc) []
+    let counts := countEach (assumed.filterMap fun l => match l.verdict with
+      | .assumed w => some (reasonClass w)
+      | _ => none)
     detail := detail ++ counts.map fun (k, n) => s!"  {n} {k}"
   unless declined.isEmpty do
     detail := detail ++ [s!"declined: {declined.length}, by reason:"]
-    let counts := declined.foldl (fun acc l => match l.verdict with
-      | .declined w => addCount acc (reasonClass w)
-      | _ => acc) []
+    let counts := countEach (declined.filterMap fun l => match l.verdict with
+      | .declined w => some (reasonClass w)
+      | _ => none)
     detail := detail ++ counts.map fun (k, n) => s!"  {n} {k}"
     detail := detail ++ declined.map fun l => match l.verdict with
       | .declined w => s!"  declined {l.kind} {l.name}: {w}"
@@ -218,5 +223,13 @@ through `escapeLine`. -/
 def renderLines (s : Summary) : List String := (s.first :: s.detail).map escapeLine
 
 -- END the report lines' escape (shared text)
+
+/-- `escapeLine`, written into one string (0.9.1: the command line's; `escapeLine` makes a string for each character). The tests compare the two.
+-/
+def escapeText (s : String) : String :=
+  s.foldl (fun o c =>
+    if c == '\\' then o ++ "\\\\" else if c == '\n' then o ++ "\\n" else if c == '\r' then o ++ "\\r"
+    else if escapedAsHex c then o ++ "\\u{" ++ String.ofList (Nat.toDigits 16 c.toNat) ++ "}"
+    else o.push c) ""
 
 end ProvedCore
