@@ -34,7 +34,8 @@ remembers the larger stored parts (`LevelSearch.lean`), and its attribute `csimp
 proof.
 
 A file has definitions, theorems and inductive blocks here and nothing else (`Checker.Translate.FDecl` has these three
-constructors): a file with an axiom or an opaque constant is declined by the reader and never reaches `checkFile`.
+constructors): a file with an opaque constant is declined by the reader, and one with an axiom or a quotient constant
+is declined or goes to `checkFileA` (`AxiomFile.lean`): neither reaches `checkFile`.
 -/
 
 namespace ProvedCore
@@ -110,7 +111,7 @@ def checkFileFast (bounds : List Nat) (decls : List Checker.Translate.FDecl) (bu
         bounds.find? fun N => LevelSearch.below N ix ds xs
       else none }
 
-/-- **The program's check is `checkFile`.** -/
+/-- **The function compiled for `checkFile` equals it.** `verify` calls it for a file with neither an axiom nor a quotient constant, once that is read and translated and its header taken. -/
 @[csimp] theorem checkFile_eq : @checkFile = @checkFileFast := by
   funext bounds decls budget levelBudget
   unfold checkFile checkFileFast

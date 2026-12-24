@@ -19,8 +19,8 @@ import BoundedFragmentLink.ConstructorsApart
 /-!
 # Every file the check says yes to
 
-`ProvedCore.checkFile` (`proved-core/ProvedCore/EveryFile.lean`) is the check of a whole file, the function the command
-`proved-core verify` runs. The theorems here are about its yes, for every list of declarations and every budget; no file
+`ProvedCore.checkFile` (`proved-core/ProvedCore/EveryFile.lean`) is the check of a whole file, the function the command `proved-core verify`
+calls once a file with neither an axiom nor a quotient constant is read and translated and its header taken (`Axioms/GoodWith.lean` has the other files). The theorems here are about its yes, for every list of declarations and every budget; no file
 is named, and no hypothesis is made besides the yes.
 
 * `every_file`: at a bound `N`, in any `V` with bounded-chain's classes up to `N` (`good_of_checks` is its proof without
@@ -49,8 +49,8 @@ equality (`BoundedFragmentLinkTests/EveryFileZeroOne.lean`).
 
 **What the proof rests on.** Lean's logic with its three standard axioms, and Lean's own hierarchy of types: it supplies
 the three (or four) nested set-theoretic universes the model uses, in ZFC terms like assuming that many inaccessible
-cardinals. No axiom and no opaque constant of a file is involved: a file with one is declined by the reader, and a list of
-declarations cannot hold one.
+cardinals. No axiom and no opaque constant of a file is involved: a list of declarations cannot hold one (for a file with Lean's own axioms
+see `Axioms/GoodWith.lean`; any other axiom, and an opaque constant, is declined by the reader).
 
 What a yes does not say is in the README, section "Every file".
 -/
@@ -309,7 +309,7 @@ the same chain of universes, fewer of its laws). -/
 noncomputable abbrev classesUpTo4 (N : Nat) (h : N ≤ 4) : BoundedChain.IndLibB N ZFSet.{4} :=
   BoundedChain.IndLibB.ofLe N h (I := BoundedChain.instIndLibB4.{0})
 
-/-- **What a yes of `proved-core verify` says**: the command prints a yes only when this call answers `some N`. Then
+/-- **What a yes of `proved-core verify` says**, for a file with neither an axiom nor a quotient constant: the command prints a yes for it only when this call answers `some N`. Then
 `N` is 3 or 4, and all of `Good` holds at `N` in Mathlib's `ZFSet.{4}`. The yes is the only hypothesis. What that says: the
 docstring of `Good`, clause by clause; in short, the text at the top of this file. -/
 theorem verify_yes (decls : List Checker.Translate.FDecl) (budget N : Nat)

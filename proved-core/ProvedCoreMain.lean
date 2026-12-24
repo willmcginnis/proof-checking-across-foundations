@@ -11,6 +11,8 @@ from the same file at a87db5ac1. 0.5.0 (2026-12-03):
 0.7.4 (2026-12-22): the header is read as JSON; the yes says of which types' constructors it speaks.
 0.7.5 (2026-12-23): the yes says of which terms the model tells different constructors apart: those within the bound.
 0.7.6 (2026-12-23): the yes says closed terms there, and its example of an equation is between constructor terms.
+0.10.0 (2026-12-23): `verify` takes a file with Lean's own `propext`, and names it.
+0.11.0 (2026-12-23): and one with Lean's quotient constants, `Quot.sound` and `Classical.choice`.
 -/
 import Checker.Export
 import Checker.Json
@@ -19,6 +21,8 @@ import Checker.Read
 import Checker.Translate
 import ProvedCore
 import ProvedCore.EveryFile
+import ProvedCore.AxiomFile
+import ProvedCore.AxiomReader
 
 /-!
 # The command line
@@ -120,7 +124,7 @@ both, as the vendored reader does.) Its yes gives the number of theorems and
 the last declaration, and `verify --list` the theorems' names: the format has
 no end mark, so a file cut off at the end of a line reads as a complete
 shorter file, and only these numbers show it. A file with an axiom or an
-opaque constant is declined by both commands.
+opaque constant was declined by both commands (for axioms and `verify` see 0.10.0).
 
 (0.7.3) The yes of `verify` names the file's types of the shape of Lean's
 `Eq` (`ProvedCore.equalityTypes`), or says that there are none: they are found
@@ -195,11 +199,28 @@ output's form is unchanged.
 
 (0.9.3) Two kinds of valid files that ran out of the usual budget in 0.9.2 are accepted again, and
 two kinds of files take less time. The output's form is unchanged.
+
+(0.10.0) `verify` takes a file with the axiom `propext`, if it is Lean's own: its statement, over Lean's
+own `Iff` and `Eq`, stored before it (`ProvedCore.checkFileA`, `ProvedCore/AxiomFile.lean`). Its yes names the axioms of the file, in
+the first line and in a line `axioms:`, and is about proofs that use them
+(`BoundedFragmentLink.verifyWith_yes`). Any other axiom, and a `propext` that is not Lean's, is
+declined or rejected with a line that names it. `check` declines every file with an axiom, as before. For a file
+without axioms no verdict, no bound and no word of `verify` changed, but the last sentence of its yes, which said that a file with axioms is declined.
+
+(0.11.0) `verify` also takes Lean's quotient constants (`Quot`, `Quot.mk`, `Quot.lift`, `Quot.ind`) and the axioms `Quot.sound` and `Classical.choice`,
+each if it is Lean's own, and computes with `Quot.lift`. Its yes names the axioms the file has, and says when it has the quotient constants. The core keeps
+two names for itself beside them; a file with an axiom or a quotient constant that uses one of the two is declined. For a file with neither nothing changed.
+
+(0.11.1) The four quotient records are taken only in the two orders nanoda takes: `Quot`, `Quot.mk`, then `Quot.lift` and `Quot.ind` either way.
+Before, any order was a yes; the meaning of that yes was the same. And the yes of a file with them says that the core stores two constants of its own beside them.
+
+(0.11.2) The last declaration of a file that ends with the quotient records is named as the file has it; before, it was always `Quot.ind`. And a file in which one axiom, or the
+quotient constants, are declined and another is rejected is rejected (exit 1), as for declarations; before, the first of them decided. No yes changed.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.9.3 (released 2026-12-23)"
+def version : String := "proved-core 0.11.2 (released 2026-12-23)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"
@@ -286,48 +307,114 @@ def declName : Translate.FDecl → String
 same constructor, the condition on the type holds at every step of the way there.) -/
 def apartWords : String := "of different constructors of an inductive type that is never a proposition"
 
+/-- Why no bound was found when every declaration was accepted; `undecided`: the search for the level values ran out. -/
+def noBoundLine (undecided : Bool) : String :=
+  let top := ProvedCore.verifyBounds.foldl max 0
+  let why := if undecided
+    then s!"whether the file's universe levels stay below {top} is not decided: the search for the level values it uses ran out of its budget of {ProvedCore.defaultLevelBudget} steps"
+    else s!"the file's universe levels do not stay below {top}"
+  s!"DECLINED: the proved core accepts every declaration, but {why}"
+
+/-- What a yes says of the declarations' model and of false statements, for these declarations. -/
+def yesMeans (decls : List Translate.FDecl) : String :=
+  let own := match ProvedCore.emptyTypes decls with
+    | [] => " (every inductive type of the file has a constructor)"
+    | ns => ", or an inductive type of the file that has no constructor (" ++ ", ".intercalate ns ++ ")"
+  let eqs := match ProvedCore.equalityTypes decls with
+    | [] => ", or ∀ P : A → Prop, P a → P b for well-typed, fully applied terms a, b " ++ apartWords ++ " (the file has no equality of the shape of Lean's Eq, whatever its types are called: of a theorem stated with one of another shape nothing is said)."
+    | ns => ", or an equation, such as Nat.zero = Nat.succ Nat.zero, between well-typed, fully applied terms " ++ apartWords ++ ", by an equality of the shape of Lean's Eq (in this file: " ++ ", ".intercalate ns ++ ")."
+  "the declarations have a model in set theory (Mathlib's ZFSet), at those level values at which a declaration, and everything it is built from, uses only sorts below the bound, and in it closed, well-typed, fully applied terms " ++ apartWords ++ " have different values, if they use constants only at such level values and sorts only below the bound; and no theorem among them states ∀ p : Prop, p" ++ own ++ eqs
+
+/-- The line that names the last declaration. -/
+def lastLine (last : String) : String :=
+  s!"last declaration read: {last} (a file cut off at the end of a line reads as a complete shorter one: compare this and the counts with what was exported)"
+
 /-- What `verify` prints for a file's declarations: `r` is `checkFile`'s answer, and nothing else decides whether the
 first word is ACCEPTED. For a no the reasons are those `check` prints. -/
 def verifyReport (decls : List Translate.FDecl) (r : ProvedCore.FileCheck) (list : Bool := false) : Outcome :=
   match r.bound? with
   | some n =>
     let thms := ProvedCore.theoremNames decls
-    let own := match ProvedCore.emptyTypes decls with
-      | [] => " (every inductive type of the file has a constructor)"
-      | ns => ", or an inductive type of the file that has no constructor (" ++ ", ".intercalate ns ++ ")"
-    let eqs := match ProvedCore.equalityTypes decls with
-      | [] => ", or ∀ P : A → Prop, P a → P b for well-typed, fully applied terms a, b " ++ apartWords ++ " (the file has no equality of the shape of Lean's Eq, whatever its types are called: of a theorem stated with one of another shape nothing is said)."
-      | ns => ", or an equation, such as Nat.zero = Nat.succ Nat.zero, between well-typed, fully applied terms " ++ apartWords ++ ", by an equality of the shape of Lean's Eq (in this file: " ++ ", ".intercalate ns ++ ")."
     ⟨0, [s!"ACCEPTED: all {decls.length} records of the file (theorems: {thms.length}), universe levels below {n}",
       s!"bound: {n}",
-      s!"last declaration read: {(decls.getLast?.map declName).getD "none"} (a file cut off at the end of a line reads as a complete shorter one: compare this and the counts with what was exported)",
-      "what this yes means: every proof was checked by con-leche's rules for Lean; the declarations have a model in set theory (Mathlib's ZFSet), at those level values at which a declaration, and everything it is built from, uses only sorts below the bound, and in it closed, well-typed, fully applied terms " ++ apartWords ++ " have different values, if they use constants only at such level values and sorts only below the bound; and no theorem among them states ∀ p : Prop, p" ++ own ++ eqs,
-      "proved in Lean (BoundedFragmentLink.verify_yes) about the function this program runs, from Lean's three standard axioms and Lean's own universes; trusted: that the compiled program computes that function, and that the declarations read are what the file says. A file with axioms is declined before the check."]
+      lastLine ((decls.getLast?.map declName).getD "none"),
+      "what this yes means: every proof was checked by con-leche's rules for Lean; " ++ yesMeans decls,
+      "proved in Lean (BoundedFragmentLink.verify_yes) about the function this program runs, from Lean's three standard axioms and Lean's own universes; trusted: that the compiled program computes that function, and that the declarations read are what the file says. The file has no axioms."]
       ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
   | none =>
     let s := ProvedCore.summarize r.st false
     if s.code == 0 then
-      let top := ProvedCore.verifyBounds.foldl max 0
-      let why := if ProvedCore.levelsUndecided decls ProvedCore.defaultLevelBudget
-        then s!"whether the file's universe levels stay below {top} is not decided: the search for the level values it uses ran out of its budget of {ProvedCore.defaultLevelBudget} steps"
-        else s!"the file's universe levels do not stay below {top}"
-      ⟨2, [s!"DECLINED: the proved core accepts every declaration, but {why}", "bound: none"]⟩
+      ⟨2, [noBoundLine (ProvedCore.levelsUndecided decls ProvedCore.defaultLevelBudget), "bound: none"]⟩
     else ⟨s.code, s.first :: "bound: none (levels are looked at only when every declaration is accepted)" :: s.detail⟩
 
-/-- `verify`: read, look at the header, then `ProvedCore.checkFile`. When the projection rewrite stopped, the report is
-`check`'s, which is never a yes there. -/
+/-- (0.11.0) The names of the axioms among the given constants, as `verify` prints them: all but the quotient constants. -/
+def axiomsWord (names : List String) : String :=
+  match names.filter (!ProvedCore.quotNames.contains ·) with
+  | [] => "none"
+  | ns => ", ".intercalate ns
+
+/-- (0.11.1) The core's two constants beside the quotient constants, in quotes. -/
+def auxNamesQuoted : String := " and ".intercalate (BoundedFragment.auxNames.map fun n => "\"" ++ n ++ "\"")
+
+/-- (0.10.0) What `verify` prints for the records of a file with axioms or quotient constants: `r` is `checkFileA`'s answer, and nothing else decides
+whether the first word is ACCEPTED. The axioms are named in the first line and in one of their own. The first line says that the quotient constants are there; a line of their own names the four.
+(0.11.0) With `--list` a yes lists the theorems, and a no for records that were not accepted lists the declarations with what became of each, as `check --list` does: all of them when nothing
+was rejected, and else those up to the first rejected record, where the run stops, that one included if it is a declaration. The axioms and the quotient constants are not in that list. A no from the reader, or for the universe levels alone, lists nothing.
+(0.11.2) `lastQuot`: the name of the file's last record, when that is a quotient constant's. -/
+def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list : Bool := false) (lastQuot : Option String := none) : Outcome :=
+  let decls := ProvedCore.declsOf fs
+  match r.bound? with
+  | some n =>
+    let thms := ProvedCore.theoremNames decls
+    let quots := r.given.filter ProvedCore.quotNames.contains
+    let axs := axiomsWord r.given
+    let last := match fs.getLast? with
+      | some (.decl d) => declName d
+      | some (.ax c) => c.name
+      | some (.quot cs) => (lastQuot <|> cs.getLast?.map (·.name)).getD "none"
+      | none => "none"
+    -- the quotient constants are one record of the core's, and four of the file's
+    let records := fs.length + 3 * (fs.filter ProvedCore.Rec.isQuot).length
+    let quotFirst := if quots.isEmpty then "" else "; with Lean's quotient constants"
+    let quotWords := if quots.isEmpty then "" else s!"; in the model Quot.lift f h (Quot.mk r a) = f a holds, at all level values below {n}; the program stores two constants of its own beside the quotient constants, {auxNamesQuoted}, which the model has too and which no declaration of the file names"
+    ⟨0, [s!"ACCEPTED: all {records} records of the file (theorems: {thms.length}; axioms: {axs}{quotFirst}), universe levels below {n}",
+      s!"bound: {n}",
+      s!"axioms: {axs}"]
+      ++ (if quots.isEmpty then [] else [s!"quotient constants: {", ".intercalate quots}"])
+      ++ [lastLine last,
+      "what this yes means: every proof was checked by con-leche's rules for Lean, and may use the " ++ (if quots.isEmpty then "axioms" else "constants") ++ " named above; each of these is Lean's own: its name, its statement, and the inductive types its statement speaks of, with their constructors and recursors; that " ++ (if quots.isEmpty then "they" else "the axioms") ++ " hold in the model is proved, not assumed" ++ quotWords ++ "; " ++ yesMeans decls,
+      "proved in Lean (BoundedFragmentLink.verifyWith_yes) about the function this program runs, from Lean's three standard axioms and Lean's own universes; trusted: that the compiled program computes that function, and that the records read are what the file says. The file has no axioms but those named above."]
+      ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
+  | none =>
+    let s := ProvedCore.summarizeA r.run list
+    if s.code == 0 then
+      ⟨2, [noBoundLine (ProvedCore.levelsUndecidedA fs ProvedCore.defaultLevelBudget), "bound: none"]⟩
+    else ⟨s.code, s.first :: "bound: none (levels are looked at only when every record is accepted)" :: s.detail⟩
+
+/-- `verify`: read, look at the header, then `ProvedCore.checkFile`, or, when the file has an axiom or a quotient constant, `ProvedCore.checkFileA`. When the
+projection rewrite stopped, the report is `check`'s, which is never a yes there; with one of these in the file, a rejected record before the
+projection is reported, and otherwise the projection. -/
 def verifyFile (path : String) (budget : Nat) (list : Bool := false) : IO Outcome := do
-  match ← readFile path with
-  | .ok (f, _, tr) =>
-    match headerProblem f.header, tr with
+  match ← ProvedCore.Reader.readFileA path with
+  | .error o => pure o
+  | .ok rd =>
+    match headerProblem rd.file.header, rd.tr with
     | some o, _ => pure o
     | none, .ok r =>
-      let decls := r.decls.toList
-      pure (verifyReport decls (ProvedCore.checkFile ProvedCore.verifyBounds decls budget) list)
+      if rd.hasGiven then
+        let fs := ProvedCore.Reader.toRecs rd.marks r.decls.toList
+        pure (verifyReportA fs (ProvedCore.checkFileA ProvedCore.verifyBounds fs budget) list rd.lastQuot)
+      else
+        let decls := r.decls.toList
+        pure (verifyReport decls (ProvedCore.checkFile ProvedCore.verifyBounds decls budget) list)
     | none, .error e =>
-      let s := ProvedCore.checkTranslated (.error e) false budget
-      pure ⟨if s.code == 0 then 2 else s.code, s.first :: "bound: none" :: s.detail⟩
-  | .error o => pure o
+      if rd.hasGiven then
+        let s := ProvedCore.summarizeA (ProvedCore.runA (ProvedCore.Reader.toRecs rd.marks e.done.toList) budget) false
+        pure (if s.code == 1 then ⟨1, s.first :: "bound: none" :: s.detail⟩
+          else ⟨2, [s!"DECLINED: a projection could not be rewritten: {e.msg}", "bound: none"]⟩)
+      else
+        let s := ProvedCore.checkTranslated (.error e) false budget
+        pure ⟨if s.code == 0 then 2 else s.code, s.first :: "bound: none" :: s.detail⟩
 
 def parseNat? (s : String) : Option Nat :=
   if !s.isEmpty && s.toList.all Char.isDigit then some s.toNat! else none

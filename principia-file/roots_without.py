@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""roots_without.py 1.0.0 (2026-12-23): EXPORT ROOTS NAME...: the roots (one name a line) whose closure in the export holds none of the names given,
-to standard output; how many were left out, and why, to standard error. lean_export_slice.py then cuts the slice of those that are left."""
+"""roots_without.py 1.1.0 (2026-12-23): EXPORT ROOTS NAME...: the roots (one name a line) whose closure in the export holds none of the names given,
+to standard output; how many were left out, and why, to standard error. lean_export_slice.py then cuts the slice of those that are left.
+(1.1.0) An inductive type among the names is found too: a constructor's type names it before its record is read, and an export stores such a term once for all who use it, so 1.0.0 missed those who
+use no other part of the block. (A theorem or a definition is not named before its record: for these 1.0.0 was right.) And a projection uses its structure."""
 import json
 import sys
 
@@ -13,8 +15,8 @@ def kids(n):
     return []
 
 
-def main():
-    path, roots, out = sys.argv[1], open(sys.argv[2]).read().split("\n"), set(sys.argv[3:])
+def read(path, out, known):
+    """The names below each declaration that are in `out`, for the declarations that have one; `known`: the answer of the reading before."""
     names, uses, tainted = {0: ""}, [], {}
     for line in open(path):
         o = json.loads(line)
@@ -27,7 +29,11 @@ def main():
             for k in kids(o):
                 u |= uses[k]
             if "const" in o:
-                u |= tainted.get(o["const"]["name"], set())
+                c = o["const"]["name"]
+                u |= tainted.get(c, set()) | known.get(c, set())
+            elif "proj" in o:
+                c = o["proj"]["typeName"]
+                u |= tainted.get(c, set()) | known.get(c, set())
             uses.append(frozenset(u))
         elif "il" not in o and "meta" not in o:
             k = next(iter(o))
@@ -43,6 +49,17 @@ def main():
             if u:
                 for r in rs:
                     tainted[r["name"]] = u
+    return names, tainted
+
+
+def main():
+    path, roots, out = sys.argv[1], open(sys.argv[2]).read().split("\n"), set(sys.argv[3:])
+    known = {}
+    while True:  # until a reading finds nothing that the one before did not
+        names, tainted = read(path, out, known)
+        if tainted == known:
+            break
+        known = tainted
     bad = {names[n]: u for n, u in tainted.items()}
     roots = [r for r in roots if r]
     print("\n".join(r for r in roots if r not in bad))

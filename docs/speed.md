@@ -5,7 +5,7 @@
 Five programs that check Lean export files, run on the same four files on 2026-12-22 (milestone B1). Each was timed on the
 files it accepts; two of the five decline the fourth.
 
-**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (0.9.3, since release 0.16.0), and much faster on the ✱9 file. It has not been run
+**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0; now 0.11.2), and much faster on the ✱9 file. It has not been run
 with this script; what was measured of it is [below](#the-proved-core-since-release-0160).
 
 **Read the tables with these conditions.**
@@ -85,7 +85,7 @@ declarations: they count each constructor and recursor by itself.
 
 Both of this project's programs read the whole Principia export before they decline it: it uses axioms,
 mutual and nested inductive types, opaque constants, quotients and string literals, which they do not
-cover (the proved core has taken string literals since release 0.16.0, and none of the others). The kernel arena, a public set of test files, has 16 valid files made to test speed. With
+cover (the proved core has taken string literals since release 0.16.0, and its command `verify` Lean's axioms and quotients since 0.17.0). The kernel arena, a public set of test files, has 16 valid files made to test speed. With
 one file of Lean's own library beside them, con-leche and nanoda accept all 17. This project's proved core 0.7.0 accepted 4 of them,
 with a limit of 200,000,000 steps a declaration. Version 0.9.3 accepts 6, with the same limit.
 
@@ -94,7 +94,7 @@ type or a comparison it has already worked out. The rebuilt proved core does.
 
 ## The proved core since release 0.16.0
 
-These figures are of other runs than the tables above, made on 2026-12-23 on the same machine, also shared and busy. So set them beside the tables only roughly.
+These figures are of version 0.9.3 and of other runs than the tables above, made on 2026-12-23 on the same machine, also shared and busy. So set them beside the tables only roughly.
 
 | File | Runs | Work budget, steps a declaration | Processor time of `check`, s | Peak memory, MiB |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ The two versions of the first subject are too small to say more than that the ne
 processor time in the table above.
 
 On the file with 2,231 theorems of the Principia formalization's release 3.0.0, `verify` took 181 seconds of processor time and con-leche 4.9, one run each, some 37 times as long
-([docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). The whole export of that release it still declines.
+([docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). The whole export of that release it still declines. No times are given for release 11.0.0.
 
 ## What each program checks
 

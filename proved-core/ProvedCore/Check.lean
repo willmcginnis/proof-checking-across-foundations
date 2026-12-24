@@ -448,23 +448,25 @@ theorem split_snoc_eq {α : Type} : ∀ {xs : List α} {x : α} {pre post : List
     · exact Or.inl ⟨by rw [h1, h3], h4⟩
     · exact Or.inr ⟨post', by simp [h1, h3]⟩
 
-/-- The run's state, with its judgement. -/
-structure St where
+/-- The run's state, with its judgement. (0.11.0) It starts from the environment `B`: the empty one for a run over a file's declarations
+(`run`), and for a file with Lean's quotient constants the one after them (`AxiomFile.lean`). -/
+structure St (B : Env := Env.empty) where
   env : PEnv
   items : List Item
   decls : List Decl
   rejected : Bool
   hdecls : decls = items.flatMap itemDecls
-  henv : env.env = applyAll decls Env.empty
-  hok : ∀ o : LevelOracle, @ChecksH o Env.empty decls
+  henv : env.env = applyAll decls B
+  hok : ∀ o : LevelOracle, @ChecksH o B decls
   hrej : rejected = true → ∃ it ∈ items, it.outcome.isRejected = true
   hfaith : ∀ it ∈ items, Faithful it.src it.outcome
   /-- (0.5.0) Each item's annotations (`AnnOk`), in the environment of the items before it. -/
   hann : ∀ (pre : List Item) (it : Item) (post : List Item), items = pre ++ it :: post →
-    AnnOk (applyAll (pre.flatMap itemDecls) Env.empty) it.src it.outcome
+    AnnOk (applyAll (pre.flatMap itemDecls) B) it.src it.outcome
 
-def St.empty : St where
-  env := PEnv.empty
+/-- The state before any declaration, over the environment of `E`. -/
+def St.start (E : PEnv) : St E.env where
+  env := E
   items := []
   decls := []
   rejected := false
@@ -475,19 +477,21 @@ def St.empty : St where
   hfaith := fun _ h => by simp at h
   hann := fun pre _ _ h => by cases pre <;> simp at h
 
+def St.empty : St := St.start PEnv.empty
+
 /-- One declaration judged against the state: what became of it, the
 environment after it, and the judgement for the declarations so far and
 its own. -/
-structure Judged (st : St) (d : Checker.Translate.FDecl) where
+structure Judged {B : Env} (st : St B) (d : Checker.Translate.FDecl) where
   outcome : Outcome
   env : PEnv
-  henv : env.env = applyAll (st.decls ++ toDecls d outcome) Env.empty
-  hok : ∀ o : LevelOracle, @ChecksH o Env.empty (st.decls ++ toDecls d outcome)
+  henv : env.env = applyAll (st.decls ++ toDecls d outcome) B
+  hok : ∀ o : LevelOracle, @ChecksH o B (st.decls ++ toDecls d outcome)
   hfaith : Faithful d outcome
   /-- (0.5.0) Its annotations, in the state's environment (the one before it). -/
   hann : AnnOk st.env.env d outcome
 
-def St.step (st : St) (d : Checker.Translate.FDecl) (j : Judged st d) : St where
+def St.step {B : Env} (st : St B) (d : Checker.Translate.FDecl) (j : Judged st d) : St B where
   env := j.env
   items := st.items ++ [⟨d, j.outcome⟩]
   decls := st.decls ++ toDecls d j.outcome
@@ -510,7 +514,7 @@ def St.step (st : St) (d : Checker.Translate.FDecl) (j : Judged st d) : St where
     · exact st.hann pre it post' h1
 
 /-- A rejected declaration: nothing is stored. -/
-def Judged.reject (st : St) (d : Checker.Translate.FDecl) (who why : String)
+def Judged.reject {B : Env} (st : St B) (d : Checker.Translate.FDecl) (who why : String)
     (hd : toDecls d (.rejected who why) = []) : Judged st d where
   outcome := .rejected who why
   env := st.env
@@ -520,7 +524,7 @@ def Judged.reject (st : St) (d : Checker.Translate.FDecl) (who why : String)
   hann := trivial
 
 /-- One declaration stored, with its check. -/
-def Judged.store (st : St) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Decl)
+def Judged.store {B : Env} (st : St B) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Decl)
     (hd : toDecls d oc = [x]) (ci : ConstInfo) (c : Name) (role : Role)
     (hap : ∀ E, x.apply E = E.add c ci) (hx : ∀ o : LevelOracle, @OkH o st.env.env x)
     (hf : Faithful d oc) (ha : AnnOk st.env.env d oc) : Judged st d where
@@ -537,7 +541,7 @@ def Judged.store (st : St) (d : Checker.Translate.FDecl) (oc : Outcome) (x : Dec
 
 /-- A declaration whose check was declined, stored as a hole of its type
 (an assumption, `Decl.hole`), or rejected if that type is not in scope. -/
-def Judged.hole (st : St) (d : Checker.Translate.FDecl) (c : Checker.Translate.FConst) (why : String)
+def Judged.hole {B : Env} (st : St B) (d : Checker.Translate.FDecl) (c : Checker.Translate.FConst) (why : String)
     (role : Role) (hd : toDecls d (.declined why) = [.hole c.name c.lparams c.type])
     (hr : toDecls d (.rejected c.name "the type of a declaration stored as an assumption is not in scope") = []) :
     Judged st d :=
@@ -554,7 +558,7 @@ the recursor up to the consumed annotations;
 (0.5.0) and that the annotations the comparison consumed are stored, in
 the state's environment, as the identity; (0.7.0) and that it declares
 none of the four annotation names. -/
-def Judged.ind (st : St) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
+def Judged.ind {B : Env} (st : St B) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) (S : IndSpec) (hS : specOfE types ctors recs = .ok S)
     (hok : ∀ o : LevelOracle, @IndOk o st.env.env S) (hm : BlockMatches types ctors recs S)
     (ha : ∀ n ∈ annConsumedRec S, annIdentB st.env.env.find? n = true)
@@ -573,20 +577,20 @@ def Judged.ind (st : St) (types : List Checker.Translate.FIndType) (ctors : List
 
 /-- Store a block's members as holes, one after another, each with its
 check (a fresh name, a type in scope). -/
-def addHoles : (E : PEnv) → (ds : List Decl) → E.env = applyAll ds Env.empty →
-    (∀ o : LevelOracle, @ChecksH o Env.empty ds) → (ms : List (Checker.Translate.FConst × Role)) →
-    Except (String × String) {E' : PEnv // E'.env = applyAll (ds ++ ms.map holeOf) Env.empty ∧
-      ∀ o : LevelOracle, @ChecksH o Env.empty (ds ++ ms.map holeOf)}
+def addHoles {B : Env} : (E : PEnv) → (ds : List Decl) → E.env = applyAll ds B →
+    (∀ o : LevelOracle, @ChecksH o B ds) → (ms : List (Checker.Translate.FConst × Role)) →
+    Except (String × String) {E' : PEnv // E'.env = applyAll (ds ++ ms.map holeOf) B ∧
+      ∀ o : LevelOracle, @ChecksH o B (ds ++ ms.map holeOf)}
   | E, ds, he, hc, [] => .ok ⟨E, by rw [List.map_nil, List.append_nil]; exact he,
       by rw [List.map_nil, List.append_nil]; exact hc⟩
   | E, ds, he, hc, m :: ms =>
     match E.isFresh m.1.name, E.scoped? m.1.lparams 0 m.1.type with
     | some ⟨hf⟩, some ⟨hs⟩ =>
       let E1 := E.add m.1.name ⟨m.1.lparams, m.1.type, .assumed⟩ m.2
-      have he1 : E1.env = applyAll (ds ++ [holeOf m]) Env.empty := by
+      have he1 : E1.env = applyAll (ds ++ [holeOf m]) B := by
         rw [applyAll_append, ← he]
         rfl
-      have hc1 : ∀ o : LevelOracle, @ChecksH o Env.empty (ds ++ [holeOf m]) := fun o =>
+      have hc1 : ∀ o : LevelOracle, @ChecksH o B (ds ++ [holeOf m]) := fun o =>
         (hc o).snoc (by rw [← he]; exact ⟨hf, hs⟩)
       match addHoles E1 (ds ++ [holeOf m]) he1 hc1 ms with
       | .error e => .error e
@@ -599,7 +603,7 @@ def addHoles : (E : PEnv) → (ds : List Decl) → E.env = applyAll ds Env.empty
 
 /-- A block whose check was declined (`why`): its members stored as
 holes (0.3.2's `assumeBlock`), or a reject if one cannot be. -/
-def Judged.assume (st : St) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
+def Judged.assume {B : Env} (st : St B) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) (why : String) : Judged st (.induct types ctors recs) :=
   match addHoles st.env st.decls st.henv st.hok (blockMembers types ctors recs) with
   | .ok ⟨E', h1, h2⟩ => ⟨.assumed why, E', h1, h2, trivial, trivial⟩
@@ -618,7 +622,7 @@ with the reason; a reject ends the run. (0.7.0) Each of the three checks
 ends with `annNameWhy`: a declaration that passed everything else is
 declined when it declares one of Lean's four annotation names as anything
 but the identity. -/
-def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st d
+def judge {B : Env} (st : St B) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st d
   | .defn c v =>
     let scan := if (st.env.lookup c.name).1.isNone then declinedRecScan st.env budget [c.type, v] else none
     match scan with
@@ -670,7 +674,7 @@ def judge (st : St) (budget : Nat) : (d : Checker.Translate.FDecl) → Judged st
 
 /-- Check the declarations in order, each with `budget` ticks, stopping
 at the first reject. -/
-def go (budget : Nat) : St → List Checker.Translate.FDecl → St
+def go (budget : Nat) {B : Env} : St B → List Checker.Translate.FDecl → St B
   | st, [] => st
   | st, d :: ds => if st.rejected then st else go budget (st.step d (judge st budget d)) ds
 
@@ -678,7 +682,7 @@ def run (decls : List Checker.Translate.FDecl) (budget : Nat) : St := go budget 
 
 /-- **What the run's items are**: the input's first declarations, in
 order; all of them unless the run stopped at a reject. -/
-theorem go_items (budget : Nat) : ∀ (st : St) (ds : List Checker.Translate.FDecl),
+theorem go_items (budget : Nat) {B : Env} : ∀ (st : St B) (ds : List Checker.Translate.FDecl),
     ∃ pre rest, ds = pre ++ rest ∧ (go budget st ds).items.map Item.src = st.items.map Item.src ++ pre ∧
       ((go budget st ds).rejected = false → rest = [])
   | st, [] => ⟨[], [], rfl, by simp [go], fun _ => rfl⟩
@@ -830,7 +834,7 @@ theorem run_items (decls : List Checker.Translate.FDecl) (budget : Nat) :
   refine ⟨rest, ?_, h3⟩
   unfold run
   rw [h2]
-  simpa [St.empty] using h1
+  simpa [St.empty, St.start] using h1
 
 /-- With every handled declaration accepted, the run did not stop early:
 it handled the whole input, in order. -/

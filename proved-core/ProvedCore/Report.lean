@@ -108,12 +108,12 @@ structure Summary where
 
 def isDefOrThm (l : Line) : Bool := l.kind == "definition" || l.kind == "theorem"
 
-/-- 0.3.2's `summarize` (`Check.lean` 363-411), line for line, over the
-run's items. -/
-def summarize (st : St) (list : Bool) : Summary := Id.run do
-  let ls := st.items.flatMap Item.lines
-  let blocks := (st.items.filter Item.isAcceptedBlock).length
-  let declinedBlocks := (st.items.filter Item.isDeclinedBlock).length
+/-- 0.3.2's `summarize` (`Check.lean` 363-411), line for line, over items of a run (0.10.0: `summarize`'s text until then, over any
+list of items). -/
+def summarizeItems (items : List Item) (list : Bool) : Summary := Id.run do
+  let ls := items.flatMap Item.lines
+  let blocks := (items.filter Item.isAcceptedBlock).length
+  let declinedBlocks := (items.filter Item.isDeclinedBlock).length
   let accepted := ls.filter fun l => match l.verdict with | .accepted => true | _ => false
   let declined := ls.filter fun l => match l.verdict with | .declined _ => true | _ => false
   let assumed := ls.filter fun l => match l.verdict with | .assumed _ => true | _ => false
@@ -157,9 +157,12 @@ def summarize (st : St) (list : Bool) : Summary := Id.run do
     -- the lines count members, so a declined block with none (no type
     -- former, constructor or recursor) shows only in the block count;
     -- every item accepted is implied by the rest (module doc)
-    if declined.isEmpty && assumed.isEmpty && declinedBlocks == 0 && st.items.all Item.isAccepted then
+    if declined.isEmpty && assumed.isEmpty && declinedBlocks == 0 && items.all Item.isAccepted then
       return ⟨0, s!"ACCEPTED: all {ls.length} declarations ({nDT} definitions and theorems, {nMembers} members of {blocks} inductive blocks; {thmLine})", detail⟩
     return ⟨2, s!"DECLINED: {accepted.length} of {ls.length} declarations accepted ({thmLine}); {declined.length} declined; {assumed.length} members of {declinedBlocks} declined inductive blocks assumed", detail⟩
+
+/-- `summarizeItems` over the items of the run. -/
+def summarize (st : St) (list : Bool) : Summary := summarizeItems st.items list
 
 /-! ## Rendering (since proved-core 0.3.2)
 

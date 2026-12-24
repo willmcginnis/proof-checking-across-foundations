@@ -25,7 +25,7 @@ follow the rules of con-leche's proof fragment. Since release 0.16.0 it accepts 
 checker does: of 1,012 test files, the 264 that the checker accepts and 14 more, which con-leche and nanoda, another
 checker, accept too. That was measured, not proved.
 
-**Since release 0.15.0 there is one theorem about every file that this program's command `proved-core verify` says yes to.**
+**Since release 0.15.0 there is one theorem about every file with neither an axiom nor a quotient constant that this program's command `proved-core verify` says yes to.**
 
 > If `proved-core verify` says yes to a file, its proofs follow con-leche's rules for Lean, its declarations have a
 > model in Mathlib's set theory at a limited range of level values, and none of its theorems states `∀ p : Prop, p`, an
@@ -34,10 +34,30 @@ checker, accept too. That was measured, not proved.
 > compiled program computes it, and that the file is read right, is trusted. This short form leaves out which level values and which equations are meant, what is said of
 > proofs that are not in the file, and what the model rests on.
 
-The [full statement](docs/progress.md#one-theorem-for-every-file) says all of this, and what a yes does not say. It is not a result about plain ZF, and
+The [full statement](docs/progress.md#one-theorem-for-every-file) says all of this, and what a yes does not say: for example, that Lean's own kernel would accept the file. For files with either see the next result. It is not a result about plain ZF, and
 not about Lean as a whole. The same is proved of the four files below with no program involved.
 
-**Since release 0.16.0 that command says yes to a file with most of the theorems of one release of the Principia formalization.**
+**Since release 0.17.0 that command also takes files with Lean's three standard axioms and its quotient constants, and says yes to a file with 6,532 of the 6,599 theorems of the Principia formalization's release 11.0.0.**
+
+> `proved-core verify` says yes, at the bound 4 (universe levels below 4), to one file with 6,532 of the 6,599 theorems
+> of release 11.0.0 of the Principia formalization. Counted are the theorem records that the formalization's own
+> modules have in the release's export (the file that Lean's exporter writes), with lemmas that Lean generates and the
+> formalization's checks of itself; all 1,725 numbered propositions of volume I that this release proves, by its own
+> count, are among them. The run used ten times the usual work budget (a limit on steps for each declaration). The file
+> uses Lean's three standard axioms and its quotient constants, and the yes names them. What such a yes means is a
+> theorem in Lean, for every file: each proof follows con-leche's rules for Lean, to which this project adds that the
+> named axioms and constants may be used; the file's constants have one model in Mathlib's set theory, at a limited
+> range of level values; and no theorem of the file states, as it is written, one of three kinds of false statement,
+> such as `Nat.zero = Nat.succ Nat.zero` with Lean's own `Nat` and `Eq`. Other kinds of false statement are not
+> excluded in general. That the compiled program computes the theorem's function, and that the file is read right, is
+> trusted. A yes does not say that Lean's own kernel would accept the file. A model is not a derivation in Principia's
+> system. And since the proof is made in Lean with the same axioms, it does not show that Lean or its axioms are
+> consistent.
+
+[The full statement, what is left out, how it was checked, and what this does not say](docs/progress.md#files-with-leans-own-axioms).
+
+<details>
+<summary>Release 0.16.0 measured an earlier release of the formalization, without axioms (2,231 theorems)</summary>
 
 > `proved-core verify` says yes, at the bound 4 (universe levels below 4), to a file with 2,231 of the 2,282 theorems whose
 > names begin with `PM.` in release 3.0.0 of the Principia formalization, so the theorem for every file applies to it. The
@@ -50,6 +70,8 @@ not about Lean as a whole. The same is proved of the four files below with no pr
 > trusted. Later releases of the formalization are larger, and this measurement does not cover them.
 
 [What is in the file, what is left out, how it was checked, and what this does not say](docs/progress.md#2231-theorems-of-the-principia-formalization-in-one-file).
+
+</details>
 
 **A correction.** Two earlier results about named files say less than a reader could take from them, and this page did not point that out. They are the
 two statements that come next: a model, and no proof of `False`. By themselves they do not exclude a false equation such as `0 = 1`. Both are true as stated
@@ -100,14 +122,14 @@ published as work in progress:
 
 - [`checker/`](checker/README.md): the small checker;
 - [`proved-core/`](proved-core/README.md): the second program, proved against con-leche's
-  fragment, and the command `verify` that the theorem for every file is about. An older statement, that any file it accepts
-  has a model whatever universe levels it reaches, assumes an
+  fragment, and the command `verify` that the two theorems for every file are about. An older statement, that any file its command `check` accepts
+  (which takes no axioms and no quotient constants) has a model whatever universe levels it reaches, assumes an
   instance of con-leche's set-theory interface that neither con-leche's fragment at the
   pinned commit nor this project supplies;
 - [`bounded-chain/`](bounded-chain/README.md): bounded versions of con-leche's set-theory
   classes, with instances in Mathlib's `ZFSet` for the bounds 3 and 4;
 - [`bounded-fragment/`](bounded-fragment/README.md): an edited copy of con-leche's proof
-  fragment over those classes, the theorem for every file, and the older theorems for the three files, each on condition that
+  fragment over those classes, the theorem for every file, the one for files with Lean's own axioms, and the older theorems for the three files, each on condition that
   the re-implementation accepts the file. The edited copy is this
   project's, without upstream endorsement;
 - [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition,
@@ -126,7 +148,7 @@ published as work in progress:
 - [`metamath-harness/`](metamath-harness/README.md): scripts that run six Metamath verifiers;
 - [`speed-test/`](speed-test/README.md): the script that timed five Lean checkers, and its runs of 2026-12-22;
 - [`verify-tests/`](verify-tests/README.md): tests of `proved-core verify` on small files made for it;
-- [`principia-file/`](principia-file/README.md): the programs and the steps to make the file with 2,231 theorems again from public sources, and to check it.
+- [`principia-file/`](principia-file/README.md): the programs and the steps to make the file with the theorems of the Principia formalization again from public sources, and to check it.
 
 None of it is a verified checker for Lean.
 [`scripts/render.py`](scripts/render.py) and [`scripts/charts.py`](scripts/charts.py) draw
@@ -135,18 +157,18 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 38 milestones in the order set, by its state now (25 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 39 milestones in the order set, by its state now (26 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**25 of the 38 milestones** set so far are met.
+**26 of the 39 milestones** set so far are met.
 
-The most recent, first met on 2026-12-23:
+The most recent, first met on 2026-12-24:
 
-- **EF3**: The proved core says yes to a file with 2,231 of the 2,282 theorems whose names begin with PM. in the Principia formalization's release 3.0.0
+- **EF4**: The theorem for every file, for files with Lean's three standard axioms and its quotient constants too; and a yes to one file with 6,532 of the 6,599 theorems of the Principia formalization's release 11.0.0
 
 In progress:
 
@@ -203,13 +225,13 @@ proof-slice/       alpha: a small proof experiment over con-leche's proof fragme
 proved-core/       alpha: a second program, begun as a re-implementation of the checker's checks, proved against con-leche's fragment
 derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
 bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
-bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, the theorem for every file, and the theorems for three files, given their acceptance by the proved core
+bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, the theorem for every file, the one for files with Lean's own axioms, and the theorems for three files, given their acceptance by the proved core
 kernel-acceptance/ alpha: those theorems without that condition, and those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), from derivations that Lean's kernel checks; and the statement of the theorem for every file, for the four files
 zf-stages/         alpha: the first subject over stages of the cumulative hierarchy (ZF-style axioms stated in Lean)
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the checks of the Principia databases
 speed-test/        alpha: the script that times five Lean checkers, and the runs of 2026-12-22
 verify-tests/      alpha: tests of the command proved-core verify, on small files they write
-principia-file/    alpha: the programs that cut the file with 2,231 theorems from the Principia formalization's export and compare it, and the steps
+principia-file/    alpha: the programs that cut the file with the theorems of the Principia formalization from its export and compare it, and the steps
 ```
 
 ## Licence
@@ -224,19 +246,20 @@ con-leche's fragment; `Src.lean` and `Tgt.lean` in
 `BoundedChain/Facts.lean` and `BoundedChainTests/ClassShapeControl.lean` in
 `bounded-chain/`; `checker/Checker/Induct.lean` and `proved-core/ProvedCore/InductSpec.lean`,
 which hold three functions adapted from con-leche; `proved-core/ProvedCore/Induct.lean`,
-`proved-core/ProvedCore/IndModel/TupleTag.lean`, `bounded-fragment/BoundedFragment/Census.lean`, and `StaysBelow.lean` and `ConstructorsApart.lean` in `bounded-fragment/link/BoundedFragmentLink/`, which restate parts of con-leche's text; `checker/Checker/NatPin.lean` and
-`proved-core/ProvedCore/NatPin.lean`, and `StrPin.lean` and `Numbers/Stored.lean` in the same directory, which hold the text of definitions of Lean's own library; `Weaken.lean` there, made from the text of con-leche's rules, and `Numbers/Steps.lean`, with one of its lemmas, modified; and in `zf-stages/`, every module of
+`proved-core/ProvedCore/IndModel/TupleTag.lean`, `bounded-fragment/BoundedFragment/Census.lean`, `StaysBelow.lean`, `ConstructorsApart.lean` and `Axioms/CoveredRec.lean` in `bounded-fragment/link/BoundedFragmentLink/`, and
+`Axioms/Given.lean`, `Axioms/Layer.lean`, `Quot/Install.lean`, `Quot/Laws.lean`, `Quot/Model.lean` and `Choice/All.lean` in `bounded-fragment/BoundedFragment/`, which restate parts of con-leche's text; `checker/Checker/NatPin.lean` and
+`proved-core/ProvedCore/NatPin.lean`, and `StrPin.lean` and `Numbers/Stored.lean` in the same directory, which hold the text of definitions of Lean's own library; `Axioms/LeansOwn.lean`, `Quot/Decls.lean` and `Choice/Decls.lean` in `bounded-fragment/BoundedFragment/`, `BoundedFragmentTests/QuotPins.lean` and `ChoicePins.lean` in `bounded-fragment/`, and `propext_files.py` and `quot_files.py` in `verify-tests/`, which restate types and statements of that library; `Weaken.lean` in `proved-core/ProvedCore/`, made from the text of con-leche's rules, and `Numbers/Steps.lean`, with one of its lemmas, modified; and in `zf-stages/`, every module of
 `ZfStages/`, both files of `ZfStagesTests/`, `EndToEnd.lean` and `TypesHaveValues.lean` in `subject/ZfStagesSubject/`,
 `link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment;
-and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean`, `NoProofOfFalseRun.lean` and `EveryFile.lean` in
+and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean`, `NoProofOfFalseRun.lean`, `EveryFile.lean` and `Axioms/GoodWith.lean` in
 `bounded-fragment/link/BoundedFragmentLink/`, and `kernel-acceptance/link/KernelAcceptanceLink/General.lean`,
-in each of which one step of a proof is con-leche's, modified (in `EveryFile.lean` more: part of its proof of `model_exists`).
-Three files in `proved-core/ProvedCoreTests/Numbers/` hold parts of Lean's own library as test inputs, Apache-2.0 only (`NOTICE.txt` there).
+in each of which one step of a proof is con-leche's, modified (in `EveryFile.lean` and `GoodWith.lean` more: part of its proof of `model_exists`).
+Three files in `proved-core/ProvedCoreTests/Numbers/` and two in `verify-tests/` hold parts of Lean's own library as test inputs, Apache-2.0 only (`NOTICE.txt` in each of the two).
 
 The five generated files named `Decls.lean` under
 `bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,
 written out as data. Those definitions are under Lean's licence, Apache-2.0; the MIT option
-in the files' headers does not cover them.
+in the files' headers does not cover them. The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
 
 In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of

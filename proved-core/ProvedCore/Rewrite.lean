@@ -25,8 +25,8 @@ here and in the vendored rewrite, and a valid file was rejected.) They are read 
 Building this needs the type of `s`, so the pass has a small type inference and head reduction (β, δ, ζ, and ι by the file's
 rules).
 
-**Trusted, and outside every theorem.** The core checks the term that comes out, and a wrong motive makes it
-ill-typed; that a well-typed one means what the projection means is a reading obligation, which nothing checks. (con-leche and nanoda read the file
+**Trusted, and outside every theorem.** The core checks the term that comes out. That a well-typed one means what the
+projection means is a reading obligation, which nothing checks; and Lean's kernel can tell the two apart, so it may refuse a file accepted here. (con-leche and nanoda read the file
 themselves: that they accept it says nothing of this rewrite.) When the pass cannot build a projection the file is
 declined, but for the kinds of failure Lean's projection rule may reject, which `check` hands to the proved core
 (`ProvedCore.Proj.judgeProj`).

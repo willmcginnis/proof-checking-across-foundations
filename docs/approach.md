@@ -36,10 +36,11 @@ is the same slice with `String` kept, then ✱9; since release 0.11.0 both progr
 first subject, that slice with `String` kept, and 27 of ✱9's 28 propositions, with ✱9·31 absent in every form and `String` swapped for `Nat` (milestones PC4, BF2 and BF3, [docs/progress.md](progress.md#new-in-release-0110)). The file
 with all 28 (✱9·31 only under the definitions as printed) is accepted by the proved core since release 0.16.0 and not by the checker. Since release 0.14.0 Lean proves theorems of the same kinds about it without assuming that a program accepts it
 (milestone BF5, [docs/progress.md](progress.md#new-in-release-0140)). Since release 0.15.0 there is also a theorem about every
-file that `proved-core verify` says yes to, below a universe bound of 3 or 4 (milestone EF1,
+file with neither an axiom nor a quotient constant (below, a *plain file*) that `proved-core verify` says yes to, below a universe bound of 3 or 4 (milestone EF1,
 [docs/progress.md](progress.md#one-theorem-for-every-file)). Since release 0.16.0 that command says yes to one file
 with 2,231 of the 2,282 theorems whose names begin with `PM.` in the formalization's release 3.0.0 (milestone EF3, [docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). For this the proved core
-was rebuilt, and it no longer follows the checker in `checker/` step by step.
+was rebuilt, and it no longer follows the checker in `checker/` step by step. Since release 0.17.0 the command and the theorem also cover files with Lean's three standard axioms
+and its quotient constants (milestone EF4, [docs/progress.md](progress.md#files-with-leans-own-axioms)).
 
 The same rule orders the foundations. The first soundness proof is planned against the base
 that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
@@ -62,8 +63,8 @@ project supplies one. Milestones BF1 and BF2 add, for three named files only, a 
 core, constants with level parameters only at listed level values. BF3 adds, under the same condition and
 within a stated bound, that no closed term proves `False` after each file. BF4 removes that condition
 for the three files: Lean proves instead that their declarations follow the rules of con-leche's fragment. BF5 proves the same for a
-fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). EF1 has a model with no assumed instance, at a limited range of level values, for every file that
-`proved-core verify` says yes to, and EF2 the same for the four files with no program involved. By themselves, BF1 to BF5 leave a false equation such as
+fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). EF1 has a model with no assumed instance, at a limited range of level values, for every plain
+file that `proved-core verify` says yes to, and EF2 the same for the four files with no program involved. By themselves, BF1 to BF5 leave a false equation such as
 `0 = 1` open ([why](progress.md#what-the-older-theorems-leave-open)); EF1 and EF2 exclude it, for the equations that the
 [full statement](progress.md#one-theorem-for-every-file) names. All of these are
 built in Lean's type theory and are not results about plain ZF. Nor is what met gate U: that ZF
@@ -229,7 +230,7 @@ This project decided on 2026-11-28 what acceptance must imply (milestone A): nev
 of `False` is the gate, and the strongest option below stays the goal. The exact theorem
 about the checker is not written yet. Milestone BF3 is about the re-implementation in
 `proved-core/`, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
-say nothing about what either program accepts. Milestone EF1 is about every file that `proved-core verify` says yes to ([docs/progress.md](progress.md#one-theorem-for-every-file)).
+say nothing about what either program accepts. Milestones EF1 and EF4 are about every file that `proved-core verify` says yes to, EF1 about plain files and EF4 about those with Lean's own axioms or quotient constants ([docs/progress.md](progress.md#one-theorem-for-every-file)).
 One part of it is what this gate asks, for the re-implementation's checking function in Lean: no theorem of such a file states
 `∀ p : Prop, p` or an inductive type without constructors. One such file, of milestone EF3, has 2,231 theorems of the
 Principia formalization's release 3.0.0. That its records are those of the release's export, unchanged, was compared by a program and is not part of the theorem.

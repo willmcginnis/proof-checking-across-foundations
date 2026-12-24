@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""shape_files.py 0.3.1 (2026-12-23): small export files for `proved-core verify`.
+"""shape_files.py 0.3.2 (2026-12-23; 0.3.2: the helpers can be imported, and take fields and an axiom's level parameters, for propext_files.py; the files are the same): small export files for `proved-core verify`.
 
     python3 -I shape_files.py OUTDIR
 
@@ -86,22 +86,23 @@ class File:
         t, v, n = self.ex(t), self.ex(v), self.name(n)
         self.lines.append({"thm": {"all": [n], "levelParams": [], "name": n, "type": t, "value": v}})
 
-    def axiom(self, n, t):
+    def axiom(self, n, t, lps=(), unsafe=False):
         t, n = self.ex(t), self.name(n)
-        self.lines.append({"axiom": {"isUnsafe": False, "levelParams": [], "name": n, "type": t}})
+        self.lines.append({"axiom": {"isUnsafe": unsafe, "levelParams": [self.name(p) for p in lps], "name": n, "type": t}})
 
     def opaque(self, n, t, v):
         t, v, n = self.ex(t), self.ex(v), self.name(n)
         self.lines.append({"opaque": {"all": [n], "isUnsafe": False, "levelParams": [], "name": n, "type": t, "value": v}})
 
-    def ind(self, n, t, lps, np, ctors, rt, rlps, rules, ni=0, k=False):
+    def ind(self, n, t, lps, np, ctors, rt, rlps, rules, ni=0, k=False, nf=None):
+        nf = nf or [0] * len(ctors)
         t = self.ex(t)
         cs = [(self.name(c), self.ex(ct)) for c, ct in ctors]
         rt, i, r = self.ex(rt), self.name(n), self.name(n + ".rec")
         lp, rl = [self.name(p) for p in lps], [self.name(p) for p in rlps]
-        ru = [{"ctor": self.name(c), "nfields": 0, "rhs": self.ex(x)} for c, x in rules]
+        ru = [{"ctor": self.name(c), "nfields": m, "rhs": self.ex(x)} for m, (c, x) in zip(nf, rules)]
         self.lines.append({"inductive": {
-            "ctors": [{"cidx": k, "induct": i, "isUnsafe": False, "levelParams": lp, "name": c, "numFields": 0,
+            "ctors": [{"cidx": k, "induct": i, "isUnsafe": False, "levelParams": lp, "name": c, "numFields": nf[k],
                        "numParams": np, "type": ct} for k, (c, ct) in enumerate(cs)],
             "recs": [{"all": [i], "isUnsafe": False, "k": k, "levelParams": rl, "name": r, "numIndices": ni,
                       "numMinors": len(cs), "numMotives": 1, "numParams": np, "rules": ru, "type": rt}],
@@ -309,4 +310,5 @@ def main():
     (out / "expected.tsv").write_text("".join(rows))
 
 
-main()
+if __name__ == "__main__":
+    main()

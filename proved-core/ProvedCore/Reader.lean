@@ -728,16 +728,19 @@ def pinDecline? (f : Export.File) (tr : Except Translate.Failure Rewrite.Result)
 /-! ## The entry point -/
 
 /-- `readBytesUnpinned` with the front door given (`door f` lists the reasons the file is declined
-for). Only the pins' generator (not published) passes another door than `frontDoorReasons`. -/
-def readBytesUnpinnedWith (door : Export.File → List String) (bytes : ByteArray) :
+for). Only the pins' generator (not published) passes another door than `frontDoorReasons`. (0.10.0) What follows the parse
+is done to `pre` of the file, and the file itself is what is returned: `AxiomReader.lean` puts stand-ins for axioms so; everyone else
+leaves it out, and then nothing is changed. -/
+def readBytesUnpinnedWith (door : Export.File → List String) (bytes : ByteArray) (pre : Export.File → Export.File := id) :
     Except Outcome (Export.File × Array String × Except Translate.Failure Rewrite.Result) := do
   match scan bytes with
     | .ok () => pure ()
     | .error (line, .malformed msg) => throw (Outcome.mk 3 [s!"ERROR: malformed input: line {line}: {msg}"])
     | .error (line, .declined msg) => throw (Outcome.mk 2 [s!"DECLINED: line {line}: {msg}"])
-  let f ← match Export.parseBytes bytes with
+  let f₀ ← match Export.parseBytes bytes with
     | .ok f => pure f
     | .error msg => throw (Outcome.mk 3 [s!"ERROR: malformed input: {msg}"])
+  let f := pre f₀
   let rs := door f
   unless rs.isEmpty do
     throw (Outcome.mk 2 [s!"DECLINED: outside the supported part: {" ".intercalate rs}"])
@@ -750,7 +753,7 @@ def readBytesUnpinnedWith (door : Export.File → List String) (bytes : ByteArra
     throw (Outcome.mk 2 [line])
   if let some line := strLiteralGuard f names then
     throw (Outcome.mk 2 [line])
-  pure (f, names, translateRunLit f names)
+  pure (f₀, names, translateRunLit f names)
 
 /-- `readBytes` without the literal pins: the scan (exit 3 or 2), parse (exit 3), the front door (exit 2), the names
 (exit 2), the large-literal guard (exit 2), then the projection rewrite with literals read. The

@@ -1,6 +1,11 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.11.2 (2026-12-23): what `verify` prints: the last declaration of a file that ends with the quotient records; a rejected axiom before a declined one.
+-- proved-core 0.11.1 (2026-12-23, not published): quotient records in the two orders nanoda takes alone; the yes names the two constants the core adds.
+-- proved-core 0.11.0 (2026-12-23, not published): and a file with Lean's quotient constants, `Quot.sound` and `Classical.choice` (AxiomFile.lean, AxiomReader.lean, AuxFree.lean). The core
+-- computes with `Quot.lift` by the rules it had. `check` declines such a file as before; nothing changed for a file without axioms and quotient constants.
+-- proved-core 0.10.0 (2026-12-23, not published): `verify` takes a file with Lean's own `propext` and names it (AxiomFile.lean, AxiomReader.lean). `check` declines it as before.
 -- proved-core 0.9.3 (2026-12-23): two charges that cost a valid file its yes at the usual budget are gone or smaller; two walks go over stored parts, or come after
 -- the caps. No statement about the run changed.
 -- proved-core 0.9.2 (2026-12-23): Nat.zero and Nat.succ count as different only when they are Lean's own; two stuck sides are compared as

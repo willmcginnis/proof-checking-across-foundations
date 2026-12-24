@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-proved-core 0.9.3 (2026-12-23). What each version brought, the oldest first. Up to 0.7.0: a re-implementation of the small checker's checks (0.3.2's and, for what was new after that, 0.6.0's),
+proved-core 0.11.2 (2026-12-23). What each version brought, the oldest first. 0.5.0 (2026-12-03): the core, proved by construction against con-leche's proof
 proved by construction against con-leche's proof fragment (whitepaper/Fragment at commit 4d39834, vendored unchanged
 since 0.4.1). 0.3.0 added inductive blocks (`Decl.ind` with `IndOk`) and ι. 0.4.0 added `ProvedCore/IndModel/`, which
 restates the model theorem under `UnivLib` (`UnivLib` and `IndLib` each give the other) and under
@@ -52,6 +52,14 @@ proved-core 0.9.3 (2026-12-23). Two kinds of valid files that 0.9.2 no longer ac
 terms are proofs has a quarter of what is left (`Typing.orProofs`), and the comparison of two levels is charged only for the branches it goes into (`Basics.chargeLevels`). The conversion
 of a term remembers a constant or a sort with a long level (`Tm.exprRoom`), and the caps of a block come before its heads are looked for (`Check.chargeParamLevels`). No statement
 changed.
+proved-core 0.10.0 (2026-12-23, not published): a file with Lean's own `propext`: its check (`AxiomFile`), a function over the core's own `judge`, and its reader and
+report (`AxiomReader`). The core, `check`, and every statement are unchanged.
+proved-core 0.11.0 (2026-12-23, not published): Lean's quotient constants, `Quot.sound` and `Classical.choice` too (`AxiomFile`, `AxiomReader`), and the two names the core keeps
+for itself beside them (`AuxFree`). The run's state may start from another environment than the empty one (`St.start`); every statement about `run` is unchanged.
+proved-core 0.11.1 (2026-12-23, not published): the quotient records are taken in the two orders nanoda takes alone (`AxiomReader.quotRuns`), and the yes of a file with
+them says that the core stores two constants of its own beside them. No statement changed.
+proved-core 0.11.2 (2026-12-23): the report alone (`AxiomReader`, the command line). A file that ends with the quotient records has its last declaration named as
+it stands there, and a rejected axiom goes before a declined one. No yes, no bound and no statement changed.
 -/
 import ProvedCore.LevelShare
 import ProvedCore.Tm
@@ -86,3 +94,6 @@ import ProvedCore.StrPin
 import ProvedCore.ReaderScan
 import ProvedCore.Rewrite
 import ProvedCore.Reader
+import ProvedCore.EveryFile
+import ProvedCore.AxiomFile
+import ProvedCore.AxiomReader

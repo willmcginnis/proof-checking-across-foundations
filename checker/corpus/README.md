@@ -15,7 +15,7 @@ those files state it, and what the small checker's front door (`checker parse`) 
 153 checks passed; the log is not published.
 
 **Three rows show a known fault of ours**, and it wrongly refuses two valid files ([below](#three-rows-a-known-fault-of-ours-refuses)).
-**Of the 170 files this checker accepts, official Lean 4.36.0 refuses two**, each over the name of a bound
+**Of the 170 files this checker accepts, official Lean 4.36.0's program `leanchecker` refuses two**, each over the name of a recursor's
 level parameter only ([below](#every-file-we-accept-against-official-lean)).
 
 The `set`, `expected` and `file` columns are taken from con-leche's test lists
@@ -181,9 +181,9 @@ mismatch"), and `budget_block` (a usage message).
 
 ### Every file we accept, against official Lean
 
-The 170 files that `checker check` accepts were also given to official Lean 4.36.0 on 2026-12-22. It accepts 168.
+The 170 files that `checker check` accepts were also given to official Lean 4.36.0's program for export files, `leanchecker`, on 2026-12-22. It accepts 168.
 The two it refuses differ from Lean's own recursor only in the name of a bound level parameter, which our comparison, like
-con-leche's, ignores:
+con-leche's, ignores. Lean's kernel makes the recursor itself and does not read the file's; it is `leanchecker` that compares the two:
 
 - `level_fuel_const` ("Invalid recursor A.rec"): the motive's level parameter is called `v` where Lean calls it `u_1`. With that
   one name changed, official Lean accepts the file.

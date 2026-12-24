@@ -40,7 +40,7 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
 **What this is not, and the conditions, which matter as much as the result:**
 
 1. **It does not say that the proved core accepts a file.** That is not proved in Lean. What is
-   proved is what that acceptance was used for. Version 0.9.3 of the proved core accepts all four files, by running it; version 0.7.0
+   proved is what that acceptance was used for. Since version 0.9.3 the proved core accepts all four files, by running it; version 0.7.0
    did not accept the full ✱9 file ([below](#the-full-9-file-and-why-it-could-be-done)). It is not about the checker in
    [`checker/`](../checker/README.md) either: this project has no soundness proof of it.
 2. **Coverage is limited, as in `bounded-fragment/`** (this and the numbers here are of the older theorems; for `…_good` see [below](#the-four-files-in-full)). Constants with level parameters are covered only at listed level
@@ -212,14 +212,14 @@ statement of `…_annotations_identity`; the functions that the statements name 
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
-containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last two, which are of 2026-12-23; controls are among the checks, and all passed.
+containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last two, which are of 2026-12-23 and 2026-12-24; controls are among the checks, and all passed.
 
 - *Two runs with proved-core 0.7.0*, before the theorems named `…_good` were there: one on the first three files, with link 0.4.3 of `bounded-fragment/`
   (68 checks), and one on the full ✱9 file, with link 0.4.4 (24 checks). The table, nanoda's answers, and the replay of the modules of the two facts are of these runs.
 - *One run on the published copy of release 0.14.0*, the same checks on all four files together: 90 checks.
 - *One run on the published copy of release 0.15.0* (link 0.5.1, with link 0.6.2 of `bounded-fragment/`), all four files, the theorems named `…_good`
   among them: 102 checks. nanoda, and the replay of the modules of the two facts, were not part of it.
-- *The same run again on the published copy of this release*, over the rebuilt proved core 0.9.3: 102 checks. Nothing in this directory changed but two comments.
+- *The same run again on the published copy of this release*, over the proved core 0.11.2: 102 checks. Nothing in this directory changed but this page.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file |
 |---|---|---|---|---|
@@ -295,7 +295,7 @@ lake env lean -s 900000 MustFail/GoodFirstSubjectWrongDeclaration.lean  # must f
 
 In our run, after the commands of `proved-core/bridge-mathlib/`, `bounded-chain/` and `bounded-fragment/`, `lake build` in
 `link/` built no Mathlib module from source: Mathlib's prebuilt cache was used. The
-commands were run as typed on a fresh copy of the published files on 2026-12-23, after those: each came out as its
+commands were run as typed on a fresh copy of the published files on 2026-12-24, after those: each came out as its
 comment says. On a machine with other work running and 8 processor threads, the first
 command in `link/` took 19 minutes and the second 6. The three `MustFail/` files of each of the other three
 files work the same way; the build script runs them, and two are heavy too: `MustFail/Star9WrongDeclaration.lean`,

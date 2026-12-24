@@ -72,6 +72,15 @@ open Lake DSL
 -- that is never a proposition; the model at those level values at which a declaration, and all it is built from, uses only sorts below
 -- the bound; what the marked spans of the control files show and what they do not. EveryFile.lean and ConstructorsApart.lean are Apache-2.0
 -- only, as StaysBelow.lean, NoProofOfFalse.lean and NoProofOfFalseRun.lean are: the headers of all five say what is con-leche's.
+-- 0.9.1: words alone (README; EveryFile.lean's on files with an axiom).
+-- 0.9.0 (not published): `GoodWith` has the clause `covered_given`: the axioms and the quotient constants are covered at all level values below the bound,
+-- which 0.8.0 left unsaid (it named level values 0 alone, where they say nothing). New: BoundedFragmentLink/Axioms/GivenCovered.lean, and `GoodWith.covered_given_only`,
+-- `axioms_hold_below`, `lift_computes_below`. The clause follows for every file that had a yes; `goodWith_nil_iff` and `goodWith_propext_iff` hold as before, and `Good` is unchanged.
+-- 0.8.0 (not published): files with Lean's quotient constants, `Quot.sound` and `Classical.choice` too. `GoodWith` has the clauses `axioms` (0.7.0's `given`), `quotients`,
+-- `own_names`, `covered_lift`, and in `model` that `Quot.lift` computes; for a file with no quotient constants and no axiom but `propext` it is 0.7.0's, both ways (BoundedFragmentLinkTests/Axioms/PropextOnly.lean).
+-- 0.7.0 (not published): files with Lean's own axioms, so far `propext`. New: BoundedFragmentLink/Axioms/ (GoodWith.lean: the statement `GoodWith` and
+-- `verifyWith_yes`; CoveredRec.lean; Corollaries.lean) and BoundedFragmentLinkTests/Axioms/. `Good`, `verify_yes` and every other statement are unchanged, and
+-- `goodWith_nil_iff` says that without axioms `GoodWith` is `Good`.
 package «bounded-fragment-link» where
 
 -- Mathlib first (Lake resolves a shared transitive dependency to the first pin it meets), at the rev

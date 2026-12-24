@@ -9,6 +9,52 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.17.0] - 2026-12-24
+
+**The command `proved-core verify` now also takes files with Lean's three standard axioms and its quotient constants, a theorem says what its yes means, and it says yes to a file with 6,532 of the 6,599 theorems of the Principia
+formalization's release 11.0.0** (milestone EF4). In short:
+
+> `proved-core verify` says yes, at the bound 4 (universe levels below 4), to one file with 6,532 of the 6,599 theorems
+> of release 11.0.0 of the Principia formalization. Counted are the theorem records that the formalization's own
+> modules have in the release's export (the file that Lean's exporter writes), with lemmas that Lean generates and the
+> formalization's checks of itself; all 1,725 numbered propositions of volume I that this release proves, by its own
+> count, are among them. The run used ten times the usual work budget (a limit on steps for each declaration). The file
+> uses Lean's three standard axioms and its quotient constants, and the yes names them. What such a yes means is a
+> theorem in Lean, for every file: each proof follows con-leche's rules for Lean, to which this project adds that the
+> named axioms and constants may be used; the file's constants have one model in Mathlib's set theory, at a limited
+> range of level values; and no theorem of the file states, as it is written, one of three kinds of false statement,
+> such as `Nat.zero = Nat.succ Nat.zero` with Lean's own `Nat` and `Eq`. Other kinds of false statement are not
+> excluded in general. That the compiled program computes the theorem's function, and that the file is read right, is
+> trusted. A yes does not say that Lean's own kernel would accept the file. A model is not a derivation in Principia's
+> system. And since the proof is made in Lean with the same axioms, it does not show that Lean or its axioms are
+> consistent.
+
+The statement in full, the theorems left out, the measurements and what this does not say: [docs/progress.md](docs/progress.md#files-with-leans-own-axioms).
+For a file with neither an axiom nor a quotient constant the [theorem for every file](docs/progress.md#one-theorem-for-every-file) is as it was, its statement and its short form unchanged.
+
+### Added
+
+- Milestone EF4, met.
+- `proved-core/` 0.11.2: a second checking function, for files with an axiom or a quotient constant (`AxiomFile.lean`), with its reader and report (`AxiomReader.lean`, trusted as the reader was). The core itself is that of version 0.9.3. For a file with neither, `verify` prints
+  what it printed, but for one sentence. `check` declines files with an axiom or a quotient constant, as before.
+- `bounded-fragment/` 0.3.2: Lean's axioms and quotient constants written out, and a model for them (`Axioms/`, `Quot/`, `Choice/`). Its link package 0.9.1: the statement `GoodWith`, the theorem `verifyWith_yes`, and tests, among them files of which the statement is proved false.
+- `verify-tests/`: 92 small files: Lean's axioms and quotient constants as they should be, two of these files parts of Lean's library; altered ones; wrong proofs beside right axioms; names that the program keeps for itself; and two files with neither an axiom nor a quotient constant. `axiom_mutants.py`, which makes a fixed set of changes, one place at a time, in files with a yes. And four files that `verify` accepts and `leanchecker`, Lean's program for export files, refuses, with controls.
+- `principia-file/`: the steps for release 11.0.0, with the programs that list the formalization's theorems by module (`theorem_kinds.lean`, `count_kinds.py`), find what the reader does not take (`not_read.py`) and read a whole answer (`judge_answer.py`), and tests of three of its programs. The list `theorems-2245.txt` is gone from here; the steps for release 3.0.0 are in the directory as release 0.16.0 has it.
+
+### Corrected
+
+- **A yes of `proved-core verify` does not say that Lean's own kernel would accept the file.** The pages did not say so where they say what a yes does not mean, and a reader could take it otherwise. (Of the checker, [`checker/README.md`](checker/README.md#where-it-differs-from-official-lean) says it.) Four files that the program accepts and that Lean 4.36.0's program for export files, `leanchecker`, refuses are in
+  [verify-tests/](verify-tests/README.md#files-that-leanchecker-refuses). In three of them Lean's kernel refuses: a projection is written out before the proof is checked; `Nat.add` is declared anew, and the kernel computes it by its name; two levels are equal, and the kernel does not find it. In the fourth a level parameter of a recursor has another name than Lean gives it, which the kernel does not read and `leanchecker` compares. Release 0.16.0 has this too: its program gives the same answers,
+  and its pages have the same gap. No theorem changes: what is accepted is true in the model, with the constants as the file declares them. The pages now say it where they say what a yes does not mean, and where they describe the reader. A comment in `Rewrite.lean`, that a wrong rewriting is always ill-typed, was false and is gone.
+- Of two of con-leche's fixtures, `basis_eq_rec_motive_name` and `level_fuel_const`, some pages said that official Lean refuses them. It is Lean's program `leanchecker` that does, over the name of a recursor's level parameter; Lean's kernel accepts both. [`checker/README.md`](checker/README.md#where-it-differs-from-official-lean), the corpus page, [docs/progress.md](docs/progress.md) and `proved-core/README.md` now say so.
+
+### Changed
+
+- In milestone EF3's section of [docs/progress.md](docs/progress.md#2231-theorems-of-the-principia-formalization-in-one-file) the result is as it was. Sentences there about the proved core say now that they are of version 0.9.3. The 37 theorems it left out for their axioms are no longer
+  out of reach: `verify` says yes to a file with every theorem of that release but 14.
+- `README.md`, [docs/progress.md](docs/progress.md), [docs/approach.md](docs/approach.md), [docs/maintaining.md](docs/maintaining.md), [docs/speed.md](docs/speed.md), the notes of milestones EF1 and EF3 and of the taken-in task `lk-checker`, and the READMEs of `proved-core/`,
+  `bounded-fragment/`, `kernel-acceptance/`, `checker/` and `verify-tests/`: what was said of axioms, or of the version of the proved core, is now dated or corrected.
+
 ## [0.16.0] - 2026-12-23
 
 **The command `proved-core verify` now says yes to a file with most of the theorems of one release of the Principia formalization**

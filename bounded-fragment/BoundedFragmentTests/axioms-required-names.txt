@@ -28,3 +28,47 @@ BoundedFragment.ModelOf_iff_of_closed
 BoundedFragment.levelCensus_sound
 # the bounded model_exists (BoundedFragment/Main.lean)
 BoundedFragment.model_exists
+# Lean's own axioms (BoundedFragment/Axioms/, 0.2.0)
+BoundedFragment.StoredBlock
+BoundedFragment.Given
+BoundedFragment.leansIffB_iff
+BoundedFragment.leansEqB_iff
+BoundedFragment.givenB_iff
+BoundedFragment.infer_propextTy
+BoundedFragment.propextCI_scoped
+BoundedFragment.ChecksGiven
+BoundedFragment.ChecksGiven.of_checks
+BoundedFragment.ChecksGiven.find?_of_stores
+BoundedFragment.ChecksGiven.ind_of_find?
+BoundedFragment.ChecksGiven.fresh
+BoundedFragment.ChecksGiven.split_of_sound
+BoundedFragment.ChecksGiven.block_once
+BoundedFragment.propext_step
+BoundedFragment.lift_covered
+BoundedFragment.install_assumed
+BoundedFragment.propext_mem
+BoundedFragment.extend_assumed
+BoundedFragment.Given.extend
+BoundedFragment.ChecksGiven.blockModel
+# Lean's quotient constants (BoundedFragment/Quot/)
+Fragment.quot_lift_red
+Fragment.liftRhs_red
+BoundedFragment.recRuleLaw_lift
+BoundedFragment.recRuleSlotLaw_lift
+BoundedFragment.no_model_of_direct
+BoundedFragment.quot_step
+BoundedFragment.sound_step
+BoundedFragment.lift_computes
+BoundedFragment.model_exists_quot
+BoundedFragment.covered_soundAux
+# Classical.choice, and the three axioms at once (BoundedFragment/Choice/)
+BoundedFragment.leansNonemptyB_iff
+BoundedFragment.infer_choiceTy
+BoundedFragment.nonempty_inhabited
+BoundedFragment.choice_ok
+BoundedFragment.choice_levels
+BoundedFragment.choice_step
+BoundedFragment.model_exists_all
+BoundedFragment.sound_covered
+BoundedFragment.value_of_proof
+BoundedFragment.no_proof_of_all

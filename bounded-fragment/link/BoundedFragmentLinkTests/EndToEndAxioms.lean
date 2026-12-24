@@ -20,6 +20,7 @@ import BoundedFragmentLink.QFEnd
 import BoundedFragmentLink.Star9End
 import BoundedFragmentLink.Star9NoProofOfFalse
 import BoundedFragmentLink.EveryFile
+import BoundedFragmentLink.Axioms.Corollaries
 
 #print axioms BoundedFragmentLink.run_model_bounded
 #print axioms BoundedFragmentLink.run_model_bounded_of
@@ -117,3 +118,34 @@ import BoundedFragmentLink.EveryFile
 #print axioms BoundedFragmentLink.isEqualityShape_iff
 #print axioms BoundedFragmentLink.equalityTypes_iff
 #print axioms BoundedFragmentLink.inst_liftN_one
+#print axioms ProvedCore.checkFileA
+#print axioms ProvedCore.firstBound_eq
+#print axioms ProvedCore.stepA_ok
+#print axioms ProvedCore.goA_ok
+#print axioms ProvedCore.checkFileA_yes
+#print axioms ProvedCore.checkFileA_bound_decls
+#print axioms BoundedFragmentLink.staysBelow_rec_given
+#print axioms BoundedFragmentLink.blocksCovered_of_checks
+#print axioms BoundedFragmentLink.staysBelow_core
+#print axioms BoundedFragmentLink.staysBelow_quot
+#print axioms BoundedFragmentLink.staysBelow_sound
+#print axioms BoundedFragmentLink.staysBelow_choice
+#print axioms BoundedFragmentLink.GoodWith
+#print axioms BoundedFragmentLink.goodWith_of_fileOk
+#print axioms BoundedFragmentLink.everyFileWith
+#print axioms BoundedFragmentLink.verifyWith_yes
+#print axioms BoundedFragmentLink.goodWith_nil_iff
+#print axioms BoundedFragmentLink.mem_fileDecls_declsOf
+#print axioms BoundedFragmentLink.equalityTypes_iffA
+#print axioms BoundedFragmentLink.GoodWith.checksGiven
+#print axioms BoundedFragmentLink.GoodWith.axiom_names
+#print axioms BoundedFragmentLink.GoodWith.axioms_hold
+#print axioms BoundedFragmentLink.GoodWith.covered_given_only
+#print axioms BoundedFragmentLink.GoodWith.axioms_hold_below
+#print axioms BoundedFragmentLink.GoodWith.lift_computes_below
+#print axioms BoundedFragmentLink.GoodWith.emptyTypes_spec
+#print axioms BoundedFragmentLink.GoodWith.no_all
+#print axioms BoundedFragmentLink.GoodWith.no_own_empty
+#print axioms BoundedFragmentLink.GoodWith.no_false_numeral_equation
+#print axioms BoundedFragmentLink.GoodWith.no_constant_proves
+#print axioms BoundedFragmentLink.GoodWith.consistent

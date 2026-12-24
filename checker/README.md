@@ -73,7 +73,7 @@ that exhausts the work budget. The list may not be complete. None of these is in
 subject, with `String` swapped or kept, or, at 200,000,000 steps a declaration, in the ✱9 file. In the full ✱9 file (all 28
 propositions), which this project also has theorems about, two declarations exhaust that budget.
 
-The proved core refused the same kinds until version 0.7.6. Version 0.9.3 accepts the first kind and declines the others. A file of the last kind it no longer declines for the order of
+The proved core refused the same kinds until version 0.7.6. Since version 0.9.3 it accepts the first kind and declines the others. A file of the last kind it no longer declines for the order of
 its declarations alone ([its own list](../proved-core/README.md#valid-files-that-get-no-yes)).
 
 | Kind of file | Answer | Cause |
@@ -107,8 +107,8 @@ These are the differences we know of. So "this checker accepts" does not imply "
   accepts, con-leche declines and this checker rejects.
 - con-leche's fixture `basis_eq_rec_motive_name` holds `Eq.rec` with a level parameter under
   another name than Lean gives it. This checker and con-leche compare recursors up to those
-  names and accept it; official Lean 4.36.0 does not. Official Lean refuses the fixture `level_fuel_const` too, over the name of a level parameter of a recursor; this checker accepts it, and con-leche declines it, over its level-comparison fuel. These are the two files, of the 170 of con-leche's
-  fixtures that this checker accepts, that official Lean 4.36.0 refuses ([corpus page](corpus/README.md#every-file-we-accept-against-official-lean)).
+  names and accept it. `leanchecker`, official Lean 4.36.0's program for export files, compares those names too and refuses the file; Lean's kernel, which makes the recursor itself and does not read the file's, does not object. The same goes for the fixture `level_fuel_const`: `leanchecker` refuses it over such a name, this checker accepts it, and con-leche declines it, over its level-comparison fuel. These are the two files, of the 170 of con-leche's
+  fixtures that this checker accepts, that `leanchecker` refuses ([corpus page](corpus/README.md#every-file-we-accept-against-official-lean)).
 
 ## What was measured
 

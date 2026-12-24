@@ -9,6 +9,11 @@ open Lake DSL
 -- copied. This project builds it inside throwaway
 -- containers, with its unpublished build script. The link to proved-core and bounded-chain (which needs
 -- Mathlib) is the separate package link/.
+-- 0.2.0 (not published): BoundedFragment/Axioms/, a layer over the unchanged judgments: a list of declarations in which Lean's own `propext` is given
+-- without a proof has a model too. The other modules are as they were (their headers still say 0.1.0).
+-- 0.3.0 (not published): Quot/ and Choice/: Lean's quotient constants, `Quot.sound` and `Classical.choice` have a model too, all in one list (Axioms/Given.lean, Choice/All.lean).
+-- 0.3.1 (not published): comments alone (Quot/Decls.lean: where `auxFree` is).
+-- 0.3.2: comments alone: the notice in Axioms/Given.lean, which is Apache-2.0 only (a step of con-leche's), and words in Choice/All.lean and Quot/Values.lean.
 package «bounded-fragment» where
 
 -- con-leche's proof fragment, the unchanged vendored copy, by path (read only; verified by the build script

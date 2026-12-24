@@ -371,6 +371,35 @@ set_option format.width 100000
 #print axioms ProvedCore.strLitShared
 #print axioms ProvedCore.strDenote_shared
 #print axioms ProvedCore.Reader.readNode_strVal
+#print axioms ProvedCore.Rec
+#print axioms ProvedCore.recDecls
+#print axioms ProvedCore.fileDeclsA
+#print axioms ProvedCore.givenNames
+#print axioms ProvedCore.stepA
+#print axioms ProvedCore.runA
+#print axioms ProvedCore.checkFileA
+#print axioms ProvedCore.firstBound_eq
+#print axioms ProvedCore.RecOk
+#print axioms ProvedCore.FileOk
+#print axioms ProvedCore.hole_env
+#print axioms ProvedCore.stepA_ok
+#print axioms ProvedCore.goA_ok
+#print axioms ProvedCore.checkFileA_yes
+#print axioms ProvedCore.fileDeclsA_decls
+#print axioms ProvedCore.goA_decls
+#print axioms ProvedCore.checkFileA_bound_decls
+#print axioms ProvedCore.Reader.readBytesA
+#print axioms ProvedCore.Reader.toRecs
+#print axioms ProvedCore.summarizeA
+#print axioms ProvedCore.eq_decls_of_givenNames
+#print axioms ProvedCore.isLeansQuot_iff
+#print axioms ProvedCore.auxFreeFast_sound
+#print axioms ProvedCore.PEnv.addQuot_env
+#print axioms ProvedCore.assume_env
+#print axioms ProvedCore.leansQuot
+#print axioms ProvedCore.Reader.quotRuns
+#print axioms ProvedCore.Reader.auxNameLine
+#print axioms ProvedCore.St.start
 
 -- (0.9.2) lists of levels, contexts converted once, constants asked without a list, proofs compared where congruence shows nothing
 #print axioms ProvedCore.levsEq_iff
