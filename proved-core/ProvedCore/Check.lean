@@ -25,7 +25,7 @@ records are shown to agree with those generated constants on the fields
 `BlockMatches` names, the recursor's type and rules only after the
 consumed annotations are removed from the generated ones
 (`compareRecords`; not every field: the type record's `numIndices` is
-never compared, as in 0.3.2 and Lean).
+not among them, as in 0.3.2 and Lean).
 
 **Holes.** An inductive block whose check was declined is stored as
 assumptions: each of its type formers, constructors and recursors as an

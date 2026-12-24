@@ -5,7 +5,7 @@
 Five programs that check Lean export files, run on the same four files on 2026-12-22 (milestone B1). Each was timed on the
 files it accepts; two of the five decline the fourth.
 
-**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0; now 0.11.2), and much faster on the ✱9 file. It has not been run
+**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0; now 0.14.3), and much faster on the ✱9 file. It has not been run
 with this script; what was measured of it is [below](#the-proved-core-since-release-0160).
 
 **Read the tables with these conditions.**
@@ -106,7 +106,7 @@ These figures are of version 0.9.3 and of other runs than the tables above, made
 The two versions of the first subject are too small to say more than that the new core is not slower. On the ✱9 file it takes about a seventh of what version 0.7.0 took, and still some ten times con-leche's
 processor time in the table above.
 
-On the file with 2,231 theorems of the Principia formalization's release 3.0.0, `verify` took 181 seconds of processor time and con-leche 4.9, one run each, some 37 times as long
+On the file with 2,231 theorems of the Principia formalization's release 3.0.0, `verify`, with ten times the usual work budget, took 181 seconds of processor time and con-leche 4.9, one run each, some 37 times as long
 ([docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). The whole export of that release it still declines. No times are given for release 11.0.0.
 
 ## What each program checks
@@ -114,7 +114,7 @@ On the file with 2,231 theorems of the Principia formalization's release 3.0.0, 
 | Program | What it does with the file | What is proved about it |
 |---|---|---|
 | this project's checker 0.6.0 | Reads the file, rewrites projections and number literals into plain terms, checks every definition, theorem and inductive type; declines a file that uses parts of Lean it lacks | This project has no soundness proof for it. Its verdicts were compared with the proved core's, not proved equal |
-| this project's proved core, 0.7.0 in the tables | The same, with separate code for the checks | Whatever its core accepts follows the rules of con-leche's fragment, and since release 0.15.0 a yes of its command `verify` has [a theorem](progress.md#one-theorem-for-every-file) ([proved-core/](../proved-core/README.md)). Not covered: reading the file, the rewriting, the compiled program |
+| this project's proved core, 0.7.0 in the tables | The same, with separate code for the checks | Whatever its core accepts follows the rules of con-leche's fragment, and since release 0.15.0 a yes of its command `verify` has [a theorem](progress.md#one-theorem-for-every-file) ([proved-core/](../proved-core/README.md)). Not covered in 0.7.0: reading the file, the rewriting, the compiled program. (Since release 0.18.0 a yes of `verify` is [about the bytes of the file](progress.md#a-yes-is-about-the-bytes-of-the-file); the compiled program is still trusted) |
 | con-leche `4d39834`, with `--verified` | Reads the file and checks every record. This mode makes some extra comparisons that its proof needs | As its README states: given a suitable set theory, the declarations of an accepted file have a model ([docs/upstream.md](upstream.md)). What it trusts is listed there. Its theorem is stated for the command without `--jobs=1`, which was added here |
 | nanoda `0da9f98` | Reads the file and checks every declaration | Nothing that we know of |
 | official Lean 4.36.0, `leanchecker --from-export` | Reads the file with Lean's reader and hands each definition, theorem and inductive type to Lean's own kernel, except declarations marked unsafe or partial, which it skips. It takes any axiom a file declares as an assumption | Nothing that we know of. It is the reference the others are compared with |

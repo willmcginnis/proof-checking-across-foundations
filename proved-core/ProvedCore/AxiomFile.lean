@@ -1,7 +1,7 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core 0.11.0 (2026-12-23). First written for 0.10.0, the same day. New: the check of a file that may contain Lean's own axioms and Lean's
-quotient constants, which the command `verify` runs on a file that has one, and which the theorems of bounded-fragment/link/
+quotient constants, which `verifyBytes` (VerifyBytes.lean), what the command `verify` calls, asks of the declarations of a file that has one, and which the theorems of bounded-fragment/link/
 (`BoundedFragmentLink/Axioms/GoodWith.lean`) are about.
 -/
 import ProvedCore.EndToEnd

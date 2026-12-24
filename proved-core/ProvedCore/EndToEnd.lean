@@ -139,7 +139,7 @@ input has a specification read off its records (`specOfE` succeeds, so
 `toDecls` stores it as `Decl.ind S`, never as nothing), and its records
 agree with the constants the fragment generates from that specification,
 which are what is stored, on the fields `BlockMatches` names (not every
-field: the type record's `numIndices` is never compared, as in 0.3.2 and
+field: the type record's `numIndices` is not among them, as in 0.3.2 and
 Lean), the recursor's type and rules only after the consumed annotations
 are removed from the generated ones. That each consumed annotation is
 stored as the identity is `run_blocks_annotations`, not said here. -/

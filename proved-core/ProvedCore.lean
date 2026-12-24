@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-proved-core 0.11.2 (2026-12-23). What each version brought, the oldest first. 0.5.0 (2026-12-03): the core, proved by construction against con-leche's proof
+proved-core 0.14.0 (2026-12-24). What each version brought, the oldest first. 0.5.0 (2026-12-03): the core, proved by construction against con-leche's proof
 proved by construction against con-leche's proof fragment (whitepaper/Fragment at commit 4d39834, vendored unchanged
 since 0.4.1). 0.3.0 added inductive blocks (`Decl.ind` with `IndOk`) and ι. 0.4.0 added `ProvedCore/IndModel/`, which
 restates the model theorem under `UnivLib` (`UnivLib` and `IndLib` each give the other) and under
@@ -60,6 +60,16 @@ proved-core 0.11.1 (2026-12-23, not published): the quotient records are taken i
 them says that the core stores two constants of its own beside them. No statement changed.
 proved-core 0.11.2 (2026-12-23): the report alone (`AxiomReader`, the command line). A file that ends with the quotient records has its last declaration named as
 it stands there, and a rejected axiom goes before a declined one. No yes, no bound and no statement changed.
+proved-core 0.12.0 (2026-12-23): `verify` answers for the bytes of the file. `ExportFile` says what a file of the export format is and says; `verifyBytes` (`VerifyBytes`) writes the records it
+found back, compares every byte, and makes the declarations from them with proofs (`SayNames`, `SayTerms`, `SayDecls`). The core and every earlier statement are unchanged.
+proved-core 0.12.1 (2026-12-23): the clause for projections fixes how many binders the function has, for every structure (`Tables.Structure`); that structure is the checked block (`SayStructure`,
+`BlockCounts`); and above 256 a yes asks, with a proof, that the file's arithmetic is Lean's (`numbersOk`). No answer changes for a file that `verify` read rightly.
+proved-core 0.13.0 (2026-12-24): of a file with a number or a string, whatever its size, a yes asks with a proof that the file declares Lean's own `Nat`, and for a string `String.ofList`, `Char.ofNat`,
+`List` and `Char` with all they are made of (`LiteralsOk`, `LiteralBasis`; the two bases are export files as texts, `LeansNat` and `LeansString`), in the place of `numbersOk`. No answer changes for a file that `verify` read rightly.
+proved-core 0.14.0 (2026-12-24): each constant that Lean's kernel computes with by its name alone, `Nat.succ`, `Nat.zero` and fourteen operations, has to be Lean's own if the file declares it, with a number in the file or without
+(`KernelNamesOk`, `KernelNames`, in the place of `LiteralBasis`), by the library of Lean 4.34.1 or of 4.36.0 (`LeansLibrary_4_34_1`, `LeansLibrary_4_36_0`); `verify` does not ask the literal pins. A file with another `Nat.add` and no number gets no yes any more.
+proved-core 0.14.1 (2026-12-24): `Bool.true` is one of these constants, since Lean's kernel compares it by its name alone, without its universe levels (`kernelNames`). No other test changed. 0.14.2 (the same day): words alone.
+proved-core 0.14.3 (2026-12-24): what the reader may spend on the projections of a file is half of the work budget (`Reader.Rewrite.rewriteBudgetFor`): as before at the usual one, more at a higher one. No statement changed.
 -/
 import ProvedCore.LevelShare
 import ProvedCore.Tm

@@ -9,6 +9,45 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.18.0] - 2026-12-24
+
+**A yes of `proved-core verify` is now about the bytes of the file, and the program's reader is no longer trusted** (milestone EF5). In short:
+
+> If `proved-core verify` says yes to a file, the file's bytes are exactly one export, that is, what Lean's exporter
+> lean4export writes for one header and one list of records, and for no other; its proofs, with projections, numbers
+> and strings written out, follow con-leche's rules for Lean, to which this project adds that Lean's own axioms and
+> quotient constants may be used; its declarations have a model in Mathlib's set theory, at a limited range of level
+> values; no theorem of the file states one of three kinds of false statement; and seventeen constants that Lean's
+> kernel computes or compares by name are Lean's own, if the file declares them. Lean proves this of the function that
+> the program runs on the bytes. That the compiled program computes this function is trusted; the program's reader is
+> not, any more. A yes does not say that Lean's kernel would accept every statement and every proof in the file, nor
+> that the file is complete.
+
+The statement in full, what is still trusted and what a yes does not say: [docs/progress.md](docs/progress.md#a-yes-is-about-the-bytes-of-the-file).
+The theorems about declarations that it builds on (milestones EF1 and EF4) keep their statements and their texts. Where these say that it is trusted that the file is read right, they are of their releases.
+
+**With ten times the usual work budget `proved-core verify` says yes, at the bound 4, to one file with 7,190 of the 7,235 theorems of the Principia formalization's release 12.0.0, all 1,844 numbered propositions of volume I that this release proves, by its own count, among them.** (Milestone EF6.) That is measured, by a run of the compiled program. At the usual budget it declines this file. The theorems are the theorem records in the release's export, with lemmas that Lean generates and the formalization's checks of itself.
+
+### Added
+
+- Milestones EF5 and EF6, both met.
+- `proved-core/` 0.14.3: a description of the export format (`ExportFile.lean`), the check of a list of bytes (`VerifyBytes.lean`), and the names that Lean's kernel knows with the parts of Lean's library to compare them with (`KernelNames.lean`, `LeansLibrary_4_34_1.lean`, `LeansLibrary_4_36_0.lean`).
+- `bounded-fragment/` 0.4.0, its link package 0.12.1: `verifyBytes_yes` and `verifyBytes_means`, the values of what is written for projections, numbers and strings, and proofs that three parts of the yes are needed for `verifyBytes_yes`: that the bytes are what the exporter writes, that the declarations are what the records say, and the check. For each there is a file that must fail to compile.
+- [docs/what-a-yes-rests-on.md](docs/what-a-yes-rests-on.md): every choice that unproved code makes, what Lean's kernel does by itself, and the names that it knows.
+- `tools/verify-bytes/`: a program that rewrites a readable hand-made file as lean4export writes one, the two exports that the parts of Lean's library are made from, and programs that write test files.
+- `verify-tests/run.sh`: tests of the bytes, of numbers and strings over constants that are not Lean's, and of 43 files that try what Lean's kernel does by itself, with the kernel's own answer beside.
+
+### Changed
+
+- **`verify` says no to some files that had a yes**: a file that is not written byte for byte as lean4export writes it (`as_exporter.py` can rewrite many such files); one that declares one of seventeen names, `Nat.add` or `Bool.true` for example, otherwise than Lean's library; one with a constant under `_nested`; and one with a
+  string of more than 10,000 characters that no declaration uses. (One that a declaration uses was declined before, and so was a file with a number of more than 10,000 digits.) In `verify-tests/` two files of release 0.17.0 have lost their yes by this, `own-nat-add` and `rec-level-name`.
+- **`verify` says yes to some files that it declined**: numbers and strings are now compared with Lean's library of 4.34.1 or of 4.36.0, with every operation that Lean's kernel computes, in the place of the recorded texts of 4.34.1. `check` keeps those.
+- **`verify` is much slower on some files made to be hard.** One of ours was stopped after 400 s, where version 0.11.2 declines it in 0.4 s; three more get the same answer after 7 to 107 times the processor time. None of the four gets a yes. The cause is not established. `check` takes about as long on them as before ([what a run costs](proved-core/README.md#what-a-run-costs)).
+- **The limit on the work that a file's projections may take** is now half of `--budget`, for `check` and `verify`: 10,000,000 at the usual budget, as before, and more at a higher one. Only a no can come of it.
+- The printed answer to a yes says what is proved, what is trusted, and that it does not say that Lean's own kernel would accept the file, each statement and each proof in it. It counts "declaration records".
+- `principia-file/`: the steps are those for release 12.0.0 of the formalization. Those for 11.0.0 are in this directory as release 0.17.0 has it. `judge_answer.py` reads the answers on files without axioms too.
+- `verify-tests/`: the group of files that `leanchecker` refuses has other files; one of them has a theorem whose statement Lean refuses, not only its proof.
+
 ## [0.17.0] - 2026-12-24
 
 **The command `proved-core verify` now also takes files with Lean's three standard axioms and its quotient constants, a theorem says what its yes means, and it says yes to a file with 6,532 of the 6,599 theorems of the Principia

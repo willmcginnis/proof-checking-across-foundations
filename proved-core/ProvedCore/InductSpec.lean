@@ -75,7 +75,7 @@ It is not every field: the records' counts (`numParams`,
 constructors' `cidx`/`induct` claims are read or checked while the
 specification is read (`blockSpec`, `ctorSpec`), not restated there;
 and the type record's own `numIndices`, like the export's `isRec`
-(which the reader does not keep), is never compared at all, as in
+(which the reader does not keep), is compared with nothing by the core, as in
 0.3.2 and in Lean's kernel, which never reads them: the index count is
 taken from the type's binders, and the recursor's count is checked
 against that (0.3.2's mutant `flags-type-ignored`, a type record
@@ -693,8 +693,10 @@ read), the constructor records' `numParams`, `numFields`, `cidx` and
 `induct` claims, and the recursor's `numParams`, `numMotives`,
 `numMinors` and `numIndices`, each checked while the specification is
 read (`blockSpec`, `ctorSpec`); and the type record's `numIndices`,
-never compared anywhere (like the export's `isRec`, which the reader
-drops), as in 0.3.2 and in Lean's kernel, which never reads it. -/
+compared with nothing by the core (like the export's `isRec`, which the reader
+drops), as in 0.3.2 and in Lean's kernel, which never reads it. The projection
+reader requires zero indices, and `verify`'s comparison with Lean's library
+(`KernelNames.lean`) checks the type record's count too. -/
 def BlockMatches (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) (S : IndSpec) : Prop :=
   ∃ t r, types = [t] ∧ recs = [r] ∧ S.nest = none ∧

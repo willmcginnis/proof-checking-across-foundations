@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""judge_answer.py 0.1.0 (2026-12-23): is an answer of `proved-core verify --list` the one wanted, in every line that says something?
+"""judge_answer.py 0.3.2 (2026-12-24; 0.3.2: it counts "declaration records"; 0.3.1: the words of proved-core 0.14.3; 0.2.0: stops; 0.3.0: files without axioms: plain, and declines reads their answers too): is an answer of `proved-core verify --list` the one wanted, in every line that says something?
 
     python3 -I judge_answer.py yes      ANSWER RC ROOTS AXIOMS quotients|no-quotients
+    python3 -I judge_answer.py plain    ANSWER RC ROOTS BOUND
     python3 -I judge_answer.py declines ANSWER RC NAMES budget|any
     python3 -I judge_answer.py refuses  ANSWER RC UNREAD
+    python3 -I judge_answer.py stops    ANSWER RC
 
 yes: exit code 0, the first line of a yes, universe levels below 4 there and in the line `bound:`, the axioms AXIOMS (names with commas between) and with them the quotient constants, or no line about these,
      and every name of ROOTS (a file, one a line) among the theorems listed; as many are listed as the first line says.
+plain: the same for a file without axioms and quotient constants: the first line names none, there is no line about them, and the bound is BOUND.
 declines: exit code 2, no bound; the declarations declined are the definitions and theorems NAMES (commas or blanks between), no others, each once; none rejected, and no member of an inductive
      block declined or assumed. With `budget` the reason for each is its work budget.
 refuses: exit code 2 from the reader, for exactly the kinds of declaration that UNREAD (not_read.py's lines) lists, and nothing said about any declaration.
+stops: exit code 2, the reader stopped because the projections of the file cost more than the one budget it has for them; no bound, and nothing said about any declaration.
 Prints one line; exit 0 only if everything is as wanted. test_judge_answer.py feeds it altered answers.
 """
 import re
@@ -26,12 +30,14 @@ def said(lines, start):
 
 def about_declarations(lines):
     """The lines of the detail that give a declaration another verdict than accepted: (verdict, rest)."""
-    return [(m[1], m[2]) for m in (re.match(r"(DECLINED|REJECTED|ASSUMED) (.*)", x) for x in lines[1:]) if m]
+    big = [(m[1], m[2]) for m in (re.match(r"(DECLINED|REJECTED|ASSUMED) (.*)", x) for x in lines[1:]) if m]
+    # the answer on a file without axioms has these lines only once, in small letters
+    return big or [(m[1].upper(), m[2]) for m in (re.match(r"  (declined|rejected|assumed) (.*)", x) for x in lines[1:]) if m]
 
 
 def yes(lines, roots, axioms, quotients):
     bad = []
-    first = re.fullmatch(r"ACCEPTED: all (\d+) records of the file \(theorems: (\d+); axioms: (.*?)(; with Lean's quotient constants)?\), universe levels below (\d+)", lines[0])
+    first = re.fullmatch(r"ACCEPTED: all (\d+) (?:declaration )?records of the file \(theorems: (\d+); axioms: (.*?)(; with Lean's quotient constants)?\), universe levels below (\d+)", lines[0])
     if not first:
         return ["the first line is not that of a yes with axioms"]
     if first[5] != "4" or said(lines, "bound: ") != ["4"]:
@@ -48,7 +54,27 @@ def yes(lines, roots, axioms, quotients):
     missing = sorted(set(roots) - set(listed))
     if missing or not roots:
         bad.append(f"of {len(roots)} theorems asked for {len(missing)} are not listed: {missing[:5]}")
-    return bad or f"yes, {first[1]} records, bound 4, the axioms and quotient constants wanted; theorems listed: {len(listed)}; of the {len(roots)} asked for: {len(roots)}"
+    return bad or f"yes, {first[1]} declaration records, bound 4, the axioms and quotient constants wanted; theorems listed: {len(listed)}; of the {len(roots)} asked for: {len(roots)}"
+
+
+def plain(lines, roots, bound):
+    first = re.fullmatch(r"ACCEPTED: all (\d+) (?:declaration )?records of the file \(theorems: (\d+)\), universe levels below (\d+)", lines[0])
+    if not first:
+        return ["the first line is not that of a yes without axioms"]
+    bad = []
+    if first[3] != bound or said(lines, "bound: ") != [bound]:
+        bad.append(f"the bound is not {bound}: {first[3]}, {said(lines, 'bound: ')}")
+    if said(lines, "axioms: ") or said(lines, "quotient constants: "):
+        bad.append("a line about axioms or quotient constants")
+    if about_declarations(lines):
+        bad.append(f"a yes with a declaration not accepted: {about_declarations(lines)[:3]}")
+    listed = said(lines, "theorem: ")
+    if len(listed) != int(first[2]):
+        bad.append(f"{len(listed)} theorems listed, the first line says {first[2]}")
+    missing = sorted(set(roots) - set(listed))
+    if missing or not roots:
+        bad.append(f"of {len(roots)} theorems asked for {len(missing)} are not listed: {missing[:5]}")
+    return bad or f"yes, {first[1]} declaration records, bound {bound}, no axioms; theorems listed: {len(listed)}; of the {len(roots)} asked for: {len(roots)}"
 
 
 def declines(lines, names, budget):
@@ -87,12 +113,22 @@ def refuses(lines, kinds):
     return [f"more is said: {more[:3]}"] if more else f"refused by the reader for {', '.join(sorted(kinds))}, and for nothing else"
 
 
+def stops(lines):
+    want = ["DECLINED: a projection could not be rewritten: translation work budget exhausted (a higher --budget raises it)", "bound: none"]
+    got = [x for x in lines if x]
+    return f"the answer is not the two lines {want}: {got[:3]}".splitlines() if got != want else "declined by the reader, whose budget for the projections of a file ran out, and nothing else said"
+
+
 def judge(what, path, rc, *rest):
     lines = open(path, encoding="utf-8").read().split("\n")
-    if rc != {"yes": "0", "declines": "2", "refuses": "2"}[what]:
+    if rc != {"yes": "0", "plain": "0", "declines": "2", "refuses": "2", "stops": "2"}[what]:
         return [f"exit code {rc}"]
     if what == "yes":
         return yes(lines, [x for x in open(rest[0], encoding="utf-8").read().split("\n") if x], rest[1].split(","), {"quotients": True, "no-quotients": False}[rest[2]])
+    if what == "plain":
+        return plain(lines, [x for x in open(rest[0], encoding="utf-8").read().split("\n") if x], rest[1])
+    if what == "stops":
+        return stops(lines)
     if what == "declines":
         return declines(lines, rest[0].replace(",", " ").split(), {"budget": True, "any": False}[rest[1]])
     return refuses(lines, {x.split("\t")[1] for x in open(rest[0], encoding="utf-8").read().split("\n") if x})

@@ -202,7 +202,7 @@ set_option format.width 100000
 #print axioms ProvedCore.HasConst
 #print axioms ProvedCore.natSuccChain_consts
 #print axioms ProvedCore.natLitTerm_consts
--- the reader layer and the front door (Reader.lean, trusted, outside every theorem)
+-- the reader layer and the front door (Reader.lean, trusted by `check`, outside every theorem)
 #print axioms ProvedCore.Reader.Outcome
 #print axioms ProvedCore.Reader.readNode
 #print axioms ProvedCore.Reader.readNode_natVal
@@ -217,7 +217,7 @@ set_option format.width 100000
 #print axioms ProvedCore.Reader.largeLiteralGuard
 #print axioms ProvedCore.Reader.readBytes
 #print axioms ProvedCore.Reader.readFile
--- the literal pins (proved-core 0.5.0: Reader.lean and NatPin.lean, trusted,
+-- the literal pins (proved-core 0.5.0: Reader.lean and NatPin.lean, trusted by `check`,
 -- outside every theorem)
 #print axioms ProvedCore.Reader.PinM
 #print axioms ProvedCore.Reader.pinTick

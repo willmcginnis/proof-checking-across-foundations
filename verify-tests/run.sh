@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# run.sh 0.2.0 (2026-12-23; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
-#   bash verify-tests/run.sh [ARENA-DIR]       from the repository root (elsewhere, with the path to this file); needs bash, python3 and elan
+# run.sh 0.3.0 (2026-12-24; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
+#   bash verify-tests/run.sh [ARENA-DIR]       from the repository root (elsewhere, with the path to this file); needs bash, python3, xz and elan
 # Builds proved-core, then prints one line "RESULT <name> pass|FAIL ..." for each of:
-#   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: `verify` runs ProvedCore.checkFile, or ProvedCore.checkFileA
-#            when the file has an axiom or a quotient constant, and exit code 0 is its yes, for a file that was read and translated and whose header was taken
+#   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: seventeen theorems about the command, among them that it gives the bytes of the file to ProvedCore.verifyBytes and that
+#            exit code 0 is a yes of that function
 #   levels   the 14 files of level_files.py, each with the exit code and the bound written beside it
-#   shapes   the 27 files of shape_files.py, each with the exit code, the bound and the text written beside it
+#   shapes   the 27 files of shape_files.py, each with the exit code, the bound and the text written beside it. (shapes, propext and quot: a file that is not written as lean4export writes
+#            is first rewritten so, by ../tools/verify-bytes/as_exporter.py; without that `verify` declines it)
 #   propext  the 22 files of propext_files.py, in the same way
 #   quot     the 68 files of quot_files.py (quotient constants, Quot.sound, Classical.choice), in the same way
 #   library  lean-funext.ndjson and lean-em.ndjson, two pieces of Lean's own library: yes at the bound 3, with the axioms each uses
 #   changes  axiom_mutants.py on four files with a yes: each change it makes of one place of an axiom, a quotient constant, or the types and rules of
 #            Iff, Eq and Nonempty is a no. It asks `verify` some 6,000 times
-#   leanchecker  seven files with a yes of `verify` at the bound 3. leanchecker, Lean's program for export files (of the Lean that builds proved-core), accepts three of them, the controls;
-#            of three it says that Lean's kernel refuses a declaration, and of one that its recursor is not the kernel's: a yes does not say that Lean takes the file
+#   bytes    byte_files.py: lean-em.ndjson written otherwise in 59 ways gets no yes, and 15 right copies get one
+#   library-texts  the two texts of Lean's library in proved-core/ProvedCore/ are what make_basis.py makes from the two exports beside it
+#   structures     structure_files.py: a structure with a recursive field, right and with wrong records, and a number over a Nat.add that is not Lean's
+#   literals       literal_files.py: numbers and strings over constants that are not Lean's get no yes; three files with Lean's own, a yes for the two that are right
+#   kernel         kernel_files.py: 43 files that try what Lean's kernel does by a constant's name or beyond con-leche's rules: `verify` and Lean's kernel (official-lean.lean) each answer as
+#                  written beside the file
+#   leanchecker    six files with a yes of `verify` that leanchecker, Lean's program for export files, refuses, and four controls that it accepts
 #   arena    only with ARENA-DIR: no file of its bad/ gets a yes, and at least one file of its good/ does. ARENA-DIR is
 #            con-leche's tests/arena/lean-arena-tests.tar.gz at its commit 4d39834, unpacked
 # (The files referees.tsv that two of the programs write are not read here: they say what con-leche and nanoda are expected to answer.)
@@ -21,8 +27,9 @@
 set -u
 here=$(cd "$(dirname "$0")" && pwd) || exit 2
 core=$here/../proved-core
+made=$here/../tools/verify-bytes
 arena=${1:-}
-if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,20p' "$0"; exit 2; fi
+if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,34p' "$0"; exit 2; fi
 work=$(mktemp -d) || exit 2
 trap 'find "$work" -depth -delete' EXIT
 fails=0
@@ -31,6 +38,7 @@ result() { if [ "$2" = yes ]; then echo "RESULT $1 pass $3"; else echo "RESULT $
 (cd "$core" && lake build proved-core ProvedCoreMain) >"$work/build.log" 2>&1 || { tail -n 40 "$work/build.log"; echo "the build of proved-core failed"; exit 2; }
 pc=$core/.lake/build/bin/proved-core
 "$pc" --version
+prefix=$(cd "$core" && lean --print-prefix) || exit 2
 
 # verify FILE: sets rc and bound; the output is in $work/v.out
 verify() {
@@ -38,23 +46,25 @@ verify() {
   rc=$?
   bound=$(sed -n 's/^bound: \([0-9a-z]*\).*/\1/p' "$work/v.out" | head -n 1)
 }
+# rewritten FILE: the file as lean4export writes it; one that cannot be rewritten (malformed, cut in a line) stays as it is
+rewritten() { if python3 -I "$made/as_exporter.py" "$1" "$work/x.ndjson" 2>/dev/null; then echo "$work/x.ndjson"; else echo "$1"; fi; }
 
 (cd "$core" && lake env lean ProvedCoreTests/EveryFileCommand.lean) >"$work/cmd.out" 2>&1
 rc=$?
 n=$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' "$work/cmd.out")
-result command "$([ $rc -eq 0 ] && [ "$n" -eq 9 ] && echo yes || echo no)" "lean exit code $rc; theorems with the three standard axioms: $n (want 9)"
+result command "$([ $rc -eq 0 ] && [ "$n" -eq 17 ] && [ "$(wc -l <"$work/cmd.out")" -eq 17 ] && echo yes || echo no)" "lean exit code $rc; theorems with the three standard axioms: $n (want 17)"
 
 for kind in level shape propext quot; do
-  python3 -I "$here/${kind}_files.py" "$work/$kind" || exit 2
+  python3 -I "$here/${kind}_files.py" "$work/$kind" >/dev/null || exit 2
   ok=yes n=0
   # an empty field is written as "-" first: `read` would join two tabs
   while IFS=$'\t' read -r name want wantb text; do
-    verify "$work/$kind/$name.ndjson"
     n=$((n + 1))
-    if [ "$rc" != "$want" ] || { [ "$wantb" != - ] && [ "$bound" != "$wantb" ]; } || ! grep -qF -- "${text:-}" "$work/v.out"; then
+    verify "$(rewritten "$work/$kind/$name.ndjson")"
+    if [ "$rc" != "$want" ] || { [ "$wantb" != - ] && [ "${bound:-}" != "$wantb" ]; } || { [ -n "${text:-}" ] && ! grep -qF -- "$text" "$work/v.out"; }; then
       ok=no
-      echo "  $name: exit code $rc, bound ${bound:-none printed}; want $want, $wantb, and the text: ${text:-}"
-      sed 's/^/    /' "$work/v.out"
+      echo "  $name: exit code $rc, bound ${bound:-none printed}; want $want, $wantb, and the text: ${text:-(none)}"
+      sed -n 1p "$work/v.out" | cut -c1-200
     fi
   done < <(sed 's/\t\t/\t-\t/' "$work/$kind/expected.tsv")
   case $kind in level) want=14 what=levels ;; shape) want=27 what=shapes ;; propext) want=22 what=propext ;; quot) want=68 what=quot ;; esac
@@ -75,26 +85,100 @@ END
 result library $ok "2 files"
 
 mkdir "$work/right"
-cp "$work/propext/right-not-used.ndjson" "$work/quot/all-three.ndjson" "$work/quot/sound.ndjson" "$work/quot/choice.ndjson" "$work/right/"
+for f in propext/right-not-used quot/all-three quot/sound quot/choice; do cp "$(rewritten "$work/$f.ndjson")" "$work/right/${f#*/}.ndjson"; done
 python3 -I "$here/axiom_mutants.py" "$pc" "$work/changes" "$work"/right/*.ndjson >"$work/changes.out" 2>&1
 rc=$?
 last=$(tail -n 1 "$work/changes.out")
 result changes "$([ $rc -eq 0 ] && [[ $last == 'RESULT axiom-mutants pass '* ]] && echo yes || echo no)" "exit code $rc; ${last#RESULT axiom-mutants }"
 
-ok=yes lean='' lc=$(cd "$core" && lean --print-prefix)/bin/leanchecker
-for name in rs-right rs-rec-is-proj own-nat-foo own-nat-add rec-level-name levels-max-same levels-max-imax; do
+python3 -I "$made/byte_files.py" "$here/lean-em.ndjson" "$work/bytes" >/dev/null || exit 2
+ok=yes yes=0 no=0
+while IFS=$'\t' read -r name want; do
+  verify "$work/bytes/$name.ndjson"
+  case $want:$rc in yes:0) yes=$((yes + 1)) ;; no:[123]) no=$((no + 1)) ;; *) ok=no; echo "  $name: exit code $rc, want $want" ;; esac
+done <"$work/bytes/expected.tsv"
+result bytes "$([ $ok = yes ] && [ $yes -eq 15 ] && [ $no -eq 59 ] && echo yes || echo no)" "right copies with a yes: $yes (want 15); others without one: $no (want 59)"
+
+python3 -I "$made/make_basis.py" --check "$core/ProvedCore" >"$work/basis.out" 2>&1
+rc=$?
+result library-texts "$([ $rc -eq 0 ] && [ "$(grep -c 'as it would be written' "$work/basis.out")" -eq 2 ] && echo yes || echo no)" "exit code $rc; $(paste -sd ' ' "$work/basis.out" | cut -c1-200)"
+
+xz -dc "$made/library-4.36.0.ndjson.xz" >"$work/library.ndjson" || exit 2
+# answers NAME DIR: reads lines "file|exit code|text of the output"
+answers() {
+  local ok=yes n=0 name want text
+  while IFS='|' read -r name want text; do
+    n=$((n + 1))
+    verify "$2/$name.ndjson"
+    if [ "$rc" != "$want" ] || ! grep -qF -- "$text" "$work/v.out"; then ok=no; echo "  $name: exit code $rc, want $want and the text: $text"; sed -n 1p "$work/v.out" | cut -c1-200; fi
+  done
+  result "$1" $ok "$n files"
+}
+python3 -I "$made/structure_files.py" "$work/structures" || exit 2
+answers structures "$work/structures" <<'END'
+rs-right|0|bound: 3
+rs-not-recursive|0|bound: 3
+rs-wrong-type|1|bound: none
+rs-indices|2|bound: none
+arithmetic-wrong|2|DECLINED: Lean's kernel knows Nat.
+END
+python3 -I "$made/literal_files.py" "$work/literals" "$work/library.ndjson" || exit 2
+answers literals "$work/literals" <<'END'
+A-zero-is-one|2|DECLINED: Lean's kernel knows
+B-seven-is-a-Foo|2|DECLINED: Lean's kernel knows
+C-a-is-b|2|DECLINED: Lean's kernel knows
+D-a-is-a-Foo|2|DECLINED: Lean's kernel knows
+E-zero-is-Prop|2|DECLINED: Lean's kernel knows
+A0-zero-is-one-honest-Nat|1|REJECTED
+B0-seven-is-a-Nat|0|bound: 3
+F-a-string|0|bound: 3
+END
+
+# what Lean's kernel says by itself: official-lean.lean gives it the declarations one by one, and it makes the recursors
+echo Nat.pow >"$work/roots"
+python3 -I "$here/../principia-file/lean_export_slice.py" slice --export "$work/library.ndjson" --roots "$work/roots" --out "$work/pow.ndjson" >/dev/null || exit 2
+python3 -I "$made/kernel_files.py" "$work/kernel" "$work/pow.ndjson" || exit 2
+(cd "$core" && lean --run "$made/official-lean.lean" "$work"/kernel/*.ndjson) >"$work/kernel.out" 2>&1
+ok=yes n=0 apart=''
+while IFS=$'\t' read -r name ours lean _; do
+  n=$((n + 1))
+  verify "$work/kernel/$name.ndjson"
+  case $ours in
+    yes) [ $rc -eq 0 ] ;;
+    'declined:the check') [ $rc -eq 2 ] && grep -q '^DECLINED: [0-9]* of [0-9]* declarations accepted' "$work/v.out" ;;
+    declined:*) [ $rc -eq 2 ] && grep -qF -- "${ours#declined:}" "$work/v.out" ;;
+    'no:the check') [ $rc -eq 1 ] && grep -q '^REJECTED: ' "$work/v.out" ;;
+    *) false ;;
+  esac || { ok=no; echo "  $name: exit code $rc, want $ours"; sed -n 1p "$work/v.out" | cut -c1-200; }
+  case $(sed -n "s/^ *LEANFILE|$name|\([A-Z]*\)|.*/\1/p" "$work/kernel.out"):$lean in
+    ACCEPT:yes) [ $rc -ne 0 ] || continue ;;
+    REJECT:no*) [ $rc -eq 0 ] || continue ;;
+    *) ok=no; echo "  $name: Lean's kernel does not answer as wanted: $lean" ;;
+  esac
+  apart="$apart $name"
+done <"$work/kernel/expected.tsv"
+result kernel "$([ $ok = yes ] && [ $n -eq 43 ] && echo yes || echo no)" "$n files (want 43); where the two answers differ:$apart"
+
+ok=yes said='' lc=$prefix/bin/leanchecker
+for name in rs-right rs-rec-is-proj stmt-control stmt-needs-rec-is-proj levels-max-same levels-max-imax own-nat-foo name-quot-lift rs-rec-level-name all-recursor; do
   verify "$here/$name.ndjson"
   [ "$rc" = 0 ] && [ "$bound" = 3 ] || { ok=no; echo "  $name: exit code $rc, bound ${bound:-none printed}; want 0, 3"; }
   "$lc" --from-export "$here/$name.ndjson" >"$work/lean.out" 2>&1
   case "$?: $(head -n 1 "$work/lean.out")" in
-    '0: Lean default kernel accepts'*) lean="$lean $name yes" ;;
-    '1: Lean default kernel rejects the solution: while replaying declaration'*) lean="$lean $name kernel-no" ;;
-    '1: Lean default kernel rejects the solution: Invalid recursor'*) lean="$lean $name recursor-no" ;;
-    *) lean="$lean $name NO-ANSWER"; cat "$work/lean.out" ;;
+    '0: Lean default kernel accepts'*) said="$said $name yes" ;;
+    '1: Lean default kernel rejects the solution: while replaying declaration'*) said="$said $name refused-in-replay" ;;
+    '1: Lean default kernel rejects the solution: Invalid recursor'*) said="$said $name refused-recursor" ;;
+    1:*) said="$said $name no" ;;
+    *) said="$said $name NO-ANSWER" ;;
   esac
+  sed -n 1,2p "$work/lean.out" | cut -c1-200 | sed "s/^/  $name: /"
 done
-[ "$lean" = " rs-right yes rs-rec-is-proj kernel-no own-nat-foo yes own-nat-add kernel-no rec-level-name recursor-no levels-max-same yes levels-max-imax kernel-no" ] || ok=no
-result leanchecker $ok "verify says yes to all seven; leanchecker:$lean"
+[ "$said" = " rs-right yes rs-rec-is-proj refused-in-replay stmt-control yes stmt-needs-rec-is-proj refused-in-replay levels-max-same yes levels-max-imax refused-in-replay own-nat-foo yes name-quot-lift refused-in-replay rs-rec-level-name refused-recursor all-recursor refused-recursor" ] || ok=no
+result leanchecker $ok "verify says yes to all ten; leanchecker:$said (name-quot-lift, because leanchecker leaves its Quot.lift out: Lean's kernel by itself accepts it, test kernel)"
+answers names "$here" <<'END'
+own-nat-add|2|DECLINED: Lean's kernel knows Nat.add by name
+rec-level-name|2|DECLINED: Lean's kernel knows
+END
 
 if [ -n "$arena" ]; then
   bad=0 badyes=0 good=0 goodyes=0

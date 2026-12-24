@@ -10,8 +10,8 @@ import ProvedCore.Report
 /-!
 # Reading a file that may contain axioms and quotient constants, and saying why one was refused
 
-**Trusted, and outside every theorem**, like the reader it wraps (`Reader.lean`): the theorems are about the records it hands over, and that these are what the file says is
-not proved.
+**Outside every theorem**, like the reader it wraps (`Reader.lean`), and not trusted by `verifyBytes` (VerifyBytes.lean), which compares what is found with the bytes of the file. Only `verify` takes a file with an
+axiom or a quotient constant. (Until 0.12.0 it was trusted: the theorems were about the records it hands over.)
 
 An axiom's record holds a name, level parameters and a statement, and so does each of the four records of Lean's quotient constants, with a type for
 the statement. The statement is a term like any other, and may hold projections and literals. So that it is read by the same code, by the same rules
@@ -111,8 +111,8 @@ def ReadA.hasGiven (r : ReadA) : Bool := r.marks.any (· != .decl)
 
 /-- `readBytes`, for a file that may contain axioms and quotient constants: the same steps in the same order, on the file with stand-ins; and what
 declines it here comes after everything but the literal pins. -/
-def readBytesA (bytes : ByteArray) : Except Outcome ReadA := do
-  let (f, names, tr) ← readBytesUnpinnedWith frontDoorReasons bytes standIns
+def readBytesA (bytes : ByteArray) (units : Nat := Rewrite.rewriteBudget) : Except Outcome ReadA := do
+  let (f, names, tr) ← readBytesUnpinnedWith frontDoorReasons bytes standIns units
   let marks := f.decls.toList.map fun (d, _) => markOf d
   for (d, _) in f.decls do
     if markOf d == .ax then

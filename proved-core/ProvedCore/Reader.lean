@@ -28,7 +28,8 @@ import ProvedCore.Rewrite
 /-!
 # proved-core's reader layer (0.5.0): Nat literals, the front door, the large-literal guard
 
-**Trusted, and outside every theorem**, like the vendored reader it wraps: the theorems are about the
+**Trusted by `check`, and outside every theorem** (`verifyBytes`, VerifyBytes.lean, does not trust it: what is found is compared with the bytes of the file, and Lean's own constants are asked for there, with a proof, in the place of the literal pins below: 0.14.0. That Lean's
+kernel would take each projection as it stands is not among the things a yes of `verifyBytes` says; the guard for it, `Rewrite.guardHit`, is this reader's), like the vendored reader it wraps: the theorems are about the
 declarations it produces, and that these are what the file says is not proved. The core checks what comes out, so a wrong reading that is
 ill-typed is no yes; one that is well-typed and says something else would be a yes to that. It reads a
 lean4export 3.1 stream with the vendored small checker 0.3.2's parser and tables (`Export.parseBytes`, `Read.levelTerms`,
@@ -730,8 +731,10 @@ def pinDecline? (f : Export.File) (tr : Except Translate.Failure Rewrite.Result)
 /-- `readBytesUnpinned` with the front door given (`door f` lists the reasons the file is declined
 for). Only the pins' generator (not published) passes another door than `frontDoorReasons`. (0.10.0) What follows the parse
 is done to `pre` of the file, and the file itself is what is returned: `AxiomReader.lean` puts stand-ins for axioms so; everyone else
-leaves it out, and then nothing is changed. -/
-def readBytesUnpinnedWith (door : Export.File → List String) (bytes : ByteArray) (pre : Export.File → Export.File := id) :
+leaves it out, and then nothing is changed. (0.14.3) `units` is what the rewrite of projections may spend; the command line
+gives `Rewrite.rewriteBudgetFor` of its `--budget`. -/
+def readBytesUnpinnedWith (door : Export.File → List String) (bytes : ByteArray) (pre : Export.File → Export.File := id)
+    (units : Nat := Rewrite.rewriteBudget) :
     Except Outcome (Export.File × Array String × Except Translate.Failure Rewrite.Result) := do
   match scan bytes with
     | .ok () => pure ()
@@ -753,32 +756,32 @@ def readBytesUnpinnedWith (door : Export.File → List String) (bytes : ByteArra
     throw (Outcome.mk 2 [line])
   if let some line := strLiteralGuard f names then
     throw (Outcome.mk 2 [line])
-  pure (f₀, names, translateRunLit f names)
+  pure (f₀, names, translateRunLit f names (budget := units))
 
 /-- `readBytes` without the literal pins: the scan (exit 3 or 2), parse (exit 3), the front door (exit 2), the names
 (exit 2), the large-literal guard (exit 2), then the projection rewrite with literals read. The
 tests read with it for the controls (what the core does without the pins). -/
-def readBytesUnpinned (bytes : ByteArray) :
+def readBytesUnpinned (bytes : ByteArray) (units : Nat := Rewrite.rewriteBudget) :
     Except Outcome (Export.File × Array String × Except Translate.Failure Rewrite.Result) :=
-  readBytesUnpinnedWith frontDoorReasons bytes
+  readBytesUnpinnedWith frontDoorReasons bytes (units := units)
 
 /-- Read a stream: the scan (exit 3 or 2), parse (exit 3), the front door (exit 2), the names (exit 2), the
 large-literal guard (exit 2), then the projection rewrite with literals read, then the literal
 pins (exit 2, `natBasisLine`, `natOpLine op` or `strPinLine`). The lines are 0.4.1's `ProvedCoreMain.readFile`'s,
 the front door's with the widened reasons left out, the guard's and the pins'. -/
-def readBytes (bytes : ByteArray) :
+def readBytes (bytes : ByteArray) (units : Nat := Rewrite.rewriteBudget) :
     Except Outcome (Export.File × Array String × Except Translate.Failure Rewrite.Result) := do
-  let (f, names, tr) ← readBytesUnpinned bytes
+  let (f, names, tr) ← readBytesUnpinned bytes units
   if let some line := pinDecline? f tr then
     throw (Outcome.mk 2 [line])
   pure (f, names, tr)
 
 /-- `readBytes` on a file (exit 3 when it cannot be read). The command line's `readFile` calls this; the
 link package's `subject-gen` calls `readBytes`, and the pins' generator `readBytesUnpinnedWith`. -/
-def readFile (path : String) :
+def readFile (path : String) (units : Nat := Rewrite.rewriteBudget) :
     IO (Except Outcome (Export.File × Array String × Except Translate.Failure Rewrite.Result)) := do
   match ← EIO.toBaseIO (IO.FS.readBinFile path) with
-  | .ok b => pure (readBytes b)
+  | .ok b => pure (readBytes b units)
   | .error e => pure (.error (Outcome.mk 3 [s!"ERROR: cannot read {path}: {e}"]))
 
 end ProvedCore.Reader

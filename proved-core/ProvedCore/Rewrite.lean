@@ -25,13 +25,14 @@ here and in the vendored rewrite, and a valid file was rejected.) They are read 
 Building this needs the type of `s`, so the pass has a small type inference and head reduction (β, δ, ζ, and ι by the file's
 rules).
 
-**Trusted, and outside every theorem.** The core checks the term that comes out. That a well-typed one means what the
-projection means is a reading obligation, which nothing checks; and Lean's kernel can tell the two apart, so it may refuse a file accepted here. (con-leche and nanoda read the file
+**Trusted by `check`, and outside every theorem.** (Not trusted by `verifyBytes`, which `verify` calls: it looks at what comes out, asks the shape that `ExportFile.lean` states, the number of binders included, and that such a term is the field is proved.) The core checks the
+term that comes out. That a well-typed one means what the projection means is, for `check`, a reading obligation, which nothing checks; and Lean's kernel can tell the two apart, so it may refuse a file accepted here: `s.0` out of a recursive structure and the recursor
+written for it are two terms to that kernel, equal only where `s` is a constructor term, and one term here (tools/verify-bytes/structure_files.py, rs-rec-is-proj: a true statement that is accepted here and by none of Lean, nanoda and con-leche). (con-leche and nanoda read the file
 themselves: that they accept it says nothing of this rewrite.) When the pass cannot build a projection the file is
 declined, but for the kinds of failure Lean's projection rule may reject, which `check` hands to the proved core
 (`ProvedCore.Proj.judgeProj`).
 
-**Its cost.** One budget for a file (`rewriteBudget`). A node of a term built or visited is
+**Its cost.** One budget for a file: `rewriteBudget` at the usual work budget, and in proportion to it (`rewriteBudgetFor`, 0.14.3; until then `rewriteBudget`, whatever `--budget` said). A node of a term built or visited is
 one unit, so is a node of a level, a level being walked as a tree, and lists gone through (a spine, a context, level parameters, a recursor's rules)
 and names hashed are charged by their length. (Until 0.9.0 levels were not charged.) Every
 recursion has a depth bound. The rewrite of a node is remembered for the context it stands
@@ -49,15 +50,20 @@ def depthBound : Nat := 3000
 
 def depthMsg : String := "translation depth bound reached: a term is deeper than the rewrite's bound"
 
-/-- The units of work a file's rewrite may spend. -/
+/-- The units of work a file's rewrite may spend at the usual work budget, 20,000,000. -/
 def rewriteBudget : Nat := 10000000
+
+/-- (0.14.3) The units of work a file's rewrite may spend when each declaration's check may spend `budget`: half as many. -/
+def rewriteBudgetFor (budget : Nat) : Nat := budget / 2
+
+example : rewriteBudgetFor 20000000 = rewriteBudget := rfl
 
 /-- The state is the budget left. Running out is a decline. -/
 abbrev E := StateT Nat (Except String)
 
 def charge (n : Nat) : E Unit := do
   let b ← get
-  if b < n then throw "translation work budget exhausted"
+  if b < n then throw "translation work budget exhausted (a higher --budget raises it)"
   set (b - n)
 
 def tick : E Unit := charge 1

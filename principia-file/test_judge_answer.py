@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""test_judge_answer.py 0.1.0 (2026-12-23): judge_answer.py on small answers and altered copies of them: every alteration has to make it say no.
+"""test_judge_answer.py 0.3.0 (2026-12-24): judge_answer.py on small answers and altered copies of them: every alteration has to make it say no.
 
     python3 -I test_judge_answer.py WORKDIR
 
@@ -31,8 +31,16 @@ DECLINED theorem A.a: budget: the work budget for this declaration ran out
 DECLINED definition A.d: budget: the work budget for this declaration ran out
 """
 REF = "DECLINED: outside the supported part: nested opaque\n"
+PLAIN = """ACCEPTED: all 9 records of the file (theorems: 3), universe levels below 3
+bound: 3
+theorem: A.a
+theorem: x
+theorem: A.b
+"""
+SMALL = DEC.replace("DECLINED theorem", "  declined theorem").replace("DECLINED definition", "  declined definition")
+STOP = "DECLINED: a projection could not be rewritten: translation work budget exhausted (a higher --budget raises it)\nbound: none\n"
 Y, D, R = ["roots", AX.replace(" ", ""), "quotients"], ["A.a,A.d", "budget"], ["unread"]
-cases = [  # what, kind, answer, exit code, arguments, the old text, the new one; the first of each kind is the answer as it is, wanted
+cases = [  # what, kind, answer, exit code, arguments, the old text, the new one; the first of each kind is the answer as it is, wanted (and one more, which says so)
     ("a yes", "yes", YES, 0, Y, "", ""),
     ("a yes, exit code 2", "yes", YES, 2, Y, "", ""),
     ("bound 5 in the first line", "yes", YES, 0, Y, "below 4", "below 5"),
@@ -67,10 +75,26 @@ cases = [  # what, kind, answer, exit code, arguments, the old text, the new one
     ("refused for one kind only", "refuses", REF, 2, R, "nested ", ""),
     ("refused for something else", "refuses", REF, 2, R, "outside the supported part: nested opaque", "two different names both render as x"),
     ("refused, and a declaration declined", "refuses", REF, 2, R, "opaque\n", "opaque\nDECLINED theorem A.a: w\n"),
+    ("one more declined, in the small letters of a file without axioms", "declines", SMALL, 2, D, "  declined theorem", "  declined theorem A.z: budget: w\n  declined theorem"),
+    ("a yes without axioms, bound 3", "plain", PLAIN, 0, ["roots", "3"], "", ""),
+    ("the same, bound 4 wanted", "plain", PLAIN, 0, ["roots", "4"], "", ""),
+    ("the same, exit code 2", "plain", PLAIN, 2, ["roots", "3"], "", ""),
+    ("the same, a theorem asked for is not listed", "plain", PLAIN, 0, ["roots", "3"], "theorem: A.b\n", "theorem: A.c\n"),
+    ("the same, one theorem fewer listed", "plain", PLAIN, 0, ["roots", "3"], "theorem: x\n", ""),
+    ("the same, a declaration declined", "plain", PLAIN, 0, ["roots", "3"], "bound: 3\n", "bound: 3\n  declined theorem A.z: w\n"),
+    ("the same, with a line about axioms", "plain", PLAIN, 0, ["roots", "3"], "bound: 3\n", "bound: 3\naxioms: propext\n"),
+    ("a yes with axioms where none are wanted", "plain", YES, 0, ["roots", "4"], "", ""),
+    ("over the reader's budget", "stops", STOP, 2, [], "", ""),
+    ("the same, exit code 0", "stops", STOP, 0, [], "", ""),
+    ("stopped at a projection for another reason", "stops", STOP, 2, [], "translation work budget exhausted", "the type has indices"),
+    ("stopped, and the core has a word on it", "stops", STOP, 2, [], "exhausted", "exhausted; the core's projection rule: w"),
+    ("stopped, and a bound all the same", "stops", STOP, 2, [], "bound: none", "bound: 4"),
+    ("a yes where a stop is wanted", "stops", YES, 0, [], "", ""),
 ]
+cases.append(("two declined, in small letters", "declines", SMALL, 2, D, "", "", 0))
 fails, seen = 0, set()
-for what, kind, answer, rc, args, old, new in cases:
-    want = 0 if kind not in seen else 1
+for what, kind, answer, rc, args, old, new, *wanted in cases:
+    want = wanted[0] if wanted else 0 if kind not in seen else 1
     seen.add(kind)
     altered = answer.replace(old, new, 1) if old else answer
     if old and altered == answer:

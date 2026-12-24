@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ruff: noqa: E701, E702, E731, E501  # reason: a test program, written densely
-"""axiom_mutants.py 0.2.0 (2026-12-23; 0.2.0: the malformed ones counted apart, in the line of each record and at the end): a fixed set of changes, each at one place, of an axiom, a quotient constant, or the types and rules of Iff, Eq and Nonempty in files that get a yes: does
+"""axiom_mutants.py 0.3.0 (2026-12-23; 0.3.0: each file is written as lean4export writes, by as_exporter.py, so that a refusal is about the change and not about the writing; 0.2.0: the malformed ones counted apart, in the line of each record and at the end): a fixed set of changes, each at one place, of an axiom, a quotient constant, or the types and rules of Iff, Eq and Nonempty in files that get a yes: does
 `proved-core verify` say yes to one?
 
     python3 -I axiom_mutants.py PROVED-CORE WORKDIR FILE.ndjson...
@@ -14,6 +14,8 @@ gets a yes each time.
 import json, subprocess, sys, copy
 from collections import Counter
 from pathlib import Path
+sys.dont_write_bytecode = True; sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "verify-bytes"))
+from as_exporter import rewrite  # noqa: E402  # reason: the path is set the line above
 pc, out = sys.argv[1], Path(sys.argv[2]); out.mkdir(exist_ok=True, parents=True); tried = looks = 0; answers = Counter()
 def tables(lines):
     N, L, E = {0: ()}, {0: "0"}, {}
@@ -89,7 +91,7 @@ def shift(x, at, k):
         return [go(b) for b in y] if isinstance(y, list) else y
     return go(x)
 def ask(lines):
-    f = out / "m.ndjson"; f.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    f = out / "m.ndjson"; f.write_text(rewrite("".join(json.dumps(x) + "\n" for x in lines)), encoding="utf-8", newline="")
     p = subprocess.run([pc, "verify", str(f)], capture_output=True, text=True, timeout=60)
     return p.returncode, p.stdout.split("\n")[0]
 def places_of(z, kind):

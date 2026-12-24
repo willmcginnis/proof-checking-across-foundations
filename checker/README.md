@@ -73,7 +73,7 @@ that exhausts the work budget. The list may not be complete. None of these is in
 subject, with `String` swapped or kept, or, at 200,000,000 steps a declaration, in the ✱9 file. In the full ✱9 file (all 28
 propositions), which this project also has theorems about, two declarations exhaust that budget.
 
-The proved core refused the same kinds until version 0.7.6. Since version 0.9.3 it accepts the first kind and declines the others. A file of the last kind it no longer declines for the order of
+The proved core refused the same kinds through version 0.7.6. Since version 0.9.3 it accepts the first kind and declines the others. A file of the last kind it no longer declines for the order of
 its declarations alone ([its own list](../proved-core/README.md#valid-files-that-get-no-yes)).
 
 | Kind of file | Answer | Cause |

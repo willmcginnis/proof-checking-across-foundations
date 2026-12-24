@@ -2,11 +2,13 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** Version 0.3.2 of a Lean development,
-with its link package `link/` 0.9.1. It edits a copy of
+**ALPHA: work in progress, published as it stands.** Version 0.4.0 of a Lean development,
+with its link package `link/` 0.12.1. It edits a copy of
 [con-leche](https://github.com/leanprover/con-leche)'s proof fragment so that its
 universe laws are asked only up to a bound, and restates the fragment's soundness and model
-theorem over bounded level values. Three kinds of result rest on it.
+theorem over bounded level values. Four kinds of result rest on it.
+
+**A theorem about the bytes of every file that `proved-core verify` says yes to** (since release 0.18.0; [below](#the-bytes-of-a-file)). It builds on the next two, which are about declarations.
 
 **A theorem about every file with neither an axiom nor a quotient constant that `proved-core verify` says yes to** (since release 0.15.0; [below](#every-file), with its limits). It assumes only that yes. Since release 0.16.0 the proved core is a rebuilt one. The
 theorem has the same statement about it, and its proof was not changed.
@@ -40,11 +42,11 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
 
 1. **It is about the proved core, not the checker.** The hypothesis is acceptance by
    `ProvedCore.run`, the checking function of the program in
-   [`proved-core/`](../proved-core/README.md), at version 0.11.2. Nothing here is a proof
+   [`proved-core/`](../proved-core/README.md), at version 0.14.3. Nothing here is a proof
    about checker 0.6.0 in [`checker/`](../checker/README.md). How the two answer on the same files was measured, not proved
    ([proved-core/](../proved-core/README.md#what-was-measured)).
 2. **The hypothesis of the theorems here is met outside Lean,** by running the compiled proved core on the file.
-   Version 0.11.2 accepts all four files that have a model theorem here (*What was measured*). The ✱9
+   Version 0.14.3 accepts all four files that have a model theorem here (*What was measured*). The ✱9
    file was run at a work budget of 200,000,000 steps a declaration (it is accepted at the default too, [proved-core/](../proved-core/README.md#what-was-measured)); the others at the default of 20,000,000. Acceptance by another version does not meet the hypothesis.
 3. **Constants with level parameters are covered only at listed level values.** At any other
    values nothing is said. `List` in the first subject, for example, is modelled only at universe 0.
@@ -84,7 +86,7 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
   published copy, once the generated header comment is rewritten). Nothing in Lean states it.
 - *Projections.* The fragment has none, so the reader rewrites each `s.i` as an application
   of the structure's recursor: 2 in the first subject, 46 with `String` kept, 73 in the ✱9
-  file, none in `QF`. The core checks the result; that it means the projection is not proved.
+  file, none in `QF`. The core checks the result. That it means the projection is not part of these theorems about named files; for `verify`, [milestone EF5](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file) proves the literal values and, at covered levels in the specified declaration parts, the field value or that the term is a proof. ([Below](#the-bytes-of-a-file).)
 - *Number literals.* The `String`-kept file has 7 above 256, and the ✱9 file has only 0, 1 and 2; the other two
   have none. Their reading assumes that the file's `Nat` operations mean what their names
   say. The guard on that compares a file with recorded texts that were made from these exports
@@ -95,9 +97,9 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
 
 ## Every file
 
-`proved-core verify FILE` first reads a file, rewrites its projections and looks at its header, and can decline it there. Then it calls a function: for a *plain file*, one with neither an axiom nor a quotient constant, `ProvedCore.checkFile`
+`proved-core verify FILE` first reads the bytes of the file ([below](#the-bytes-of-a-file)), and can decline it there. Then it asks a function about the declarations: for a *plain file*, one with neither an axiom nor a quotient constant, `ProvedCore.checkFile`
 ([`proved-core/ProvedCore/EveryFile.lean`](../proved-core/ProvedCore/EveryFile.lean)). If the proved core accepts
-every declaration, that function looks for the universe levels that the file reaches, and says yes at the bound 3, or else at 4, if it finds that they stay below it. The theorem is about that function, for
+every declaration, that function looks for the universe levels that the file reaches, and gives the bound 3, or else 4, if it finds that they stay below it. The theorem is about that function, for
 every list of declarations and every work budget (`link/BoundedFragmentLink/EveryFile.lean`). In short:
 
 > If `proved-core verify` says yes to a file, its proofs follow con-leche's rules for Lean, its declarations have a
@@ -107,7 +109,7 @@ every list of declarations and every work budget (`link/BoundedFragmentLink/Ever
 > compiled program computes it, and that the file is read right, is trusted. This short form leaves out which level values and which equations are meant, what is said of
 > proofs that are not in the file, and what the model rests on.
 
-The full statement in words, and what a yes does not say (that Lean's own kernel would accept the file, for one), is on the [progress page](../docs/progress.md#one-theorem-for-every-file). In Lean:
+These words are of the releases before 0.18.0: that the file is read right is no longer trusted for a yes of `verify` ([below](#the-bytes-of-a-file)). The full statement in words, and what a yes does not say (that Lean's own kernel would accept the file, for one), is on the [progress page](../docs/progress.md#one-theorem-for-every-file). In Lean:
 
 ```lean
 theorem verify_yes (decls : List Checker.Translate.FDecl) (budget N : Nat)
@@ -143,13 +145,12 @@ those of the shape of Lean's `Eq`, all of them and no other (`equalityTypes_iff`
 and has no model in `ZFSet.{3}` at all level values (`EveryFileControls.lean`). A type that is only called `Eq` is not taken for an
 equality (`alwaysTrue_not_found`). And in general a yes at a bound says nothing of a false statement of another kind whose refutation needs a sort at or above it.
 
-What it rests on: Lean, Mathlib's `ZFSet`, and `propext`, `Classical.choice` and `Quot.sound`. The compiled program, the reader and its rewriting
-of projections and number literals are outside it. The `Good` published here is the second form: the first (link 0.5.0, not
+What it rests on: Lean, Mathlib's `ZFSet`, and `propext`, `Classical.choice` and `Quot.sound`. It is about declarations: how they were read from a file is outside it, and is the subject of [another theorem](#the-bytes-of-a-file). That the compiled program computes the function is trusted. The `Good` published here is the second form: the first (link 0.5.0, not
 published) asked the model only at listed level values, as the older theorems do.
 
 ## Files with Lean's own axioms
 
-For a file with an axiom or a quotient constant that was read and translated, and whose header was taken, `proved-core verify` calls a second function, `ProvedCore.checkFileA` ([`proved-core/ProvedCore/AxiomFile.lean`](../proved-core/ProvedCore/AxiomFile.lean)). con-leche's check of a list of declarations accepts no axiom and no
+For a file with an axiom or a quotient constant `proved-core verify` asks a second function, `ProvedCore.checkFileA` ([`proved-core/ProvedCore/AxiomFile.lean`](../proved-core/ProvedCore/AxiomFile.lean)). con-leche's check of a list of declarations accepts no axiom and no
 quotient constant, so what its yes means has a statement of its own, the structure `GoodWith`. The full statement in words is on the [progress page](../docs/progress.md#files-with-leans-own-axioms). In Lean (`link/BoundedFragmentLink/Axioms/GoodWith.lean`):
 
 ```lean
@@ -174,6 +175,18 @@ con-leche's laws for an environment ask one thing of every stored recursor, the 
 
 **The statement is not empty.** `link/BoundedFragmentLinkTests/Axioms/QuotFile.lean` proves `GoodWith`, with no hypothesis, for a small file with all three axioms and the quotient constants. There and in `PropextFile.lean` it is proved false for files it should be false of: a name left out of the list, an `Iff` that is
 not Lean's, another statement of `propext`, `Quot` with another type, and a theorem with the statement of `Quot.sound` proved by our own constant.
+
+## The bytes of a file
+
+`proved-core verify` gives the bytes of a file to `ProvedCore.verifyBytes`. The theorem about its yes is `verifyBytes_means`, in `link/BoundedFragmentLink/Axioms/BytesMeaning.lean`. The full statement in words, what is still trusted and what it does not say are on the [progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file), and the
+statement in Lean is [on the page about what a yes rests on](../docs/what-a-yes-rests-on.md#the-theorem). `verifyBytes_yes` (`Bytes.lean`) is its first half: the bytes are what the exporter writes for one header and one list of records and for no other, the records say the declarations, and `GoodWith` holds of these. The second half is about one model `M` of the file's constants:
+
+- **`ModelOf`** (`OneModel.lean`): `M` is as `GoodWith` says of its model.
+- **`FileProjections`** (`ProjectionsInFile.lean`): take a part of a statement, a proof, a value, or the type of an inductive type or a constructor of the file that stands for a projection `s.k`, at level values at which the declaration is covered. Its value is field `k` of the value of `s`, or it is a proof there. Not among these parts: a recursor's type and rules, and the statements of axioms and quotient constants.
+- **`ProjectionsAreFields`**: the same for every well-typed term within the bound that is written as a projection is.
+- **`FileLiterals`** (`LiteralsInFile.lean`): for every number and every string of the file the constants it is made of are Lean's own, and the term for it has the type `Nat` or `String` and the value of what Lean's kernel takes it for.
+
+**Each part of the yes is needed.** Without the check, without "what the records say", or without the comparison of the bytes, what `verifyBytes_yes` says is false: proved in `link/BoundedFragmentLinkTests/Bytes.lean`, with a file that must fail to compile for each. For the second half there is no such proof, only runs in which the program was changed.
 
 ## What is proved about the named files
 
@@ -223,7 +236,7 @@ stored, and what the model is a model of, is the generated block.
 
 - In the first subject nothing is removed from any block (`firstSubject_blocks_exact`,
   proved), so there the second half of the theorem says exactly what it said. Its hypothesis
-  is now acceptance by proved-core 0.11.2.
+  is now acceptance by proved-core 0.14.3.
 - With `String` kept, `outParam` is removed twice in each of six blocks: `HPow`, `HAdd`, `HMod`, `HSub`, `HMul`
   and `HDiv` (`stringKept_blocks_annotations`). That it is stored there as the identity is
   a separate theorem, `stringKept_annotations_identity`. That the file's own recursor type is definitionally equal to
@@ -376,24 +389,24 @@ statements against con-leche's; they are not proofs.
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. The name of each check is
-beside its figure. The build run was made on 2026-12-23 and 2026-12-24 on the published copy (link 0.9.1, proved-core 0.11.2), with the generators' header comments
-rewritten as the published ones: 445 checks, its own self-tests and planted controls among them, and all passed. It builds the modules of the full ✱9
+beside its figure. The build run was made on 2026-12-24 on the published copy (link 0.12.1, proved-core 0.14.3), with the generators' header comments
+rewritten as the published ones: 449 checks, its own self-tests and planted controls among them, and all passed. It builds the modules of the full ✱9
 file too; the rest of what is said of that file was checked in
 [`kernel-acceptance/`](../kernel-acceptance/README.md#what-was-measured)'s runs.
 
-- **Same code as the work copy**: 157 published files equal the project's own copy with comments
+- **Same code as the work copy**: 172 published files equal the project's own copy with comments
   removed.
 - **The vendored fragment** (`vendored-fragment`): the unchanged copy of con-leche's
   fragment is checked against its `SHA256SUMS`, and that file against a pinned digest, before
   anything reads it.
 - **Sources** (`source-scan`, `license-headers`, `import-boundaries`, `link-source-scan`,
-  `link-license-headers`): 66 `.lean` files scanned in the core package and 91 in `link/`, with no `sorry`, no axiom
+  `link-license-headers`): 67 `.lean` files scanned in the core package and 105 in `link/`, with no `sorry`, no axiom
   declaration and none of the other forbidden words outside comments (a text test, with its
-  limits). Of the 47 modules under `BoundedFragment/`, 32 are copies of con-leche modules,
-  each naming its source file, and 15 are new; the core imports nothing outside Lean and
+  limits). Of the 48 modules under `BoundedFragment/`, 32 are copies of con-leche modules,
+  each naming its source file, and 16 are new; the core imports nothing outside Lean and
   con-leche's fragment.
 - **Builds** (`build:BoundedFragment`, `build:BoundedFragmentTests`, `link:lib-build`,
-  `link-mathlib-from-source`): no error, and no warning in the sources of either package; the 312
+  `link-mathlib-from-source`): no error, and no warning in the sources of either package; the 322
   Mathlib modules needed were built from source.
 - **The comparison of the copied modules' declarations** (`patch-gate-real`,
   `patch-gate-control-set`, `allow-control-set`): the summary line above, with all 555
@@ -422,9 +435,11 @@ file too; the rest of what is said of that file was checked in
   one-line file, which is evaluated there, not proved).
 - **The theorem for files with Lean's own axioms** (`link:test:Axioms.…`, `build:BoundedFragmentTests`): the four test files of the link package compile, and so do `ChoicePins.lean` and `QuotPins.lean`. So the written-out constants equal those of Lean 4.36.0, and wrong ones that these
   files hold are told apart from them; and `GoodWith` is proved of a file with Lean's three standard axioms and its four quotient constants, and proved false of the files it should be false of.
+- **The theorem about the bytes of a file** (`link:test:Bytes`, `link-control:Bytes…`): the test file compiles. It proves that the theorem's statement would be false with any one of three parts taken out of the yes: that the bytes are what the exporter writes, that the declarations are what the records say, and the check of the
+  declarations. Three files that must fail do, each with a twin that compiles; each gives `verifyBytes_yes` a yes without one of the three.
 - **The bridge** (`link:test:BridgeShape`): all 54 fields of the
   bridge's classes agree with bounded-chain's, and a control with swapped fields is reported.
-- **Axioms** (`axioms`, `link-axioms`): 59 required names printed in the core and 127 in the
+- **Axioms** (`axioms`, `link-axioms`): 59 required names printed in the core and 140 in the
   link package; none goes beyond `propext`, `Classical.choice` and `Quot.sound`.
 
 ## The files
@@ -437,6 +452,7 @@ file too; the rest of what is said of that file was checked in
 | `link/BoundedFragmentLink/` | `Bridge.lean` (bounded-chain's classes to ours), `EndToEnd.lean` (the general forms and the first subject's end theorems), `StringKeptEnd.lean`, `Star9End.lean`, `QFEnd.lean` (the other files' models), `NoProofOfFalse*.lean`, `StringKeptNoProofOfFalse.lean`, `Star9NoProofOfFalse.lean` (no proof of `False`), `*Census.lean` (their level census and coverage; the first subject's is in `EndToEnd.lean`), `FirstSubjectExact.lean` and `BlockAnns.lean` (which annotations each block's comparison removes), and `FirstSubject/`, `StringKept/`, `Star9/`, `QF/`, `Star9Full/` (each file as a Lean term and its listed level values, generated). `Star9FullCensus.lean` also says which statement is stored as ✱9·31 |
 | `BoundedFragment/Axioms/`, `Quot/`, `Choice/` | new, but for the passages that their headers name: Lean's three standard axioms and quotient constants written out, what may be stored without con-leche's check, and the proof that a model extends by it |
 | `link/BoundedFragmentLink/Axioms/`, `link/BoundedFragmentLinkTests/Axioms/` | the theorem for files with Lean's own axioms, what follows from it, and its tests |
+| `BoundedFragment/ProjField.lean`; `link/BoundedFragmentLink/Bytes.lean`, `Projections.lean`, `Parts.lean`, `Axioms/BytesMeaning.lean`, `OneModel.lean`, `ProjectionsInFile.lean`, `LiteralsInFile.lean` | the theorem about the bytes of a file, and the values of what is written for projections, numbers and strings |
 | `link/BoundedFragmentLink/EveryFile.lean`, `StaysBelow.lean`, `FalseStatement.lean`, `ConstructorsApart.lean`, `EnvGrows.lean` | the theorem for every file; the covered level values, without a list; the false statements excluded, as shapes; that closed, well-typed terms that are apart have different values, if both are within the bound; con-leche's judgments in a larger environment |
 | `link/BoundedFragmentLinkTests/`, `link/MustFail/` | tests and controls of the theorem for every file (`EveryFile*.lean`), the bridge's shape test, the census controls of every file, the statement scan, the controls of the no-proof-of-`False` statements, measurements, and files that must fail to compile |
 | `link/FirstSubjectGen.lean`, `link/SubjectGen.lean`, `link/Scripts/` | the generators of the `Decls.lean` files (the first subject's, and the general one for the others), the generator of `FirstSubject/A.lean`, and the round trip; the generator of the other `A.lean` files is `BoundedFragmentLink/SubjectAGen.lean` |
@@ -467,6 +483,10 @@ lake build BoundedFragmentLinkTests.EveryFileControls BoundedFragmentLinkTests.E
 lake build BoundedFragmentLinkTests.Axioms.PropextFile BoundedFragmentLinkTests.Axioms.PropextOnly BoundedFragmentLinkTests.Axioms.QuotFile BoundedFragmentLinkTests.Axioms.LeansOwnTests
 lake env lean MustFail/EveryFileNoBound.lean   # must fail
 lake env lean MustFail/EveryFileNoAccept.lean  # must fail
+lake build BoundedFragmentLinkTests.Bytes
+lake env lean MustFail/BytesNoCheck.lean       # must fail
+lake env lean MustFail/BytesNoSays.lean        # must fail
+lake env lean MustFail/BytesNoWritten.lean     # must fail
 ```
 
 Typed as above, `lake build` fetches Mathlib's prebuilt cache (about 9,100 files) and builds no
@@ -493,8 +513,8 @@ The 32 modules under `BoundedFragment/` that are copied from con-leche's
 `whitepaper/Fragment/` are under con-leche's licence, Apache-2.0 only, not under the MIT
 option: each says so in its licence tag, names the con-leche file it copies, and says what
 was changed. So are `BoundedFragmentTests/GateFixture/Src.lean` and `Tgt.lean`, whose
-class fields are adapted from con-leche's; `BoundedFragment/Census.lean`, two lemmas of which restate con-leche's; in `BoundedFragment/` also `Axioms/Given.lean`, `Axioms/Layer.lean`, `Quot/Install.lean`, `Quot/Laws.lean`, `Quot/Model.lean` and `Choice/All.lean`, each with lemmas or passages of proofs that restate con-leche's, as its header says; `Axioms/LeansOwn.lean`, `Quot/Decls.lean` and `Choice/Decls.lean` there, and `BoundedFragmentTests/QuotPins.lean` and `ChoicePins.lean`, which restate types and statements of Lean's own library (Apache-2.0), as their headers say; and in `link/BoundedFragmentLink/` `StaysBelow.lean`, `ConstructorsApart.lean` and `Axioms/CoveredRec.lean`, which restate some of con-leche's lemmas and one of its definitions, and
-`NoProofOfFalse.lean` and `NoProofOfFalseRun.lean`, in which one step of a proof is con-leche's, modified, and `EveryFile.lean` and `Axioms/GoodWith.lean`, which repeat part of its proof of
+class fields are adapted from con-leche's; `BoundedFragment/Census.lean`, two lemmas of which restate con-leche's; in `BoundedFragment/` also `ProjField.lean`, one lemma of which restates con-leche's, modified, and `Axioms/Given.lean`, `Axioms/Layer.lean`, `Quot/Install.lean`, `Quot/Laws.lean`, `Quot/Model.lean` and `Choice/All.lean`, each with lemmas or passages of proofs that restate con-leche's, as its header says; `Axioms/LeansOwn.lean`, `Quot/Decls.lean` and `Choice/Decls.lean` there, and `BoundedFragmentTests/QuotPins.lean` and `ChoicePins.lean`, which restate types and statements of Lean's own library (Apache-2.0), as their headers say; and in `link/BoundedFragmentLink/` `StaysBelow.lean`, `ConstructorsApart.lean` and `Axioms/CoveredRec.lean`, which restate some of con-leche's lemmas and one of its definitions, and
+`NoProofOfFalse.lean` and `NoProofOfFalseRun.lean`, in which one step of a proof is con-leche's, modified, and `EveryFile.lean`, `Axioms/GoodWith.lean` and `Axioms/OneModel.lean`, which repeat part of its proof of
 `model_exists`, modified. con-leche's `LICENSE` is beside them, as
 [`LICENSE-con-leche`](LICENSE-con-leche). Everything else here, `BoundedFragment/Below.lean`
 and the rest of the link package included, is MIT OR Apache-2.0, at your option, as

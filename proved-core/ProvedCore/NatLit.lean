@@ -8,8 +8,8 @@ import ProvedCore.Basics
 /-!
 # Nat literals as constructor terms: the reading, proved
 
-The fragment's terms have no literal node, so the reader (`ProvedCore.Reader`, trusted, outside
-every theorem) writes each Nat literal of a file as a term built from four constants at no
+The fragment's terms have no literal node, so the reader (`ProvedCore.Reader`, outside every
+theorem; trusted by `check`, not by `verifyBytes`, see the end) writes each Nat literal of a file as a term built from four constants at no
 levels, `Nat.zero`, `Nat.succ`, `Nat.add`, `Nat.mul`:
 
 * a literal `n ≤ 256` (`natLitSmall`) is `Nat.succ` applied `n` times to `Nat.zero`
@@ -43,6 +43,11 @@ those definitions: that Lean 4.34.1's `Nat`, `Nat.add` and `Nat.mul` are the num
 is a fact about Lean's library, not proved here. (Without the pins, a file defining
 `Nat.add := fun x y => x` had `(1000 : Nat) = 0` accepted by `Eq.refl 0` under this reading.)
 Nothing in this module changes.
+
+(0.13.0, 0.14.0) A yes of `verifyBytes` does not rest on the pins, and since 0.14.0 `verify` does not ask them. Of a file with a number of any size it asks, with a proof, that the file declares Lean's own `Nat`, and of `Nat.add`, `Nat.mul` and the
+other operations that Lean's kernel computes by name, that each one that the file declares, with a number in it or not, is Lean's own (`KernelNamesOk`, KernelNames.lean). Then the reading of `n` has the type `Nat`, and the value of `natSuccChain n` in the model
+of the file's constants (`FileLiterals`, bounded-fragment/link/). What stays trusted is that Lean's kernel takes `n` for that chain, and that the texts it is compared with are Lean's own library's. (0.12.1 asked for `Nat.add` and `Nat.mul` alone, and for
+numbers up to 256 nothing; 0.13.0 nothing of the operations of a file without a number.)
 -/
 
 namespace ProvedCore

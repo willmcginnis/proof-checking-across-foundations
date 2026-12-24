@@ -8,7 +8,7 @@ import Checker.Json
 /-!
 # What a file may not hold: found before it is parsed
 
-**Outside every theorem**, like the reader it stands in front of, and trusted as that is. The vendored reader (`Checker.Json`, `Checker.Export`) is
+**Outside every theorem**, like the reader it stands in front of, and trusted where that is: by `check`, not by `verifyBytes`. The vendored reader (`Checker.Json`, `Checker.Export`) is
 kept unchanged, and it has two habits that a file can turn against it. It reads every surrogate escape without its partner
 (`\ud800`, `\udc01`) as U+FFFD, so that two different strings of a file become one string. And it works out a number digit by
 digit, and compares an object's keys pair by pair, in the square of their length. `scan` goes over the bytes once, keeps nothing but one

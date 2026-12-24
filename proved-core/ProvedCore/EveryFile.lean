@@ -1,7 +1,7 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.9.0 (2026-12-23). New in 0.7.1: the check of a whole file, one computable function, which the command
-`verify` runs and the theorems of bounded-fragment/link/ (`BoundedFragmentLink/EveryFile.lean`) are about.
+Part of proved-core 0.9.0 (2026-12-23). New in 0.7.1: the check of a whole file, one computable function, which `verifyBytes`
+(VerifyBytes.lean), what the command `verify` calls, asks of a file's declarations, and which the theorems of bounded-fragment/link/ (`BoundedFragmentLink/EveryFile.lean`) are about.
 -/
 import ProvedCore.Check
 import BoundedFragment.Census
@@ -19,8 +19,8 @@ bound (`bound? = some N`), or no (`none`). A yes at `N` means that two things we
    is used at, and every sort met on the way is `Sort k` with `k < N`.
 
 What a yes implies is proved, for every list of declarations, in the package `bounded-fragment/link/`, module `BoundedFragmentLink.EveryFile`. This module proves
-the two checking functions below equal (`checkFile_eq`). The command `proved-core verify` (`ProvedCoreMain.lean`) calls `checkFile`, and the theorems are about
-it.
+the two checking functions below equal (`checkFile_eq`). The command `proved-core verify` (`ProvedCoreMain.lean`) calls `verifyBytes`, which asks `checkFile` of the declarations that the file's records say,
+when there is neither an axiom nor a quotient constant among them; and the theorems of that module are about `checkFile`.
 
 The list of level values (`levelPairs`) is found by an unproved search and then checked, so the theorems need nothing
 of the search. It is no part of what a yes means: it only makes sure that every constant is covered at level values 0. The
@@ -111,7 +111,7 @@ def checkFileFast (bounds : List Nat) (decls : List Checker.Translate.FDecl) (bu
         bounds.find? fun N => LevelSearch.below N ix ds xs
       else none }
 
-/-- **The function compiled for `checkFile` equals it.** `verify` calls it for a file with neither an axiom nor a quotient constant, once that is read and translated and its header taken. -/
+/-- **The function compiled for `checkFile` equals it.** `verifyBytes`, what `verify` calls, asks it of the declarations that a file's records say, when there is neither an axiom nor a quotient constant among them. -/
 @[csimp] theorem checkFile_eq : @checkFile = @checkFileFast := by
   funext bounds decls budget levelBudget
   unfold checkFile checkFileFast

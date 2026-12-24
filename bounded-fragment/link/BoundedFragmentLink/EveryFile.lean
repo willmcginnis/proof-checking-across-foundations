@@ -19,8 +19,8 @@ import BoundedFragmentLink.ConstructorsApart
 /-!
 # Every file the check says yes to
 
-`ProvedCore.checkFile` (`proved-core/ProvedCore/EveryFile.lean`) is the check of a whole file, the function the command `proved-core verify`
-calls once a file with neither an axiom nor a quotient constant is read and translated and its header taken (`Axioms/GoodWith.lean` has the other files). The theorems here are about its yes, for every list of declarations and every budget; no file
+`ProvedCore.checkFile` (`proved-core/ProvedCore/EveryFile.lean`) is the check of a file's declarations. The command `proved-core verify` calls `ProvedCore.verifyBytes`
+(Bytes.lean), which asks this function of the declarations that the file's records say, when there is neither an axiom nor a quotient constant among them (`Axioms/GoodWith.lean` has the other files). The theorems here are about its yes, for every list of declarations and every budget; no file
 is named, and no hypothesis is made besides the yes.
 
 * `every_file`: at a bound `N`, in any `V` with bounded-chain's classes up to `N` (`good_of_checks` is its proof without
@@ -34,7 +34,7 @@ is named, and no hypothesis is made besides the yes.
 If `proved-core verify` says yes to a file, its proofs follow con-leche's rules for Lean, its declarations have a model in
 Mathlib's set theory at a limited range of level values, and none of its theorems states `∀ p : Prop, p`, an inductive type
 of the file that has no constructor, or one of certain false equations, such as `Nat.zero = Nat.succ Nat.zero` with Lean's own `Nat` and `Eq`.
-Lean proves this of the checking function; that the compiled program computes it, and that the file is read right, is
+Lean proves this here of the checking function, for the declarations given to it, and in `Bytes.lean` of the bytes of the file; that the compiled program computes these functions is
 trusted. This short form leaves out which level values and which equations are meant, what is said of proofs that are not
 in the file, and what the model rests on.
 
@@ -309,7 +309,7 @@ the same chain of universes, fewer of its laws). -/
 noncomputable abbrev classesUpTo4 (N : Nat) (h : N ≤ 4) : BoundedChain.IndLibB N ZFSet.{4} :=
   BoundedChain.IndLibB.ofLe N h (I := BoundedChain.instIndLibB4.{0})
 
-/-- **What a yes of `proved-core verify` says**, for a file with neither an axiom nor a quotient constant: the command prints a yes for it only when this call answers `some N`. Then
+/-- **What a yes of `proved-core verify` says**, for a file with neither an axiom nor a quotient constant: the command prints a yes for it only when this call, on the declarations that the file's records say, answers `some N`. Then
 `N` is 3 or 4, and all of `Good` holds at `N` in Mathlib's `ZFSet.{4}`. The yes is the only hypothesis. What that says: the
 docstring of `Good`, clause by clause; in short, the text at the top of this file. -/
 theorem verify_yes (decls : List Checker.Translate.FDecl) (budget N : Nat)

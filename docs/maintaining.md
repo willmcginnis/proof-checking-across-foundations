@@ -68,7 +68,7 @@ the README's hand-written text to point to them, 0.5.0, which added `proved-core
 proved core and the theorems for three files, and release 0.12.0 for another, those theorems without their
 acceptance condition, with the new directory `kernel-acceptance/`. Release 0.13.0 changed it for milestone U and two new
 directories, `zf-stages/` and `speed-test/`. Release 0.14.0 changed it for milestone BF5, the theorems about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). Release 0.15.0 changed it for milestones EF1 and EF2, a theorem for every file, for a correction to
-what it said of the older theorems, and for a new directory, `verify-tests/`. Release 0.16.0 changed it for milestone EF3, a yes for 2,231 theorems of the Principia formalization in one file, and for a new directory, `principia-file/`. Release 0.17.0 changed it for milestone EF4, files with Lean's own axioms. Its generated milestone block shows how
+what it said of the older theorems, and for a new directory, `verify-tests/`. Release 0.16.0 changed it for milestone EF3, a yes for 2,231 theorems of the Principia formalization in one file, and for a new directory, `principia-file/`. Release 0.17.0 changed it for milestone EF4, files with Lean's own axioms. Release 0.18.0 changed it for milestones EF5 and EF6, a yes that is about the bytes of the file and, with ten times the usual work budget, a yes to a file with 7,190 of the 7,235 theorems of the formalization's release 12.0.0, and for a new directory, `tools/verify-bytes/`. Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
 those changes in `data/milestones.json`.
@@ -78,7 +78,7 @@ is a file of its own, so it follows every update without `README.md` changing.
 ## The code directories
 
 `checker/`, `proof-slice/`, `proved-core/`, `derivation-certificates/` (with
-`derivation-certificates/star9/`), `bounded-chain/`, `bounded-fragment/` (with `bounded-fragment/link/`), `kernel-acceptance/` (with `kernel-acceptance/link/`), `zf-stages/` (with `zf-stages/subject/` and `zf-stages/link/`), `speed-test/`, `verify-tests/`, `principia-file/` and `metamath-harness/` hold alpha code, each
+`derivation-certificates/star9/`), `bounded-chain/`, `bounded-fragment/` (with `bounded-fragment/link/`), `kernel-acceptance/` (with `kernel-acceptance/link/`), `zf-stages/` (with `zf-stages/subject/` and `zf-stages/link/`), `speed-test/`, `verify-tests/`, `tools/verify-bytes/`, `principia-file/` and `metamath-harness/` hold alpha code, each
 with a README of its own. They are not drawn from `data/`, and `scripts/render.py` neither renders nor
 checks them. A figure stated in one of those READMEs names the run it came from; when the
 code changes, its README changes in the same update, and so does any page under `docs/`

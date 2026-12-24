@@ -13,6 +13,12 @@ from the same file at a87db5ac1. 0.5.0 (2026-12-03):
 0.7.6 (2026-12-23): the yes says closed terms there, and its example of an equation is between constructor terms.
 0.10.0 (2026-12-23): `verify` takes a file with Lean's own `propext`, and names it.
 0.11.0 (2026-12-23): and one with Lean's quotient constants, `Quot.sound` and `Classical.choice`.
+0.14.3 (2026-12-24): what the reader may spend on the projections of a file grows with `--budget`, for `check` and `verify`; the decline says so.
+0.14.2 (2026-12-24): words alone; the lines of a yes are proved as equal lists.
+0.14.1 (2026-12-24): `Bool.true` is one of these constants; Lean may refuse a statement too; what is trusted is said whole.
+0.14.0 (2026-12-24): each constant that Lean's kernel knows by name has to be Lean's own; exit codes of a no are 1, 2 or 3, proved.
+0.13.0 (2026-12-24): the words of `verify`: numbers and strings of every size, declaration records, and what a yes does not say of Lean's kernel.
+0.12.1 (2026-12-23): what `verify` says is proved and trusted. 0.12.0 (2026-12-23): `verify` answers for the bytes of the file (`ProvedCore.verifyBytes`).
 -/
 import Checker.Export
 import Checker.Json
@@ -23,6 +29,7 @@ import ProvedCore
 import ProvedCore.EveryFile
 import ProvedCore.AxiomFile
 import ProvedCore.AxiomReader
+import ProvedCore.VerifyBytes
 
 /-!
 # The command line
@@ -56,8 +63,8 @@ the proved core's functions, which only rejects or declines): exit 1
 with 0.3.2's line when it rejects, 2 otherwise.
 
 (0.5.0) The file is read by proved-core's reader layer
-(`ProvedCore.Reader.readFile`, trusted and outside every theorem, like the
-vendored reader it wraps), which reads Nat literals: a literal `n ≤ 256` as
+(`ProvedCore.Reader.readFile`, outside every theorem, like the
+vendored reader it wraps, and trusted by `check` alone since 0.12.0), which reads Nat literals: a literal `n ≤ 256` as
 `Nat.succ` applied `n` times to `Nat.zero`, a larger one as
 `Nat.add (Nat.mul 257 q) r` (`ProvedCore.natLitTerm`, proved to denote `n`
 when the four constants mean zero, successor, addition and multiplication;
@@ -216,11 +223,32 @@ Before, any order was a yes; the meaning of that yes was the same. And the yes o
 
 (0.11.2) The last declaration of a file that ends with the quotient records is named as the file has it; before, it was always `Quot.ind`. And a file in which one axiom, or the
 quotient constants, are declined and another is rejected is rejected (exit 1), as for declarations; before, the first of them decided. No yes changed.
+
+(0.12.0) `verify` answers for the bytes of the file (`ProvedCore.verifyBytes`, `ProvedCore/VerifyBytes.lean`): what was read is written back in the exporter's format and compared with the file, byte for byte, and the
+declarations are made from the records with a proof that they are what these say. So a yes no longer rests on the reader (`BoundedFragmentLink.verifyBytes_yes`). A file that is not written as lean4export writes it gets no yes. When the final
+comparison fails, `verify` reports the first differing line or a record out of order (`tools/verify-bytes/as_exporter.py` can rewrite many such files). `check` does not ask for this. The words of a yes say what is trusted now. For a file written by the exporter
+no verdict and no bound changed.
+
+(0.13.0) A yes to a file with a number or a string, of any size, asks with a proof that the file declares Lean's own `Nat`, and for a string Lean's own `String.ofList`, `Char.ofNat`, `List` and `Char` too
+(`ProvedCore.LiteralsOk`, `ProvedCore/LiteralBasis.lean`); 0.12.1 asked for `Nat.add` and `Nat.mul` alone, above 256, and rested on the literal pins for the rest. The yes counts "declaration records" where it counted "records", and says that it is no
+promise about Lean's own kernel: projections, numbers and strings are written out before the proofs are checked, and a proof that Lean refuses may be accepted (never of a statement that is false in the model). No verdict and no bound changed.
+
+(0.14.0) Lean's kernel computes `Nat.succ` and fourteen operations, `Nat.add` to `Nat.shiftRight`, by its own arithmetic wherever a constant has the name, also in a file without a number. A yes now asks, with a proof, that each of these, `Nat.zero` too, that the file declares is
+Lean's own, with all it is made of (`ProvedCore.KernelNamesOk`, `ProvedCore/KernelNames.lean`), by the library of Lean 4.34.1 or of 4.36.0; before, a file with another `Nat.add` and no number got a yes about that one. The literal pins are not asked by `verify` any more: so a file with
+strings or numbers over the library of 4.36.0, or with `Nat.gcd` and the bit operations beside a number, can get a yes. No string of more than 10,000 characters, no number of more than 10,000 digits, no constant with the prefix `_nested`. The exit code of a no is 1, 2 or 3, proved of
+whatever the reader answers. `check` is as before, with its pins.
+
+(0.14.1) Lean's kernel takes two constants called `Bool.true` for equal without a look at their universe levels, so with a structure of the file's own called `Bool.true.{u}` it proves every proposition; a file that declares `Bool.true` gets a yes only when that is Lean's own. And
+the words of a yes say that Lean may refuse a statement of the file, not only a proof, and name what more is trusted: that the list of these constants is whole, and how a line is written out and the arguments are read.
+
+(0.14.3) The reader's budget for the projections of a file, 10,000,000 units, is that only at the usual `--budget` of 20,000,000: it is half of `--budget` now, for both commands
+(`ProvedCore.Reader.Rewrite.rewriteBudgetFor`), and the line that declines a file for it names the option. At the usual budget no answer changed but by those words. Of `verify` nothing had to be proved
+anew: only a no can come of this budget.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.11.2 (released 2026-12-23)"
+def version : String := "proved-core 0.14.3 (built 2026-12-24)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"
@@ -231,15 +259,15 @@ abbrev Outcome := ProvedCore.Reader.Outcome
 
 /-- Read, run the front door, the large-literal guard and the projection
 rewrite: proved-core's reader layer (0.5.0). -/
-def readFile (path : String) :
+def readFile (path : String) (budget : Nat) :
     IO (Except Outcome (Export.File × Array String × Except Translate.Failure ProvedCore.Reader.Rewrite.Result)) :=
-  ProvedCore.Reader.readFile path
+  ProvedCore.Reader.readFile path (ProvedCore.Reader.Rewrite.rewriteBudgetFor budget)
 
 def render (s : ProvedCore.Summary) : Outcome := ⟨s.code, s.first :: s.detail⟩
 
 /-- `check`: the proved core over the rewritten declarations (`ProvedCore.checkTranslated`, `CheckFile.lean`). -/
 def checkFile (path : String) (list : Bool) (budget : Nat) : IO Outcome := do
-  match ← readFile path with
+  match ← readFile path budget with
   | .ok (_, _, tr) => pure (render (ProvedCore.checkTranslated tr list budget))
   | .error o => pure o
 
@@ -327,7 +355,11 @@ def yesMeans (decls : List Translate.FDecl) : String :=
 
 /-- The line that names the last declaration. -/
 def lastLine (last : String) : String :=
-  s!"last declaration read: {last} (a file cut off at the end of a line reads as a complete shorter one: compare this and the counts with what was exported)"
+  s!"last declaration read: {last} (a file cut off at the end of a line may read as a complete shorter one: compare this and the counts with what was exported)"
+
+/-- (0.12.0 to 0.14.0) What is proved of a yes, what a yes does not say, and what is trusted. -/
+def trustedWords : String :=
+  "proved in Lean" ++ " (BoundedFragmentLink.verifyBytes_means) about the function this program runs on the file's bytes, from Lean's three standard axioms and Lean's own universes: the bytes are what lean4export writes for one list of records and no other, the declarations checked are what these records say, and what is written otherwise in them means the same, in one model: a projection is the field of the structure's value, or a proof; a number and a string are built from Lean's own constants; and each of seventeen constants that Lean's kernel computes or compares by name (Nat.add and others, Bool.true), if the file declares it, is Lean's own; not said: that Lean's own kernel would accept the file, each statement and each proof in it (projections are written out before the proofs are checked, two universe levels are one when they are equal at all values, and the kernel has limits on sizes: what is accepted is true in the model all the same, but a statement that Lean refuses means nothing to Lean); trusted: that the compiled program computes that function, that it was given the bytes of the file, that lean4export wrote what Lean holds, that ProvedCore/ExportFile.lean describes the export format and what its records say, of a file with numbers or strings, that Lean's kernel takes n for Nat.succ applied n times to Nat.zero and a string for String.ofList of its characters, and of any file, that ProvedCore/LeansLibrary_4_34_1.lean and LeansLibrary_4_36_0.lean hold parts of Lean's own library, and that the seventeen (kernelNames in ProvedCore/KernelNames.lean), with those of numbers and strings, are all the constants whose name alone gives them a meaning to Lean's kernel; that no projection was written out with a needlessly high universe level, on which the bound and the level values of this answer depend; and the words and counts of this answer, how its lines are written out, and how the command's arguments are read."
 
 /-- What `verify` prints for a file's declarations: `r` is `checkFile`'s answer, and nothing else decides whether the
 first word is ACCEPTED. For a no the reasons are those `check` prints. -/
@@ -335,11 +367,11 @@ def verifyReport (decls : List Translate.FDecl) (r : ProvedCore.FileCheck) (list
   match r.bound? with
   | some n =>
     let thms := ProvedCore.theoremNames decls
-    ⟨0, [s!"ACCEPTED: all {decls.length} records of the file (theorems: {thms.length}), universe levels below {n}",
+    ⟨0, [s!"ACCEPTED: all {decls.length} declaration records of the file (theorems: {thms.length}), universe levels below {n}",
       s!"bound: {n}",
       lastLine ((decls.getLast?.map declName).getD "none"),
       "what this yes means: every proof was checked by con-leche's rules for Lean; " ++ yesMeans decls,
-      "proved in Lean (BoundedFragmentLink.verify_yes) about the function this program runs, from Lean's three standard axioms and Lean's own universes; trusted: that the compiled program computes that function, and that the declarations read are what the file says. The file has no axioms."]
+      trustedWords ++ " The file has no axioms."]
       ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
   | none =>
     let s := ProvedCore.summarize r.st false
@@ -377,13 +409,13 @@ def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list :
     let records := fs.length + 3 * (fs.filter ProvedCore.Rec.isQuot).length
     let quotFirst := if quots.isEmpty then "" else "; with Lean's quotient constants"
     let quotWords := if quots.isEmpty then "" else s!"; in the model Quot.lift f h (Quot.mk r a) = f a holds, at all level values below {n}; the program stores two constants of its own beside the quotient constants, {auxNamesQuoted}, which the model has too and which no declaration of the file names"
-    ⟨0, [s!"ACCEPTED: all {records} records of the file (theorems: {thms.length}; axioms: {axs}{quotFirst}), universe levels below {n}",
+    ⟨0, [s!"ACCEPTED: all {records} declaration records of the file (theorems: {thms.length}; axioms: {axs}{quotFirst}), universe levels below {n}",
       s!"bound: {n}",
       s!"axioms: {axs}"]
       ++ (if quots.isEmpty then [] else [s!"quotient constants: {", ".intercalate quots}"])
       ++ [lastLine last,
       "what this yes means: every proof was checked by con-leche's rules for Lean, and may use the " ++ (if quots.isEmpty then "axioms" else "constants") ++ " named above; each of these is Lean's own: its name, its statement, and the inductive types its statement speaks of, with their constructors and recursors; that " ++ (if quots.isEmpty then "they" else "the axioms") ++ " hold in the model is proved, not assumed" ++ quotWords ++ "; " ++ yesMeans decls,
-      "proved in Lean (BoundedFragmentLink.verifyWith_yes) about the function this program runs, from Lean's three standard axioms and Lean's own universes; trusted: that the compiled program computes that function, and that the records read are what the file says. The file has no axioms but those named above."]
+      trustedWords ++ " The file has no axioms but those named above."]
       ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
   | none =>
     let s := ProvedCore.summarizeA r.run list
@@ -391,30 +423,61 @@ def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list :
       ⟨2, [noBoundLine (ProvedCore.levelsUndecidedA fs ProvedCore.defaultLevelBudget), "bound: none"]⟩
     else ⟨s.code, s.first :: "bound: none (levels are looked at only when every record is accepted)" :: s.detail⟩
 
-/-- `verify`: read, look at the header, then `ProvedCore.checkFile`, or, when the file has an axiom or a quotient constant, `ProvedCore.checkFileA`. When the
-projection rewrite stopped, the report is `check`'s, which is never a yes there; with one of these in the file, a rejected record before the
+/-- (0.12.0) What `verify` prints for the declarations that were checked. -/
+def checkedReport (rd : ProvedCore.ReadBytes) (list : Bool) : ProvedCore.DeclsChecked → Outcome
+  | .plain decls r => verifyReport decls r list
+  | .given r => verifyReportA (match rd.recs? with | some recs => recs.1 | none => []) r list rd.old.lastQuot
+
+/-- (0.12.0) What `verify` prints when every declaration is accepted and the file is not written as the exporter writes. -/
+def notWrittenReport (bytes : ByteArray) (rd : ProvedCore.ReadBytes) : Outcome :=
+  let written := rd.file.bytes
+  let why := if written = bytes then "a record stands before one that it speaks of" else
+    let (n, line) := ProvedCore.ExportFile.firstDifference bytes written
+    s!"line {n}: {line}"
+  ⟨2, [s!"DECLINED: the file is not written as lean4export writes it: {why}", "bound: none",
+    "every declaration is accepted; but a yes is about the bytes of the file, which have to be what the exporter writes for its records (tools/verify-bytes/as_exporter.py can rewrite many such files)"]⟩
+
+/-- (0.14.0) What `verify` prints when only this is wrong: a constant that Lean's kernel knows by name is not Lean's own, or a number, a string or a name is one that the kernel would treat otherwise (`kernelNamesOk?`, whose reason `why` is). -/
+def notLeansNamesReport (why : String) : Outcome :=
+  ⟨2, ["DECLINED: " ++ why, "bound: none",
+    "every declaration is accepted; but Lean's own kernel takes some constants by their names alone (numbers, strings, Nat.add and the other operations it computes, Bool.true), and a yes needs these to be Lean's own"]⟩
+
+/-- (0.14.0) A report of a no, with one of the three exit codes of a no: 1, 2 or 3. -/
+def refusal (o : Outcome) : Outcome := if o.code = 1 ∨ o.code = 2 then o else ⟨3, o.lines⟩
+
+/-- When the projection rewrite stopped, the report is `check`'s, which is never a yes there; with an axiom or a quotient constant in the file, a rejected record before the
 projection is reported, and otherwise the projection. -/
-def verifyFile (path : String) (budget : Nat) (list : Bool := false) : IO Outcome := do
-  match ← ProvedCore.Reader.readFileA path with
-  | .error o => pure o
+def stoppedReport (rd : ProvedCore.Reader.ReadA) (budget : Nat) : Outcome :=
+  match rd.tr with
+  | .ok _ => ⟨2, ["DECLINED: the file's declarations were not read", "bound: none"]⟩
+  | .error e =>
+    if rd.hasGiven then
+      let s := ProvedCore.summarizeA (ProvedCore.runA (ProvedCore.Reader.toRecs rd.marks e.done.toList) budget) false
+      if s.code == 1 then ⟨1, s.first :: "bound: none" :: s.detail⟩
+      else ⟨2, [s!"DECLINED: a projection could not be rewritten: {e.msg}", "bound: none"]⟩
+    else
+      let s := ProvedCore.checkTranslated (.error e) false budget
+      ⟨if s.code == 0 then 2 else s.code, s.first :: "bound: none" :: s.detail⟩
+
+/-- (0.12.0) What `verify` prints for the bytes of a file, from the answer `r` of `ProvedCore.verifyBytes`: a yes only when that is one. -/
+def bytesReport (bytes : ByteArray) (r : ProvedCore.BytesCheck) (budget : Nat) (list : Bool) : Outcome :=
+  match r.read with
+  | .error o => refusal o
   | .ok rd =>
-    match headerProblem rd.file.header, rd.tr with
-    | some o, _ => pure o
-    | none, .ok r =>
-      if rd.hasGiven then
-        let fs := ProvedCore.Reader.toRecs rd.marks r.decls.toList
-        pure (verifyReportA fs (ProvedCore.checkFileA ProvedCore.verifyBounds fs budget) list rd.lastQuot)
-      else
-        let decls := r.decls.toList
-        pure (verifyReport decls (ProvedCore.checkFile ProvedCore.verifyBounds decls budget) list)
-    | none, .error e =>
-      if rd.hasGiven then
-        let s := ProvedCore.summarizeA (ProvedCore.runA (ProvedCore.Reader.toRecs rd.marks e.done.toList) budget) false
-        pure (if s.code == 1 then ⟨1, s.first :: "bound: none" :: s.detail⟩
-          else ⟨2, [s!"DECLINED: a projection could not be rewritten: {e.msg}", "bound: none"]⟩)
-      else
-        let s := ProvedCore.checkTranslated (.error e) false budget
-        pure ⟨if s.code == 0 then 2 else s.code, s.first :: "bound: none" :: s.detail⟩
+    match headerProblem rd.old.file.header, r.checked with
+    | some o, _ => refusal o
+    | none, none => refusal (stoppedReport rd.old budget)
+    | none, some c =>
+      match r.bound?, c.bound? with
+      | some _, some _ => checkedReport rd list c
+      | none, some _ => refusal (if r.written then notLeansNamesReport (r.names.getD "the constants that Lean's kernel knows by name are not Lean's own") else notWrittenReport bytes rd)
+      | _, none => refusal (checkedReport rd list c)
+
+/-- `verify`: the file's bytes, then `ProvedCore.verifyBytes`. -/
+def verifyFile (path : String) (budget : Nat) (list : Bool := false) : IO Outcome := do
+  match ← EIO.toBaseIO (IO.FS.readBinFile path) with
+  | .ok bytes => pure (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list)
+  | .error e => pure ⟨3, [s!"ERROR: cannot read {path}: {e}"]⟩
 
 def parseNat? (s : String) : Option Nat :=
   if !s.isEmpty && s.toList.all Char.isDigit then some s.toNat! else none

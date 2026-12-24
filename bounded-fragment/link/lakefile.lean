@@ -72,6 +72,17 @@ open Lake DSL
 -- that is never a proposition; the model at those level values at which a declaration, and all it is built from, uses only sorts below
 -- the bound; what the marked spans of the control files show and what they do not. EveryFile.lean and ConstructorsApart.lean are Apache-2.0
 -- only, as StaysBelow.lean, NoProofOfFalse.lean and NoProofOfFalseRun.lean are: the headers of all five say what is con-leche's.
+-- 0.12.1: `kernelNames` has `Bool.true` too, which Lean's kernel compares by its name alone, without its universe levels (proved-core 0.14.1); so `verifyBytes_means` says of it what it says of `Nat.add`. No other statement changed.
+-- 0.12.0: `verifyBytes_means` says that each constant that Lean's kernel computes with by its name alone (`Nat.zero`, `Nat.succ`, `Nat.add` and thirteen more), if the file declares it, is Lean's own with all it is
+-- made of, whether or not the file has a number, by the library of Lean 4.34.1 or of 4.36.0 (`LeansOwn`, proved-core/ProvedCore/KernelNames.lean, in the place of the two texts of 0.11.0); that no name begins with `_nested`; and `FileLiterals`
+-- has limits on the size of numbers and strings. `verifyBytes_yes`, `Good`, `GoodWith` unchanged.
+-- 0.11.0: `FileLiterals` says of every number and string, whatever its size, that the file declares Lean's own `Nat` (and `String.ofList`, `Char.ofNat`, `List`, `Char` with all they are made of: two export
+-- files as texts, proved-core), and that its term has the type `Nat` or `String`; before, for numbers up to 256 it said nothing that could fail. `ProjectionsAreFields` and `FileProjections` keep the levels, that the
+-- constructor is covered there, and that the parameters and fields are in the domains of its type. The words say what a yes does not: that Lean's kernel would accept the file. `verifyBytes_yes`, `Good`, `GoodWith` unchanged.
+-- 0.10.1: `verifyBytes_means` (Axioms/BytesMeaning.lean): one model for what `GoodWith` says of its model, for every projection record that stands in a declaration
+-- of the file, and for every number and string (OneModel.lean, ProjectionsInFile.lean, LiteralsInFile.lean, Parts.lean). `verifyBytes_projections` is gone: this says more.
+-- 0.10.0: the theorem about the bytes of a file, `verifyBytes_yes` (Bytes.lean), and what is written for a projection has the value of the field in a model of the
+-- file's constants (Projections.lean, Axioms/ProjectionsInFile.lean). `Good`, `GoodWith` and every earlier statement are unchanged.
 -- 0.9.1: words alone (README; EveryFile.lean's on files with an axiom).
 -- 0.9.0 (not published): `GoodWith` has the clause `covered_given`: the axioms and the quotient constants are covered at all level values below the bound,
 -- which 0.8.0 left unsaid (it named level values 0 alone, where they say nothing). New: BoundedFragmentLink/Axioms/GivenCovered.lean, and `GoodWith.covered_given_only`,

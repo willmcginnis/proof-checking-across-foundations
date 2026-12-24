@@ -1,0 +1,18 @@
+SPDX-License-Identifier: Apache-2.0
+
+library-4.34.1.ndjson.xz and library-4.36.0.ndjson.xz hold parts of the library of Lean 4 (https://github.com/leanprover/lean4), of the version in their names, licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0; a copy: ../../LICENSE-APACHE). Their declarations are from these files of it:
+
+  Init/Prelude.lean                  Copyright (c) 2020 Microsoft Corporation. All rights reserved. Authors: Leonardo de Moura, Mario Carneiro
+  Init/Core.lean                     Copyright (c) 2014 Microsoft Corporation. All rights reserved. Authors: Leonardo de Moura
+  Init/WF.lean                       Copyright (c) 2014 Microsoft Corporation. All rights reserved. Author: Leonardo de Moura
+  Init/Data/Nat/Gcd.lean             Copyright (c) 2021 Microsoft Corporation. All rights reserved. Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Markus Himmel
+  Init/Data/Nat/Bitwise/Basic.lean   Copyright (c) 2019 Microsoft Corporation. All rights reserved. Authors: Leonardo de Moura
+  Init/Data/Nat/Basic.lean           Copyright (c) 2014 Microsoft Corporation. All rights reserved. Authors: Floris van Doorn, Leonardo de Moura
+  Init/Data/Nat/Div/Basic.lean       Copyright (c) 2016 Microsoft Corporation. All rights reserved. Authors: Leonardo de Moura
+  Init/SimpLemmas.lean               Copyright (c) 2021 Microsoft Corporation. All rights reserved. Authors: Leonardo de Moura
+
+(The last three: theorems that proofs use. library_sources.py asks each of the two Leans for the module of every constant that the exports declare.)
+Changed: written out by lean4export (commit cd26dd8) as records, only the declarations that some constants need; which ones, make_basis.py says. The files that it writes from them, LeansLibrary_4_34_1.lean and LeansLibrary_4_36_0.lean in proved-core/ProvedCore/, say the same at their heads.
+
+handmade.py, structure_files.py and kernel_files.py are Apache-2.0 only too, as their headers say: they write out Lean's type Nat, and kernel_files.py its type Bool. The rest of the three is ours. Apart from these two types, and from what is copied from the two exports, the programs and the files they write hold nothing of Lean's library.

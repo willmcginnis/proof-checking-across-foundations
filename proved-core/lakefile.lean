@@ -1,6 +1,14 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.14.3 (2026-12-24): the reader's budget for the projections of a file grows with `--budget` (half of it; 10,000,000 at the usual one, as before), and the decline says so. No statement changed.
+-- proved-core 0.14.2 (2026-12-24): words alone; the theorem about the lines of a yes says that the lists are equal.
+-- proved-core 0.14.1 (2026-12-24): `Bool.true` too, which Lean's kernel compares by its name alone, without its universe levels; the lines of a yes with a bound, an axiom or a theorem are proved to be the only ones.
+-- proved-core 0.14.0 (2026-12-24): each constant that Lean's kernel computes with by its name alone has to be Lean's own, with a proof, by the library of Lean 4.34.1 or 4.36.0 (KernelNames.lean, in the place of LiteralBasis.lean); `verify` asks no literal pins; exit codes proved.
+-- proved-core 0.13.0 (2026-12-24): numbers and strings of every size need Lean's own constants, with a proof (LiteralBasis.lean, over two export files as texts); `verify` says what a yes is not about: Lean's own kernel.
+-- proved-core 0.12.1 (2026-12-23): a projection's function has exactly the binders of the recursor's premise; the structure it names is the checked block; numbers above 256 need Lean's arithmetic, proved.
+-- proved-core 0.12.0 (2026-12-23): `verify` answers for the bytes of the file (`verifyBytes`, VerifyBytes.lean): what a file says is the short ExportFile.lean, the declarations are made
+-- from its records with proofs, and a file not written as lean4export 3.1.0 writes gets no yes. `check` still reads with Reader.lean.
 -- proved-core 0.11.2 (2026-12-23): what `verify` prints: the last declaration of a file that ends with the quotient records; a rejected axiom before a declined one.
 -- proved-core 0.11.1 (2026-12-23, not published): quotient records in the two orders nanoda takes alone; the yes names the two constants the core adds.
 -- proved-core 0.11.0 (2026-12-23, not published): and a file with Lean's quotient constants, `Quot.sound` and `Classical.choice` (AxiomFile.lean, AxiomReader.lean, AuxFree.lean). The core
@@ -82,7 +90,7 @@ open Lake DSL
 -- with `IndOk`, and ι reduces by the fragment's rules; a block the core declines (a mutual
 -- or nested one) is still stored as holes. The reader is the small checker 0.3.2's, at
 -- commit 65a990d, copied into vendor/ with its code unchanged (vendor/README.md); it is
--- outside every theorem, and trusted (README.md: the theorems are about the declarations
+-- outside every theorem, and trusted by `check`, not by `verify` (README.md: these theorems are about the declarations
 -- it produces). Separate from checker/ and proof-slice/. 0.3.2: a block's check spends 0.3.2's work budget
 -- (the specification and the scope walks tick as 0.3.2's do); report lines escape a line
 -- break inside a name; the a87db5ac1 vendored copy is retired (only 65a990d remains).

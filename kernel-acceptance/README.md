@@ -77,8 +77,8 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
   depend on what an atom is, is an argument that no machine checked.
 - *What the reader rewrites.* Each projection became an application of the structure's
   recursor (2, 46, 73 and 142 of them, in the table's order), and each number literal a term. That these mean
-  what they replace is not proved
-  ([bounded-fragment/README.md](../bounded-fragment/README.md)).
+  what they replace is not part of these theorems. For `verify`, [milestone EF5](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file) proves the literal values and, at covered levels in the specified declaration parts, the field value or that the term is a proof.
+  ([bounded-fragment/README.md](../bounded-fragment/README.md#the-bytes-of-a-file))
 - *Lean's kernel,* and the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
   A second checker, nanoda, accepted the two facts above for each file with everything they
   depend on. It was not run on the 19 theorems, nor on the seven about the full ✱9 file, nor on the five new ones, so not on
@@ -212,14 +212,14 @@ statement of `…_annotations_identity`; the functions that the statements name 
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
-containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last two, which are of 2026-12-23 and 2026-12-24; controls are among the checks, and all passed.
+containers; the logs and the script that ran them are not published. All runs are of 2026-12-22, but the last three, one of 2026-12-23 and two of 2026-12-24; controls are among the checks, and all passed.
 
 - *Two runs with proved-core 0.7.0*, before the theorems named `…_good` were there: one on the first three files, with link 0.4.3 of `bounded-fragment/`
   (68 checks), and one on the full ✱9 file, with link 0.4.4 (24 checks). The table, nanoda's answers, and the replay of the modules of the two facts are of these runs.
 - *One run on the published copy of release 0.14.0*, the same checks on all four files together: 90 checks.
 - *One run on the published copy of release 0.15.0* (link 0.5.1, with link 0.6.2 of `bounded-fragment/`), all four files, the theorems named `…_good`
   among them: 102 checks. nanoda, and the replay of the modules of the two facts, were not part of it.
-- *The same run again on the published copy of this release*, over the proved core 0.11.2: 102 checks. Nothing in this directory changed but this page.
+- *The same run again on the published copies of release 0.17.0 and of this release*, over the versions of `proved-core/` and `bounded-fragment/` there (in this release `proved-core` 0.14.3 and link 0.12.1): 102 checks each. Nothing in this directory changed in them but this page.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file |
 |---|---|---|---|---|

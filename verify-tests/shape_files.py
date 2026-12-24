@@ -266,7 +266,7 @@ def main():
     f.opaque("o", sort(1), sort(0))
     f.write("opaque", 2, "", "opaque")
     f = File()
-    f.write("header-only", 0, 3, "all 0 records")
+    f.write("header-only", 0, 3, "all 0 declaration records")
     f.lines = []
     f.write("zero-bytes", 3, "none", "the file is empty")
     f = File()
