@@ -197,14 +197,14 @@ theorem bytesReport_of_yes (bytes : ByteArray) (budget : Nat) (list : Bool) {N :
       simp only [hr, hrecs] at hh ⊢
       simp only at h
       split at h
-      · rename_i hk
-        simp only at h
+      · rename_i hc hw
         split at h
-        · rename_i hw
-          refine ⟨r, recs, by simp, hrecs, h, ?_⟩
-          have h1 := hh r (by simp [hk])
-          unfold bytesReport
-          simp only [hw, ite_true, h1, h]
+        · rename_i hk
+          cases h
+          simp only [hc, hw, hk] at hh ⊢
+          have h1 := hh r rfl
+          refine ⟨r, recs, rfl, hrecs, hc, ?_⟩
+          simp only [bytesReport, h1, hc]
         · cases h
       · cases h
 

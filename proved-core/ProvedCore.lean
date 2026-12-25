@@ -70,6 +70,7 @@ proved-core 0.14.0 (2026-12-24): each constant that Lean's kernel computes with 
 (`KernelNamesOk`, `KernelNames`, in the place of `LiteralBasis`), by the library of Lean 4.34.1 or of 4.36.0 (`LeansLibrary_4_34_1`, `LeansLibrary_4_36_0`); `verify` does not ask the literal pins. A file with another `Nat.add` and no number gets no yes any more.
 proved-core 0.14.1 (2026-12-24): `Bool.true` is one of these constants, since Lean's kernel compares it by its name alone, without its universe levels (`kernelNames`). No other test changed. 0.14.2 (the same day): words alone.
 proved-core 0.14.3 (2026-12-24): what the reader may spend on the projections of a file is half of the work budget (`Reader.Rewrite.rewriteBudgetFor`): as before at the usual one, more at a higher one. No statement changed.
+proved-core 0.14.4 (2026-12-24): time alone. `verifyBytes` asks `kernelNamesOk?` last, only of a file for which all else says yes; the run keeps its lists last first (`St.itemsR`, `St.declsR`), and the compiled loop for a file of declarations alone holds no old state (`go_eq`); that for a file with axioms, `goA`, still does. No answer and no statement of a theorem about a file changed.
 -/
 import ProvedCore.LevelShare
 import ProvedCore.Tm

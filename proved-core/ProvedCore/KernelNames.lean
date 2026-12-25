@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.14.1 (2026-12-24; 0.14.1: `Bool.true` among the names; until 0.13.0 LiteralBasis.lean, for numbers and strings alone). New: what a yes asks of a file's constants that Lean's kernel knows by name, and the test of it, with a proof.
+Part of proved-core 0.14.4 (2026-12-24; 0.14.4: the environment only for a file with numbers or strings; 0.14.1: `Bool.true` among the names; until 0.13.0 LiteralBasis.lean, for numbers and strings alone). New: what a yes asks of a file's constants that Lean's kernel knows by name, and the test of it, with a proof.
 -/
 import ProvedCore.SayDecls
 import ProvedCore.LeansLibrary_4_34_1
@@ -282,10 +282,10 @@ def askedNames (terms : Array ExportFile.TermRec) (recs : List Rec) : List Name 
 /-- What became of the test: the proof, or the line that says what is not Lean's own. -/
 abbrev NamesTest (f : ExportFile.File) (recs : List Rec) : Type := Except String (PLift (KernelNamesOk f recs))
 
-/-- **The test**: what `KernelNamesOk` asks, or the reason why not. `fileOf` finds the records of an export's text; nothing is known of it. -/
+/-- **The test**: what `KernelNamesOk` asks, or the reason why not. `fileOf` finds the records of an export's text; nothing is known of it.
+Nothing here has a budget: `envOf` makes the recursors and rules of the file's blocks, however large. So `verifyBytes` asks it last, of declarations that the check has accepted, which it does only of blocks below its caps (0.14.4). -/
 def kernelNamesOk? (fileOf : ByteArray → Checker.Export.File → ExportFile.File) (f : ExportFile.File) (recs : List Rec) : NamesTest f recs :=
   let terms := f.tables.terms
-  let env := envOf recs
   if hl : terms.any (·.tooLarge) = true then .error s!"the file has a number of more than 10,000 digits or a string of more than {stringMax} characters"
   else if hn : (recs.flatMap Rec.declares).any isNested = true then .error "the name of one of its constants begins with _nested, a prefix that Lean's kernel keeps for itself"
   else match leansOwn? fileOf recs (askedNames terms recs) with
@@ -303,6 +303,8 @@ def kernelNamesOk? (fileOf : ByteArray → Checker.Export.File → ExportFile.Fi
       | false => rfl
       | true => exact absurd (List.any_eq_true.2 ⟨n, h, hp⟩) hn
     if h : terms.any (fun t => t.isNumber || t.isString) = true then
+      -- the environment is worked out here, where it is asked for: it makes every block's recursor and rules
+      let env := envOf recs
       match natTypes? env with
       | none => .error "the file's Nat.zero and Nat.succ do not have the types of Lean's"
       | some ⟨nat⟩ =>

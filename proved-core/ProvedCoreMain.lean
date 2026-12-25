@@ -13,6 +13,7 @@ from the same file at a87db5ac1. 0.5.0 (2026-12-03):
 0.7.6 (2026-12-23): the yes says closed terms there, and its example of an equation is between constructor terms.
 0.10.0 (2026-12-23): `verify` takes a file with Lean's own `propext`, and names it.
 0.11.0 (2026-12-23): and one with Lean's quotient constants, `Quot.sound` and `Classical.choice`.
+0.14.4 (2026-12-24): time alone: `verify` looks at the names that Lean's kernel knows last, and the run puts nothing at the end of a list; the loop for a file of declarations alone holds no old state; no answer changed.
 0.14.3 (2026-12-24): what the reader may spend on the projections of a file grows with `--budget`, for `check` and `verify`; the decline says so.
 0.14.2 (2026-12-24): words alone; the lines of a yes are proved as equal lists.
 0.14.1 (2026-12-24): `Bool.true` is one of these constants; Lean may refuse a statement too; what is trusted is said whole.
@@ -244,11 +245,15 @@ the words of a yes say that Lean may refuse a statement of the file, not only a 
 (0.14.3) The reader's budget for the projections of a file, 10,000,000 units, is that only at the usual `--budget` of 20,000,000: it is half of `--budget` now, for both commands
 (`ProvedCore.Reader.Rewrite.rewriteBudgetFor`), and the line that declines a file for it names the option. At the usual budget no answer changed but by those words. Of `verify` nothing had to be proved
 anew: only a no can come of this budget.
+
+(0.14.4) `verify` no longer works out a file's environment when the check has refused the file: that has no budget, and took minutes or came to no end on files made to be large as trees (`ProvedCore.verifyBytes`). And the run no longer
+copies its lists for each declaration (`ProvedCore.St`); the loop for a file of declarations alone does not hold the state before either, for which its table of constants was copied (`ProvedCore.goFast`). A file with axioms or quotient constants goes through
+`ProvedCore.goA`, which still holds it. No answer changed.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.14.3 (built 2026-12-24)"
+def version : String := "proved-core 0.14.4 (built 2026-12-24)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"

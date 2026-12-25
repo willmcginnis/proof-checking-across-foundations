@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.12.0 (2026-12-23; 0.14.0: every constant that Lean's kernel knows by name). New: the check of a list of bytes.
+Part of proved-core 0.12.0 (2026-12-23; 0.14.0: every constant that Lean's kernel knows by name; 0.14.4: these are looked at last). New: the check of a list of bytes.
 -/
 import ProvedCore.SayDecls
 import ProvedCore.AxiomReader
@@ -247,12 +247,14 @@ structure BytesCheck where
   checked : Option DeclsChecked := none
   /-- Are the bytes what the exporter writes for the records, each after those it speaks of? -/
   written : Bool := false
-  /-- The first reason why the constants that Lean's kernel knows by name are not Lean's own; none when they are (`KernelNamesOk`). -/
+  /-- The first reason why the constants that Lean's kernel knows by name are not Lean's own. None when they are (`KernelNamesOk`); and (0.14.4) none when they were not looked at, because there is another reason for a no: the
+  declarations are not accepted at a bound, or the bytes are not what the exporter writes. The command names that other reason, as before. -/
   names : Option String := none
   /-- `some N`: yes, at the bound `N`. `none`: no. -/
   bound? : Option Nat := none
 
-/-- **The check of a list of bytes.** -/
+/-- **The check of a list of bytes.** (0.14.4) The constants that Lean's kernel knows by name are looked at last, and only when all else says yes. Until 0.14.3 they were looked at in every successfully translated file: also in one that the check had refused because
+its terms are too large, and what `kernelNamesOk?` makes of the declarations has no budget. -/
 def verifyBytes (bytes : ByteArray) (budget : Nat) : BytesCheck :=
   match readRecords bytes budget with
   | .error o => { read := .error o }
@@ -262,9 +264,12 @@ def verifyBytes (bytes : ByteArray) (budget : Nat) : BytesCheck :=
     | some recs =>
       let written : Bool := decide (r.file.bytes = bytes) && r.file.inOrder
       let c := checkDecls recs.1 budget
-      match kernelNamesOk? ExportFile.fileOf r.file recs.1 with
-      | .ok _ => { read := .ok r, checked := some c, written := written, bound? := if written then c.bound? else none }
-      | .error why => { read := .ok r, checked := some c, written := written, names := some why }
+      match c.bound?, written with
+      | some N, true =>
+        match kernelNamesOk? ExportFile.fileOf r.file recs.1 with
+        | .ok _ => { read := .ok r, checked := some c, written := true, bound? := some N }
+        | .error why => { read := .ok r, checked := some c, written := true, names := some why }
+      | _, written => { read := .ok r, checked := some c, written := written }
 
 /-- **What a yes was found to be.** -/
 theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) :
@@ -278,12 +283,12 @@ theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes
     · rename_i recs _
       simp only at h
       split at h
-      · rename_i hl _
-        simp only at h
+      · rename_i hc hw
         split at h
-        · rename_i hw
+        · rename_i hl _
           rw [Bool.and_eq_true, decide_eq_true_eq] at hw
-          exact ⟨r.file, recs.1, hw.1, hw.2, recs.2, hl.down, h⟩
+          cases h
+          exact ⟨r.file, recs.1, hw.1, hw.2, recs.2, hl.down, hc⟩
         · cases h
       · cases h
 

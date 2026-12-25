@@ -1,6 +1,7 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.14.4 (2026-12-24): four crafted files that `verify` was slow on: the constants that Lean's kernel knows by name are looked at last, and only when all else says yes; the run's lists are not copied for each declaration, nor, in a file of declarations alone, its table of constants (a file with axioms goes through `goA`, which still holds the state before). No answer and no statement changed.
 -- proved-core 0.14.3 (2026-12-24): the reader's budget for the projections of a file grows with `--budget` (half of it; 10,000,000 at the usual one, as before), and the decline says so. No statement changed.
 -- proved-core 0.14.2 (2026-12-24): words alone; the theorem about the lines of a yes says that the lists are equal.
 -- proved-core 0.14.1 (2026-12-24): `Bool.true` too, which Lean's kernel compares by its name alone, without its universe levels; the lines of a yes with a bound, an axiom or a theorem are proved to be the only ones.
@@ -139,6 +140,16 @@ lean_exe «proved-core-numbers-tests» where
 @[default_target]
 lean_exe «proved-core-reader-passes» where
   root := `ProvedCoreTests.ReaderPasses
+
+/-- The kernel's arithmetic (2026-12-24, beside 0.14.4): with the stored terms of Numbers/Stored.lean and Numbers/Pieces/Stored.lean, the fourteen operations give by con-leche's rules the value of Lean's function of that name, and what that says of a file (KernelOps.lean). The program does not use it yet. -/
+@[default_target]
+lean_lib KernelOps where
+  roots := #[`ProvedCore.KernelOps]
+
+/-- Do the libraries of Lean 4.34.1 and 4.36.0 store what the theorems on the operations ask, do they hold of small numbers, and does a file with a yes store it? -/
+@[default_target]
+lean_exe «numbers-pieces-tests» where
+  root := `ProvedCoreTests.Numbers.PiecesTests
 
 lean_lib ProvedCoreWidenTests where
   roots := #[`ProvedCoreTests.WidenAnnTests, `ProvedCoreTests.WidenLitTests, `ProvedCoreTests.WidenKTests,

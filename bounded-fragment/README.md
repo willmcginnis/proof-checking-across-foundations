@@ -42,11 +42,11 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
 
 1. **It is about the proved core, not the checker.** The hypothesis is acceptance by
    `ProvedCore.run`, the checking function of the program in
-   [`proved-core/`](../proved-core/README.md), at version 0.14.3. Nothing here is a proof
+   [`proved-core/`](../proved-core/README.md), at version 0.14.4. Nothing here is a proof
    about checker 0.6.0 in [`checker/`](../checker/README.md). How the two answer on the same files was measured, not proved
    ([proved-core/](../proved-core/README.md#what-was-measured)).
 2. **The hypothesis of the theorems here is met outside Lean,** by running the compiled proved core on the file.
-   Version 0.14.3 accepts all four files that have a model theorem here (*What was measured*). The ✱9
+   Version 0.14.4 accepts all four files that have a model theorem here (*What was measured*). The ✱9
    file was run at a work budget of 200,000,000 steps a declaration (it is accepted at the default too, [proved-core/](../proved-core/README.md#what-was-measured)); the others at the default of 20,000,000. Acceptance by another version does not meet the hypothesis.
 3. **Constants with level parameters are covered only at listed level values.** At any other
    values nothing is said. `List` in the first subject, for example, is modelled only at universe 0.
@@ -236,7 +236,7 @@ stored, and what the model is a model of, is the generated block.
 
 - In the first subject nothing is removed from any block (`firstSubject_blocks_exact`,
   proved), so there the second half of the theorem says exactly what it said. Its hypothesis
-  is now acceptance by proved-core 0.14.3.
+  is now acceptance by proved-core 0.14.4.
 - With `String` kept, `outParam` is removed twice in each of six blocks: `HPow`, `HAdd`, `HMod`, `HSub`, `HMul`
   and `HDiv` (`stringKept_blocks_annotations`). That it is stored there as the identity is
   a separate theorem, `stringKept_annotations_identity`. That the file's own recursor type is definitionally equal to
@@ -389,7 +389,7 @@ statements against con-leche's; they are not proofs.
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. The name of each check is
-beside its figure. The build run was made on 2026-12-24 on the published copy (link 0.12.1, proved-core 0.14.3; this release has link 0.12.2, the same code with other comments), with the generators' header comments
+beside its figure. The build run was made on 2026-12-24 on the published copy (link 0.12.2, proved-core 0.14.4), with the generators' header comments
 rewritten as the published ones: 449 checks, its own self-tests and planted controls among them, and all passed. It builds the modules of the full ✱9
 file too; the rest of what is said of that file was checked in
 [`kernel-acceptance/`](../kernel-acceptance/README.md#what-was-measured)'s runs.

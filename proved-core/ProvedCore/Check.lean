@@ -6,6 +6,7 @@ and the declined-recursor scan (`assumedRecInGo`, `declinedRecScan`);
 first written (0.2.0, 2026-11-29) from the same file at a87db5ac1.
 0.5.0 (2026-12-03): the run's state also records each accepted block's
 consumed annotations as identities in the environment before it.
+0.14.4 (2026-12-24): the state's lists are kept last first, and `goFast` holds no old state (time alone).
 0.7.0 (2026-12-21): a declaration of one of Lean's four annotation names that is not the identity is
 declined (`annNameWhy`, InductSpec.lean), and the state records that no accepted declaration is one.
 -/
@@ -449,33 +450,51 @@ theorem split_snoc_eq {α : Type} : ∀ {xs : List α} {x : α} {pre post : List
     · exact Or.inr ⟨post', by simp [h1, h3]⟩
 
 /-- The run's state, with its judgement. (0.11.0) It starts from the environment `B`: the empty one for a run over a file's declarations
-(`run`), and for a file with Lean's quotient constants the one after them (`AxiomFile.lean`). -/
+(`run`), and for a file with Lean's quotient constants the one after them (`AxiomFile.lean`). (0.14.4) The items and the declarations
+are kept last first, so that one more costs one step: until 0.14.3 both lists were copied for each declaration of the file. `St.items` and
+`St.decls` are the lists in the file's order, and the facts below are said of these (`St.hdecls` and so on). -/
 structure St (B : Env := Env.empty) where
   env : PEnv
-  items : List Item
-  decls : List Decl
+  /-- The items, last first. -/
+  itemsR : List Item
+  /-- The declarations, last first. -/
+  declsR : List Decl
   rejected : Bool
-  hdecls : decls = items.flatMap itemDecls
-  henv : env.env = applyAll decls B
-  hok : ∀ o : LevelOracle, @ChecksH o B decls
-  hrej : rejected = true → ∃ it ∈ items, it.outcome.isRejected = true
-  hfaith : ∀ it ∈ items, Faithful it.src it.outcome
+  hdecls' : declsR.reverse = itemsR.reverse.flatMap itemDecls
+  henv' : env.env = applyAll declsR.reverse B
+  hok' : ∀ o : LevelOracle, @ChecksH o B declsR.reverse
+  hrej' : rejected = true → ∃ it ∈ itemsR.reverse, it.outcome.isRejected = true
+  hfaith' : ∀ it ∈ itemsR.reverse, Faithful it.src it.outcome
   /-- (0.5.0) Each item's annotations (`AnnOk`), in the environment of the items before it. -/
-  hann : ∀ (pre : List Item) (it : Item) (post : List Item), items = pre ++ it :: post →
+  hann' : ∀ (pre : List Item) (it : Item) (post : List Item), itemsR.reverse = pre ++ it :: post →
     AnnOk (applyAll (pre.flatMap itemDecls) B) it.src it.outcome
+
+/-- What became of each declaration so far, in the file's order. -/
+def St.items {B : Env} (st : St B) : List Item := st.itemsR.reverse
+
+/-- The fragment declarations stored so far, in the file's order. -/
+def St.decls {B : Env} (st : St B) : List Decl := st.declsR.reverse
+
+theorem St.hdecls {B : Env} (st : St B) : st.decls = st.items.flatMap itemDecls := st.hdecls'
+theorem St.henv {B : Env} (st : St B) : st.env.env = applyAll st.decls B := st.henv'
+theorem St.hok {B : Env} (st : St B) : ∀ o : LevelOracle, @ChecksH o B st.decls := st.hok'
+theorem St.hrej {B : Env} (st : St B) : st.rejected = true → ∃ it ∈ st.items, it.outcome.isRejected = true := st.hrej'
+theorem St.hfaith {B : Env} (st : St B) : ∀ it ∈ st.items, Faithful it.src it.outcome := st.hfaith'
+theorem St.hann {B : Env} (st : St B) : ∀ (pre : List Item) (it : Item) (post : List Item), st.items = pre ++ it :: post →
+    AnnOk (applyAll (pre.flatMap itemDecls) B) it.src it.outcome := st.hann'
 
 /-- The state before any declaration, over the environment of `E`. -/
 def St.start (E : PEnv) : St E.env where
   env := E
-  items := []
-  decls := []
+  itemsR := []
+  declsR := []
   rejected := false
-  hdecls := rfl
-  henv := rfl
-  hok := fun _ => .nil
-  hrej := fun h => absurd h Bool.false_ne_true
-  hfaith := fun _ h => by simp at h
-  hann := fun pre _ _ h => by cases pre <;> simp at h
+  hdecls' := rfl
+  henv' := rfl
+  hok' := fun _ => .nil
+  hrej' := fun h => absurd h Bool.false_ne_true
+  hfaith' := fun _ h => by simp at h
+  hann' := fun pre _ _ h => by cases pre <;> simp at h
 
 def St.empty : St := St.start PEnv.empty
 
@@ -491,27 +510,38 @@ structure Judged {B : Env} (st : St B) (d : Checker.Translate.FDecl) where
   /-- (0.5.0) Its annotations, in the state's environment (the one before it). -/
   hann : AnnOk st.env.env d outcome
 
+/-- One item more at the end of the file's order. -/
+theorem St.items_cons {B : Env} (st : St B) (it : Item) : (it :: st.itemsR).reverse = st.items ++ [it] := List.reverse_cons
+
+/-- And its declarations. -/
+theorem St.decls_append {B : Env} (st : St B) (ds : List Decl) : (ds.reverse ++ st.declsR).reverse = st.decls ++ ds := by
+  rw [List.reverse_append, List.reverse_reverse]; rfl
+
 def St.step {B : Env} (st : St B) (d : Checker.Translate.FDecl) (j : Judged st d) : St B where
   env := j.env
-  items := st.items ++ [⟨d, j.outcome⟩]
-  decls := st.decls ++ toDecls d j.outcome
+  itemsR := ⟨d, j.outcome⟩ :: st.itemsR
+  declsR := (toDecls d j.outcome).reverse ++ st.declsR
   rejected := j.outcome.isRejected
-  hdecls := by rw [st.hdecls, List.flatMap_append]; simp [itemDecls]
-  henv := j.henv
-  hok := j.hok
-  hrej := fun h => ⟨⟨d, j.outcome⟩, by simp, h⟩
-  hfaith := fun it hit => by
+  hdecls' := by rw [St.decls_append, St.items_cons, st.hdecls, List.flatMap_append]; simp [itemDecls]
+  henv' := by rw [St.decls_append]; exact j.henv
+  hok' := by rw [St.decls_append]; exact j.hok
+  hrej' := fun h => ⟨⟨d, j.outcome⟩, by simp, h⟩
+  hfaith' := fun it hit => by
+    rw [St.items_cons] at hit
     rcases List.mem_append.mp hit with h | h
     · exact st.hfaith it h
     · rw [List.mem_singleton] at h
       subst h
       exact j.hfaith
-  hann := fun pre it post h => by
+  hann' := fun pre it post h => by
+    rw [St.items_cons] at h
     rcases split_snoc_eq h with ⟨h1, h2⟩ | ⟨post', h1⟩
     · subst h1 h2
       rw [← st.hdecls, ← st.henv]
       exact j.hann
     · exact st.hann pre it post' h1
+
+theorem St.step_items {B : Env} (st : St B) (d : Checker.Translate.FDecl) (j : Judged st d) : (st.step d j).items = st.items ++ [⟨d, j.outcome⟩] := st.items_cons _
 
 /-- A rejected declaration: nothing is stored. -/
 def Judged.reject {B : Env} (st : St B) (d : Checker.Translate.FDecl) (who why : String)
@@ -678,6 +708,39 @@ def go (budget : Nat) {B : Env} : St B → List Checker.Translate.FDecl → St B
   | st, [] => st
   | st, d :: ds => if st.rejected then st else go budget (st.step d (judge st budget d)) ds
 
+/-- `St.step`, the two lists given beside the state. -/
+@[inline] def St.stepOn {B : Env} (st : St B) (itemsR : List Item) (declsR : List Decl) (hi : itemsR = st.itemsR) (hd : declsR = st.declsR)
+    (d : Checker.Translate.FDecl) (j : Judged st d) : St B where
+  env := j.env
+  itemsR := ⟨d, j.outcome⟩ :: itemsR
+  declsR := (toDecls d j.outcome).reverse ++ declsR
+  rejected := j.outcome.isRejected
+  hdecls' := by subst hi hd; exact (st.step d j).hdecls'
+  henv' := by subst hd; exact (st.step d j).henv'
+  hok' := by subst hd; exact (st.step d j).hok'
+  hrej' := by subst hi; exact (st.step d j).hrej'
+  hfaith' := by subst hi; exact (st.step d j).hfaith'
+  hann' := by subst hi; exact (st.step d j).hann'
+
+/-- `go`, the two lists taken out of the state before the declaration is judged: nothing else holds the state then, so the environment's table can take the new constant in place (that it does is up to Lean's compiler). `goA` (AxiomFile.lean), for a file with axioms, still holds it. (Where `go` holds it, the table is copied for each declaration.) -/
+def goFast (budget : Nat) {B : Env} : St B → List Checker.Translate.FDecl → St B
+  | st, [] => st
+  | st, d :: ds => if st.rejected then st else
+    let itemsR := st.itemsR
+    let declsR := st.declsR
+    goFast budget (st.stepOn itemsR declsR rfl rfl d (judge st budget d)) ds
+
+/-- The compiled program runs the second for the first. -/
+@[csimp] theorem go_eq : @go = @goFast := by
+  funext budget B st ds
+  induction ds generalizing st with
+  | nil => rfl
+  | cons d ds ih =>
+    unfold go goFast
+    split
+    · rfl
+    · exact ih _
+
 def run (decls : List Checker.Translate.FDecl) (budget : Nat) : St := go budget St.empty decls
 
 /-- **What the run's items are**: the input's first declarations, in
@@ -694,7 +757,7 @@ theorem go_items (budget : Nat) {B : Env} : ∀ (st : St B) (ds : List Checker.T
       refine ⟨d :: pre, rest, by simp [h1], ?_, ?_⟩
       · simp only [go, hr, Bool.false_eq_true, ↓reduceIte]
         rw [h2]
-        simp [St.step]
+        simp [St.step_items]
       · intro h
         simp only [go, hr, Bool.false_eq_true, ↓reduceIte] at h
         exact h3 h
@@ -834,7 +897,7 @@ theorem run_items (decls : List Checker.Translate.FDecl) (budget : Nat) :
   refine ⟨rest, ?_, h3⟩
   unfold run
   rw [h2]
-  simpa [St.empty, St.start] using h1
+  simpa [St.empty, St.start, St.items] using h1
 
 /-- With every handled declaration accepted, the run did not stop early:
 it handled the whole input, in order. -/

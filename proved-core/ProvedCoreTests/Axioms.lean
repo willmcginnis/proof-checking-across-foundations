@@ -6,6 +6,7 @@ apart, in `axioms-required-names.txt` (this project's build script compares the 
 -/
 import ProvedCore
 import ProvedCore.EveryFile
+import ProvedCore.KernelOps
 
 -- One line per result where Lean allows it (the build script also reads wrapped lists).
 set_option format.width 100000
@@ -410,3 +411,55 @@ set_option format.width 100000
 #print axioms ProvedCore.Induct.binderBoundP
 #print axioms ProvedCore.InductSpec.eqOrAnn
 #print axioms ProvedCore.orProofs
+
+-- (0.14.4) the run's lists last first, and the run that is compiled
+#print axioms ProvedCore.St.items
+#print axioms ProvedCore.St.decls
+#print axioms ProvedCore.St.hdecls
+#print axioms ProvedCore.St.henv
+#print axioms ProvedCore.St.hok
+#print axioms ProvedCore.St.hrej
+#print axioms ProvedCore.St.hfaith
+#print axioms ProvedCore.St.hann
+#print axioms ProvedCore.St.step_items
+#print axioms ProvedCore.St.stepOn
+#print axioms ProvedCore.goFast
+#print axioms ProvedCore.go_eq
+
+-- (2026-12-24, beside 0.14.4) the operations that Lean's kernel computes by name, by con-leche's rules, and in the words of a file
+#print axioms ProvedCore.Numbers.div_num
+#print axioms ProvedCore.Numbers.mod_num
+#print axioms ProvedCore.Numbers.gcd_num
+#print axioms ProvedCore.Numbers.shiftLeft_num
+#print axioms ProvedCore.Numbers.shiftRight_num
+#print axioms ProvedCore.Numbers.bitwise_num
+#print axioms ProvedCore.Numbers.land_num
+#print axioms ProvedCore.Numbers.lor_num
+#print axioms ProvedCore.Numbers.xor_num
+#print axioms ProvedCore.Numbers.natDiv_num
+#print axioms ProvedCore.Numbers.natMod_num
+#print axioms ProvedCore.Numbers.natGcd_num
+#print axioms ProvedCore.Numbers.natShiftLeft_num
+#print axioms ProvedCore.Numbers.natShiftRight_num
+#print axioms ProvedCore.Numbers.natLand_num
+#print axioms ProvedCore.Numbers.natLor_num
+#print axioms ProvedCore.Numbers.natXor_num
+#print axioms ProvedCore.Numbers.fix_red
+#print axioms ProvedCore.Numbers.binOp_red
+#print axioms ProvedCore.Numbers.dite_le
+#print axioms ProvedCore.Numbers.dite_lt
+#print axioms ProvedCore.Numbers.dite_natEq
+#print axioms ProvedCore.Numbers.dite_boolEq
+#print axioms ProvedCore.Numbers.ite_le
+#print axioms ProvedCore.Numbers.ite_boolEq
+#print axioms ProvedCore.Numbers.decide_natEq
+#print axioms ProvedCore.Numbers.decide_boolEq
+#print axioms ProvedCore.kernelNames_all
+#print axioms ProvedCore.operations?
+#print axioms ProvedCore.operationsCompute
+#print axioms ProvedCore.verifyBytes_read
+#print axioms ProvedCore.verifyBytes_operations
+#print axioms ProvedCore.Operations.isNum
+#print axioms ProvedCore.Operations.arithmetic
+#print axioms ProvedCore.Operations.decides
+#print axioms ProvedCore.Operations.atNumbers

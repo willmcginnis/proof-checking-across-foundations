@@ -5,7 +5,7 @@
 Five programs that check Lean export files, run on the same four files on 2026-12-22 (milestone B1). Each was timed on the
 files it accepts; two of the five decline the fourth.
 
-**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0; now 0.14.3), and much faster on the ✱9 file. It has not been run
+**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0; now 0.14.4), and much faster on the ✱9 file. It has not been run
 with this script; what was measured of it is [below](#the-proved-core-since-release-0160).
 
 **Read the tables with these conditions.**

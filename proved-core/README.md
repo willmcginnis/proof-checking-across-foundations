@@ -2,7 +2,7 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** This is version 0.14.3 of a Lean
+**ALPHA: work in progress, published as it stands.** This is version 0.14.4 of a Lean
 development: a program that checks files in Lean's export format, proved against
 con-leche's fragment: precisely, against a pinned, unchanged copy of con-leche's
 `whitepaper/Fragment` at its commit `4d39834`, kept in
@@ -21,7 +21,7 @@ relied on as a proof check.
 ([below](#the-command-verify)). Unlike the model statement in condition 1, that theorem assumes no universe structure.
 Since version 0.11.0 it also takes files with any of Lean's three standard axioms or with its quotient constants ([below](#axioms-and-quotient-constants)), and a second theorem says what its yes means then.
 **In this version a yes is about the bytes of the file, and the reader is not trusted for it** ([below](#the-bytes-of-a-file)).
-With ten times the usual work budget it says yes to a file with 7,190 of the 7,235 theorems of the Principia formalization's release 12.0.0; at the usual one it declines that file ([progress page](../docs/progress.md#release-1200-of-the-principia-formalization)).
+With ten times the usual work budget it says yes to a file with 7,848 of the 7,908 theorems of the Principia formalization's release 13.0.0; at the usual one it declines that file ([progress page](../docs/progress.md#release-1300-of-the-principia-formalization)).
 
 **The conditions, which matter as much as the result:**
 
@@ -101,6 +101,7 @@ Since version 0.12.0 (published first as 0.14.3) `verify` answers for the bytes 
 3. **The check says yes to these declarations**: `checkFile`, or `checkFileA` for a file with an axiom or a quotient constant.
 4. **The constants that Lean's kernel knows by name are Lean's own** (`KernelNames.lean`). Lean's kernel computes `Nat.succ` and fourteen operations by their names, whatever the file declares under them, and compares `Bool.true` by the name alone. So each of these and `Nat.zero`, if the file declares it, has to be the same as in the library of
    Lean 4.34.1 or of 4.36.0, with all it is made of (of a theorem among these, its statement); and for a number or a string in the file, so do the constants that it is made of. No constant may be called `_nested`, or have a name that begins with `_nested.`.
+   What is proved of the values that these operations give, for a file that passes a further test: [below](#the-operations-that-leans-kernel-computes).
 
 What a yes implies is `verifyBytes_means`, proved in [`bounded-fragment/`](../bounded-fragment/README.md#the-bytes-of-a-file). The full statement in words, and what is still trusted, is on the [progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file).
 What becomes of a wrong choice of the code that finds the records and writes the projections, choice by choice, is on [a page of its own](../docs/what-a-yes-rests-on.md#what-unproved-code-chooses).
@@ -110,6 +111,11 @@ What becomes of a wrong choice of the code that finds the records and writes the
 - **A yes does not say that Lean's own kernel would accept the file**, each statement and each proof. Two terms that Lean tells apart can be one here, since projections are written out before the proofs are checked, or since two universe levels are equal at all values; and Lean's kernel refuses numbers past some size.
   The ways we know of are in [a table](../docs/what-a-yes-rests-on.md#what-leans-kernel-does-by-itself), and [`verify-tests/`](../verify-tests/README.md#files-that-leanchecker-refuses) has examples.
 - **Nor that the file is complete.** The format has no end mark.
+
+## The operations that Lean's kernel computes
+
+Lean's kernel computes fourteen operations on numbers by their names, with its own arithmetic. `KernelOps.lean` is about the definitions that a file has under these names. Its theorem `verifyBytes_operations` has two hypotheses: that `verifyBytes` says yes to the file, and that a second test, `operationsCompute`, says yes to its declarations. Then each of the fourteen that the file declares gives, by con-leche's rules and at all numbers, the value of Lean's function of that name.
+The full statement, why there is a second test, and what is not covered are on the [progress page](../docs/progress.md#the-arithmetic-of-leans-kernel). **The program `proved-core` does not run the second test**, and its answers do not speak of it. `numbers-pieces-tests` runs it ([*Building and running*](#building-and-running)). That the compiled programs compute the two functions is trusted.
 
 ## Axioms and quotient constants
 
@@ -286,6 +292,8 @@ The Lean names:
 | `ProvedCore.Tm.toExpr_inj` | the core's own terms map one-to-one to con-leche's; every derivation is about con-leche's |
 | `ProvedCore.Weaken.infer_append` and its siblings | a derivation by the fragment's rules keeps holding when the context gets more outer variables |
 | `ProvedCore.Numbers.ble_red`, `beq_red`, `add_num`, `mul_num`, `sub_num`, `pred_num`, `pow_num` | in an environment that has the facts which `NumEnv.check` tests (for a definition: its level parameters and its body): for all terms that stand for the numbers m and n, the operation gives, by the fragment's rules, the result of ordinary arithmetic |
+| `ProvedCore.Numbers.natDiv_num`, `natMod_num`, `natGcd_num`, `natShiftLeft_num`, `natShiftRight_num`, `natLand_num`, `natLor_num`, `natXor_num` | the same for eight more operations, in an environment that has the facts which the tests in `Numbers/Pieces/Check.lean` look for. The core does not use these |
+| `ProvedCore.verifyBytes_operations` | of a file to which `verifyBytes` says yes and whose declarations pass the test `operationsCompute`: each of the fourteen operations that it declares gives the value of Lean's function of that name ([above](#the-operations-that-leans-kernel-computes)) |
 | `ProvedCore.strDenote_shared` | the term a string literal is read as stands for that string, when `String.ofList`, `Char.ofNat`, `List.cons`, `List.nil` and the names of number literals mean what they say |
 | `ProvedCore.ExportFile.File.bytes_injective` | no two export files are written as the same bytes |
 | `ProvedCore.verifyBytes_found` | what a yes of `verifyBytes` found: the four things [above](#the-bytes-of-a-file) |
@@ -299,7 +307,7 @@ rewrite the projections, so that what the core checks is the rewritten declarati
 reject or decline); and the report and the escape of names. For both: Lean's compiled code and
 runtime, since the theorems are about the logical `run`, not the executable. The last includes three things that are there for speed: values that Lean stores with a term when it is made (`computed_field`);
 two ways to look at an object's address (`withPtrEq`, `withPtrAddr`), each used only where Lean has a proof that the address cannot change the answer; and that the compiler puts one function of ours in the
-place of another, which it does only by a theorem that the two are equal (`csimp`: `checkFile_eq`, `firstBound_eq`, `distinct_eq` and `File.bytes_eq`).
+place of another, which it does only by a theorem that the two are equal (`csimp`: `checkFile_eq`, `firstBound_eq`, `distinct_eq`, `File.bytes_eq` and `go_eq`).
 
 **What is not covered**: mutual blocks (the fragment has no rule for them), nested blocks, opaque constants, axioms other than Lean's three (and by `check` these and the quotient constants too),
 the fragment's other ι rules (in the fragment, not
@@ -387,32 +395,37 @@ the check itself. When it runs out, the declaration is not accepted. The theorem
 
 A literal that a declaration uses becomes a deep term, so it can meet the bound on depth first. In our tests a number of 1,100 digits and a string of 2,400 characters were accepted; a number of 4,000 digits and a string of 9,900 characters were declined.
 
-*Measured* (`crafted-files`; one run of the published copy of version 0.9.3, on a busy machine; processor time of `check`). Of 501 files that this project makes to be hard or false, these are the five that `check` took
-longest over. No other took more than 5.8 s. The files are not published.
+*Measured* (`crafted-files`; one run of the published copy of version 0.14.4, on a busy machine; processor time of `check`). Of 501 files that this project makes to be hard or false, these are the five that `check` took
+longest over. No other took more than 7.9 s. The files are not published.
 
 | The file holds | Answer | Time |
 |---|---|---|
-| 190 constructors with 1,000 fields each, all sharing one type | declined | 27.5 s |
-| a type nested 1,000,000 deep | declined | 12.6 s |
-| 2,500 constructors that share one large type | declined | 10.7 s |
-| 20,000 small definitions | accepted | 8.6 s |
-| two levels to compare, each a maximum of 1,000 parameters | accepted | 7.7 s |
+| 190 constructors with 1,000 fields each, all sharing one type | declined | 32.0 s |
+| a theorem whose statement has 1,000,000 arrows | declined | 16.4 s |
+| a definition that applies a function 1,000,000 times | declined | 11.6 s |
+| 2,500 constructors that share one large type | declined | 10.6 s |
+| a definition whose value is a type with 1,000,000 arrows | declined | 10.1 s |
 
-**`verify` can take much longer than `check`.** Since the version that answers for the bytes of the file (0.12.0; published first as 0.14.3), four of these 501 files take `verify` far longer than before. `check` takes as long on them as before: of three runs with each version the mean processor times are within 10% of each other. None of the four gets a yes, from the older version or from this one.
+**Four files on which `verify` was slow, and is not any more.** From version 0.12.0, whose `verify` answers for the bytes of the file, to version 0.14.3, four of these 501 files took `verify` far longer than `check`. In version 0.14.4 they do not:
 
-| The file holds | `verify` in version 0.11.2 | `verify` in version 0.14.3 |
+| The file holds | `verify` in version 0.14.3 | `verify` in version 0.14.4 |
 |---|---|---|
-| a universe level that is a tower of 40 maxima, each of one level with itself | declined after 0.4 s | stopped after 400 s |
-| a constructor whose parameter has a type of 2^23 constants, stored in shared parts, with 10,000 levels each | rejected after 2.4 s | rejected after 256 s |
-| 190 constructors with 1,000 fields each, all sharing one type | declined after 27 s, with 134 MB | declined after 181 s, with 2,255 MB |
-| a `Nat.add` made of 18,000 definitions, each of the one before it | declined after 0.2 s | declined after 5.6 s |
+| a universe level that is a tower of 40 maxima, each of one level with itself | stopped after 400 s | declined after 0.4 s |
+| a constructor whose parameter has a type of 2^23 constants, stored in shared parts, with 10,000 levels each | rejected after 259 s | rejected after 2.6 s |
+| 190 constructors with 1,000 fields each, all sharing one type | declined after 185 s, with 1,923 MB | declined after 28 s, with 148 MB |
+| a `Nat.add` made of 18,000 definitions, each of the one before it | declined after 5.7 s | declined after 0.6 s |
 
-These are processor times of one run of each file, on a machine that had other work; the stopped run had the 400 s by the clock. The cause is not established. A run that is stopped gives no answer, so no yes; and what a yes means does not depend on how long the run took.
+These are processor times of one run of each file with each version, in one container, on a machine that had other work; the stopped run had the 400 s by the clock. On all 501 files the two versions print the same, for `check` and for `verify`, but for the first file of the table, where the older one did not end. That was the project's own copy.
+
+There were two causes:
+
+- **The names.** Version 0.14.3 compared the constants that Lean's kernel knows by name with Lean's own also in a file that the check had refused. Now this is done last, and only when everything else says yes. It still has no budget, so a file that the check accepts could still take long there; we have made none.
+- **The copies.** For each declaration the program copied the lists of what came before it, and its table of constants. The lists are not copied any more, and for a file without axioms and quotient constants neither is the table. A file with some of these, such as one with the theorems of a whole release of the Principia formalization, goes through another loop, in which the table may still be copied. On such a file we measured no gain in time.
 
 **At a higher `--budget` the projections of a file may cost more, too.** Five of our files, of 4 to 38 KB, use up that limit. At the usual budget the reader spent 0.2 to 3.6 s and at most 295 MB of memory on each; at ten times the budget, 1.7 to 49 s and at most 3,250 MB.
 
-On the file with 7,190 theorems of the Principia formalization's release 12.0.0 `verify` used 2,032 MiB of memory, in one run at ten times the usual budget
-([progress page](../docs/progress.md#release-1200-of-the-principia-formalization)).
+On the file with 7,848 theorems of the Principia formalization's release 13.0.0 `verify` used 4,661 MiB of memory, in one run at ten times the usual budget; on the file with the declarations that it declines as well, 14,518 MiB
+([progress page](../docs/progress.md#release-1300-of-the-principia-formalization)).
 
 ## Valid files that get no yes
 
@@ -423,7 +436,7 @@ These kinds of valid file are declined (exit code 2). The list may not be comple
 those of the comparison [below](#what-was-measured) which con-leche's own list expects to be accepted, or which con-leche or nanoda accepted when run:
 
 - what needs **structure η**. By this rule Lean's kernel takes two values of a structure for the same when their fields are the same, so any two values of `Unit`, which has no fields, are the same. con-leche's fragment does not
-  have the rule. In the Principia formalization's release 3.0.0 four theorems were declined for want of it, for `Unit`; in release 11.0.0 these four have other proofs and pass, and we put 13 other declines down to it ([progress page](../docs/progress.md#files-with-leans-own-axioms)); in release 12.0.0 one theorem is declined for it. A recursor applied to a value of such a type that is not written with the constructor can need it too;
+  have the rule. In the Principia formalization's release 3.0.0 four theorems were declined for want of it, for `Unit`; in release 11.0.0 these four have other proofs and pass, and we put 13 other declines down to it ([progress page](../docs/progress.md#files-with-leans-own-axioms)); in release 12.0.0 one theorem is declined for it, and in release 13.0.0 we put three more declarations down to it. A recursor applied to a value of such a type that is not written with the constructor can need it too;
 - a comparison of two terms that comes down to whether they are proofs, where that depends on a universe parameter (as in the Lean Kernel Arena's test `106_unitEta2`);
 - mutual and nested inductive types, opaque constants;
 - an axiom other than `propext`, `Quot.sound` and `Classical.choice`; and one of these, or the quotient constants, in another form than Lean's exporter writes: with level parameters not called `u` and `v`, the four quotient records apart or in another order than
@@ -446,19 +459,18 @@ those of the comparison [below](#what-was-measured) which con-leche's own list e
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in
-throwaway Linux containers; the logs are not published. They are of 2026-12-24 and, but for three items, of version 0.14.3.
+throwaway Linux containers; the logs are not published. They are of 2026-12-24 and, but for two items, of version 0.14.4.
 
-- *On the published copy of the code* (whose comments differ from the project's own copy): the build run, 64 checks; the tests of `verify`, 16 checks; the tests of the yes about bytes, 28 checks; the steps of [`principia-file/`](../principia-file/README.md); all of these passed. The file with 7,190 theorems was also run at the usual budget. And the comparison with checker 0.6.0, con-leche and nanoda, whose result is below. An item that names its checks in brackets is of the build run.
-- *Of version 0.9.3, on the published copy*: the times in the table [above](#what-a-run-costs).
+- *On the published copy of the code* (whose comments differ from the project's own copy): the build run, 64 checks; the tests of `verify`, 16 checks; the tests of the yes about bytes, 28 checks; the steps of [`principia-file/`](../principia-file/README.md); all of these passed. And the comparison with checker 0.6.0, con-leche and nanoda, whose result is below. An item that names its checks in brackets is of the build run.
 - *Of version 0.9.2, on the project's own copy*: the changed exports.
-- *Of version 0.7.3, on the project's own copy*: the run of the Mathlib package. What it uses of this package's Lean has the same statements in 0.14.3; it was built again as its command says (*Building and running*).
+- *Of version 0.7.3, on the project's own copy*: the run of the Mathlib package. What it uses of this package's Lean has the same statements in 0.14.4; it was built again as its command says (*Building and running*).
 
 The items:
 
 - **The command `verify`**:
   - it says yes at the bound 3 to the four subjects in the table below and to a small test file, at the usual budget (the ✱9 file without ✱9·31 was run at 200,000,000 steps here). The yes for the `String`-kept file and for the two ✱9 files names `Eq` as the one equality of
     the file; the other two have none;
-  - at 200,000,000 steps a declaration, ten times the usual budget, it says yes at the bound 4 to a file with 7,190 theorems of the Principia formalization's release 12.0.0. At the usual budget it declines that file ([how to make that file](../principia-file/README.md));
+  - at 200,000,000 steps a declaration, ten times the usual budget, it says yes at the bound 4 to a file with 7,848 theorems of the Principia formalization's release 13.0.0. At the usual budget it declines that file, which was run on the project's own copy ([how to make that file](../principia-file/README.md));
   - of 92 small files, right and wrong, all but two with an axiom or a quotient constant, `verify`, con-leche and nanoda give the answers written beside them. con-leche and nanoda refuse 105 times in all, each time with the message that was expected for that file. In 6,137 trials of single changes to four of these, counting repeated inputs, each at one place of an axiom, a quotient
     constant, or the types and rules of `Iff`, `Eq` and `Nonempty`, none got a yes ([`verify-tests/`](../verify-tests/README.md) has the files);
   - of 338 small files, among them the Lean Kernel Arena's tests that con-leche carries and this project's crafted ones, 160 get a yes, 3 of them at the bound 4. (Files that are not written as the exporter writes were rewritten first.) **None of the 130
@@ -476,19 +488,20 @@ The items:
   the digest the script pins; after it, Lake's manifest named con-leche as a local path
   package at `vendor/con-leche-fragment-4d39834`.
 - **Build** (`build`, `no-warnings`, `no-sorry`, `no-axiom-declarations`,
-  `no-unsafe-escapes`): 72 source files of this package scanned with nothing
+  `no-unsafe-escapes`): 100 source files of this package scanned with nothing
   found but 57 lines, listed one by one, that hold words of the export format or records of Lean's library, most of them in strings, and no warning in the build but one notice from Lake, given for the vendored small checker and for
   `bounded-fragment/`, that a package has no manifest file, which the check leaves out. The scan for `sorry`, axiom declarations and `native_decide` is a text test and has
   limits; the axiom print below is what shows the axioms a theorem uses.
-- **Axioms** (`axioms`): Lean printed the axioms of 378 declarations, among them all names of a
-  separately kept list of 370; every list is within `propext`,
+- **Axioms** (`axioms`): Lean printed the axioms of 426 declarations, among them all names of a
+  separately kept list of 418; every list is within `propext`,
   `Classical.choice` and `Quot.sound`. So are those of the 37 theorems of the two modules that only `bounded-fragment/link` uses (`axioms-link-modules`).
 - **Laws reached** (`indmodel-audit`): the audit described above, over all 54 fields, gave the
   figures stated there, and its built-in control passed.
 - **The Mathlib package** (a separate run of `bridge-mathlib/`, with version 0.7.3): 14 checks, all passed;
   720 Mathlib modules were built from source.
 - **Unit tests** (`unit-tests`, `widen-tests`, `numbers-tests`, `numbers-must-fail`): all passed. Seven wrong statements about numbers are refused by Lean, as they should be.
-- **Files made to be hard or false** (`crafted-files`, `crafted-budgets`): 501 files. Each was run with `check`, and with `verify` as the exporter would write it, under a limit on time and memory, and 335 of them with nanoda: all 1,337 answers are the ones written beside the files, but that one of them is none: `verify` was stopped at its limit on the first file of the second table [above](#what-a-run-costs), as foreseen.
+- **The fourteen operations** (`numbers-pieces-tests`, a separate run): each operation with nothing but what it is made of, from the library of Lean 4.34.1 and of 4.36.0, passes the second test, 28 of 28, and does not when it is given another value, 28 of 28. Of 39 files 31 have a yes; all 31 pass, and 18 of them declare one of the fourteen. The file with 7,848 theorems of the Principia formalization's release 13.0.0, asked in a run of its own at ten times the usual work budget, passes too, and declares eight.
+- **Files made to be hard or false** (`crafted-files`, `crafted-budgets`): 501 files. Each was run with `check`, and with `verify` as the exporter would write it, under a limit on time and memory, and 335 of them with nanoda: all 1,337 answers are the ones written beside the files, and no run was stopped at its limit.
   178 of the files are not written as the exporter writes; asked of `verify` as they are, none gets a yes.
   Compared with version 0.11.2 on the same 501 files, no file has a yes now that had none. 27 have lost theirs: 16 declare a name that Lean's kernel knows otherwise than Lean's library does, 10 have a header with more in it than the exporter writes, and one has a string of more than 10,000 characters.
   Twelve files were run at many budgets: the answer was always the full one or a decline for the budget.
@@ -541,7 +554,7 @@ Of the 14 files that this core rejects and checker 0.6.0 declines, eight are fix
 `tower_usedlater`, `tower_beqpair`, `tower_recfield` and `block_no_type`. The first seven take it from the prelude that con-leche has built in, and con-leche's own list expects them accepted. The other six of the 14 are
 crafted files, each with a false statement or an ill-typed term put in on purpose; con-leche and nanoda reject them too.
 
-Reviews made for this project (not published) read the code and tried files made to break it. The review of version 0.14.2 found no wrong yes; 0.14.3 changes one limit. They are not
+Reviews made for this project (not published) read the code and tried files made to break it. The review of version 0.14.2 found no wrong yes; 0.14.3 changes one limit, and a review of 0.14.4 found no changed answer. They are not
 proofs, and what is proved is what Lean checked, stated above.
 
 ## The files
@@ -558,7 +571,8 @@ proofs, and what is proved is what Lean checked, stated above.
 | `ProvedCore/NatLit.lean`, `StrLit.lean` | the terms number and string literals are read as, and the proof of the number or string each stands for |
 | `ProvedCore/Check.lean`, `EndToEnd.lean` | the checks of a declaration, the run and its theorems |
 | `ProvedCore/IndModel/`, `bridge-mathlib/` | `IndLib` from `UnivLib`, `UnivLib` from con-leche's `ConLeche.SetTheory`, and `run_model` restated under each; and, in a separate Lake package, for Mathlib's `ZFSet` under ω inaccessible cardinals. The proved core itself does not depend on Mathlib |
-| `ProvedCore/Numbers/` | the theorems about arithmetic and characters. `Stored.lean` there holds the definitions of Lean's library that they are about, generated |
+| `ProvedCore/Numbers/` | the theorems about arithmetic and characters. `Stored.lean` there holds the definitions of Lean's library that they are about, generated. `Numbers/Pieces/` has the eight operations that the core does not compute with, `Nat.div` to `Nat.xor`: a directory for each with its statement and its proof (`Bitwise/` is what the last three share), a `Stored.lean` of its own, and the tests with their proofs |
+| `ProvedCore/KernelOps.lean` | the fourteen operations together, the test `operationsCompute`, and the theorem about a file. The program does not use it |
 | the other files of `ProvedCore/` | the core: its terms, levels, tables and environment, inference, reduction and equality, and the check of inductive types. |
 | `ProvedCoreTests/` | the tests, the axiom print with the list of names it must cover, and `IndModelAudit.lean`. In `Numbers/`, two test inputs are parts of Lean 4.34.1's library ([NOTICE.txt](ProvedCoreTests/Numbers/NOTICE.txt)); `StrPin.lean` was made from the second |
 | `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and an unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
@@ -582,6 +596,10 @@ lake exe proved-core-numbers-tests ProvedCoreTests/Numbers/char-and-numbers.ndjs
 xz -dc ProvedCoreTests/Numbers/string-and-char.ndjson.xz > .lake/string-and-char.ndjson
 lake exe proved-core-numbers-tests .lake/string-and-char.ndjson # the same on a larger part of Lean's library
 lake env lean ProvedCoreTests/Numbers/MustFail.lean # must fail, with seven errors
+lake exe numbers-pieces-tests minimal     # the second test for the fourteen operations, each with nothing but what it is made of
+xz -dc ../tools/verify-bytes/library-4.36.0.ndjson.xz > .lake/library-4.36.0.ndjson
+lake exe numbers-pieces-tests .lake/library-4.36.0.ndjson 4.36.0 # the same on that part of Lean's library, and small numbers worked out
+lake exe numbers-pieces-tests files .lake/library-4.36.0.ndjson # verifyBytes on a file and, after a yes, the second test
 lake env lean ProvedCoreTests/Axioms.lean # prints the axioms of the main declarations
 lake env lean ProvedCoreTests/IndModelAudit.lean # prints which laws each field reaches
 lake env lean ProvedCoreTests/EveryFileCommand.lean # seventeen facts about the command verify, and their axioms
@@ -589,6 +607,8 @@ lake exe proved-core check [--list] [--budget N] FILE
 lake exe proved-core verify [--list] [--budget N] FILE
 lake exe proved-core --version
 ```
+
+`numbers-pieces-tests files` takes any number of files, and before them `--budget N` for another work budget than the usual one. It runs the second test only on the files with a yes. It says FAIL if one of these does not pass, and also if none of them declares one of the fourteen operations, or if a file whose name begins with `library-` has no yes.
 
 The Mathlib package is built on its own, in `bridge-mathlib/`: `lake build`, then
 `lake env lean Checks.lean`. It fetches Mathlib and con-leche's bridge package at the
@@ -612,7 +632,7 @@ Apache-2.0 only: `ProvedCore/InductSpec.lean`, which holds three functions adapt
 con-leche's `ConLeche/Kernel/Inductives/IotaRead.lean`; `ProvedCore/Induct.lean`, which repeats clauses of con-leche's
 `IndSpec.Scoped` and `IndSpec.Ok`; `ProvedCore/IndModel/TupleTag.lean`, whose pair, and several of whose statements, are
 con-leche's (the header of each says which); `ProvedCore/Weaken.lean`, made from the text of con-leche's rules; `ProvedCore/Numbers/Steps.lean`, one lemma of which
-is con-leche's, modified; `ProvedCore/NatPin.lean`, `ProvedCore/StrPin.lean`, `ProvedCore/Numbers/Stored.lean`, `ProvedCore/LeansLibrary_4_34_1.lean` and `ProvedCore/LeansLibrary_4_36_0.lean`, which hold the text of definitions of Lean's own library; and in
+is con-leche's, modified; `ProvedCore/NatPin.lean`, `ProvedCore/StrPin.lean`, `ProvedCore/Numbers/Stored.lean`, `ProvedCore/Numbers/Pieces/Stored.lean`, `ProvedCore/LeansLibrary_4_34_1.lean` and `ProvedCore/LeansLibrary_4_36_0.lean`, which hold the text of definitions of Lean's own library; and in
 `ProvedCoreTests/Numbers/` the three files that hold parts of that library (`NOTICE.txt` there). It imports con-leche's proof
 fragment (`whitepaper/Fragment`, library `WhitepaperFragment`) unchanged. The files under
 `vendor/con-leche-fragment-4d39834/`, except its `README.md` and `SHA256SUMS`, are

@@ -37,11 +37,11 @@ checker, accept too. That was measured, not proved.
 > not, any more. A yes does not say that Lean's kernel would accept every statement and every proof in the file, nor
 > that the file is complete.
 
-[The full statement, what is still trusted, and what a yes does not say](docs/progress.md#a-yes-is-about-the-bytes-of-the-file). [What a yes rests on](docs/what-a-yes-rests-on.md), in three tables: every choice of the code that is not proved, what Lean's kernel does by itself, and the names that it knows.
+[The full statement, what is still trusted, and what a yes does not say](docs/progress.md#a-yes-is-about-the-bytes-of-the-file). [What a yes rests on](docs/what-a-yes-rests-on.md), in three tables: every choice of the code that is not proved, what Lean's kernel does by itself, and the names that it knows. Lean's kernel computes some operations on numbers by their names: [what is proved of a file's definitions of these, and on which conditions](docs/progress.md#the-arithmetic-of-leans-kernel).
 It is not a result about plain ZF, not about Lean as a whole, and a model is not a derivation in Principia's system.
 
-**With ten times the usual work budget it says yes to one file with 7,190 of the 7,235 theorems of the Principia formalization's release 12.0.0**, all 1,844 numbered propositions of volume I that this release proves, by its own count, among them. That is measured, by a run of the compiled program. At the usual budget it declines this file.
-The theorems are the theorem records in the release's export, with lemmas that Lean generates and the formalization's checks of itself. [What is counted, and which are left out](docs/progress.md#release-1200-of-the-principia-formalization).
+**With ten times the usual work budget it says yes to one file with 7,848 of the 7,908 theorems of the Principia formalization's release 13.0.0**, all 2,026 numbered propositions of volume I that this release proves, by its own count, among them. That is measured, by a run of the compiled program. At the usual budget it declines this file.
+The theorems are the theorem records in the release's export, with lemmas that Lean generates and the formalization's checks of itself. [What is counted, and which are left out](docs/progress.md#release-1300-of-the-principia-formalization).
 
 **Since release 0.19.0 Lean's own kernel has checked a proof that two chapters of the formalization pass con-leche's rules.**
 
@@ -198,14 +198,14 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 42 milestones in the order set, by its state now (29 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 43 milestones in the order set, by its state now (30 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**29 of the 42 milestones** set so far are met.
+**30 of the 43 milestones** set so far are met.
 
 The most recent, first met on 2026-12-24:
 
@@ -213,6 +213,7 @@ The most recent, first met on 2026-12-24:
 - **EF5**: A yes of proved-core verify is about the bytes of the file, and the program's reader is no longer trusted
 - **EF6**: With ten times the usual work budget, a yes to one file with 7,190 of the 7,235 theorems of the Principia formalization's release 12.0.0, about the bytes of that file
 - **EF7**: Chapters ✱2 and ✱54 of the Principia formalization accepted inside Lean's own kernel: what the kernel accepts is the proof that their declarations pass con-leche's rules
+- **EF8**: The fourteen operations that Lean's kernel computes by name: the definitions in a file give the values of Lean's functions, for a file with a yes that passes a second test
 
 In progress:
 
@@ -295,7 +296,7 @@ con-leche's fragment; `Src.lean` and `Tgt.lean` in
 which hold three functions adapted from con-leche; `proved-core/ProvedCore/Induct.lean`,
 `proved-core/ProvedCore/IndModel/TupleTag.lean`, `bounded-fragment/BoundedFragment/Census.lean`, `StaysBelow.lean`, `ConstructorsApart.lean` and `Axioms/CoveredRec.lean` in `bounded-fragment/link/BoundedFragmentLink/`, and
 `ProjField.lean`, `Axioms/Given.lean`, `Axioms/Layer.lean`, `Quot/Install.lean`, `Quot/Laws.lean`, `Quot/Model.lean` and `Choice/All.lean` in `bounded-fragment/BoundedFragment/`, which restate parts of con-leche's text; `checker/Checker/NatPin.lean` and
-`proved-core/ProvedCore/NatPin.lean`, and `StrPin.lean`, `Numbers/Stored.lean`, `LeansLibrary_4_34_1.lean` and `LeansLibrary_4_36_0.lean` in the same directory, which hold the text of definitions of Lean's own library; `Axioms/LeansOwn.lean`, `Quot/Decls.lean` and `Choice/Decls.lean` in `bounded-fragment/BoundedFragment/`, `BoundedFragmentTests/QuotPins.lean` and `ChoicePins.lean` in `bounded-fragment/`, `propext_files.py` and `quot_files.py` in `verify-tests/`, and `handmade.py`, `structure_files.py` and `kernel_files.py` in `tools/verify-bytes/`, which restate types and statements of that library; `Weaken.lean` in `proved-core/ProvedCore/`, made from the text of con-leche's rules, and `Numbers/Steps.lean`, with one of its lemmas, modified; and in `zf-stages/`, every module of
+`proved-core/ProvedCore/NatPin.lean`, and `StrPin.lean`, `Numbers/Stored.lean`, `Numbers/Pieces/Stored.lean`, `LeansLibrary_4_34_1.lean` and `LeansLibrary_4_36_0.lean` in the same directory, which hold the text of definitions of Lean's own library; `Axioms/LeansOwn.lean`, `Quot/Decls.lean` and `Choice/Decls.lean` in `bounded-fragment/BoundedFragment/`, `BoundedFragmentTests/QuotPins.lean` and `ChoicePins.lean` in `bounded-fragment/`, `propext_files.py` and `quot_files.py` in `verify-tests/`, and `handmade.py`, `structure_files.py` and `kernel_files.py` in `tools/verify-bytes/`, which restate types and statements of that library; `Weaken.lean` in `proved-core/ProvedCore/`, made from the text of con-leche's rules, and `Numbers/Steps.lean`, with one of its lemmas, modified; and in `zf-stages/`, every module of
 `ZfStages/`, both files of `ZfStagesTests/`, `EndToEnd.lean` and `TypesHaveValues.lean` in `subject/ZfStagesSubject/`,
 `link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment;
 and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean`, `NoProofOfFalseRun.lean`, `EveryFile.lean`, `Axioms/GoodWith.lean` and `Axioms/OneModel.lean` in

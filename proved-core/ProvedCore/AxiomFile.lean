@@ -425,7 +425,7 @@ theorem goA_decls (budget : Nat) : ∀ (ds : List Checker.Translate.FDecl) (st :
     split
     · exact h
     · rw [h1]
-      exact goA_decls budget ds _ _ (by simp [St.step, h])
+      exact goA_decls budget ds _ _ (by simp [St.step_items, h])
 
 /-- **On a file of declarations alone `checkFileA` answers what `checkFile` does.** -/
 theorem checkFileA_bound_decls (bounds : List Nat) (ds : List Checker.Translate.FDecl) (budget levelBudget : Nat) :

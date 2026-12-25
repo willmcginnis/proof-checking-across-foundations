@@ -240,7 +240,7 @@ statement of `…_annotations_identity`; the functions that the statements name 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. Controls are among the checks, and all passed.
 
-- *The run on the published copy of this release* (2026-12-24, over `proved-core` 0.14.3 and link 0.12.1 of `bounded-fragment/`; this release has 0.12.2, the same code with other comments): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
+- *The run on the published copy of this release* (2026-12-24, over `proved-core` 0.14.4 and link 0.12.2 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
 - *A run on the project's own copy of the same code* (2026-12-24, on another machine, with other work on it): the same parts but the older files that must fail to compile. The table is of this run.
 - *Two runs of 2026-12-22*, with the older program that wrote the proofs: nanoda on the two facts of each older file, and the replay of their modules. They were not repeated on the proofs written now.
 

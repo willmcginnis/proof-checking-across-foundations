@@ -9,6 +9,36 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.20.0] - 2026-12-25
+
+**For all fourteen operations on numbers that Lean's kernel computes by name, it is proved that the definitions in a file give the values of Lean's functions, on two conditions** (milestone EF8). In short:
+
+> Lean's kernel computes fourteen operations on numbers, `Nat.add` for one, by their names and with its own arithmetic.
+> Suppose the function `verifyBytes` says yes to a file, and a second function, `operationsCompute`, is true of its
+> result. Then each of the fourteen that the file declares gives, by con-leche's rules and at all numbers, the value of
+> Lean's function of that name. This is a theorem in Lean, for every file. That compiled programs compute the two
+> functions is trusted: `proved-core verify` the first, and `numbers-pieces-tests files` both. The theorem speaks of the
+> definitions in the file, not of the kernel's own arithmetic, which is written in C++ and stays trusted; and not all
+> that the kernel does with numbers is covered. `verify` does not run the second function yet, and none of its answers
+> changed.
+
+The statement in full, and what it does not cover: [docs/progress.md](docs/progress.md#the-arithmetic-of-leans-kernel).
+
+**With ten times the usual work budget `proved-core verify` says yes, at the bound 4, to one file with 7,848 of the 7,908 theorems of the Principia formalization's release 13.0.0, all 2,026 numbered propositions of volume I that this release proves, by its own count, among them.** That is measured, by a run of the compiled program. At the usual budget it declines this file. Three things got worse since release 12.0.0: five more
+declarations are declined, the projections of the file come near their limit, and at ten times the usual work budget the check took 4,661 MiB of memory where it took 2,032. [What is counted and what is left out](docs/progress.md#release-1300-of-the-principia-formalization).
+
+### Added
+
+- Milestone EF8, met.
+- In `proved-core/`: `KernelOps.lean`, the theorem and the function `operationsCompute`; `Numbers/Pieces/`, the definitions and proofs for the eight operations that had none; and `numbers-pieces-tests`, which runs that function. The program `proved-core` uses none of it yet.
+- `principia-file/declined.txt`: the seven declarations of release 13.0.0 that the program declines.
+
+### Changed
+
+- `proved-core/` 0.14.4: `verify` is fast again on the four crafted files on which version 0.14.3 was slow. It now looks last at the constants that Lean's kernel knows by name, and only when everything else says yes; and it no longer copies its lists for each declaration, nor, for a file without axioms and quotient constants, its table of constants. On a large file with axioms we measured no gain. No answer changed, but that `verify` now ends on a file where 0.14.3 did not in 400 seconds; it declines that file. The theorems about a yes keep their statements.
+- `principia-file/`: the steps are for release 13.0.0. Those for 12.0.0 are in release 0.19.0 of this repository.
+- [docs/what-a-yes-rests-on.md](docs/what-a-yes-rests-on.md): the row on the kernel's arithmetic.
+
 ## [0.19.0] - 2026-12-24
 
 **Lean's own kernel has checked a proof that two chapters of the Principia formalization pass con-leche's rules** (milestone EF7). In short:
