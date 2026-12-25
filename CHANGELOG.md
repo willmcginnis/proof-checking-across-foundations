@@ -9,6 +9,38 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.19.0] - 2026-12-24
+
+**Lean's own kernel has checked a proof that two chapters of the Principia formalization pass con-leche's rules** (milestone EF7). In short:
+
+> Lean's own kernel has checked a proof that the declarations of two files pass con-leche's rules for Lean. So these
+> declarations have a model in Mathlib's set theory, at a limited range of level values (values of their universe
+> levels), and no theorem among them states one of three kinds of false statement. No program's verdict is assumed. The
+> files are chapters ✱2 and ✱54 of the Principia formalization's release 11.0.0, each with everything it uses, 401 and
+> 1,236 declaration records. The chapters contribute 67 and 32 numbered propositions, ✱54·43 among them, matched by name
+> only: no theorem says that the statements are the formalization's. nanoda, a second kernel for Lean, accepts the four
+> theorems about these declarations, and all they use.
+>
+> What Lean's kernel accepts is the proof. The theorems are about Lean definitions that our reader, a program, made from
+> the files. The kernel accepts the files' declaration records; of the reader's versions, each given separately on top
+> of those, it refuses 4 for ✱2 and 5 for ✱54, for universe levels written in another way. Trusted are, besides Lean's
+> kernel with its three axioms and universes, and that con-leche's rules are Lean's: Lean's exporter, our script that
+> cut the chapters out, and the reader. The theorem about a file's bytes is not applied. The propositions of ✱54 have
+> the formalization's axiom of reducibility as a hypothesis. A model is not a derivation in Principia's system.
+
+The statement in full, and what it does not say: [docs/progress.md](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked).
+
+### Added
+
+- Milestone EF7, met.
+- `kernel-acceptance/` 0.4.0, its link package 0.6.0: `pstar2_good`, `pstar54_good` and their forms in Mathlib's `ZFSet`, the names of the propositions, controls with altered files, the same for a small file with Lean's three axioms (`em_good`), and a script that gives the declaration records themselves to Lean's kernel and names those that it refuses.
+- `bounded-fragment/link/` 0.12.2: the declarations of the two chapters, written as Lean definitions by the reader of `proved-core/`.
+- `subjects/principia-11.0.0-8d0f35b/`: the two files that they were read from.
+
+### Changed
+
+- The program in `kernel-acceptance/` that writes the proofs is new in large part. The theorems about the four older files keep their statements; their proofs were written again and checked by Lean's kernel. nanoda's answers on them are of the older proofs.
+
 ## [0.18.0] - 2026-12-24
 
 **A yes of `proved-core verify` is now about the bytes of the file, and the program's reader is no longer trusted** (milestone EF5). In short:

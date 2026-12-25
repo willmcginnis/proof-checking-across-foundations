@@ -43,6 +43,25 @@ It is not a result about plain ZF, not about Lean as a whole, and a model is not
 **With ten times the usual work budget it says yes to one file with 7,190 of the 7,235 theorems of the Principia formalization's release 12.0.0**, all 1,844 numbered propositions of volume I that this release proves, by its own count, among them. That is measured, by a run of the compiled program. At the usual budget it declines this file.
 The theorems are the theorem records in the release's export, with lemmas that Lean generates and the formalization's checks of itself. [What is counted, and which are left out](docs/progress.md#release-1200-of-the-principia-formalization).
 
+**Since release 0.19.0 Lean's own kernel has checked a proof that two chapters of the formalization pass con-leche's rules.**
+
+> Lean's own kernel has checked a proof that the declarations of two files pass con-leche's rules for Lean. So these
+> declarations have a model in Mathlib's set theory, at a limited range of level values (values of their universe
+> levels), and no theorem among them states one of three kinds of false statement. No program's verdict is assumed. The
+> files are chapters ✱2 and ✱54 of the Principia formalization's release 11.0.0, each with everything it uses, 401 and
+> 1,236 declaration records. The chapters contribute 67 and 32 numbered propositions, ✱54·43 among them, matched by name
+> only: no theorem says that the statements are the formalization's. nanoda, a second kernel for Lean, accepts the four
+> theorems about these declarations, and all they use.
+>
+> What Lean's kernel accepts is the proof. The theorems are about Lean definitions that our reader, a program, made from
+> the files. The kernel accepts the files' declaration records; of the reader's versions, each given separately on top
+> of those, it refuses 4 for ✱2 and 5 for ✱54, for universe levels written in another way. Trusted are, besides Lean's
+> kernel with its three axioms and universes, and that con-leche's rules are Lean's: Lean's exporter, our script that
+> cut the chapters out, and the reader. The theorem about a file's bytes is not applied. The propositions of ✱54 have
+> the formalization's axiom of reducibility as a hypothesis. A model is not a derivation in Principia's system.
+
+[The statement in full, and what it does not say](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked).
+
 <details>
 <summary>What it builds on, in the words of the releases before: the theorem for every file (0.15.0), files with Lean's own axioms and 6,532 theorems (0.17.0), 2,231 theorems (0.16.0)</summary>
 
@@ -155,8 +174,7 @@ published as work in progress:
   the re-implementation accepts the file. The edited copy is this
   project's, without upstream endorsement;
 - [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition,
-  those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), and for all four files what the theorem for every
-  file says, with no program involved;
+  those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), and [EF1's points 1 to 4](docs/progress.md#one-theorem-for-every-file) for the four files and two chapters of the formalization, without assuming a program's verdict;
 - [`zf-stages/`](zf-stages/README.md): the first subject over stages of the cumulative hierarchy,
   labelled "ZF-style axioms stated in Lean";
 - [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
@@ -180,20 +198,21 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 41 milestones in the order set, by its state now (28 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 42 milestones in the order set, by its state now (29 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**28 of the 41 milestones** set so far are met.
+**29 of the 42 milestones** set so far are met.
 
 The most recent, first met on 2026-12-24:
 
 - **EF4**: The theorem for every file, for files with Lean's three standard axioms and its quotient constants too; and a yes to one file with 6,532 of the 6,599 theorems of the Principia formalization's release 11.0.0
 - **EF5**: A yes of proved-core verify is about the bytes of the file, and the program's reader is no longer trusted
 - **EF6**: With ten times the usual work budget, a yes to one file with 7,190 of the 7,235 theorems of the Principia formalization's release 12.0.0, about the bytes of that file
+- **EF7**: Chapters ✱2 and ✱54 of the Principia formalization accepted inside Lean's own kernel: what the kernel accepts is the proof that their declarations pass con-leche's rules
 
 In progress:
 
@@ -252,7 +271,8 @@ proved-core/       alpha: a second program, begun as a re-implementation of the 
 derivation-certificates/  alpha: a checker for derivation certificates, proved sound, and the first subject's 195 statements proved with it
 bounded-chain/     alpha: bounded versions of con-leche's set-theory classes, with instances in Mathlib's ZFSet for bounds 3 and 4
 bounded-fragment/  alpha: an edited copy of con-leche's proof fragment over those classes, the theorem about the bytes of every file and those it builds on, and the theorems for three files, given their acceptance by the proved core
-kernel-acceptance/ alpha: those theorems without that condition, and those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), from derivations that Lean's kernel checks; and the statement of the theorem for every file, for the four files
+kernel-acceptance/ alpha: those theorems without that condition, and those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), from derivations that Lean's kernel checks; and EF1's points 1 to 4 for the four files and two chapters of the formalization
+subjects/          the two chapters, as parts of the formalization's export
 zf-stages/         alpha: the first subject over stages of the cumulative hierarchy (ZF-style axioms stated in Lean)
 metamath-harness/  alpha: scripts that build and run six Metamath verifiers, and the checks of the Principia databases
 speed-test/        alpha: the script that times five Lean checkers, and the runs of 2026-12-22
@@ -283,10 +303,10 @@ and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean`, `NoProofOfFal
 in each of which one step of a proof is con-leche's, modified (in `EveryFile.lean`, `GoodWith.lean` and `OneModel.lean` more: part of its proof of `model_exists`).
 Three files in `proved-core/ProvedCoreTests/Numbers/`, two in `verify-tests/` and two in `tools/verify-bytes/` hold parts of Lean's own library, Apache-2.0 only (`NOTICE.txt` in each of the three).
 
-The five generated files named `Decls.lean` under
+Five of the seven generated files named `Decls.lean` under
 `bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,
 written out as data. Those definitions are under Lean's licence, Apache-2.0; the MIT option
-in the files' headers does not cover them. The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
+in the files' headers does not cover them. The other two, in `PStar2/` and `PStar54/`, and the two files in `subjects/` that they were read from, hold more of it, and are under Apache-2.0 only as whole files (`subjects/principia-11.0.0-8d0f35b/NOTICE.txt`). The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
 
 In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of

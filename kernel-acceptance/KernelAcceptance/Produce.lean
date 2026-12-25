@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of kernel-acceptance.
+Part of kernel-acceptance 0.4.0 (0.4.0: numbers, η, a new test for new names, constants stored by another module).
 
 UNTRUSTED. This file writes proof terms; Lean's kernel checks each of them when it is added. Nothing
 here is part of what a theorem says: a mistake (or a lie, see `Cfg`) can make a proof fail to check, never
@@ -8,6 +8,9 @@ a false theorem. The statements proved are checked against hand-written ones in 
 -/
 import KernelAcceptance.RulesK
 import KernelAcceptance.RulesInd
+import KernelAcceptance.RulesNum
+import KernelAcceptance.RulesGrow
+import KernelAcceptance.RulesSub
 import Checker.Translate
 import ProvedCore.InductSpec
 import Lean
@@ -49,6 +52,8 @@ structure Cfg where
   lieInst : Bool := false
   /-- Take the step of ι by K without its type check. -/
   lieK : Bool := false
+  /-- Say what the kernel would say, before the kernel is asked: a control must not take that for the kernel's refusal. -/
+  lieSaid : Bool := false
   /-- Try proof irrelevance before looking inside two terms (no lie: a choice of order). -/
   early : Bool := true
   deriving Inhabited
@@ -87,6 +92,8 @@ structure St where
   hasP : Array Bool := #[]
   lex : Array LE := #[]
   lvl : Std.HashMap FL LE := {}
+  shared : Bool := false
+  byAddr : Std.HashMap USize Nat := {}
   -- contexts; 0 is the empty one, 1 stands for any context (a proof made in it is abstracted over it)
   ctxs : Array (Nat × Nat × LE) := #[(0, 0, mkApp (mkConst ``List.nil [0]) (mkConst ``Fragment.Expr)), (0, 0, .fvar ⟨`KernelAcceptance.Γ⟩)]
   ctxIds : Std.HashMap (Nat × Nat) Nat := {}
@@ -94,25 +101,34 @@ structure St where
   aux : Std.HashMap LE LE := {}
   auxMs : Nat := 0
   auxN : Nat := 0
+  -- set apart from another module's: the names of these theorems
+  auxTag : String := "aux"
   -- memos that do not mention the environment
+  mAt : Std.HashMap (Nat × Nat) (Nat × LE) := {}
   mCl : Std.HashMap (Nat × Nat) LE := {}
   mLP : Std.HashMap (List String × Nat) LE := {}
   mLift : Std.HashMap (Nat × Nat × Nat) (Nat × LE) := {}
   mInst : Std.HashMap (Nat × Nat × Nat) (Nat × LE) := {}
+  mSub : Std.HashMap (Nat × Nat × Nat) (Nat × LE) := {}
   mInstL : Std.HashMap (List String × List FL × Nat) (Nat × LE) := {}
   -- the environment
   consts : Std.HashMap String CI := {}
   size : Nat := 0
-  mask : Nat := 0
   base : Nat := 0
   modulus : Nat := 0
+  -- the place of every name of the file among the constants
+  place : Std.HashMap String Nat := {}
+  -- set when every constant is stored already (`RunFile.lean`): the constants, taken up when they are asked for
+  loaded : Bool := false
+  src : Std.HashMap String (Nat × Fragment.ConstInfo) := {}
+  -- what the theorems on numbers ask of the environment, proved once: the size it was proved at, and the theorem
+  nums : Std.HashMap Lean.Name (Nat × Lean.Name) := {}
   -- memos of one declaration
   mExt : Std.HashMap Nat LE := {}
   mLook : Std.HashMap String LE := {}
   mCore : Std.HashMap Nat (Nat × Option LE) := {}
   mDelta : Std.HashMap Nat (Option (Nat × LE)) := {}
   mWhnf : Std.HashMap Nat (Nat × Option LE) := {}
-  mAt : Std.HashMap (Nat × Nat) (Nat × LE) := {}
   mJ : Std.HashMap (Nat × Nat) (Nat × LE) := {}
   mQ : Std.HashMap (Nat × Nat × Nat × Bool) (Option LE) := {}
   mStep : Std.HashMap (Nat × Nat) (Option (Nat × LE)) := {}
@@ -120,6 +136,18 @@ structure St where
   mPrf : Std.HashMap (Nat × Nat) Bool := {}
   mCPrf : Std.HashMap String (Option Bool) := {}
   iotaMissed : Std.HashMap String Nat := {}
+  mFact : Std.HashMap Lean.Name (Option LE) := {}
+  mNum : Std.HashMap Nat (Option (Nat × LE)) := {}
+  -- longer derivations about closed terms, each a theorem of its own (when `lemmas` is set): the size of the environment it speaks of, the result, the theorem
+  lemmas : Bool := false
+  lemN : Nat := 0
+  lemMs : Nat := 0
+  work : Nat := 0
+  gCore : Std.HashMap Nat (Nat × Nat × LE) := {}
+  gWhnf : Std.HashMap Nat (Nat × Nat × LE) := {}
+  gJ : Std.HashMap Nat (Nat × Nat × LE) := {}
+  gQ : Std.HashMap (Nat × Nat) (Nat × LE) := {}
+  gNo : Std.HashSet (Nat × Nat × Bool) := {}
   -- give up on the declaration at this time (0: never)
   deadline : Nat := 0
   deriving Inhabited
@@ -190,6 +218,22 @@ partial def ofFE : FE → M Nat
   | .pi f a => do mk (.pi (← ofFE f) (← ofFE a))
   | .letE t v b => do mk (.letE (← ofFE t) (← ofFE v) (← ofFE b))
 
+unsafe def ofSharedImpl (e : FE) : M Nat := do
+  let p := ptrAddrUnsafe e
+  if let some i := (← get).byAddr[p]? then return i
+  let r ← match e with
+    | .app f a => do mk (.app (← ofSharedImpl f) (← ofSharedImpl a))
+    | .lam f a => do mk (.lam (← ofSharedImpl f) (← ofSharedImpl a))
+    | .pi f a => do mk (.pi (← ofSharedImpl f) (← ofSharedImpl a))
+    | .letE t v b => do mk (.letE (← ofSharedImpl t) (← ofSharedImpl v) (← ofSharedImpl b))
+    | e => ofFE e
+  modify fun s => { s with byAddr := s.byAddr.insert p r }
+  return r
+
+/-- `ofFE` for a term that stays in memory as long as the run (the file's own): each shared part is looked at once, by its address, where that is switched on. -/
+@[implemented_by ofSharedImpl] opaque ofSharedGo (e : FE) : M Nat
+def ofShared (e : FE) : M Nat := do if (← get).shared then ofSharedGo e else ofFE e
+
 def cons (A Γ : Nat) : M Nat := do
   let s ← get
   if let some i := s.ctxIds[(A, Γ)]? then return i
@@ -219,15 +263,22 @@ class Ns where
 variable [Ns]
 
 def thmName (s : String) (k : Nat) : Lean.Name := .str Ns.ns s!"{s}{k}"
+/-- The mark on an error that came out of a declaration's submission to the kernel, and from nowhere else. -/
+def kernelMark : Lean.Name := `KernelAcceptance.refusedAtSubmission
+/-- Lean's `addDecl`; its error carries the mark. -/
+def submit (d : Declaration) : CoreM Unit := do
+  try addDecl d catch
+    | .error ref msg => throw (.error ref (.tagged kernelMark msg))
+    | e => throw e
 def addThm (n : Lean.Name) (type value : LE) : CoreM Unit :=
-  addDecl (.thmDecl { name := n, levelParams := [], type, value })
+  submit (.thmDecl { name := n, levelParams := [], type, value })
 def addDef (n : Lean.Name) (type value : LE) : CoreM Unit :=
-  addDecl (.defnDecl { name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe })
+  submit (.defnDecl { name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe })
 
 /-- A small statement proved by evaluation in the kernel, once per statement (`pf`'s type evaluates to it). -/
 def byEval (type pf : LE) : M LE := do
   if let some e := (← get).aux[type]? then return e
-  let n := thmName "aux" (← get).auxN
+  let n := thmName (← get).auxTag (← get).auxN
   let t0 ← IO.monoMsNow
   addThm n type pf
   let t1 ← IO.monoMsNow
@@ -404,6 +455,27 @@ def look (c : CI) : M LE := do
 
 def lenRefl (n : Nat) : LE := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (nat n)
 
+/-! ## What the theorems on numbers ask of the environment -/
+
+/-- Each with the theorem that takes it to a larger environment. -/
+def numKinds : List (Lean.Name × Lean.Name) :=
+  [(``ProvedCore.Numbers.BleOk, ``BleOk.ext), (``ProvedCore.Numbers.BeqOk, ``BeqOk.ext), (``ProvedCore.Numbers.AddOk, ``AddOk.ext),
+   (``ProvedCore.Numbers.MulOk, ``MulOk.ext), (``ProvedCore.Numbers.SubOk, ``SubOk.ext), (``ProvedCore.Numbers.PowOk, ``PowOk.ext),
+   (``ProvedCore.Numbers.PredOk, ``PredOk.ext), (``ProvedCore.Numbers.OfNatOk, ``OfNatOk.ext), (``ProvedCore.Numbers.CharOk, ``CharOk.ext)]
+
+/-- The fact `k` in the environment at hand, if the file has what it asks. -/
+def fact (k : Lean.Name) : M (Option LE) := do
+  if let some r := (← get).mFact[k]? then return r
+  let r ← (do
+    let some (at', thm) := (← get).nums[k]? | return none
+    let n := (← get).size
+    if n < at' then return none
+    if n == at' then return some (mkConst thm)
+    let some (_, ext) := numKinds.find? (·.1 == k) | return none
+    return some (mkApp4 (mkConst ext) (V at') (V n) (← extTo at') (mkConst thm)) : M (Option LE))
+  modify fun s => { s with mFact := s.mFact.insert k r }
+  return r
+
 /-! ## Head reduction (`C`, in every context) -/
 
 def ctrans (a b c : Nat) (p q : Option LE) : M (Option LE) := do
@@ -437,8 +509,32 @@ def ruleE (r : Fragment.RecRule) : M LE := do
   return mkApp5 (mkConst ``Fragment.RecRule.mk) (str r.ctor) (nat r.nfields) (← L (← ofFE r.rhs))
     (mkApp (mkConst ``Option.none [0]) instTy) (if r.k then mkConst ``true else mkConst ``false)
 
+/-- The record of the constant `c`, at the place `k`: nothing is added to Lean's environment here. -/
+def mkCI (k : Nat) (name : String) (i : Fragment.ConstInfo) : M CI := do
+  let T ← ofShared i.type
+  let (v, kindE) ← match i.kind with
+    | .defn v => do let v ← ofShared v; pure (some v, mkApp (mkConst ``Fragment.ConstKind.defn) (← L v))
+    | .recursor a b c d rs =>
+      pure (none, mkApp5 (mkConst ``Fragment.ConstKind.recursor) (nat a) (nat b) (nat c) (nat d)
+        (listE (mkConst ``Fragment.RecRule) (← rs.mapM ruleE)))
+    | .ctor i a b => pure (none, mkApp3 (mkConst ``Fragment.ConstKind.ctor) (str i) (nat a) (nat b))
+    | .induct a b cs _ =>
+      pure (none, mkApp4 (mkConst ``Fragment.ConstKind.induct) (nat a) (nat b) (strsE cs) (mkConst (thmName "spec" k)))
+    | .assumed => pure (none, mkConst ``Fragment.ConstKind.assumed)
+  return { pos := k, name, ps := i.lparams, type := T, kind := i.kind, value := v, kindE, ci := mkConst (thmName "ci" k) }
+
+/-- The constant `c`, if it is stored in the environment at hand. -/
+def findC (c : String) : M (Option CI) := do
+  let s ← get
+  if let some i := s.consts[c]? then return if i.pos < s.size then some i else none
+  let some (k, i) := s.src[c]? | return none
+  if k ≥ s.size then return none
+  let r ← mkCI k c i
+  modify fun s => { s with consts := s.consts.insert c r }
+  return some r
+
 def constOf (c : String) : M CI := do
-  match (← get).consts[c]? with
+  match ← findC c with
   | some i => return i
   | none => throwError "unknown constant {c}"
 
@@ -446,17 +542,102 @@ def constOf (c : String) : M CI := do
 def deltaHead (e : Nat) : M (Option (Nat × String)) := do
   match ← nd (← headOf e) with
   | .const c ls =>
-    match (← get).consts[c]? with
+    match ← findC c with
     | some ci => return if ci.value.isSome && ls.length == ci.ps.length then some (ci.pos, c) else none
     | none => return none
   | _ => return none
+
+def boolC (b : Bool) : Node := .const (if b then "Bool.true" else "Bool.false") []
+
+/-- `succ (succ … zero)`: how many. -/
+partial def chainLen (e : Nat) : M (Option Nat) := do
+  match ← nd e with
+  | .const "Nat.zero" [] => return some 0
+  | .app f a =>
+    let .const "Nat.succ" [] ← nd f | return none
+    return (← chainLen a).map (· + 1)
+  | _ => return none
+
+/-- The number a term stands for by its shape, with its proof; `red` is asked for a head step where the shape does not say, at most `fuel` times. -/
+partial def numOf (red : Nat → M (Option (Nat × LE))) (fuel : Nat) (e : Nat) : M (Option (Nat × LE)) := do
+  if let some r := (← get).mNum[e]? then return r
+  let r ← (do
+    match ← nd e with
+    | .const "Nat.zero" [] => return some (0, mkApp (mkConst ``N.zero) (← E))
+    | .app f a =>
+      match ← nd f with
+      | .const "Nat.succ" [] =>
+        if let some n ← chainLen e then
+          if n > 3 then
+            let h ← byEval (eqE (mkConst ``Fragment.Expr) (mkApp (mkConst ``ProvedCore.Numbers.succChain) (nat n)) (← L e))
+              (reflE (mkConst ``Fragment.Expr) (← L e))
+            return some (n, mkApp4 (mkConst ``N.chain) (← E) (nat n) (← L e) h)
+        let some (n, h) ← numOf red fuel a | return none
+        return some (n + 1, mkApp6 (mkConst ``N.succ) (← E) (← L a) (nat n) (nat (n + 1)) h (lenRefl (n + 1)))
+      | .const "Nat.pred" [] =>
+        let some H ← fact ``ProvedCore.Numbers.PredOk | step
+        let some (n, h) ← numOf red fuel a | return none
+        return some (n - 1, mkApp7 (mkConst ``N.pred) (← E) H (← L a) (nat n) (nat (n - 1)) h (lenRefl (n - 1)))
+      | .app g b =>
+        match ← nd g with
+        | .const c [] =>
+          let some (k, lem, op) := (match c with
+            | "Nat.add" => some (``ProvedCore.Numbers.AddOk, ``N.add, fun (m n : Nat) => m + n)
+            | "Nat.mul" => some (``ProvedCore.Numbers.MulOk, ``N.mul, fun (m n : Nat) => m * n)
+            | "Nat.sub" => some (``ProvedCore.Numbers.SubOk, ``N.sub, fun (m n : Nat) => m - n)
+            | "Nat.pow" => some (``ProvedCore.Numbers.PowOk, ``N.pow, fun (m n : Nat) => m ^ n)
+            | _ => none) | step
+          let some H ← fact k | step
+          let some (m, hm) ← numOf red fuel b | return none
+          let some (n, hn) ← numOf red fuel a | return none
+          unless ProvedCore.Numbers.fits c m n do return none
+          let r := op m n
+          return some (r, mkAppN (mkConst lem) #[← E, H, ← L b, ← L a, nat m, nat n, nat r, hm, hn, lenRefl r])
+        | .app h' ty =>
+          -- OfNat.ofNat Nat b (instOfNatNat x)
+          let .const "OfNat.ofNat" [.zero] ← nd h' | step
+          let .const "Nat" [] ← nd ty | step
+          let .app i x ← nd a | step
+          let .const "instOfNatNat" [] ← nd i | step
+          let some H ← fact ``ProvedCore.Numbers.OfNatOk | step
+          let some (m, hm) ← numOf red fuel b | return none
+          let some (n, hn) ← numOf red fuel x | return none
+          if m != n then return none
+          return some (n, mkApp7 (mkConst ``N.ofNat) (← E) H (← L b) (← L x) (nat n) hm hn)
+        | _ => step
+      | _ => step
+    | _ => step : M (Option (Nat × LE)))
+  -- an answer cut off by the fuel is not kept
+  if r.isSome || fuel ≥ 60 then modify fun s => { s with mNum := s.mNum.insert e r }
+  return r
+where
+  step : M (Option (Nat × LE)) := do
+    if fuel == 0 then return none
+    let some (e', p) ← red e | return none
+    let some (n, h) ← numOf red (fuel - 1) e' | return none
+    return some (n, mkApp6 (mkConst ``N.red) (← E) (← L e) (← L e') (nat n) p h)
+
+/-- `Char.ofNat a` at a numeral `a` that is a valid code, in one step. -/
+partial def charStep (e f a : Nat) : M (Option (Nat × LE)) := do
+  let .const "Char.ofNat" [] ← nd f | return none
+  let some H ← fact ``ProvedCore.Numbers.CharOk | return none
+  let some (n, h) ← numOf (fun _ => return none) 0 a | return none
+  unless n < 55296 || (57343 < n && n < 1114112) do return none
+  let hole : FE := .const "$code" []
+  let r ← fill a (ProvedCore.Numbers.charE hole (ProvedCore.Numbers.validProof hole n))
+  return some (r, mkAppN (mkConst ``C.char) #[← E, H, ← L a, nat n, ← L r, h, reflTrue, reflE (mkConst ``Fragment.Expr) (← L r)])
+where
+  fill (a : Nat) : FE → M Nat
+    | .const "$code" _ => return a
+    | .app f x => do mk (.app (← fill a f) (← fill a x))
+    | e => ofFE e
 
 /-- One δ step at the head. -/
 partial def delta (e : Nat) : M (Option (Nat × LE)) := do
   if let some p := (← get).mDelta[e]? then return p
   let r ← match ← nd e with
     | .const c ls => do
-      let some ci := (← get).consts[c]? | throwError "unknown constant {c}"
+      let some ci ← findC c | throwError "unknown constant {c}"
       match ci.value with
       | none =>
         if let .recursor .. := ci.kind then
@@ -473,6 +654,7 @@ partial def delta (e : Nat) : M (Option (Nat × LE)) := do
             pure (some (r, mkAppN (mkConst ``C.delta) #[← E, str c, ← lvs ls, ci.ci, strsE ci.ps, ← L ci.type, ← L v,
               ← L r, ← look ci, hd, lenRefl ls.length, h]))
     | .app f a => do
+      if let some r ← charStep e f a then pure (some r) else
       match ← delta f with
       | none => pure none
       | some (f', p) => pure (some (← mk (.app f' a), mkApp5 (mkConst ``C.appFn) (← E) (← L f) (← L f') (← L a) p))
@@ -504,6 +686,51 @@ def overdue : M Unit := do
   let d := (← get).deadline
   if d != 0 then if (← IO.monoMsNow) > d then throwError "out of time"
 
+/-! ## Longer derivations about closed terms, kept -/
+
+/-- How much work a derivation has to be to become a theorem of its own. -/
+def lemmaWork : Nat := 40
+
+def tickWork : M Unit := modify fun s => { s with work := s.work + 1 }
+
+/-- Put the theorem `pf : type` into Lean's environment, under a name of its own. -/
+def addLemma (type pf : LE) : M LE := do
+  let n := thmName ((← get).auxTag ++ "L") (← get).lemN
+  let t0 ← IO.monoMsNow
+  addThm n type pf
+  let t1 ← IO.monoMsNow
+  modify fun s => { s with lemN := s.lemN + 1, lemMs := s.lemMs + (t1 - t0) }
+  return mkConst n
+
+/-- A kept theorem `ext E_k E a b g thm` in the environment at hand. -/
+def lift' (ext : Lean.Name) (k a b : Nat) (thm : LE) : M LE := do
+  let n := (← get).size
+  if k == n then return thm
+  return mkApp6 (mkConst ext) (V k) (V n) (← L a) (← L b) (← extTo k) thm
+
+/-- Run a reduction of the closed term `e` with its table of kept theorems. -/
+def keepRed (table : St → Std.HashMap Nat (Nat × Nat × LE)) (put : St → Std.HashMap Nat (Nat × Nat × LE) → St) (e : Nat) (go : M (Nat × Option LE)) :
+    M (Nat × Option LE) := do
+  let s ← get
+  if !s.lemmas || s.loose[e]! != 0 then return ← go
+  if let some (k, r, thm) := (table s)[e]? then return (r, some (← lift' ``C.ext k e r thm))
+  let w := s.work
+  let (r, p) ← go
+  let some p := p | return (r, p)
+  if (← get).work - w < lemmaWork then return (r, some p)
+  let thm ← addLemma (mkApp3 (mkConst ``C) (← E) (← L e) (← L r)) p
+  modify fun s => { put s ((table s).insert e (s.size, r, thm)) with work := w + 1 }
+  return (r, some thm)
+
+/-- A proof made in the context that stands for any, in the context `Γ`. -/
+def atCtx (Γ : Nat) (p : LE) : M LE := do
+  if Γ == 1 then return p
+  return p.replaceFVar (← G 1) (← G Γ)
+
+/-- `∀ Γ, …` from a proof made in the context 1. -/
+def anyCtx (p : LE) : M LE := do
+  return .lam `Γ (mkApp (mkConst ``List [0]) (mkConst ``Fragment.Expr)) (p.abstract #[← G 1]) .default
+
 /-! ## Inference and definitional equality -/
 
 partial def at' (Γ i : Nat) : M (Nat × LE) := do
@@ -518,6 +745,47 @@ partial def at' (Γ i : Nat) : M (Nat × LE) := do
   modify fun s => { s with mAt := s.mAt.insert (Γ, i) r }
   return r
 
+/-- How long the list of terms `σ` is. -/
+partial def ctxLen (σ : Nat) : M Nat := do
+  if σ == 0 then return 0
+  return (← ctxLen (← get).ctxs[σ]!.2.1) + 1
+
+/-- `e` with the terms `σ` (a list like a context, the last argument first) put in for the variables from `k` on: `SubEq σ k e r`. -/
+partial def sub (σ k e : Nat) : M (Nat × LE) := do
+  if σ == 0 then return (e, mkApp2 (mkConst ``SubEq.none) (nat k) (← L e))
+  if let some p := (← get).mSub[(σ, k, e)]? then return p
+  let r ← (do
+    if (← lo e) ≤ k then return (e, mkApp4 (mkConst ``SubEq.closed) (← G σ) (nat k) (← L e) (← cl k e))
+    else match ← nd e with
+      | .bvar i => do
+        let n ← ctxLen σ
+        if i < k + n then
+          let j := i - k
+          let (a, h) ← at' σ j
+          let (a', hl) ← lift k a 0
+          return (a', mkApp8 (mkConst ``SubEq.hit) (← G σ) (nat k) (nat j) (nat i) (← L a) (← L a') h (lenRefl i) |>.app hl)
+        else
+          let j := i - n
+          return (← mk (.bvar j), mkApp7 (mkConst ``SubEq.above) (← G σ) (nat k) (nat n) (nat j) (nat i) (lenRefl n) (lenRefl i) |>.app reflTrue)
+      | .app f a => go2 ``SubEq.app .app f a k
+      | .lam f a => go2 ``SubEq.lam .lam f a (k + 1)
+      | .pi f a => go2 ``SubEq.pi .pi f a (k + 1)
+      | .letE t v b => do
+        let (t', ht) ← sub σ k t
+        let (v', hv) ← sub σ k v
+        let (b', hb) ← sub σ (k + 1) b
+        return (← mk (.letE t' v' b'), mkAppN (mkConst ``SubEq.letE) #[← G σ, nat k, ← L t, ← L v, ← L b, ← L t', ← L v', ← L b', ht, hv, hb])
+      | _ => throwError "sub" : M (Nat × LE))
+  modify fun s => { s with mSub := s.mSub.insert (σ, k, e) r }
+  return r
+where
+  go2 (lem : Lean.Name) (c : Nat → Nat → Node) (f a k' : Nat) : M (Nat × LE) := do
+    let (f', hf) ← sub σ k f
+    let (a', ha) ← sub σ k' a
+    -- a lying producer uses the λ lemma for an application
+    let lem := if (← get).cfg.lieInst && lem == ``SubEq.app then ``SubEq.lam else lem
+    return (← mk (c f' a'), mkAppN (mkConst lem) #[← G σ, nat k, ← L f, ← L a, ← L f', ← L a', hf, ha])
+
 def levelEq (u v : FL) : M (Option LE) := do
   if ProvedCore.Level.eqC u v then
     return some (← byEval (isTrue' (mkApp2 (mkConst ``ProvedCore.Level.eq) (← lv u) (← lv v))) reflTrue)
@@ -528,21 +796,37 @@ mutual
 partial def whnfCore (e : Nat) : M (Nat × Option LE) := do
   if let some p := (← get).mCore[e]? then return p
   overdue
-  let r ← match ← nd e with
+  tickWork
+  let r ← keepRed (·.gCore) (fun s t => { s with gCore := t }) e do match ← nd e with
     | .app f a => do
-      let (f', pf) ← whnfCore f
-      match ← nd f' with
-      | .lam A b => do
-        let (r, h) ← inst b a 0
-        let p ← match pf with
-          | none => pure (mkApp6 (mkConst ``C.beta0) (← E) (← L A) (← L b) (← L a) (← L r) h)
-          | some pf => pure (mkAppN (mkConst ``C.beta) #[← E, ← L f, ← L A, ← L b, ← L a, ← L r, pf, h])
-        let (r', q) ← whnfCore r
-        pure (r', ← ctrans e r r' (some p) q)
-      | _ => do
+      let h ← headOf e
+      if (← nd h) matches .lam .. then
+        -- β, as many arguments at once as there are binders
+        let mut (cur, σ, t, args) := (h, 0, h, ← argsOf e)
+        let mut p := mkApp2 (mkConst ``BN.nil) (← E) (← L h)
+        while !args.isEmpty do
+          let .lam A b ← nd cur | break
+          let a := args.head!
+          p := mkApp7 (mkConst ``BN.cons) (← E) (← L t) (← G σ) (← L A) (← L b) (← L a) p
+          t ← mk (.app t a); σ ← cons a σ; cur := b; args := args.tail!
+        let (r0, hs) ← sub σ 0 cur
+        let mut r := r0
+        let mut q := mkApp7 (mkConst ``BN.done) (← E) (← L t) (← G σ) (← L cur) (← L r) p hs
+        for a in args do
+          q := mkApp5 (mkConst ``C.appFn) (← E) (← L t) (← L r) (← L a) q
+          t ← mk (.app t a); r ← mk (.app r a)
+        let (r', q') ← whnfCore r
+        pure (r', ← ctrans e r r' (some q) q')
+      else do
+        let (f', pf) ← whnfCore f
         let (e', p) ← match pf with
           | none => pure (e, none)
           | some pf => pure (← mk (.app f' a), some (mkApp5 (mkConst ``C.appFn) (← E) (← L f) (← L f') (← L a) pf))
+        if (← nd (← headOf f')) matches .lam .. then
+          let (r', q) ← whnfCore e'
+          pure (r', ← ctrans e e' r' p q)
+        else
+        if let some (r, q) ← boolStep e' then pure (r, ← ctrans e e' r p (some q)) else
         match ← iota none e' with
         | none => pure (e', p)
         | some (r, q) =>
@@ -557,10 +841,70 @@ partial def whnfCore (e : Nat) : M (Nat × Option LE) := do
   modify fun s => { s with mCore := s.mCore.insert e r }
   return r
 
+/-- A head step for `numOf`: without unfolding a definition where one can be made, else one unfolding. -/
+partial def headStepN (e : Nat) : M (Option (Nat × LE)) := do
+  let (e1, p1) ← whnfCore e
+  match p1 with
+  | some p => return some (e1, p)
+  | none => delta e1
+
+/-- `Nat.ble a b` or `Nat.beq a b` at two terms that stand for numbers. -/
+partial def boolStep (e : Nat) : M (Option (Nat × LE)) := do
+  let .app f b ← nd e | return none
+  let .app g a ← nd f | return none
+  let .const c [] ← nd g | return none
+  let some (k, lem, op) := (match c with
+    | "Nat.ble" => some (``ProvedCore.Numbers.BleOk, ``C.ble, Nat.ble)
+    | "Nat.beq" => some (``ProvedCore.Numbers.BeqOk, ``C.beq, Nat.beq)
+    | _ => none) | return none
+  let some H ← fact k | return none
+  let some (m, hm) ← numOf headStepN 64 a | return none
+  let some (n, hn) ← numOf headStepN 64 b | return none
+  let r ← mk (boolC (op m n))
+  return some (r, mkAppN (mkConst lem) #[← E, H, ← L a, ← L b, nat m, nat n, ← L r, hm, hn, reflE (mkConst ``Fragment.Expr) (← L r)])
+
+/-- What the head says of a term as a number: a constructor (1), an operation (2), nothing (0). -/
+partial def numHead (e : Nat) : M Nat := do
+  match ← nd e with
+  | .const "Nat.zero" [] => return 1
+  | .app f _ =>
+    match ← nd f with
+    | .const "Nat.succ" [] => return 1
+    | .const "Nat.pred" [] => return if (← fact ``ProvedCore.Numbers.PredOk).isSome then 2 else 0
+    | .app g _ =>
+      match ← nd g with
+      | .const "Nat.add" [] => return if (← fact ``ProvedCore.Numbers.AddOk).isSome then 2 else 0
+      | .const "Nat.mul" [] => return if (← fact ``ProvedCore.Numbers.MulOk).isSome then 2 else 0
+      | .const "Nat.sub" [] => return if (← fact ``ProvedCore.Numbers.SubOk).isSome then 2 else 0
+      | .const "Nat.pow" [] => return if (← fact ``ProvedCore.Numbers.PowOk).isSome then 2 else 0
+      | .app h ty =>
+        let .const "OfNat.ofNat" [.zero] ← nd h | return 0
+        let .const "Nat" [] ← nd ty | return 0
+        return if (← fact ``ProvedCore.Numbers.OfNatOk).isSome then 2 else 0
+      | _ => return 0
+    | _ => return 0
+  | _ => return 0
+
+/-- Two terms compared as numbers, as the core does it: `none` when one is not found to be a number, `some none` for two different numbers. -/
+partial def numCmp (Γ a b : Nat) : M (Option (Option LE)) := do
+  if (← fact ``ProvedCore.Numbers.BleOk).isNone && (← fact ``ProvedCore.Numbers.AddOk).isNone then return none
+  let x ← numHead a; let y ← numHead b
+  if x == 0 && y == 0 || x == 1 && y == 1 then return none
+  -- one by its shape, the other after head reduction
+  let none' : Nat → M (Option (Nat × LE)) := fun _ => return none
+  let (a, b, swap) ← if x == 0 then pure (b, a, true) else pure (a, b, false)
+  let some (m, hm) ← numOf none' 0 a | return none
+  let some (n, hn) ← numOf headStepN 64 b | return none
+  if m != n then return some none
+  let (a, b, hm, hn) := if swap then (b, a, hn, hm) else (a, b, hm, hn)
+  return some (some (mkApp7 (mkConst ``Q.num) (← E) (← G Γ) (← L a) (← L b) (nat m) hm hn))
+
 partial def whnf (e : Nat) : M (Nat × Option LE) := do
   if let some p := (← get).mWhnf[e]? then return p
-  let (e1, p1) ← whnfCore e
-  let r ← match ← delta e1 with
+  tickWork
+  let r ← keepRed (·.gWhnf) (fun s t => { s with gWhnf := t }) e do
+    let (e1, p1) ← whnfCore e
+    match ← delta e1 with
     | none => pure (e1, p1)
     | some (e2, p2) => do
       let (e3, p3) ← whnf e2
@@ -572,7 +916,7 @@ partial def whnf (e : Nat) : M (Nat × Option LE) := do
 ι on a major that reaches its constructor only through such a step, or whose comparisons need the context. -/
 partial def stepG (Γ e : Nat) : M (Option (Nat × LE)) := do
   let .const c us ← nd (← headOf e) | return none
-  let some ci := (← get).consts[c]? | return none
+  let some ci ← findC c | return none
   let .recursor nP nMot nMin nI rules := ci.kind | return none
   let n ← spineLen e
   let total := nP + nMot + nMin + nI + 1
@@ -652,7 +996,7 @@ partial def whnfG (Γ e : Nat) : M (Nat × Option RP) := do
 context (its comparisons are made in the context that stands for any). -/
 partial def iota (g : Option Nat) (e : Nat) : M (Option (Nat × LE)) := do
   let .const c us ← nd (← headOf e) | return none
-  let some ci := (← get).consts[c]? | return none
+  let some ci ← findC c | return none
   let .recursor nP nMot nMin nI rules := ci.kind | return none
   let args ← argsOf e
   if args.length != nP + nMot + nMin + nI + 1 || us.length != ci.ps.length then return none
@@ -724,7 +1068,7 @@ partial def iota (g : Option Nat) (e : Nat) : M (Option (Nat × LE)) := do
   let tail := #[← L rhs', ← L e, ← L r, hrhs, reflE nExpr (← L e), reflE nExpr (← L r)]
   -- the strict case: the major's domain is a stored family that is never a proposition
   if let .const I₀ ls₀ ← nd (← headOf dM) then
-    if let some c₀ := (← get).consts[I₀]? then
+    if let some c₀ ← findC I₀ then
       if let .induct nP₀ nI₀ cs₀ S₀ := c₀.kind then
         let dargs ← argsOf dM
         if ls₀.length == c₀.ps.length && dargs.length == nP₀ + nI₀
@@ -744,18 +1088,24 @@ partial def iota (g : Option Nat) (e : Nat) : M (Option (Nat × LE)) := do
   let some t ← (try some <$> tele 1 Tj' margs catch _ => pure none) | miss
   return some (r, mkAppN (mkConst ``C.iotaSlot) (common ++ #[pre, ← anyCtx t] ++ tail))
 
-/-- `∀ Γ, …` from a proof made in the context 1. -/
-partial def anyCtx (p : LE) : M LE := do
-  return .lam `Γ (mkApp (mkConst ``List [0]) (mkConst ``Fragment.Expr)) (p.abstract #[← G 1]) .default
-
-partial def piRes (T : Nat) : List Nat → M (Nat × LE)
-  | [] => return (T, mkApp (mkConst ``PiRes.nil) (← L T))
+partial def piRes (T : Nat) (as : List Nat) : M (Nat × LE) := do
+  let (r, h) ← go 0 T as
+  return (r, mkApp4 (mkConst ``PR.start) (← L T) (listE (mkConst ``Fragment.Expr) (← as.mapM L)) (← L r) h)
+where
+  go (σ T : Nat) : List Nat → M (Nat × LE)
+  | [] => do
+    let (r, h) ← sub σ 0 T
+    return (r, mkApp4 (mkConst ``PR.nil) (← G σ) (← L T) (← L r) h)
   | a :: as => do
-    let .pi A B ← nd T | throwError "piResidual: the telescope is too short"
-    let (B', h) ← inst B a 0
-    let (r, h') ← piRes B' as
-    return (r, mkAppN (mkConst ``PiRes.cons) #[← L A, ← L B, ← L a, ← L B', listE (mkConst ``Fragment.Expr) (← as.mapM L),
-      ← L r, h, h'])
+    match ← nd T with
+    | .pi A B =>
+      let (r, h) ← go (← cons a σ) B as
+      return (r, mkApp7 (mkConst ``PR.cons) (← G σ) (← L A) (← L B) (← L a) (listE (mkConst ``Fragment.Expr) (← as.mapM L)) (← L r) h)
+    | _ =>
+      if σ == 0 then throwError "piResidual: the telescope is too short"
+      let (T', hs) ← sub σ 0 T
+      let (r, h) ← go 0 T' (a :: as)
+      return (r, mkApp7 (mkConst ``PR.force) (← G σ) (← L T) (← L T') (listE (mkConst ``Fragment.Expr) (← (a :: as).mapM L)) (← L r) hs h)
 
 /-- `QL E as bs`, or in one context `QLG E Γ as bs`. -/
 partial def listEq (g : Option Nat) (as bs : List Nat) : M (Option LE) := do
@@ -786,9 +1136,31 @@ partial def tele (Γ T : Nat) : List Nat → M LE
       listE (mkConst ``Fragment.Expr) (← as.mapM L), ha, hd, h, hs]
 
 
+/-- A closed term's type is found once, in the context that stands for any. -/
 partial def infer (Γ e : Nat) : M (Nat × LE) := do
   if let some p := (← get).mJ[(Γ, e)]? then return p
+  let s ← get
+  if !s.lemmas || s.loose[e]! != 0 || s.nodes[e]! matches .const .. | .sort .. then return ← inferGo Γ e
+  if Γ != 1 then
+    let (T, p) ← infer 1 e
+    let r := (T, ← atCtx Γ p)
+    modify fun s => { s with mJ := s.mJ.insert (Γ, e) r }
+    return r
+  if let some (k, T, thm) := s.gJ[e]? then
+    let r := (T, mkApp5 (mkConst ``JA.at) (← E) (← G 1) (← L e) (← L T) (← lift' ``JA.ext k e T thm))
+    modify fun s => { s with mJ := s.mJ.insert (1, e) r }
+    return r
+  let w := s.work
+  let (T, p) ← inferGo 1 e
+  if (← get).work - w < lemmaWork then return (T, p)
+  let thm ← addLemma (mkApp3 (mkConst ``JA) (← E) (← L e) (← L T)) (← anyCtx p)
+  let r := (T, mkApp5 (mkConst ``JA.at) (← E) (← G 1) (← L e) (← L T) thm)
+  modify fun s => { s with gJ := s.gJ.insert e (s.size, T, thm), mJ := s.mJ.insert (1, e) r, work := w + 1 }
+  return r
+
+partial def inferGo (Γ e : Nat) : M (Nat × LE) := do
   overdue
+  tickWork
   let r ← (do match ← nd e with
     | .bvar i => do
       let (A, p) ← at' Γ i
@@ -805,27 +1177,47 @@ partial def infer (Γ e : Nat) : M (Nat × LE) := do
         let (T, h) ← instL ci.ps ls ci.type
         return (T, mkAppN (mkConst ``J.const) #[← E, ← G Γ, str c, ← lvs ls, ci.ci, strsE ci.ps, ← L ci.type,
           mkConst (thmName "kind" ci.pos), ← L T, ← look ci, mkConst (thmName "cieq" ci.pos), lenRefl ls.length, h])
-    | .app f a => do
-      let (tf, hf) ← infer Γ f
-      let (p, hr) ← whnfG Γ tf
-      let .pi A B ← nd p | throwError "a function type is expected: {← pp e} : {← pp tf}, that is {← pp p}"
-      let (ta, ha) ← infer Γ a
-      let (T, h) ← inst B a 0
-      let hd ← if ta == A then pure none
-        else if (← get).cfg.lieArg then pure (some (mkApp3 (mkConst ``Q.refl) (← E) (← G Γ) (← L ta)))
-        else match ← defEq Γ ta A false with
-          | some h => pure (some h)
-          | none => throwError "an argument's type is not the domain, in {← pp e}: {← pp ta} against {← pp A}"
-      match hr, hd with
-      | none, none => return (T, mkAppN (mkConst ``J.app0) #[← E, ← G Γ, ← L f, ← L a, ← L A, ← L B, ← L T, hf, ha, h])
-      | none, some hd =>
-        return (T, mkAppN (mkConst ``J.app1) #[← E, ← G Γ, ← L f, ← L a, ← L A, ← L B, ← L ta, ← L T, hf, ha, hd, h])
-      | hr, hd => do
-        let hd ← match hd with
-          | some h => pure h
-          | none => pure (mkApp3 (mkConst ``Q.refl) (← E) (← G Γ) (← L ta))
-        return (T, mkAppN (mkConst ``J.app) #[← E, ← G Γ, ← L f, ← L a, ← L tf, ← L A, ← L B, ← L ta, ← L T, hf,
-          ← toR Γ tf p hr, ha, hd, h])
+    | .app .. => do
+      -- down to a part whose type is known, or the head
+      let mut h := e
+      let mut args : List Nat := []
+      repeat
+        let .app f a ← nd h | break
+        h := f; args := a :: args
+        if (← get).mJ.contains (Γ, h) then break
+      let (T0, hT) ← infer Γ h
+      let mut (t, T, σ) := (h, T0, 0)
+      let mut sp := mkApp5 (mkConst ``Sp.start) (← E) (← G Γ) (← L t) (← L T) hT
+      for a in args do
+        let whole ← mk (.app t a)
+        let compare (ta A : Nat) : M (Option LE) := do
+          if ta == A then return none
+          if (← get).cfg.lieArg then return some (mkApp3 (mkConst ``Q.refl) (← E) (← G Γ) (← L ta))
+          match ← defEq Γ ta A false with
+          | some hq => return some hq
+          | none => throwError "an argument's type is not the domain, in {← pp whole}: {← pp ta} against {← pp A}"
+        match ← nd T with
+        | .pi A B =>
+          let (A', hA) ← sub σ 0 A
+          let (ta, ha) ← infer Γ a
+          let common := #[← E, ← G Γ, ← L t, ← L A, ← L B, ← G σ, ← L a, ← L A']
+          sp ← match ← compare ta A' with
+            | none => pure (mkAppN (mkConst ``Sp.app0) (common ++ #[sp, hA, ha]))
+            | some hd => pure (mkAppN (mkConst ``Sp.app) (common ++ #[← L ta, sp, hA, ha, hd]))
+          t := whole; T := B; σ ← cons a σ
+        | _ =>
+          let (T', hs) ← sub σ 0 T
+          let hj := mkApp8 (mkConst ``Sp.done) (← E) (← G Γ) (← L t) (← L T) (← G σ) (← L T') sp hs
+          let (p, hr) ← whnfG Γ T'
+          let .pi A B ← nd p | throwError "a function type is expected: {← pp t} : {← pp T'}, that is {← pp p}"
+          let (ta, ha) ← infer Γ a
+          let hd ← match ← compare ta A with
+            | some hq => pure hq
+            | none => pure (mkApp3 (mkConst ``Q.refl) (← E) (← G Γ) (← L ta))
+          sp := mkAppN (mkConst ``Sp.red) #[← E, ← G Γ, ← L t, ← L T', ← L A, ← L B, ← L a, ← L ta, hj, ← toR Γ T' p hr, ha, hd]
+          t := whole; T := B; σ ← cons a 0
+      let (R, hs) ← sub σ 0 T
+      return (R, mkApp8 (mkConst ``Sp.done) (← E) (← G Γ) (← L t) (← L T) (← G σ) (← L R) sp hs)
     | .lam A b => do
       let (s, u, hA, hs) ← sortOf Γ A
       let Δ ← cons A Γ
@@ -906,11 +1298,11 @@ partial def codom (e : Nat) : M Nat := do
 (`some false`), or not known. -/
 partial def constPrf (c : String) : M (Option Bool) := do
   if let some r := (← get).mCPrf[c]? then return r
-  let some ci := (← get).consts[c]? | return none
+  let some ci ← findC c | return none
   let r ← (do match ← nd (← headOf (← codom ci.type)) with
     | .sort _ => return some false
     | .const D ls => do
-      let some di := (← get).consts[D]? | return none
+      let some di ← findC D | return none
       let .sort u ← nd (← codom di.type) | return none
       let u := if ls.length == di.ps.length then u.subst di.ps ls else u
       if ProvedCore.Level.eqC u .zero then return some true
@@ -962,7 +1354,35 @@ either, and is remembered like one; only running out of time goes through. -/
 partial def defEq (Γ a b : Nat) (spec : Bool) : M (Option LE) := do
   if a == b then return some (mkApp3 (mkConst ``Q.refl) (← E) (← G Γ) (← L a))
   if let some r ← known Γ a b spec then return r
+  let s ← get
+  if s.lemmas && s.loose[a]! == 0 && s.loose[b]! == 0 then
+    if Γ != 1 then
+      let r ← defEq 1 a b spec
+      let r ← match r with
+        | some p => pure (some (← atCtx Γ p))
+        | none => pure none
+      modify fun s =>
+        let m := s.mQ.insert (Γ, a, b, spec) r
+        { s with mQ := if r.isSome then m.insert (Γ, a, b, !spec) r else m }
+      return r
+    let use (a b k : Nat) (thm : LE) : M LE := do return mkApp5 (mkConst ``QA.at) (← E) (← G 1) (← L a) (← L b) (← lift' ``QA.ext k a b thm)
+    if let some (k, thm) := s.gQ[(a, b)]? then return some (← use a b k thm)
+    if let some (k, thm) := s.gQ[(b, a)]? then return some (mkApp5 (mkConst ``Q.symm) (← E) (← G 1) (← L b) (← L a) (← use b a k thm))
+    if s.gNo.contains (a, b, false) || s.gNo.contains (b, a, false) || spec && (s.gNo.contains (a, b, true) || s.gNo.contains (b, a, true)) then return none
+    let w := s.work
+    let r ← defEqGo 1 a b spec
+    let some p := r | modify fun s => { s with gNo := s.gNo.insert (a, b, spec) }; return none
+    if (← get).work - w < lemmaWork then return r
+    let thm ← addLemma (mkApp3 (mkConst ``QA) (← E) (← L a) (← L b)) (← anyCtx p)
+    modify fun s => { s with gQ := s.gQ.insert (a, b) (s.size, thm), work := w + 1 }
+    let r := some (← use a b (← get).size thm)
+    modify fun s => { s with mQ := (s.mQ.insert (1, a, b, spec) r).insert (1, a, b, !spec) r }
+    return r
+  defEqGo Γ a b spec
+
+partial def defEqGo (Γ a b : Nat) (spec : Bool) : M (Option LE) := do
   overdue
+  tickWork
   let r ← (try cmpHeads Γ a b spec catch _ => do overdue; pure none)
   modify fun s =>
     let m := s.mQ.insert (Γ, a, b, spec) r
@@ -1018,7 +1438,10 @@ partial def defEqCore (Γ a b : Nat) (spec : Bool) : M (Option LE) := do
     match ← lams Γ a b spec with
     | some h => return some (mkApp5 (mkConst ``Q.lam) (← E) (← G Γ) (← L a) (← L b) h)
     | none => if spec then return none else irrel Γ a b
-  | _, _ => lazyDelta Γ a b spec
+  | _, _ =>
+    match ← numCmp Γ a b with
+    | some r => return r
+    | none => lazyDelta Γ a b spec
 
 /-- `LOk Γ a b`. -/
 partial def lams (Γ a b : Nat) (spec : Bool) : M (Option LE) := do
@@ -1077,7 +1500,27 @@ partial def spineEq (Γ a b : Nat) (spec : Bool) : M (Option LE) := do
     else return none
   | _, _ => return none
 
+/-- η: the λ `a` against `f`, whose type reduces to a Π. -/
+partial def eta (Γ a f : Nat) : M (Option LE) := do
+  let .lam A b ← nd a | return none
+  let (tb, h1) ← infer Γ f
+  let (p, h2) ← whnfG Γ tb
+  let .pi A' B ← nd p | return none
+  let some h3 ← defEq Γ A' A false | return none
+  let Δ ← cons A Γ
+  let (f', hf) ← lift 1 f 0
+  let fx ← mk (.app f' (← mk (.bvar 0)))
+  let some h4 ← defEq Δ b fx false | return none
+  let (t, h5) ← infer Δ b
+  let some h6 ← defEq Δ t B false | return none
+  return some (mkAppN (mkConst ``Q.eta) #[← E, ← G Γ, ← L A, ← L b, ← L f, ← L tb, ← L A', ← L B, ← L f', ← L t, h1, ← toR Γ tb p h2, h3, hf, h4, h5, h6])
+
 partial def structural (Γ a b : Nat) (spec : Bool) : M (Option LE) := do
+  if (← nd a) matches .lam .. then
+    if let some h ← (try eta Γ a b catch _ => do overdue; pure none) then return some h
+  else if (← nd b) matches .lam .. then
+    if let some h ← (try eta Γ b a catch _ => do overdue; pure none) then
+      return some (mkApp5 (mkConst ``Q.symm) (← E) (← G Γ) (← L b) (← L a) h)
   if (← spineLen a) == (← spineLen b) then
     if let some h ← spineEq Γ a b spec then return some h
   if spec then return none else irrel Γ a b
@@ -1101,34 +1544,71 @@ end
 def envTy : LE := mkConst ``Fragment.Env
 def ciTy : LE := mkConst ``Fragment.ConstInfo
 
-def startEnv (b p : Nat) : M Unit := do
-  addDef (thmName "V" 0) envTy (mkConst ``Fragment.Env.empty)
-  addThm (thmName "cov" 0) (mkApp4 (mkConst ``Cov) (nat b) (nat p) (V 0) (nat 0)) (mkApp2 (mkConst ``Cov.empty) (nat b) (nat p))
-  modify fun s => { s with base := b, modulus := p }
+/-- Forget what was found for one declaration. -/
+def St.clear (s : St) : St := { s with
+  mExt := {}, mLook := {}, mCore := {}, mDelta := {}, mWhnf := {}, mJ := {}, mQ := {}, mStep := {}, mTy := {}, mPrf := {}, iotaMissed := {}, mFact := {}, mNum := {} }
 
-/-- Store a constant: its record `ci k`, the environment `V (k+1)`, and the facts the rules read. -/
-def store (name : String) (ps : List String) (type : FE) (kind : Fragment.ConstKind) : M Unit := do
+def treeE : LE := mkConst (thmName "names" 0)
+
+/-- A balanced search tree from the names' keys, sorted, to their places. -/
+partial def treeOf (a : Array (Nat × Nat)) (lo hi : Nat) : LE :=
+  if lo ≥ hi then mkConst ``NTree.leaf
+  else
+    let m := (lo + hi) / 2
+    mkApp4 (mkConst ``NTree.node) (nat a[m]!.1) (nat a[m]!.2) (treeOf a lo m) (treeOf a (m + 1) hi)
+
+/-- The places of the names, the modulus and the base of their keys: what every module of a file needs to know. -/
+def setNames (b p : Nat) (names : List String) : M Unit := do
+  let mut place : Std.HashMap String Nat := {}
+  let mut k := 0
+  for n in names do
+    if place.contains n then throwError "{n} is declared twice"
+    place := place.insert n k
+    k := k + 1
+  modify fun s => { s with base := b, modulus := p, place }
+
+/-- The empty environment, with the tree of all the names of the file. -/
+def startEnv (b p : Nat) (names : List String) : M Unit := do
+  setNames b p names
+  let keys := ((names.map (nkey b p)).toArray.zipIdx).qsort fun x y => x.1 < y.1
+  addDef (thmName "names" 0) (mkConst ``NTree) (treeOf keys 0 keys.size)
+  addDef (thmName "V" 0) envTy (mkConst ``Fragment.Env.empty)
+  addThm (thmName "upto" 0) (mkApp5 (mkConst ``Upto) (nat b) (nat p) treeE (V 0) (nat 0)) (mkApp3 (mkConst ``Upto.empty) (nat b) (nat p) treeE)
+
+def placeOf (name : String) : M Nat := do
+  let some k := (← get).place[name]? | throwError "{name} is not among the names of the file"
+  return k
+
+/-- The key of `name`, and its proof. -/
+def keyOf (name : String) : M (Nat × LE) := do
   let s ← get
-  if s.consts.contains name then throwError "{name} is declared twice"
+  let n := nkey s.base s.modulus name
+  if s.loaded then return (n, mkConst (thmName "key" (← placeOf name)))
+  let nm := str name
+  return (n, mkApp7 (mkConst ``nkey_eq) (nat s.base) (nat s.modulus) nm (toExpr name.toList) (nat n) (reflE (mkConst ``String) nm) (lenRefl n))
+
+/-- `Fresh V_size name`: the place of `name` is not below the size. -/
+def freshHere (name : String) : M LE := do
+  let s ← get
+  let m ← placeOf name
+  if m < s.size then throwError "{name} is declared twice"
+  let (n, hkey) ← keyOf name
+  return mkAppN (mkConst ``Upto.fresh) #[nat s.base, nat s.modulus, treeE, V s.size, nat s.size, str name, nat n, nat m,
+    mkConst (thmName "upto" s.size), hkey, lenRefl m, reflTrue]
+
+/-- Store a constant: its record `ci k`, the environment `V (k+1)`, and the facts the rules read. When every constant is stored
+already, only take note that this one comes next. -/
+def store (name : String) (i : Fragment.ConstInfo) : M Unit := do
+  let s ← get
   let k := s.size
-  let T ← ofFE type
-  let v ← match kind with
-    | .defn v => pure (some (← ofFE v))
-    | _ => pure none
-  let kindE ← match v with
-    | some v => pure (mkApp (mkConst ``Fragment.ConstKind.defn) (← L v))
-    | none => match kind with
-      | .recursor a b c d rs =>
-        pure (mkApp5 (mkConst ``Fragment.ConstKind.recursor) (nat a) (nat b) (nat c) (nat d)
-          (listE (mkConst ``Fragment.RecRule) (← rs.mapM ruleE)))
-      | .ctor i a b => pure (mkApp3 (mkConst ``Fragment.ConstKind.ctor) (str i) (nat a) (nat b))
-      | .induct a b cs S => do
-        addDef (thmName "spec" k) (mkConst ``Fragment.IndSpec) (toExpr S)
-        pure (mkApp4 (mkConst ``Fragment.ConstKind.induct) (nat a) (nat b) (strsE cs) (mkConst (thmName "spec" k)))
-      | .assumed => pure (mkConst ``Fragment.ConstKind.assumed)
-      | .defn _ => throwError "unreachable"
+  if (← placeOf name) != k then throwError "{name} is not the constant number {k}"
+  if s.loaded then
+    modify fun s => { s with size := k + 1 }.clear
+    return
+  if let .induct _ _ _ S := i.kind then addDef (thmName "spec" k) (mkConst ``Fragment.IndSpec) (toExpr S)
+  let c ← mkCI k name i
+  let ps := i.lparams; let T := c.type; let kindE := c.kindE; let ci := c.ci
   let lit := mkApp3 (mkConst ``Fragment.ConstInfo.mk) (strsE ps) (← L T) kindE
-  let ci := mkConst (thmName "ci" k)
   addDef (thmName "ci" k) ciTy lit
   if ps.isEmpty then
     addThm (thmName "ty0" k) (mkApp2 (mkConst ``Ty0) ci (← L T)) (mkApp4 (mkConst ``Exists.intro [1])
@@ -1140,25 +1620,20 @@ def store (name : String) (ps : List String) (type : FE) (kind : Fragment.ConstK
     addDef (thmName "kind" k) (mkConst ``Fragment.ConstKind) kindE
     addThm (thmName "cieq" k) (eqE ciTy ci (mkApp3 (mkConst ``Fragment.ConstInfo.mk) (strsE ps) (← L T)
       (mkConst (thmName "kind" k)))) (reflE ciTy ci)
-  if v.isSome then addThm (thmName "dfeq" k) (eqE ciTy ci lit) (reflE ciTy ci)
+  if c.value.isSome then addThm (thmName "dfeq" k) (eqE ciTy ci lit) (reflE ciTy ci)
   -- the environment
   let nm := str name
   addDef (thmName "V" (k + 1)) envTy (mkApp3 (mkConst ``Fragment.Env.add) (V k) nm ci)
   addThm (thmName "look" k) (mkApp3 (mkConst ``Look) (V (k + 1)) nm ci) (mkApp3 (mkConst ``Look.new) (V k) nm ci)
-  let n := nkey s.base s.modulus name
   let b := nat s.base; let p := nat s.modulus
-  let chars := toExpr name.toList
-  addThm (thmName "key" k) (eqE (mkConst ``Nat) (mkApp3 (mkConst ``nkey) b p nm) (nat n))
-    (mkApp7 (mkConst ``nkey_eq) b p nm chars (nat n) (reflE (mkConst ``String) nm) (lenRefl n))
+  let (n, hkey) ← keyOf name
+  addThm (thmName "key" k) (eqE (mkConst ``Nat) (mkApp3 (mkConst ``nkey) b p nm) (nat n)) hkey
   let key := mkConst (thmName "key" k)
-  let cov := mkConst (thmName "cov" k)
-  if s.mask.testBit n then throwError "two names with the same number: {name}"
-  let falseE := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``false)
+  let upto := mkConst (thmName "upto" k)
   addThm (thmName "fresh" k) (mkApp2 (mkConst ``Fresh) (V k) nm)
-    (mkAppN (mkConst ``Cov.fresh) #[b, p, V k, nat s.mask, nm, nat n, cov, key, falseE])
-  let m' := s.mask ||| (1 <<< n)
-  addThm (thmName "cov" (k + 1)) (mkApp4 (mkConst ``Cov) b p (V (k + 1)) (nat m'))
-    (mkAppN (mkConst ``Cov.add) #[b, p, V k, nat s.mask, nm, ci, nat n, nat m', cov, key, lenRefl m'])
+    (mkAppN (mkConst ``Upto.fresh) #[b, p, treeE, V k, nat k, nm, nat n, nat k, upto, key, lenRefl k, reflTrue])
+  addThm (thmName "upto" (k + 1)) (mkApp5 (mkConst ``Upto) b p treeE (V (k + 1)) (nat (k + 1)))
+    (mkAppN (mkConst ``Upto.add) #[b, p, treeE, V k, nat k, nm, ci, nat n, upto, key, lenRefl k])
   addThm (thmName "ext0_" k) (mkApp2 (mkConst ``Ext) (V k) (V (k + 1)))
     (mkApp4 (mkConst ``Ext.step) (V k) nm ci (mkConst (thmName "fresh" k)))
   let e := k + 1
@@ -1168,10 +1643,7 @@ def store (name : String) (ps : List String) (type : FE) (kind : Fragment.ConstK
     addThm (thmName s!"ext{t}_" a) (mkApp2 (mkConst ``Ext) (V a) (V e))
       (mkApp5 (mkConst ``Ext.trans) (V a) (V m) (V e) (mkConst (thmName s!"ext{t-1}_" a)) (mkConst (thmName s!"ext{t-1}_" m)))
     t := t + 1
-  modify fun s => { s with
-    size := k + 1, mask := m'
-    consts := s.consts.insert name { pos := k, name, ps, type := T, kind, value := v, kindE, ci }
-    mExt := {}, mLook := {}, mCore := {}, mDelta := {}, mWhnf := {}, mAt := {}, mJ := {}, mQ := {}, mStep := {}, mTy := {}, mPrf := {}, iotaMissed := {} }
+  modify fun s => { s with size := k + 1, consts := s.consts.insert name c }.clear
 
 /-- The constants a declaration stores, latest last. -/
 def members : Checker.Translate.FDecl → Except String (List (String × Fragment.ConstInfo))
@@ -1185,7 +1657,7 @@ def members : Checker.Translate.FDecl → Except String (List (String × Fragmen
 def storeDecl (d : Checker.Translate.FDecl) : M Unit := do
   match members d with
   | .error e => throwError "no specification: {e}"
-  | .ok ms => ms.forM fun (n, ci) => store n ci.lparams ci.type ci.kind
+  | .ok ms => ms.forM fun (n, ci) => store n ci
 
 /-! ## One declaration's check -/
 
@@ -1201,6 +1673,7 @@ structure Row where
 /-- Build and add `ok k : ∀ o, ThmOk V_k c ci v` (or `DefOk`), for the declaration about to be stored
 at position `k`. The value of a theorem is the definition `val k`. -/
 def check (d : Checker.Translate.FDecl) (dE : LE) : M (Option Row) := do
+  if (← get).cfg.lieSaid then throwError "(kernel) application type mismatch"
   let (c, v, isThm) ← match d with
     | .defn c v => pure (c, v, false)
     | .thm c v => pure (c, v, true)
@@ -1208,8 +1681,8 @@ def check (d : Checker.Translate.FDecl) (dE : LE) : M (Option Row) := do
   let k := (← get).size
   let t0 ← IO.monoMsNow
   let aux0 := (← get).auxMs
-  let T ← ofFE c.type
-  let v ← ofFE v
+  let T ← ofShared c.type
+  let v ← ofShared v
   let (s, u, hT, hs) ← sortOf 0 T
   let (Tv, hv) ← infer 0 v
   let some hd ← defEq 0 Tv T false | throwError "the value's type is not the declared one"
@@ -1220,14 +1693,8 @@ def check (d : Checker.Translate.FDecl) (dE : LE) : M (Option Row) := do
   let hpT ← lp c.lparams T
   let hpv ← lp c.lparams v
   -- freshness of the name, proved here (the constant is stored later)
-  let st ← get
   let nm := str c.name
-  let b := nat st.base; let p := nat st.modulus
-  if st.consts.contains c.name then throwError "{c.name} is declared twice"
-  let n := nkey st.base st.modulus c.name
-  let hkey := mkApp7 (mkConst ``nkey_eq) b p nm (toExpr c.name.toList) (nat n) (reflE (mkConst ``String) nm) (lenRefl n)
-  let hf := mkAppN (mkConst ``Cov.fresh) #[b, p, V k, nat st.mask, nm, nat n, mkConst (thmName "cov" k), hkey,
-    mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``false)]
+  let hf ← freshHere c.name
   let r ← mk (.sort u)
   let args := #[← E, nm, strsE c.lparams, ← L T, ← L v, ← L s, ← lv u, ← L Tv, hf, hT, ← toR 0 s r hs, hv, hd, hpT, hpv] ++ hu
   let pf := mkAppN (mkConst (if isThm then ``thmOk else ``defOk)) args
@@ -1242,7 +1709,7 @@ def check (d : Checker.Translate.FDecl) (dE : LE) : M (Option Row) := do
   let type := Lean.Expr.forallE `o (mkConst ``Fragment.LevelOracle) body .default
   let t1 ← IO.monoMsNow
   let aux1 := (← get).auxMs
-  let objs ← pf.numObjs
+  let objs ← if (← get).lemmas then pure 0 else pf.numObjs
   let t2 ← IO.monoMsNow
   addThm (thmName "ok" k) type pf
   let t3 ← IO.monoMsNow
@@ -1258,8 +1725,7 @@ def check (d : Checker.Translate.FDecl) (dE : LE) : M (Option Row) := do
   return some { name := c.name, isThm, produceMs := t1 - t0 - (aux1 - aux0), auxMs := aux1 - aux0, kernelMs := t3 - t2, objs, linkMs := t4 - t3 }
 
 /-- Clear the per-declaration memos. -/
-def fresh : M Unit := modify fun s => { s with
-  mExt := {}, mLook := {}, mCore := {}, mDelta := {}, mWhnf := {}, mAt := {}, mJ := {}, mQ := {}, mStep := {}, mTy := {}, mPrf := {}, iotaMissed := {} }
+def fresh : M Unit := modify St.clear
 
 /-! ## An inductive block -/
 
@@ -1277,15 +1743,6 @@ def applyRefl (c : Lean.Name) (args : Array (Option LE)) : M LE := do
     e := mkApp e a
     ty := body.instantiate1 a
   return e
-
-/-- `Fresh V_size name`, proved from the covering number. -/
-def freshHere (name : String) : M LE := do
-  let s ← get
-  let n := nkey s.base s.modulus name
-  let b := nat s.base; let p := nat s.modulus; let nm := str name
-  let hkey := mkApp7 (mkConst ``nkey_eq) b p nm (toExpr name.toList) (nat n) (reflE (mkConst ``String) nm) (lenRefl n)
-  return mkAppN (mkConst ``Cov.fresh) #[b, p, V s.size, nat s.mask, nm, nat n, mkConst (thmName "cov" s.size), hkey,
-    mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``false)]
 
 /-- `CtxTy V_size B tail l i`, for the context `l` over the context `tail`. -/
 partial def ctxTy (B : LE) (tail : Nat) (l : List Nat) (i : Nat) : M LE := do
@@ -1341,7 +1798,7 @@ def checkBlock (d : Checker.Translate.FDecl) (dE : LE) : M Row := do
     hst := mkApp6 (mkConst ``AllSt.cons) E0 (str n) ci.ci (strsE st) (← look ci) hst
     st := n :: st
   let (T, hT) ← infer 0 (← ofFE S.indType)
-  store S.name S.lparams S.indType S.indInfo.kind
+  store S.name S.indInfo
   let E1 ← E
   let params ← S.params.mapM ofFE
   let Γp ← params.foldrM (fun A Γ => cons A Γ) 0
@@ -1353,7 +1810,7 @@ def checkBlock (d : Checker.Translate.FDecl) (dE : LE) : M Row := do
     let h2 ← ctxTy (mkApp2 (mkConst ``boundB) SE (toExpr c)) Γp ctx 0
     let h3 ← telesTy SE Γp ctx c.fields 0
     parts := (c, s, u, h1, r, h2, h3) :: parts
-  for c in S.ctors do store c.name S.lparams (S.ctorType c) (S.ctorInfo c).kind
+  for c in S.ctors do store c.name (S.ctorInfo c)
   let E2 ← E
   let mut hcs := mkApp3 (mkConst ``CtorsTy.nil) E1 E2 SE
   let mut done : List Fragment.CtorSpec := []
@@ -1363,10 +1820,10 @@ def checkBlock (d : Checker.Translate.FDecl) (dE : LE) : M Row := do
     done := c :: done
   let (Tr, hrec) ← infer 0 (← ofFE S.recType)
   let pf ← applyRefl ``blockOk #[E0, E1, E2, SE, strsE used, ← L T, ← L Tr, none, none, some reflTrue, hst, hfr, hT, hcs, hrec]
-  store S.recName S.recLparams S.recType S.recInfo.kind
+  store S.recName S.recInfo
   let t1 ← IO.monoMsNow
   let aux1 := (← get).auxMs
-  let objs ← pf.numObjs
+  let objs ← if (← get).lemmas then pure 0 else pf.numObjs
   let t2 ← IO.monoMsNow
   let type := Lean.Expr.forallE `o (mkConst ``Fragment.LevelOracle) (mkApp3 (mkConst ``Fragment.IndOk) (.bvar 0) E0 SE) .default
   addThm (thmName "ok" k) type pf

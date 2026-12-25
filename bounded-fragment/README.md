@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 **ALPHA: work in progress, published as it stands.** Version 0.4.0 of a Lean development,
-with its link package `link/` 0.12.1. It edits a copy of
+with its link package `link/` 0.12.2. It edits a copy of
 [con-leche](https://github.com/leanprover/con-leche)'s proof fragment so that its
 universe laws are asked only up to a bound, and restates the fragment's soundness and model
 theorem over bounded level values. Four kinds of result rest on it.
@@ -26,7 +26,7 @@ constant only at listed level values, and at those alone it may read two differe
 
 [`kernel-acceptance/`](../kernel-acceptance/README.md) proves each of these theorems about the first
 three files below again, without the condition that the proved core accepts the file, and the same kinds of theorem
-about a file with all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), which the proved core did not accept until release 0.16.0. The theorems in this
+about a file with all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), which the proved core did not accept until release 0.16.0. Since release 0.19.0 it also proves, for the declarations of two chapters of the Principia formalization, points 1 to 4 of the [full statement for every file](../docs/progress.md#one-theorem-for-every-file). The theorems in this
 directory keep the condition.
 
 | File | What it holds | Declarations |
@@ -389,18 +389,18 @@ statements against con-leche's; they are not proofs.
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. The name of each check is
-beside its figure. The build run was made on 2026-12-24 on the published copy (link 0.12.1, proved-core 0.14.3), with the generators' header comments
+beside its figure. The build run was made on 2026-12-24 on the published copy (link 0.12.1, proved-core 0.14.3; this release has link 0.12.2, the same code with other comments), with the generators' header comments
 rewritten as the published ones: 449 checks, its own self-tests and planted controls among them, and all passed. It builds the modules of the full ✱9
 file too; the rest of what is said of that file was checked in
 [`kernel-acceptance/`](../kernel-acceptance/README.md#what-was-measured)'s runs.
 
-- **Same code as the work copy**: 172 published files equal the project's own copy with comments
+- **Same code as the work copy**: 175 published files equal the project's own copy with comments
   removed.
 - **The vendored fragment** (`vendored-fragment`): the unchanged copy of con-leche's
   fragment is checked against its `SHA256SUMS`, and that file against a pinned digest, before
   anything reads it.
 - **Sources** (`source-scan`, `license-headers`, `import-boundaries`, `link-source-scan`,
-  `link-license-headers`): 67 `.lean` files scanned in the core package and 105 in `link/`, with no `sorry`, no axiom
+  `link-license-headers`): 67 `.lean` files scanned in the core package and 108 in `link/`, with no `sorry`, no axiom
   declaration and none of the other forbidden words outside comments (a text test, with its
   limits). Of the 48 modules under `BoundedFragment/`, 32 are copies of con-leche modules,
   each naming its source file, and 16 are new; the core imports nothing outside Lean and
@@ -449,7 +449,7 @@ file too; the rest of what is said of that file was checked in
 | `BoundedFragment/` | the edited copy (32 modules copied from con-leche's `whitepaper/Fragment/`, each saying what changed), `Below.lean` (the level invariant) and `Census.lean` (the level census) |
 | `BoundedFragmentTests/` | `ChoicePins.lean` and `QuotPins.lean`, which compare the written-out constants with those of the Lean that builds the package, with a small checker that they use; the comparison of the copied modules' declarations and its controls and fixtures, the census tests, the lists of allowed differences and drops, and the list of names whose axioms are printed |
 | `MustFail/` | negative controls that must fail, each with a twin that must compile |
-| `link/BoundedFragmentLink/` | `Bridge.lean` (bounded-chain's classes to ours), `EndToEnd.lean` (the general forms and the first subject's end theorems), `StringKeptEnd.lean`, `Star9End.lean`, `QFEnd.lean` (the other files' models), `NoProofOfFalse*.lean`, `StringKeptNoProofOfFalse.lean`, `Star9NoProofOfFalse.lean` (no proof of `False`), `*Census.lean` (their level census and coverage; the first subject's is in `EndToEnd.lean`), `FirstSubjectExact.lean` and `BlockAnns.lean` (which annotations each block's comparison removes), and `FirstSubject/`, `StringKept/`, `Star9/`, `QF/`, `Star9Full/` (each file as a Lean term and its listed level values, generated). `Star9FullCensus.lean` also says which statement is stored as ✱9·31 |
+| `link/BoundedFragmentLink/` | `Bridge.lean` (bounded-chain's classes to ours), `EndToEnd.lean` (the general forms and the first subject's end theorems), `StringKeptEnd.lean`, `Star9End.lean`, `QFEnd.lean` (the other files' models), `NoProofOfFalse*.lean`, `StringKeptNoProofOfFalse.lean`, `Star9NoProofOfFalse.lean` (no proof of `False`), `*Census.lean` (their level census and coverage; the first subject's is in `EndToEnd.lean`), `FirstSubjectExact.lean` and `BlockAnns.lean` (which annotations each block's comparison removes), and `FirstSubject/`, `StringKept/`, `Star9/`, `QF/`, `Star9Full/` (each file as a Lean term and its listed level values, generated). `Star9FullCensus.lean` also says which statement is stored as ✱9·31. `PStar2/` and `PStar54/`: two chapters of the Principia formalization in the same form (`PStar54/` without a list of level values), for [`kernel-acceptance/`](../kernel-acceptance/README.md#two-chapters-of-the-principia-formalization); no theorem here is about them |
 | `BoundedFragment/Axioms/`, `Quot/`, `Choice/` | new, but for the passages that their headers name: Lean's three standard axioms and quotient constants written out, what may be stored without con-leche's check, and the proof that a model extends by it |
 | `link/BoundedFragmentLink/Axioms/`, `link/BoundedFragmentLinkTests/Axioms/` | the theorem for files with Lean's own axioms, what follows from it, and its tests |
 | `BoundedFragment/ProjField.lean`; `link/BoundedFragmentLink/Bytes.lean`, `Projections.lean`, `Parts.lean`, `Axioms/BytesMeaning.lean`, `OneModel.lean`, `ProjectionsInFile.lean`, `LiteralsInFile.lean` | the theorem about the bytes of a file, and the values of what is written for projections, numbers and strings |
@@ -496,7 +496,7 @@ modules needed are built from source, as in the runs under *What was measured*. 
 commands above were run as typed on a fresh copy of the published files on 2026-12-24; each came out
 as its comment says.
 
-The comparison of the copied modules' declarations, the controls, the regeneration and round trip of the files and
+The comparison of the copied modules' declarations, the controls, the regeneration and round trip of the four files that have a model theorem here and
 the axiom prints are run by this project's build script, which is not published.
 
 The comments of the published files were rewritten from the project's work copy, and so
@@ -521,4 +521,4 @@ and the rest of the link package included, is MIT OR Apache-2.0, at your option,
 is all material written for this project (the repository README's *Licence* section), except
 that the generated `Decls.lean` files in `link/BoundedFragmentLink/` also hold definitions of
 Lean's own library, written out as data; those are under Lean's licence, Apache-2.0, and the
-MIT option does not cover them. This project is not affiliated with or endorsed by con-leche's authors.
+MIT option does not cover them. The two in `PStar2/` and `PStar54/` are under Apache-2.0 only as whole files ([NOTICE.txt](../subjects/principia-11.0.0-8d0f35b/NOTICE.txt)). This project is not affiliated with or endorsed by con-leche's authors.

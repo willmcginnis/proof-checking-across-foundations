@@ -1,0 +1,13 @@
+SPDX-License-Identifier: Apache-2.0
+
+star2.ndjson.xz and star54.ndjson.xz are two parts of one export of the Principia formalization. They hold text of two origins, and neither is this project's to license anew.
+
+1. The records whose names begin with "PM." are of the Principia formalization (https://github.com/willmcginnis/principia-mathematica-lean), release 11.0.0, commit
+   8d0f35b8b9766ccb324606e19866467c3e337d9b, Copyright (c) 2026 Will McGinnis, licensed MIT OR Apache-2.0, at your option.
+2. The other records (261 of the 401 in star2, 350 of the 1,236 in star54; 47 and 79 of them theorems, with their proofs) are of the library of Lean 4
+   (https://github.com/leanprover/lean4), version 4.34.1, Copyright (c) the Lean 4 authors (Lean FRO, Microsoft Corporation and contributors), licensed under the Apache License,
+   Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0; a copy: bounded-fragment/LICENSE-con-leche). The MIT option does not cover them, so each file as a whole is Apache-2.0.
+
+Changed: written out by lean4export as records, cut to the propositions listed in star2.roots and star54.roots with all they use, and renumbered (principia-file/lean_export_slice.py).
+
+The same holds for bounded-fragment/link/BoundedFragmentLink/PStar2/Decls.lean and PStar54/Decls.lean, which are these records written as Lean definitions by the reader of proved-core/.

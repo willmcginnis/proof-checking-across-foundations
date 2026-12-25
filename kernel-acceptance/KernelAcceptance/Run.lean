@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of kernel-acceptance. UNTRUSTED (it drives `Produce.lean`).
+Part of kernel-acceptance 0.4.0 (0.4.0: larger keys, and a control reads whose refusal it is from where the error came from; 0.3.0: more tries for the name numbers). UNTRUSTED (it drives `Produce.lean`).
 -/
 import KernelAcceptance.Produce
 
@@ -20,7 +20,10 @@ namespace KernelAcceptance.Producer
 
 open Lean Elab Command
 
-/-- A base and a modulus that give the names distinct numbers. -/
+/-- The modulus of the names' keys: a prime, 2^61 - 1. -/
+def keyModulus : Nat := 2305843009213693951
+
+/-- A base that gives the names distinct keys. -/
 def findKey (names : List String) (p : Nat) : Nat → Nat → Option Nat
   | 0, _ => none
   | f + 1, b =>
@@ -64,13 +67,15 @@ def hot [Ns] : M String := do
 /-- `#accept_subject decls` proves that the declarations `decls : List FDecl` pass con-leche's checks, one theorem per declaration (not that `ProvedCore.run` accepts them).
 
 * `only "a" "b"`: only these declarations (each name has to be found); `max n`: only the first `n` records;
-* `lie arg|inst|k`: a producer that is wrong in that way, for the controls;
-* `control accepted|producer|kernel`: what has to happen to every declaration asked, else the command fails:
+* `lie arg|inst|k|said`: a producer that is wrong in that way, for the controls (`said`: it throws the kernel's words itself);
+* `control accepted|producer|kernel "text"`: what has to happen to every declaration asked, else the command fails:
   `accepted`, all accepted; `producer`, all refused by the producer (a reason of its own, not a time limit);
-  `kernel`, all refused by the kernel's type check (a kernel stack or time limit is no refusal). Keeps nothing;
+  `kernel`, all refused by the kernel's type check (a kernel stack or time limit is no refusal). Whose refusal it is is read
+  from where the error came from (`kernelMark`, set where a declaration is submitted), not from its words; with a text,
+  each refusal has to contain it as well. Keeps nothing;
 * `limit ms`: give up on a declaration the producer works on for longer;
 * `into Name`: the namespace of the theorems (default `KernelAcceptance.Out`). -/
-syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max" num)? (&" lie" ident)? (&" control" ident)? (&" limit" num)? (&" into" ident)? : command
+syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max" num)? (&" lie" ident)? (&" control" ident (str)?)? (&" limit" num)? (&" into" ident)? : command
 
 @[command_elab acceptSubject] def elabAccept : CommandElab := fun stx => do
   let id := stx[1]
@@ -78,6 +83,7 @@ syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max
   let mx : Option Nat := if stx[3].isNone then none else stx[3][1].isNatLit?
   let lie : String := if stx[4].isNone then "" else stx[4][1].getId.toString
   let control : String := if stx[5].isNone then "" else stx[5][1].getId.toString
+  let wantedText : String := if stx[5].isNone || stx[5][2].isNone then "" else stx[5][2][0].isStrLit?.getD ""
   let limit : Nat := if stx[6].isNone then 0 else stx[6][1].isNatLit?.getD 0
   let _ns : Ns := ⟨if stx[7].isNone then `KernelAcceptance.Out else stx[7][1].getId⟩
   let progress ← IO.getEnv "KA_PROGRESS"
@@ -96,14 +102,13 @@ syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max
     unless dEs.size == ds.length do throwError "the subject is not a list literal"
     let ds := match mx with | some n => ds.take n | none => ds
     let names := ds.flatMap fun d => match members d with | .ok l => l.map (·.1) | .error _ => []
-    let p := 32768
-    -- 657 names need more tries than 400; a base an earlier subject found is still the first one found
-    let some b := findKey names p 40000 131 | throwError "no base found"
+    let p := keyModulus
+    let some b := findKey names p 100 131 | throwError "no base found"
     say s!"SUBJECT {id.getId}: {ds.length} records, {names.length} constants, key base {b} modulus {p}"
     let go : M Unit := do
-      startEnv b p
+      startEnv b p names
       let mut i := 0
-      let mut okN := 0; let mut bad := 0; let mut skipped := 0; let mut byKernel := 0; let mut byLimit := 0
+      let mut okN := 0; let mut bad := 0; let mut skipped := 0; let mut byKernel := 0; let mut byLimit := 0; let mut otherText := 0
       let mut pMs := 0; let mut kMs := 0; let mut objs := 0; let mut lMs := 0; let mut eMs := 0; let mut stMs := 0
       let mut left := only.map (·.size)
       let mut pos : Array Nat := #[]
@@ -118,7 +123,7 @@ syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max
           let saved ← getEnv
           let tStart ← IO.monoMsNow
           fresh
-          modify fun s => { s with cfg := { lieArg := lie == "arg", lieInst := lie == "inst", lieK := lie == "k", early }
+          modify fun s => { s with cfg := { lieArg := lie == "arg", lieInst := lie == "inst", lieK := lie == "k", lieSaid := lie == "said", early }
                                    deadline := if limit == 0 then 0 else tStart + limit }
           let savedS ← get
           note s!"START {i} {nm}"
@@ -141,7 +146,8 @@ syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max
             note s!"  failed after {(← IO.monoMsNow) - tStart} ms: {← hot}"
             let msg := (← e.toMessageData.toString).replace "\n" " "
             let has (t : String) : Bool := (msg.splitOn t).length > 1
-            if has "(kernel)" then
+            unless wantedText == "" || has wantedText do otherText := otherText + 1
+            if e.toMessageData.hasTag (· == kernelMark) then
               if has "(kernel) application type mismatch" || has "(kernel) declaration type mismatch" || has "(kernel) function expected" then
                 byKernel := byKernel + 1
               else byLimit := byLimit + 1
@@ -172,11 +178,11 @@ syntax (name := acceptSubject) "#accept_subject " ident (&" only" str+)? (&" max
       let good := asked && match control with
         | "" => bad == 0
         | "accepted" => bad == 0 && okN > 0
-        | "producer" => okN == 0 && bad > 0 && byKernel == 0 && byLimit == 0
-        | "kernel" => okN == 0 && bad > 0 && byKernel == bad
+        | "producer" => okN == 0 && bad > 0 && byKernel == 0 && byLimit == 0 && otherText == 0
+        | "kernel" => okN == 0 && bad > 0 && byKernel == bad && otherText == 0
         | _ => false
-      say s!"CONTROL want={control} ok={okN} refused={bad} by_kernel={byKernel} by_limit={byLimit} all_names_found={asked} as_wanted={good}"
-      unless good do throwError "not as wanted"
+      say s!"CONTROL want={control} ok={okN} refused={bad} by_kernel={byKernel} by_limit={byLimit} with_another_text={otherText} all_names_found={asked} as_wanted={good}"
+      unless good do throwError "not as wanted: ok={okN} refused={bad} by_kernel={byKernel} by_limit={byLimit} with_another_text={otherText} all_names_found={asked}"
     let ((), _) ← go.run {}
     -- a control keeps nothing
     if control != "" then setEnv env0

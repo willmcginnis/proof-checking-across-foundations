@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of kernel-acceptance/link.
+Part of kernel-acceptance-link 0.6.0 (0.6.0: `checkModule` takes the least number of constants; before, always 1000).
 -/
 import Lean
 import ProvedCore.EndToEnd
@@ -44,14 +44,14 @@ def checkClosure (n : Name) (allowRun : Bool := false) : CoreM Unit := do
   if run && !allowRun then throwError "CLOSURE FAIL {n}: uses ProvedCore.run"
   IO.println s!"CLOSURE ok {n}: {s.toList.length} constants, axioms {ax}, uses ProvedCore.run: {run}"
 
-/-- Fails unless the module declares over 1000 constants, none of them an axiom, opaque, unsafe or partial. -/
-def checkModule (m : Name) : CoreM Unit := do
+/-- Fails unless the module declares over 1000 constants (`least`, where another number is given), none of them an axiom, opaque, unsafe or partial. -/
+def checkModule (m : Name) (least : Nat := 1000) : CoreM Unit := do
   let env ← getEnv
   let some i := env.getModuleIdx? m | throwError "MODULE FAIL {m} not found"
   let cs := env.header.moduleData[i.toNat]!.constants
   let bad := cs.filter fun c => match c with
     | .axiomInfo _ | .opaqueInfo _ => true | c => c.isUnsafe || c.isPartial
-  unless cs.size > 1000 && bad.isEmpty do throwError "MODULE FAIL {m}: {cs.size} constants, refused {bad.map (·.name)}"
+  unless cs.size > least && bad.isEmpty do throwError "MODULE FAIL {m}: {cs.size} constants, refused {bad.map (·.name)}"
   IO.println s!"MODULE ok {m}: {cs.size} constants, none an axiom, opaque, unsafe or partial"
 
 /-- For the control: only the proof names `ProvedCore.run`. -/

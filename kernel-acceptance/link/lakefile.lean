@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
--- kernel-acceptance-link 0.5.0: the
+-- kernel-acceptance-link 0.6.0: the
 -- headline theorems of bounded-fragment/link/ for the first subject, the first subject with String kept and ✱9 without
 -- ✱9·31, without the hypothesis that the proved core's run accepted it. `KernelAcceptanceLink/<Subject>Accepted.lean`
 -- proves, by terms Lean's kernel checks, that the subject's declarations pass con-leche's judgments (no Mathlib);
@@ -13,6 +13,9 @@ open Lake DSL
 -- 0.5.0: for each subject, the whole statement of the theorem for every file (`Good 3 ZFSet.{3} <Subject>.decls`, bounded-fragment/link/
 -- 0.6.0) with no hypothesis: <Subject>Good.lean, their tests and must-fail files. No existing Lean file changed.
 -- 0.5.1: comments only, in <Subject>Good.lean and MustFail/Good<Subject>WrongDeclaration.lean; the README.
+-- 0.6.0: chapters of the Principia formalization (✱2 and ✱54 of release 11.0.0, each with all it uses), the statement for a file
+-- that may have axioms (`GoodWith`), and tools for the controls about an altered file. No existing theorem changed; of the existing Lean files
+-- only the test KernelAcceptanceLinkTests/Closure.lean did (`checkModule` takes the least number of constants).
 package «kernel-acceptance-link» where
 
 -- the order of bounded-fragment/link/lakefile.lean: a dependency shared by several packages resolves to the
@@ -30,6 +33,10 @@ require «kernel-acceptance» from ".."
 lean_lib KernelAcceptanceLink where
   globs := #[.submodules `KernelAcceptanceLink]
   allowNonModules := true
+  -- `-KproducerLib=PATH`, a library that this project's build script makes: the producer as native code. Faster, and nothing else: Lean's kernel checks what it writes either way
+  weakLeanArgs := match get_config? producerLib with
+    | some p => #[s!"--load-dynlib={p}"]
+    | none => #[]
 
 -- Tests that compile. Must-fail files live in MustFail/ (no library); the build script elaborates them one by one.
 lean_lib KernelAcceptanceLinkTests where
