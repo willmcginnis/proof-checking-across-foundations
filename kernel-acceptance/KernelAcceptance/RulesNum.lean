@@ -37,6 +37,13 @@ theorem IsRec.of (E : Env) (c : Name) (ps : List Name) (T : Expr) (nP nMin : Nat
 
 /-! ## A term that stands for a number, in every context -/
 
+/-! (0.4.1) Since proved-core 0.15.0 its lemmas on numbers are said of the rules that the core works with, those with a switch; where no switch is named it is off, and then these rules are con-leche's
+(`Switch/Contains.lean`). The three below go from one to the other. -/
+
+theorem R.toSwitch {E : Env} {Γ : List Expr} {a b : Expr} (h : ∀ o : LevelOracle, @Fragment.Red o E Γ a b) : ERed E Γ a b := fun o => ProvedCore.Sw.red_of_fragment (h o)
+theorem R.ofSwitch {E : Env} {Γ : List Expr} {a b : Expr} (h : ERed E Γ a b) : ∀ o : LevelOracle, @Fragment.Red o E Γ a b := fun o => ProvedCore.Sw.red_to_fragment rfl (h o)
+theorem Q.ofSwitch {E : Env} {Γ : List Expr} {a b : Expr} (h : EEq E Γ a b) : Q E Γ a b := fun o => ProvedCore.Sw.defEq_to_fragment rfl (h o)
+
 /-- `e` stands for the number `n`, in every context. -/
 def N (E : Env) (e : Expr) (n : Nat) : Prop := ∀ Γ, IsNum E Γ e n
 
@@ -46,7 +53,7 @@ theorem N.succ (E : Env) (a : Expr) (n n' : Nat) (h : N E a n) (hn : Nat.succ n 
 /-- A chain of `Nat.succ` over `Nat.zero`, whole. -/
 theorem N.chain (E : Env) (n : Nat) (e : Expr) (h : succChain n = e) : N E e n := by
   subst h; exact fun _ => succChain_num n
-theorem N.red (E : Env) (a b : Expr) (n : Nat) (h : C E a b) (hn : N E b n) : N E a n := fun Γ => .red (h Γ) (hn Γ)
+theorem N.red (E : Env) (a b : Expr) (n : Nat) (h : C E a b) (hn : N E b n) : N E a n := fun Γ => .red (R.toSwitch (h Γ)) (hn Γ)
 theorem N.add (E : Env) (H : AddOk E) (a b : Expr) (m n r : Nat) (ha : N E a m) (hb : N E b n) (hr : Nat.add m n = r) :
     N E (.app (.app (.const "Nat.add" []) a) b) r := by subst hr; exact fun Γ => add_num H (ha Γ) (hb Γ)
 theorem N.mul (E : Env) (H : MulOk E) (a b : Expr) (m n r : Nat) (ha : N E a m) (hb : N E b n) (hr : Nat.mul m n = r) :
@@ -63,19 +70,19 @@ theorem N.ofNat (E : Env) (H : OfNatOk E) (a b : Expr) (n : Nat) (ha : N E a n) 
   fun Γ => ofNat_num H (ha Γ) (hb Γ)
 
 /-- Two terms that stand for one number are definitionally equal. -/
-theorem Q.num (E : Env) (Γ : List Expr) (a b : Expr) (n : Nat) (ha : N E a n) (hb : N E b n) : Q E Γ a b := (ha Γ).defEq (hb Γ)
+theorem Q.num (E : Env) (Γ : List Expr) (a b : Expr) (n : Nat) (ha : N E a n) (hb : N E b n) : Q E Γ a b := Q.ofSwitch ((ha Γ).defEq (hb Γ))
 
 theorem C.ble (E : Env) (H : BleOk E) (a b : Expr) (m n : Nat) (r : Expr) (ha : N E a m) (hb : N E b n) (hr : boolE (Nat.ble m n) = r) :
-    C E (.app (.app (.const "Nat.ble" []) a) b) r := by subst hr; exact fun Γ => ble_red H (ha Γ) (hb Γ)
+    C E (.app (.app (.const "Nat.ble" []) a) b) r := by subst hr; exact fun Γ => R.ofSwitch (ble_red H (ha Γ) (hb Γ))
 theorem C.beq (E : Env) (H : BeqOk E) (a b : Expr) (m n : Nat) (r : Expr) (ha : N E a m) (hb : N E b n) (hr : boolE (Nat.beq m n) = r) :
-    C E (.app (.app (.const "Nat.beq" []) a) b) r := by subst hr; exact fun Γ => beq_red H (ha Γ) (hb Γ)
+    C E (.app (.app (.const "Nat.beq" []) a) b) r := by subst hr; exact fun Γ => R.ofSwitch (beq_red H (ha Γ) (hb Γ))
 
 /-- `Char.ofNat a` at a valid code, in one step. -/
 theorem C.char (E : Env) (H : CharOk E) (a : Expr) (n : Nat) (r : Expr) (ha : N E a n)
     (hv : (Nat.blt n 55296 || (Nat.blt 57343 n && Nat.blt n 1114112)) = true) (hr : charE a (validProof a n) = r) :
     C E (.app (.const "Char.ofNat" []) a) r := by
   subst hr
-  refine fun Γ => charOfNat_red H (ha Γ) ?_
+  refine fun Γ => R.ofSwitch (charOfNat_red H (ha Γ) ?_)
   simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq] at hv
   exact hv
 

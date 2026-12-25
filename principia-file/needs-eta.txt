@@ -1,0 +1,5 @@
+PM.Signif.condIs_settled
+PM.Signif.nums_sup._f
+PM.Signif.nums_reduced
+PM.Signif.samePattern_mem._f
+PM.Signif.check_couples

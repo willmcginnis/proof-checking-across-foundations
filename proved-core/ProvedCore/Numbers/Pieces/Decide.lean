@@ -169,7 +169,7 @@ theorem decide36_red (h : DecOk36 env) {P D : Expr} {v : Bool} (hD : IsDec36 env
   · intro o r hr; simp at hr; subst hr; exact h2 o
   · refine .trans (b := b) ?_ h3
     exact fun o => by
-      have := @red_betaApp o env Γ [b, q] (.lam cBool (.lam (app2 (.const "Bool.Reflects" []) (.bvar 0) (P.liftN 1)) (.bvar 1)))
+      have := @red_betaApp _ o env Γ [b, q] (.lam cBool (.lam (app2 (.const "Bool.Reflects" []) (.bvar 0) (P.liftN 1)) (.bvar 1)))
       simpa [dec36R0, dec36RPs, betaApp_lam, betaApp_nil, betaApp_const, betaApp_app, inst_lift, liftN_zero] using this
 
 theorem dite36_red (h : DecOk36 env) {A P D t f : Expr} {v : Bool} (hD : IsDec36 env Γ D P v) :

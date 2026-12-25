@@ -131,6 +131,10 @@ def fieldCap : Nat := 1000
 
 /-! ## Term walks (0.3.2 `Core.lean`), with the depth bound and 0.3.2's ticks -/
 
+/-- (0.15.0) Are two levels equal, by syntax? A small one is walked, a level of 1,000 nodes or more with a memory of its stored parts (`levelFar`): the names test (KernelNames.lean) reads the specification of every block of a file, with no budget, and
+a level can be small as stored and huge as a tree. -/
+def sameLevel (u v : Level) : Bool := @decide (u = v) (if ProvedCore.Level.room u 1000 = 0 then levelFar u v else levelWalk u v)
+
 /-- `decide (a = b)` with 0.3.2's depth bound and a tick per node (`synEqGo`). -/
 def synEqGo (tk : m Unit) : Nat → Expr → Expr → m Bool
   | 0, _, _ => eDepth
@@ -138,7 +142,7 @@ def synEqGo (tk : m Unit) : Nat → Expr → Expr → m Bool
     tk
     match a, b with
     | .bvar i, .bvar j => pure (i == j)
-    | .sort u, .sort v => pure (u == v)
+    | .sort u, .sort v => pure (sameLevel u v)
     | .const c ls, .const c' ls' => pure (c == c' && ls == ls')
     | .app f x, .app g y => if ← synEqGo tk d f g then synEqGo tk d x y else pure false
     | .lam A x, .lam B y => if ← synEqGo tk d A B then synEqGo tk d x y else pure false

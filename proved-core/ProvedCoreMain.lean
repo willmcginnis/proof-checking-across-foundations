@@ -31,6 +31,8 @@ import ProvedCore.EveryFile
 import ProvedCore.AxiomFile
 import ProvedCore.AxiomReader
 import ProvedCore.VerifyBytes
+import ProvedCore.KernelOps
+import ProvedCore.WidestCover
 
 /-!
 # The command line
@@ -249,11 +251,20 @@ anew: only a no can come of this budget.
 (0.14.4) `verify` no longer works out a file's environment when the check has refused the file: that has no budget, and took minutes or came to no end on files made to be large as trees (`ProvedCore.verifyBytes`). And the run no longer
 copies its lists for each declaration (`ProvedCore.St`); the loop for a file of declarations alone does not hold the state before either, for which its table of constants was copied (`ProvedCore.goFast`). A file with axioms or quotient constants goes through
 `ProvedCore.goA`, which still holds it. No answer changed.
+
+(0.15.0) Structure eta: a value of a structure is its constructor at its fields. When con-leche's rules do not settle a file, and what was declined may pass with one rule more, `verify` looks at it once more with this rule
+beside con-leche's (`ProvedCore.checkEta`). A yes of that look is told apart: its first line begins `ACCEPTED: yes, with structure eta:`, a line that begins `with structure eta: declined without the rule within this budget` names, in quotes, the definitions and theorems that were accepted only with the rule, and its theorem is
+`BoundedFragmentLink.verifyBytes_means_eta`. The exit code is 0 for both. A no after that look has one line more, which says where the look stopped, and either answer a line on its work when that is more than the budget of one declaration, or when records were checked again after a declined definition.
+There is no second look when a record was rejected, or when a declined one, with no declined definition before it, never came to a place where the rule would have been asked, or is not a definition or a theorem (`ProvedCore.mayPass`): it would be declined again. For a file that con-leche's rules settle nothing changed, and `check` is as before. The loop for a file with axioms or quotient constants (`ProvedCore.goAFast`, proved equal to `goA`) no longer holds the state before a declaration either.
+
+(0.16.0) After a yes two things are asked, on which the yes does not depend, and each has a line. `with the widest cover:` when no other accepted reading of the same bytes covers more level values, at any bound (`ProvedCore.widestCover`,
+`BoundedFragmentLink.verifyBytes_bound`), else `could not show`, with the declaration where the test stopped, and the projection where it is known (a limit can end the test before); that the bound is the least possible is said by neither. After the first the words on what is trusted no longer name the levels that the reader writes into projections. And which of the fourteen operations that Lean's kernel computes by name the file declares, and whether each gives by
+con-leche's rules the value of Lean's function of that name (`ProvedCore.operationsCompute`, `ProvedCore.verifyBytes_operations`).
 -/
 
 open Checker
 
-def version : String := "proved-core 0.14.4 (built 2026-12-24)"
+def version : String := "proved-core 0.16.0 (built 2026-12-24)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"
@@ -363,20 +374,93 @@ def lastLine (last : String) : String :=
   s!"last declaration read: {last} (a file cut off at the end of a line may read as a complete shorter one: compare this and the counts with what was exported)"
 
 /-- (0.12.0 to 0.14.0) What is proved of a yes, what a yes does not say, and what is trusted. -/
-def trustedWords : String :=
-  "proved in Lean" ++ " (BoundedFragmentLink.verifyBytes_means) about the function this program runs on the file's bytes, from Lean's three standard axioms and Lean's own universes: the bytes are what lean4export writes for one list of records and no other, the declarations checked are what these records say, and what is written otherwise in them means the same, in one model: a projection is the field of the structure's value, or a proof; a number and a string are built from Lean's own constants; and each of seventeen constants that Lean's kernel computes or compares by name (Nat.add and others, Bool.true), if the file declares it, is Lean's own; not said: that Lean's own kernel would accept the file, each statement and each proof in it (projections are written out before the proofs are checked, two universe levels are one when they are equal at all values, and the kernel has limits on sizes: what is accepted is true in the model all the same, but a statement that Lean refuses means nothing to Lean); trusted: that the compiled program computes that function, that it was given the bytes of the file, that lean4export wrote what Lean holds, that ProvedCore/ExportFile.lean describes the export format and what its records say, of a file with numbers or strings, that Lean's kernel takes n for Nat.succ applied n times to Nat.zero and a string for String.ofList of its characters, and of any file, that ProvedCore/LeansLibrary_4_34_1.lean and LeansLibrary_4_36_0.lean hold parts of Lean's own library, and that the seventeen (kernelNames in ProvedCore/KernelNames.lean), with those of numbers and strings, are all the constants whose name alone gives them a meaning to Lean's kernel; that no projection was written out with a needlessly high universe level, on which the bound and the level values of this answer depend; and the words and counts of this answer, how its lines are written out, and how the command's arguments are read."
+def trustedWordsBy (theoremName : String) (least : Bool) : String :=
+  "proved in Lean" ++ " (BoundedFragmentLink." ++ theoremName ++ ") about the function this program runs on the file's bytes, from Lean's three standard axioms and Lean's own universes: the bytes are what lean4export writes for one list of records and no other, the declarations checked are what these records say, and what is written otherwise in them means the same, in one model: a projection is the field of the structure's value, or a proof; a number and a string are built from Lean's own constants; and each of seventeen constants that Lean's kernel computes or compares by name (Nat.add and others, Bool.true), if the file declares it, is Lean's own; not said: that Lean's own kernel would accept the file, each statement and each proof in it (projections are written out before the proofs are checked, two universe levels are one when they are equal at all values, and the kernel has limits on sizes: what is accepted is true in the model all the same, but a statement that Lean refuses means nothing to Lean); trusted: that the compiled program computes that function and the two tests after it, ProvedCore.widestCover and ProvedCore.operationsCompute, that it was given the bytes of the file, that lean4export wrote what Lean holds, that ProvedCore/ExportFile.lean describes the export format and what its records say, of a file with numbers or strings, that Lean's kernel takes n for Nat.succ applied n times to Nat.zero and a string for String.ofList of its characters, and of any file, that ProvedCore/LeansLibrary_4_34_1.lean and LeansLibrary_4_36_0.lean hold parts of Lean's own library, and that the seventeen (kernelNames in ProvedCore/KernelNames.lean), with those of numbers and strings, are all the constants whose name alone gives them a meaning to Lean's kernel;" ++ (if least then "" else " that no projection was written out with a needlessly high universe level, on which the bound and the level values of this answer depend;") ++ " and the words and counts of this answer, how its lines are written out, and how the command's arguments are read."
+
+/-- (0.15.0) **Which kind of yes?** What the reports of the two kinds say differently. -/
+structure YesKind where
+  /-- What stands after `ACCEPTED: ` and before `all`. -/
+  pre : String
+  /-- By which rules the proofs were checked. -/
+  rules : String
+  trusted : String
+  /-- Lines of its own. -/
+  own : List String
+
+/-- (0.16.0) What was found after the yes, on which the yes does not depend: does no other accepted reading of the file cover more (`widestCover`), and do the operations that Lean's kernel computes by name compute (`operationsCompute`)? -/
+structure After where
+  /-- None: no other accepted reading of the file covers more. Else that is not shown: the first declaration at which the test stopped, and where in it. -/
+  least : Option (String × String)
+  /-- The operations that the file declares, of the fourteen; and does each compute as Lean's function? -/
+  operations : List String
+  compute : Bool
+
+def After.none : After := ⟨some ("", ""), [], false⟩
+
+/-- The names of the fourteen operations that Lean's kernel computes by name (`KernelOps.lean`). -/
+def operationNames : List String :=
+  [.add, .sub, .mul, .pow, .gcd, .mod, .div, .land, .lor, .xor, .shiftLeft, .shiftRight].map ProvedCore.NumberOp.name ++ [.beq, .ble].map ProvedCore.TruthOp.name
+
+/-- What is asked after a yes, of the declarations read. -/
+def After.of (r : ProvedCore.BytesCheck) (budget : Nat) : After where
+  least := match ProvedCore.widestCover r budget with
+    | .ok _ => Option.none
+    | .error e => some e
+  operations := match r.read with
+    | .ok rd => match rd.recs? with
+      | some recs => let names := recs.1.flatMap ProvedCore.Rec.declares; operationNames.filter names.contains
+      | Option.none => []
+    | .error _ => []
+  compute := ProvedCore.operationsCompute r
+
+/-- A name in quotes, a quote in it written twice: a name can hold a comma. -/
+def quotedName (n : String) : String :=
+  "\"" ++ n.foldl (fun o c => if c == '"' then (o.push c).push c else o.push c) "" ++ "\""
+
+/-- (0.16.0) The line on what the yes covers. When the test did not pass, that is all it says: nothing is known, and where the test stopped. -/
+def coverLine : Option (String × String) → String
+  | Option.none => "with the widest cover: " ++ "no other accepted reading of these bytes covers more level values, at any bound (BoundedFragmentLink.verifyBytes_bound, by the test ProvedCore.widestCover); that the bound above is the least possible is not said"
+  | some (n, why) => "could not show that no other accepted reading of these bytes covers more level values: " ++ quotedName n ++ ": " ++ why
+
+/-- (0.16.0) The line on the kernel's operations; the theorem that says so is another for each kind of yes. -/
+def operationsLine (theoremName : String) (names : List String) (compute : Bool) : String :=
+  match names with
+  | [] => "This file " ++ "declares none of the 14 operations that Lean's kernel computes by name."
+  | names => "Of the 14 operations that Lean's kernel computes by name, this file declares " ++ toString names.length ++ " (" ++ ", ".intercalate names ++ "). " ++
+      (if compute then "By con-leche's rules each gives, at all numbers, the value of Lean's function of that name (ProvedCore." ++ theoremName ++ ", by the test ProvedCore.operationsCompute)."
+        else "That each gives, by con-leche's rules, the value of Lean's function of that name is not shown.")
+
+def After.lines (a : After) (theoremName : String) : List String := [coverLine a.least, operationsLine theoremName a.operations a.compute]
+
+/-- The yes there was: by con-leche's rules. -/
+def YesKind.conLeche (a : After) : YesKind := ⟨"", "con-leche's rules for Lean", trustedWordsBy "verifyBytes_means" a.least.isNone, a.lines "verifyBytes_operations"⟩
+
+/-- (0.15.0) The line that names the definitions and theorems that were declined without structure eta, within the budget there was, and accepted with it. -/
+def etaNeededLine (needed : List String) : String :=
+  "with structure eta: declined without the rule within this budget, " ++ toString needed.length ++ (if needed.length = 1 then " definition or theorem: " else " definitions and theorems: ") ++ ", ".intercalate (needed.map quotedName)
+
+/-- (0.15.0) What the second look cost, when that is more than the budget of one declaration, or when records were checked again. -/
+def etaCostLines (budget : Nat) (c : ProvedCore.EtaCost) : List String :=
+  if c.steps ≤ budget && c.again == 0 then [] else
+    ["work of the second look, with structure eta: " ++ toString c.steps ++ " steps on " ++ toString c.tried ++ " definitions and theorems, at most " ++ toString budget ++ " on each" ++
+      (if c.again == 0 then "" else "; and " ++ toString c.again ++ " records checked again by con-leche's rules, after a definition that was declined, each with a budget of its own")]
+
+/-- (0.15.0) A yes with structure eta, without which the definitions and theorems `needed` were declined; `more`: further lines. -/
+def YesKind.eta (a : After) (needed more : List String) : YesKind :=
+  ⟨"yes, with structure eta: ", "con-leche's rules for Lean and structure eta (a value of a structure is its constructor at its fields)", trustedWordsBy "verifyBytes_means_eta" a.least.isNone, etaNeededLine needed :: more ++ a.lines "verifyBytes_operationsEta"⟩
 
 /-- What `verify` prints for a file's declarations: `r` is `checkFile`'s answer, and nothing else decides whether the
 first word is ACCEPTED. For a no the reasons are those `check` prints. -/
-def verifyReport (decls : List Translate.FDecl) (r : ProvedCore.FileCheck) (list : Bool := false) : Outcome :=
+def verifyReport (decls : List Translate.FDecl) (r : ProvedCore.FileCheck) (list : Bool := false) (k : YesKind := .conLeche .none) : Outcome :=
   match r.bound? with
   | some n =>
     let thms := ProvedCore.theoremNames decls
-    ⟨0, [s!"ACCEPTED: all {decls.length} declaration records of the file (theorems: {thms.length}), universe levels below {n}",
-      s!"bound: {n}",
-      lastLine ((decls.getLast?.map declName).getD "none"),
-      "what this yes means: every proof was checked by con-leche's rules for Lean; " ++ yesMeans decls,
-      trustedWords ++ " The file has no axioms."]
+    ⟨0, [s!"ACCEPTED: {k.pre}all {decls.length} declaration records of the file (theorems: {thms.length}), universe levels below {n}",
+      s!"bound: {n}"]
+      ++ k.own ++
+      [lastLine ((decls.getLast?.map declName).getD "none"),
+      s!"what this yes means: every proof was checked by {k.rules}; " ++ yesMeans decls,
+      k.trusted ++ " The file has no axioms."]
       ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
   | none =>
     let s := ProvedCore.summarize r.st false
@@ -398,7 +482,7 @@ whether the first word is ACCEPTED. The axioms are named in the first line and i
 (0.11.0) With `--list` a yes lists the theorems, and a no for records that were not accepted lists the declarations with what became of each, as `check --list` does: all of them when nothing
 was rejected, and else those up to the first rejected record, where the run stops, that one included if it is a declaration. The axioms and the quotient constants are not in that list. A no from the reader, or for the universe levels alone, lists nothing.
 (0.11.2) `lastQuot`: the name of the file's last record, when that is a quotient constant's. -/
-def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list : Bool := false) (lastQuot : Option String := none) : Outcome :=
+def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list : Bool := false) (lastQuot : Option String := none) (k : YesKind := .conLeche .none) : Outcome :=
   let decls := ProvedCore.declsOf fs
   match r.bound? with
   | some n =>
@@ -414,13 +498,13 @@ def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list :
     let records := fs.length + 3 * (fs.filter ProvedCore.Rec.isQuot).length
     let quotFirst := if quots.isEmpty then "" else "; with Lean's quotient constants"
     let quotWords := if quots.isEmpty then "" else s!"; in the model Quot.lift f h (Quot.mk r a) = f a holds, at all level values below {n}; the program stores two constants of its own beside the quotient constants, {auxNamesQuoted}, which the model has too and which no declaration of the file names"
-    ⟨0, [s!"ACCEPTED: all {records} declaration records of the file (theorems: {thms.length}; axioms: {axs}{quotFirst}), universe levels below {n}",
+    ⟨0, [s!"ACCEPTED: {k.pre}all {records} declaration records of the file (theorems: {thms.length}; axioms: {axs}{quotFirst}), universe levels below {n}",
       s!"bound: {n}",
       s!"axioms: {axs}"]
       ++ (if quots.isEmpty then [] else [s!"quotient constants: {", ".intercalate quots}"])
-      ++ [lastLine last,
-      "what this yes means: every proof was checked by con-leche's rules for Lean, and may use the " ++ (if quots.isEmpty then "axioms" else "constants") ++ " named above; each of these is Lean's own: its name, its statement, and the inductive types its statement speaks of, with their constructors and recursors; that " ++ (if quots.isEmpty then "they" else "the axioms") ++ " hold in the model is proved, not assumed" ++ quotWords ++ "; " ++ yesMeans decls,
-      trustedWords ++ " The file has no axioms but those named above."]
+      ++ k.own ++ [lastLine last,
+      s!"what this yes means: every proof was checked by {k.rules}, and may use the " ++ (if quots.isEmpty then "axioms" else "constants") ++ " named above; each of these is Lean's own: its name, its statement, and the inductive types its statement speaks of, with their constructors and recursors; that " ++ (if quots.isEmpty then "they" else "the axioms") ++ " hold in the model is proved, not assumed" ++ quotWords ++ "; " ++ yesMeans decls,
+      k.trusted ++ " The file has no axioms but those named above."]
       ++ if list then thms.map fun t => s!"theorem: {t}" else []⟩
   | none =>
     let s := ProvedCore.summarizeA r.run list
@@ -429,9 +513,9 @@ def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list :
     else ⟨s.code, s.first :: "bound: none (levels are looked at only when every record is accepted)" :: s.detail⟩
 
 /-- (0.12.0) What `verify` prints for the declarations that were checked. -/
-def checkedReport (rd : ProvedCore.ReadBytes) (list : Bool) : ProvedCore.DeclsChecked → Outcome
-  | .plain decls r => verifyReport decls r list
-  | .given r => verifyReportA (match rd.recs? with | some recs => recs.1 | none => []) r list rd.old.lastQuot
+def checkedReport (rd : ProvedCore.ReadBytes) (list : Bool) (a : After) : ProvedCore.DeclsChecked → Outcome
+  | .plain decls r => verifyReport decls r list (.conLeche a)
+  | .given r => verifyReportA (match rd.recs? with | some recs => recs.1 | none => []) r list rd.old.lastQuot (.conLeche a)
 
 /-- (0.12.0) What `verify` prints when every declaration is accepted and the file is not written as the exporter writes. -/
 def notWrittenReport (bytes : ByteArray) (rd : ProvedCore.ReadBytes) : Outcome :=
@@ -446,6 +530,12 @@ def notWrittenReport (bytes : ByteArray) (rd : ProvedCore.ReadBytes) : Outcome :
 def notLeansNamesReport (why : String) : Outcome :=
   ⟨2, ["DECLINED: " ++ why, "bound: none",
     "every declaration is accepted; but Lean's own kernel takes some constants by their names alone (numbers, strings, Nat.add and the other operations it computes, Bool.true), and a yes needs these to be Lean's own"]⟩
+
+/-- (0.15.0) The same when con-leche's rules alone had not accepted every declaration: `first` is the report of that, and is not lost. -/
+def notLeansNamesEtaReport (why : String) (needed more : List String) (first : Outcome) : Outcome :=
+  ⟨2, ["DECLINED: " ++ why, "bound: none",
+    "with structure eta every declaration is accepted; but Lean's own kernel takes some constants by their names alone (numbers, strings, Nat.add and the other operations it computes, Bool.true), and a yes needs these to be Lean's own",
+    etaNeededLine needed] ++ more ++ first.lines.map ("by con-leche's rules alone: " ++ ·)⟩
 
 /-- (0.14.0) A report of a no, with one of the three exit codes of a no: 1, 2 or 3. -/
 def refusal (o : Outcome) : Outcome := if o.code = 1 ∨ o.code = 2 then o else ⟨3, o.lines⟩
@@ -464,6 +554,18 @@ def stoppedReport (rd : ProvedCore.Reader.ReadA) (budget : Nat) : Outcome :=
       let s := ProvedCore.checkTranslated (.error e) false budget
       ⟨if s.code == 0 then 2 else s.code, s.first :: "bound: none" :: s.detail⟩
 
+/-- (0.15.0) What `verify` prints for a yes with structure eta at the bound `n`, to the records `fs`: the report of the other kind of yes, with this kind's words. -/
+def etaReport (a : After) (fs : List ProvedCore.Rec) (needed more : List String) (n : Nat) (list : Bool) (lastQuot : Option String) : Outcome :=
+  match ProvedCore.givenNames fs with
+  | [] => verifyReport (ProvedCore.declsOf fs) { st := ProvedCore.St.empty, bound? := some n } list (.eta a needed more)
+  | given => verifyReportA fs { run := { items := [] }, bound? := some n, given } list lastQuot (.eta a needed more)
+
+/-- (0.15.0) A line for a no after the second look: where it stopped. -/
+def etaStoppedLine : Option ProvedCore.EtaCheck → List String
+  | some { stopped := some e, .. } => [s!"with structure eta too: not accepted: {e.who}: {e.why}"]
+  | some { bound? := none, .. } => [s!"with structure eta every declaration is accepted, but no bound was found for the file's universe levels"]
+  | _ => []
+
 /-- (0.12.0) What `verify` prints for the bytes of a file, from the answer `r` of `ProvedCore.verifyBytes`: a yes only when that is one. -/
 def bytesReport (bytes : ByteArray) (r : ProvedCore.BytesCheck) (budget : Nat) (list : Bool) : Outcome :=
   match r.read with
@@ -473,10 +575,16 @@ def bytesReport (bytes : ByteArray) (r : ProvedCore.BytesCheck) (budget : Nat) (
     | some o, _ => refusal o
     | none, none => refusal (stoppedReport rd.old budget)
     | none, some c =>
+      match r.boundEta?, r.eta, rd.recs? with
+      | some n, some e, some recs => etaReport (.of r budget) recs.1 e.needed (etaCostLines budget e.cost) n list rd.old.lastQuot
+      | _, _, _ =>
       match r.bound?, c.bound? with
-      | some _, some _ => checkedReport rd list c
+      | some _, some _ => checkedReport rd list (.of r budget) c
       | none, some _ => refusal (if r.written then notLeansNamesReport (r.names.getD "the constants that Lean's kernel knows by name are not Lean's own") else notWrittenReport bytes rd)
-      | _, none => refusal (checkedReport rd list c)
+      | _, none =>
+        let o := checkedReport rd list .none c
+        if let some why := r.names then refusal (notLeansNamesEtaReport why ((r.eta.map (·.needed)).getD []) ((r.eta.map fun e => etaCostLines budget e.cost).getD []) o) else
+        refusal ⟨o.code, o.lines ++ etaStoppedLine r.eta ++ (r.eta.map fun e => etaCostLines budget e.cost).getD []⟩
 
 /-- `verify`: the file's bytes, then `ProvedCore.verifyBytes`. -/
 def verifyFile (path : String) (budget : Nat) (list : Bool := false) : IO Outcome := do

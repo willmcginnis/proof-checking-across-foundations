@@ -29,7 +29,7 @@ open Fragment ProvedCore
 universe w
 
 open BoundedFragment.SetLib in
-/-- **In the model `M`, every projection written as the reader writes it is the field.** For a structure `S` of the file (one constructor `c`, no indices): the value of `s` is that of `c` at the same parameters
+/-- **In the model `M`, a term written as the reader writes a projection is the field, or a proof**, if it is well typed, it and its context are within the bound, and its variables have values of their types. For a structure `S` of the file (one constructor `c`, no indices): the value of `s` is that of `c` at the same parameters
 and some fields `vs`, at the levels the term gives, where `c` is covered, the parameters and fields being in the values of the domains of `c`'s type one after the other (`TeleFitV`); and the value of the term for `s.k` is `vs[k]`, or the term's type is a proposition there. -/
 def ProjectionsAreFields (N : Nat) (V : Type w) [BoundedChain.IndLibB N V] (fs : List Rec) (M : Name → List Nat → V) : Prop :=
   letI : BoundedFragment.IndLib V := BoundedFragment.IndLib.ofIndLibB N V

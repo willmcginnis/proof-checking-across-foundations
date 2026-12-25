@@ -14,6 +14,9 @@ open Lake DSL
 -- 0.3.0 (not published): Quot/ and Choice/: Lean's quotient constants, `Quot.sound` and `Classical.choice` have a model too, all in one list (Axioms/Given.lean, Choice/All.lean).
 -- 0.3.1 (not published): comments alone (Quot/Decls.lean: where `auxFree` is).
 -- 0.3.2: comments alone: the notice in Axioms/Given.lean, which is Apache-2.0 only (a step of con-leche's), and words in Choice/All.lean and Quot/Values.lean.
+-- 0.4.0: ProjField.lean: the value, in the model, of the term that stands for a projection.
+-- 0.5.0: Eta/: con-leche's rules with one more, structure eta: they contain con-leche's, they are sound within the bound,
+-- and a list of declarations that they accept has a model, under the conditions of `model_exists_all`.
 package «bounded-fragment» where
 
 -- con-leche's proof fragment, the unchanged vendored copy, by path (read only; verified by the build script

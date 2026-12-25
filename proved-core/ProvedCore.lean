@@ -76,11 +76,16 @@ import ProvedCore.LevelShare
 import ProvedCore.Tm
 import ProvedCore.Subst
 import ProvedCore.Memo
+import ProvedCore.Switch.Rules
+import ProvedCore.Switch.Contains
+import ProvedCore.Switch.Decl
 import ProvedCore.Weaken
 import ProvedCore.Basics
 import ProvedCore.Lists
 import ProvedCore.Env
 import ProvedCore.Term
+import ProvedCore.StructTerms
+import ProvedCore.StructEta
 import ProvedCore.InductSpec
 import ProvedCore.LevelDefs
 import ProvedCore.LevelSound
@@ -91,6 +96,7 @@ import ProvedCore.Numbers.Chars
 import ProvedCore.Numbers.Strings
 import ProvedCore.NumStep
 import ProvedCore.Typing
+import ProvedCore.Off
 import ProvedCore.Iota
 import ProvedCore.Induct
 import ProvedCore.Check
@@ -107,4 +113,8 @@ import ProvedCore.Rewrite
 import ProvedCore.Reader
 import ProvedCore.EveryFile
 import ProvedCore.AxiomFile
+import ProvedCore.EtaFile
+import ProvedCore.SparingDefs
+import ProvedCore.SparingTest
+import ProvedCore.WidestCover
 import ProvedCore.AxiomReader

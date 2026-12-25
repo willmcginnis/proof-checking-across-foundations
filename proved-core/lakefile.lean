@@ -1,6 +1,11 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.16.0 (2026-12-24): after a yes `verify` asks two things more, on which the yes does not depend, and prints a line for each: whether the file's projections are written with the levels that are found for them (`sparing?`, SparingTest.lean), so that no
+-- other accepted reading of the bytes covers more; and whether the operations that Lean's kernel computes by name compute by con-leche's rules (`operationsCompute`, KernelOps.lean). No yes and no bound changed.
+-- proved-core 0.15.0 (2026-12-24): structure eta. The core works with con-leche's rules behind a switch (Switch/): off, they are con-leche's, and every statement there was holds as it stood; on, `Red.etaStruct` is there too, whose
+-- soundness is proved in bounded-fragment/BoundedFragment/Eta/. `verify` may look a second time, with the switch on, at a file that con-leche's rules do not settle (`mayPass`, EtaFile.lean, says when); such a yes is told apart: `boundEta?`, the first line, a line with the names.
+-- Beside it: the loop for a file with axioms holds no old state (`goAFast`, `goA_eq`); two sorts of large levels are compared with a memory of their stored parts where a block's specification is read (`sameLevel`), which the names test does without a budget.
 -- proved-core 0.14.4 (2026-12-24): four crafted files that `verify` was slow on: the constants that Lean's kernel knows by name are looked at last, and only when all else says yes; the run's lists are not copied for each declaration, nor, in a file of declarations alone, its table of constants (a file with axioms goes through `goA`, which still holds the state before). No answer and no statement changed.
 -- proved-core 0.14.3 (2026-12-24): the reader's budget for the projections of a file grows with `--budget` (half of it; 10,000,000 at the usual one, as before), and the decline says so. No statement changed.
 -- proved-core 0.14.2 (2026-12-24): words alone; the theorem about the lines of a yes says that the lists are equal.
@@ -141,7 +146,7 @@ lean_exe «proved-core-numbers-tests» where
 lean_exe «proved-core-reader-passes» where
   root := `ProvedCoreTests.ReaderPasses
 
-/-- The kernel's arithmetic (2026-12-24, beside 0.14.4): with the stored terms of Numbers/Stored.lean and Numbers/Pieces/Stored.lean, the fourteen operations give by con-leche's rules the value of Lean's function of that name, and what that says of a file (KernelOps.lean). The program does not use it yet. -/
+/-- The kernel's arithmetic (2026-12-24, beside 0.14.4): with the stored terms of Numbers/Stored.lean and Numbers/Pieces/Stored.lean, the fourteen operations give by con-leche's rules the value of Lean's function of that name, and what that says of a file (KernelOps.lean). Since 0.16.0 `verify` asks it after a yes. -/
 @[default_target]
 lean_lib KernelOps where
   roots := #[`ProvedCore.KernelOps]
@@ -150,6 +155,11 @@ lean_lib KernelOps where
 @[default_target]
 lean_exe «numbers-pieces-tests» where
   root := `ProvedCoreTests.Numbers.PiecesTests
+
+/-- (0.16.0) The test for the bound has to say no of a projection written otherwise. -/
+@[default_target]
+lean_exe «proved-core-widest-cover-tests» where
+  root := `ProvedCoreTests.WidestCoverTests
 
 lean_lib ProvedCoreWidenTests where
   roots := #[`ProvedCoreTests.WidenAnnTests, `ProvedCoreTests.WidenLitTests, `ProvedCoreTests.WidenKTests,

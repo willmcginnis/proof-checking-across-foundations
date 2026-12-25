@@ -102,6 +102,8 @@ structure RecItem where
 /-- The run over a file with given constants: what became of each record. -/
 structure RunA where
   items : List RecItem
+  /-- (0.15.0) The names of the declined definitions and theorems whose check came to a place where structure eta would have been asked (`St.askedR`). -/
+  asked : List Name := []
 
 /-- The state of the run: the core's, over the environment `B` it started from; and whether the quotient block is stored. -/
 structure StA where
@@ -164,7 +166,7 @@ def stepA (budget : Nat) (s : StA) : Rec → StA × Outcome
       | some why => .rejected c.name why
       | none => if givenB s.q s.st.env.env [.defn c.name (axInfo c)] then .accepted else .declined (notLeansAxiom c.name))
   | .quot cs =>
-    if isLeansQuot cs && givenB s.q s.st.env.env quotBlock then (⟨St.start s.st.env.addQuot, true⟩, .accepted)
+    if isLeansQuot cs && givenB s.q s.st.env.env quotBlock then (⟨{ St.start s.st.env.addQuot with askedR := s.st.askedR }, true⟩, .accepted)
     else
       let r := cs.foldl (fun (r : St s.B × Option (Name × String)) c => match r.2 with
         | some _ => r
@@ -175,10 +177,46 @@ def stepA (budget : Nat) (s : StA) : Rec → StA × Outcome
 
 /-- Handle the records in order, each declaration with `budget` ticks, stopping at the first reject. `acc`: the items so far, last first. -/
 def goA (budget : Nat) : StA → List RecItem → List Rec → RunA
-  | _, acc, [] => ⟨acc.reverse⟩
+  | s, acc, [] => ⟨acc.reverse, s.st.askedR⟩
   | s, acc, f :: fs =>
-    if s.st.rejected then ⟨acc.reverse⟩
+    if s.st.rejected then ⟨acc.reverse, s.st.askedR⟩
     else let r := stepA budget s f; goA budget r.1 (⟨f, r.2⟩ :: acc) fs
+
+/-- `judge`, with the pool handed through: an argument, so that Lean's compiler reads it out of the state before the call and not after it, for which it would keep the whole environment. -/
+@[noinline] def judgeWith {B : Env} (st : St B) (budget : Nat) (d : Checker.Translate.FDecl) (pool : SPool) : Judged st d × SPool := (judge st budget d, pool)
+
+/-- (0.15.0) `goA`, the lists and the pool taken out of the state before a declaration is judged, as in `goFast` (Check.lean): nothing else holds the state then, so the environment's table can take the new constant in place. (Where `goA` holds it, the table is
+copied for each declaration.) An axiom and the quotient constants go by `stepA`: they are few. -/
+def goAFast (budget : Nat) : StA → List RecItem → List Rec → RunA
+  | s, acc, [] => ⟨acc.reverse, s.st.askedR⟩
+  | s, acc, .decl d :: fs =>
+    if s.st.rejected then ⟨acc.reverse, s.st.askedR⟩
+    else match s with
+      | ⟨st, q⟩ =>
+        let itemsR := st.itemsR
+        let declsR := st.declsR
+        let askedR := st.askedR
+        let r := judgeWith st budget d st.env.pool
+        let j := r.1
+        let oc := match j.outcome with
+          | .accepted => if q && !(toDecls d .accepted).all (auxFreeFast r.2) then .declined auxWhy else .accepted
+          | oc => oc
+        goAFast budget ⟨st.stepOn itemsR declsR askedR rfl rfl d j, q⟩ (⟨.decl d, oc⟩ :: acc) fs
+  | s, acc, .ax c :: fs =>
+    if s.st.rejected then ⟨acc.reverse, s.st.askedR⟩
+    else let r := stepA budget s (.ax c); goAFast budget r.1 (⟨.ax c, r.2⟩ :: acc) fs
+  | s, acc, .quot cs :: fs =>
+    if s.st.rejected then ⟨acc.reverse, s.st.askedR⟩
+    else let r := stepA budget s (.quot cs); goAFast budget r.1 (⟨.quot cs, r.2⟩ :: acc) fs
+
+/-- The compiled program runs the second for the first. -/
+@[csimp] theorem goA_eq : @goA = @goAFast := by
+  funext budget s acc fs
+  induction fs generalizing s acc with
+  | nil => rfl
+  | cons f fs ih =>
+    cases f <;> unfold goA goAFast <;> split
+    all_goals first | rfl | exact ih _ _
 
 /-- The run over a file with given constants. -/
 def runA (fs : List Rec) (budget : Nat) : RunA := goA budget ⟨St.empty, false⟩ [] fs
@@ -335,7 +373,7 @@ theorem stepA_ok {budget : Nat} {s : StA} {f : Rec} (h : (stepA budget s f).2 = 
       · cases h
   | quot cs =>
     by_cases hg : (isLeansQuot cs && givenB q st.env.env quotBlock) = true
-    · have h1 : stepA budget ⟨st, q⟩ (.quot cs) = (⟨St.start st.env.addQuot, true⟩, .accepted) := by
+    · have h1 : stepA budget ⟨st, q⟩ (.quot cs) = (⟨{ St.start st.env.addQuot with askedR := st.askedR }, true⟩, .accepted) := by
         unfold stepA
         exact ite_eq_left hg
       rw [h1]

@@ -21,6 +21,7 @@ bound (`bound? = some N`), or no (`none`). A yes at `N` means that two things we
 What a yes implies is proved, for every list of declarations, in the package `bounded-fragment/link/`, module `BoundedFragmentLink.EveryFile`. This module proves
 the two checking functions below equal (`checkFile_eq`). The command `proved-core verify` (`ProvedCoreMain.lean`) calls `verifyBytes`, which asks `checkFile` of the declarations that the file's records say,
 when there is neither an axiom nor a quotient constant among them; and the theorems of that module are about `checkFile`.
+(Since 0.15.0 the command has a second kind of yes, with structure eta, which is not a yes of `checkFile`: EtaFile.lean.)
 
 The list of level values (`levelPairs`) is found by an unproved search and then checked, so the theorems need nothing
 of the search. It is no part of what a yes means: it only makes sure that every constant is covered at level values 0. The

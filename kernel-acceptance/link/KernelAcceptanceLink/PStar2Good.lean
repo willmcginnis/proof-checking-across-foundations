@@ -11,7 +11,7 @@ import BoundedFragmentLink.Axioms.GoodWith
 # The chapter ✱2 of the Principia formalization, in full, with no program under the check
 
 `pstar2_good`: all of `GoodWith []` at the bound 3, in every set theory `V` with bounded-chain's classes up to 3, for the file of ✱2 with all it uses
-(release 11.0.0, commit 8d0f35b). This is the statement that a yes of `proved-core verify` gives for a file (`verifyWith_yes`); here it has no hypothesis: that the
+(release 11.0.0, commit 8d0f35b). This is the statement that a yes of `proved-core verify` by con-leche's rules gives for a file (`verifyWith_yes`); here it has no hypothesis: that the
 file is accepted is itself proved, by derivations that Lean's kernel checks (`PStar2Accepted.lean`), and the level check is evaluated by Lean's kernel.
 `pstar2_good_zf`: the same with the model in Mathlib's `ZFSet.{3}`, where nothing is assumed about `V`.
 

@@ -32,11 +32,14 @@ namespace ProvedCore
 
 open Fragment
 
+variable [Switch]
+
 variable {E : Env}
 
 /-- The bound on the depth of every walk over a term. -/
 def termDepth : Nat := 3000
 
+omit [Switch] in
 theorem liftN_zero : ∀ (e : Expr) (k : Nat), Expr.liftN 0 e k = e
   | .bvar i, k => by simp
   | .sort _, _ => rfl
@@ -46,6 +49,7 @@ theorem liftN_zero : ∀ (e : Expr) (k : Nat), Expr.liftN 0 e k = e
   | .pi A B, k => by rw [Expr.liftN_pi, liftN_zero A k, liftN_zero B (k + 1)]
   | .letE T v b, k => by rw [Expr.liftN_letE, liftN_zero T k, liftN_zero v k, liftN_zero b (k + 1)]
 
+omit [Switch] in
 theorem subst_nil (ls : List Level) : ∀ l : Level, Level.subst [] ls l = l
   | .zero => rfl
   | .succ l => congrArg Level.succ (subst_nil ls l)
@@ -57,6 +61,7 @@ theorem subst_nil (ls : List Level) : ∀ l : Level, Level.subst [] ls l = l
     rw [subst_nil ls a, subst_nil ls b]
   | .param _ => rfl
 
+omit [Switch] in
 theorem instL_nil (ls : List Level) : ∀ e : Expr, Expr.instL [] ls e = e
   | .bvar _ => rfl
   | .sort u => by rw [Expr.instL_sort, subst_nil ls u]
@@ -69,6 +74,7 @@ theorem instL_nil (ls : List Level) : ∀ e : Expr, Expr.instL [] ls e = e
   | .pi A B => by rw [Expr.instL_pi, instL_nil ls A, instL_nil ls B]
   | .letE T v b => by rw [Expr.instL_letE, instL_nil ls T, instL_nil ls v, instL_nil ls b]
 
+omit [Switch] in
 theorem Tm.lparamsIn_noPar (ps : List Name) : ∀ e : Tm, e.noPar = true → e.toExpr.lparamsIn ps = true
   | .bvar _, _ => rfl
   | .sort u, h => u.paramsIn_noPar ps h

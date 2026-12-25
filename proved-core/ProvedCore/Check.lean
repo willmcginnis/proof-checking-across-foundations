@@ -13,6 +13,7 @@ declined (`annNameWhy`, InductSpec.lean), and the state records that no accepted
 import Checker.Translate
 import Fragment.Modular
 import ProvedCore.Induct
+import ProvedCore.Switch.Decl
 
 /-!
 # Checking declarations, and the run's judgement
@@ -80,7 +81,7 @@ abbrev PropSortAll (env : Env) (T : Expr) : Prop :=
 
 /-- (0.7.0) Declines with `annNameWhy`'s reason when it gives one; otherwise the proof that it gives none. Spends no
 work budget. -/
-def notAnnName (find? : Name → Option ConstInfo) (n : Name) (lps : List Name) (v : Option Expr) :
+def notAnnName [Switch] (find? : Name → Option ConstInfo) (n : Name) (lps : List Name) (v : Option Expr) :
     CM E (PLift (annNameWhy find? n lps v = none)) :=
   match annNameWhy find? n lps v with
   | some why => decline why
@@ -95,10 +96,10 @@ the type. That the parameters are distinct is not a premise of the
 fragment's checks; Lean's kernel requires it, and it is kept as a
 guard. Last (0.7.0), once all that has succeeded, a definition or theorem
 of one of Lean's four annotation names is declined unless it is a
-definition with the identity's value (`annNameWhy`). -/
-def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : Bool) :
-    CM env.env (PLift (DefOkAll env.env c.name ⟨c.lparams, c.type, .defn v⟩ ∧
-      (isThm = true → PropSortAll env.env c.type) ∧
+definition with the identity's value (`annNameWhy`). (0.15.0) By the switched rules. -/
+def checkDefOkSw [Switch] (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : Bool) :
+    CM env.env (PLift ((∀ o : LevelOracle, @Sw.DefOk _ o env.env c.name ⟨c.lparams, c.type, .defn v⟩) ∧
+      (isThm = true → ∀ o : LevelOracle, @Sw.PropSort _ o env.env c.type) ∧
       annNameWhy env.env.find? c.name c.lparams (bif isThm then none else some v) = none)) := do
   let some ⟨hfresh⟩ := env.isFresh c.name | reject s!"{c.name} is declared twice"
   unless distinct c.lparams do reject "a universe parameter is named twice"
@@ -140,6 +141,14 @@ def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : B
         exact ⟨s.toExpr, u.l, h1, h2 o, LevelFacts.oracle_eq (hthm.down hi)⟩, hn⟩⟩
   | .no => reject "the value's type is not the declared type"
   | .unk why => decline why
+
+/-- **The check by con-leche's own rules**: `checkDefOkSw` with the switch off. -/
+def checkDefOk (env : PEnv) (c : Checker.Translate.FConst) (v : Expr) (isThm : Bool) :
+    CM env.env (PLift (DefOkAll env.env c.name ⟨c.lparams, c.type, .defn v⟩ ∧
+      (isThm = true → PropSortAll env.env c.type) ∧
+      annNameWhy env.env.find? c.name c.lparams (bif isThm then none else some v) = none)) := do
+  let ⟨h⟩ ← checkDefOkSw env c v isThm
+  pure ⟨fun o => (h.1 o).to_fragment rfl, fun hi o => (h.2.1 hi o).to_fragment rfl, h.2.2⟩
 
 /-- The block's names (`judge` requires them fresh and distinct). -/
 def blockNames (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
@@ -460,6 +469,8 @@ structure St (B : Env := Env.empty) where
   /-- The declarations, last first. -/
   declsR : List Decl
   rejected : Bool
+  /-- (0.15.0) The names of the declined definitions and theorems whose check came to a place where structure eta would have been asked. For the second look (`mayPass`, EtaFile.lean); no theorem reads it. -/
+  askedR : List Name := []
   hdecls' : declsR.reverse = itemsR.reverse.flatMap itemDecls
   henv' : env.env = applyAll declsR.reverse B
   hok' : ∀ o : LevelOracle, @ChecksH o B declsR.reverse
@@ -509,6 +520,10 @@ structure Judged {B : Env} (st : St B) (d : Checker.Translate.FDecl) where
   hfaith : Faithful d outcome
   /-- (0.5.0) Its annotations, in the state's environment (the one before it). -/
   hann : AnnOk st.env.env d outcome
+  /-- (0.15.0) Declined, after a place was reached where structure eta would have been asked? -/
+  asked : Bool := false
+
+def Judged.withAsked {B : Env} {st : St B} {d : Checker.Translate.FDecl} (j : Judged st d) (b : Bool) : Judged st d := { j with asked := b }
 
 /-- One item more at the end of the file's order. -/
 theorem St.items_cons {B : Env} (st : St B) (it : Item) : (it :: st.itemsR).reverse = st.items ++ [it] := List.reverse_cons
@@ -522,6 +537,7 @@ def St.step {B : Env} (st : St B) (d : Checker.Translate.FDecl) (j : Judged st d
   itemsR := ⟨d, j.outcome⟩ :: st.itemsR
   declsR := (toDecls d j.outcome).reverse ++ st.declsR
   rejected := j.outcome.isRejected
+  askedR := if j.asked then declaredNames d ++ st.askedR else st.askedR
   hdecls' := by rw [St.decls_append, St.items_cons, st.hdecls, List.flatMap_append]; simp [itemDecls]
   henv' := by rw [St.decls_append]; exact j.henv
   hok' := by rw [St.decls_append]; exact j.hok
@@ -636,7 +652,7 @@ holes (0.3.2's `assumeBlock`), or a reject if one cannot be. -/
 def Judged.assume {B : Env} (st : St B) (types : List Checker.Translate.FIndType) (ctors : List Checker.Translate.FCtor)
     (recs : List Checker.Translate.FRec) (why : String) : Judged st (.induct types ctors recs) :=
   match addHoles st.env st.decls st.henv st.hok (blockMembers types ctors recs) with
-  | .ok ⟨E', h1, h2⟩ => ⟨.assumed why, E', h1, h2, trivial, trivial⟩
+  | .ok ⟨E', h1, h2⟩ => ⟨.assumed why, E', h1, h2, trivial, trivial, false⟩
   | .error (n, m) => Judged.reject st (.induct types ctors recs) n m rfl
 
 /-- **One declaration**, checked against the state, in 0.3.2's order
@@ -658,23 +674,23 @@ def judge {B : Env} (st : St B) (budget : Nat) : (d : Checker.Translate.FDecl) �
     match scan with
     | some why => Judged.hole st (.defn c v) c why .declined rfl rfl
     | none =>
-      match runCM budget (checkDefOk st.env c v false) with
-      | .ok ⟨h⟩ =>
+      match runCMAsked budget (checkDefOk st.env c v false) with
+      | (.ok ⟨h⟩, _) =>
         Judged.store st (.defn c v) .accepted (.defn c.name ⟨c.lparams, c.type, .defn v⟩) rfl
           ⟨c.lparams, c.type, .defn v⟩ c.name .defn (fun _ => rfl) (fun o => h.1 o) trivial h.2.2
-      | .error (.reject m) => Judged.reject st (.defn c v) c.name m rfl
-      | .error e => Judged.hole st (.defn c v) c e.msg .declined rfl rfl
+      | (.error (.reject m), _) => Judged.reject st (.defn c v) c.name m rfl
+      | (.error e, asked) => (Judged.hole st (.defn c v) c e.msg .declined rfl rfl).withAsked asked
   | .thm c v =>
     let scan := if (st.env.lookup c.name).1.isNone then declinedRecScan st.env budget [c.type, v] else none
     match scan with
     | some why => Judged.hole st (.thm c v) c why .thm rfl rfl
     | none =>
-      match runCM budget (checkDefOk st.env c v true) with
-      | .ok ⟨h⟩ =>
+      match runCMAsked budget (checkDefOk st.env c v true) with
+      | (.ok ⟨h⟩, _) =>
         Judged.store st (.thm c v) .accepted (.thm c.name ⟨c.lparams, c.type, .assumed⟩ v) rfl
           ⟨c.lparams, c.type, .assumed⟩ c.name .thm (fun _ => rfl) (fun o => ⟨rfl, h.1 o, h.2.1 rfl o⟩) trivial h.2.2
-      | .error (.reject m) => Judged.reject st (.thm c v) c.name m rfl
-      | .error e => Judged.hole st (.thm c v) c e.msg .thm rfl rfl
+      | (.error (.reject m), _) => Judged.reject st (.thm c v) c.name m rfl
+      | (.error e, asked) => (Judged.hole st (.thm c v) c e.msg .thm rfl rfl).withAsked asked
   | .induct types ctors recs =>
     let ns := blockNames types ctors recs
     match ns.find? (fun n => (st.env.lookup n).1.isSome), distinct ns with
@@ -708,13 +724,14 @@ def go (budget : Nat) {B : Env} : St B → List Checker.Translate.FDecl → St B
   | st, [] => st
   | st, d :: ds => if st.rejected then st else go budget (st.step d (judge st budget d)) ds
 
-/-- `St.step`, the two lists given beside the state. -/
-@[inline] def St.stepOn {B : Env} (st : St B) (itemsR : List Item) (declsR : List Decl) (hi : itemsR = st.itemsR) (hd : declsR = st.declsR)
+/-- `St.step`, its lists given beside the state. -/
+@[inline] def St.stepOn {B : Env} (st : St B) (itemsR : List Item) (declsR : List Decl) (askedR : List Name) (hi : itemsR = st.itemsR) (hd : declsR = st.declsR)
     (d : Checker.Translate.FDecl) (j : Judged st d) : St B where
   env := j.env
   itemsR := ⟨d, j.outcome⟩ :: itemsR
   declsR := (toDecls d j.outcome).reverse ++ declsR
   rejected := j.outcome.isRejected
+  askedR := if j.asked then declaredNames d ++ askedR else askedR
   hdecls' := by subst hi hd; exact (st.step d j).hdecls'
   henv' := by subst hd; exact (st.step d j).henv'
   hok' := by subst hd; exact (st.step d j).hok'
@@ -722,13 +739,14 @@ def go (budget : Nat) {B : Env} : St B → List Checker.Translate.FDecl → St B
   hfaith' := by subst hi; exact (st.step d j).hfaith'
   hann' := by subst hi; exact (st.step d j).hann'
 
-/-- `go`, the two lists taken out of the state before the declaration is judged: nothing else holds the state then, so the environment's table can take the new constant in place (that it does is up to Lean's compiler). `goA` (AxiomFile.lean), for a file with axioms, still holds it. (Where `go` holds it, the table is copied for each declaration.) -/
+/-- `go`, its lists taken out of the state before the declaration is judged: nothing else holds the state then, so the environment's table can take the new constant in place (that it does is up to Lean's compiler). `goAFast` (AxiomFile.lean) is the same for a file with axioms. (Where `go` holds it, the table is copied for each declaration.) -/
 def goFast (budget : Nat) {B : Env} : St B → List Checker.Translate.FDecl → St B
   | st, [] => st
   | st, d :: ds => if st.rejected then st else
     let itemsR := st.itemsR
     let declsR := st.declsR
-    goFast budget (st.stepOn itemsR declsR rfl rfl d (judge st budget d)) ds
+    let askedR := st.askedR
+    goFast budget (st.stepOn itemsR declsR askedR rfl rfl d (judge st budget d)) ds
 
 /-- The compiled program runs the second for the first. -/
 @[csimp] theorem go_eq : @go = @goFast := by

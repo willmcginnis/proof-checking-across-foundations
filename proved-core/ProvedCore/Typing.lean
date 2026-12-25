@@ -13,6 +13,7 @@ import ProvedCore.Reduce
 import ProvedCore.NumStep
 import ProvedCore.LevelFacts
 import ProvedCore.Iota
+import ProvedCore.StructEta
 
 /-!
 # Type inference and definitional equality, proved by construction
@@ -82,13 +83,16 @@ Boolean ones (lazy δ's same head, `proofOrData`) are false there, as
 
 namespace ProvedCore
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-- The leaf's result: `DefEq.proofIrrel`, with the two types it
 compared (`DefEqLams.inner`'s typed premise). -/
 abbrev Leaf (env : Env) (Γ : Ctx) (a b : Tm) : Prop :=
-  ∀ o : LevelOracle, @DefEq o env Γ.toExprs a.toExpr b.toExpr ∧
-    ∃ t₁ t₂, @Infer o env Γ.toExprs a.toExpr t₁ ∧ @Infer o env Γ.toExprs b.toExpr t₂ ∧ @DefEq o env Γ.toExprs t₁ t₂
+  ∀ o : LevelOracle, @DefEq _ o env Γ.toExprs a.toExpr b.toExpr ∧
+    ∃ t₁ t₂, @Infer _ o env Γ.toExprs a.toExpr t₁ ∧ @Infer _ o env Γ.toExprs b.toExpr t₂ ∧ @DefEq _ o env Γ.toExprs t₁ t₂
 
 /-- The failure for a term that should reduce to `what` and does not:
 a decline at a stuck head, a reject at a rigid one. -/
@@ -244,14 +248,14 @@ def orProofs {env : Env} {Γ : Ctx} {a b : Tm} (spec : Ask) (why : String) (x : 
 kept (`rs`), and all of them are put in at once (`sub`). One `Red.beta` for each (`subAt_inst`). -/
 def betaMany {E : Env} : (h : Tm) → (rs : Ctx) → (args : List Tm) →
     CM E {r : Tm // ∀ {env : Env} {Γ : Ctx} (o : LevelOracle),
-      @Red o env Γ.toExprs (Expr.mkAppN (subAt h.toExpr rs.toExprs 0) (args.map Tm.toExpr)) r.toExpr}
+      @Red _ o env Γ.toExprs (Expr.mkAppN (subAt h.toExpr rs.toExprs 0) (args.map Tm.toExpr)) r.toExpr}
   | .lam A b, rs, a :: args => do
     let ⟨r, hr⟩ ← betaMany b (.cons a rs) args
     pure ⟨r, fun {env Γ} o => by
       have h := @hr env Γ o
       rw [Ctx.toExprs_cons, ← subAt_inst] at h
       rw [Tm.toExpr_lam, subAt, List.map_cons, Expr.mkAppN_cons]
-      exact .trans (@red_mkAppN o _ _ _ _ _ .beta) h⟩
+      exact .trans (@red_mkAppN _ o _ _ _ _ _ .beta) h⟩
   | h, rs, args => do
     let ⟨b, hb⟩ ← sub rs h
     let ⟨r, hr⟩ ← shareApps b args
@@ -266,7 +270,7 @@ a level). The call for the rest of the arguments is the last thing it does, so i
 def inferArgs (env : PEnv) (Γ : Ctx) (inf : (e : Tm) → CM env.env {T : Tm // TDer env.env Γ e T})
     (wh : (e : Tm) → CM env.env {e' : Tm // TRed env.env Γ e e'})
     (eq : (a b : Tm) → CM env.env (R (TEq env.env Γ a b))) : (f : Tm) → (T : Tm) → (rs : Ctx) → (args : List Tm) →
-    (∀ o : LevelOracle, @Infer o env.env Γ.toExprs f.toExpr (subAt T.toExpr rs.toExprs 0)) →
+    (∀ o : LevelOracle, @Infer _ o env.env Γ.toExprs f.toExpr (subAt T.toExpr rs.toExprs 0)) →
     CM env.env {r : Tm // TDer env.env Γ (Tm.mkAppN f args) r}
   | _, T, rs, [], hf => do
     let ⟨r, hr⟩ ← sub rs T
@@ -383,14 +387,14 @@ def sortOf (env : PEnv) : Nat → (Γ : Ctx) → (A : Tm) →
 along the zip. -/
 def inferAll (env : PEnv) : Nat → (Γ : Ctx) → (as : List Tm) →
     CM env.env {ts : List Tm // ts.length = as.length ∧
-      ∀ o : LevelOracle, ∀ q ∈ as.zip ts, @Infer o env.env Γ.toExprs q.1.toExpr q.2.toExpr}
+      ∀ o : LevelOracle, ∀ q ∈ as.zip ts, @Infer _ o env.env Γ.toExprs q.1.toExpr q.2.toExpr}
   | 0, _, _ => outOfDepth
   | _ + 1, _, [] => pure ⟨[], rfl, fun _ _ hq => by simp at hq⟩
   | n + 1, Γ, a :: as => do
     let ⟨t, ht⟩ ← infer env n Γ a
     let ⟨ts, hl, hs⟩ ← inferAll env n Γ as
     pure ⟨t :: ts, by simp [hl], fun o =>
-      forall_zip_cons (R := fun x y : Tm => @Infer o env.env Γ.toExprs x.toExpr y.toExpr) (ht o) (hs o)⟩
+      forall_zip_cons (R := fun x y : Tm => @Infer _ o env.env Γ.toExprs x.toExpr y.toExpr) (ht o) (hs o)⟩
 
 /-- β and ζ (and, from 0.3.0, ι) at the head, repeated: `Red.trans`
 of the steps `headStep` takes, `Red.refl` when none applies (0.3.2's
@@ -536,7 +540,13 @@ def iotaCtor (env : PEnv) : Nat → (Γ : Ctx) → (c : Name) → (us : List Lev
     | none =>
       -- (0.5.0) ι by K: the recursor's first K-flagged rule, if any
       match hfr : u.rules.find? (fun r => r.rule.k) with
-      | none => pure none
+      | none => do
+        -- (0.15.0) structure eta: the major is of a structure type, and becomes its constructor
+        match ← etaMajor env Γ ⟨infer env n Γ, whnf env n Γ, sortOf env n, fun a b => defEq env n Γ a b .all⟩ u.rules (u.args.getD (u.nP + u.nMot) (.bvar 0)) major with
+        | none => pure none
+        | some ⟨m, hm⟩ => match ← CtorPre.find? env Γ u m (DerRed.trans hred hm) with
+          | none => pure none
+          | some p => iotaSlot env n Γ c us u p
       | some rl =>
         have hmem : rl ∈ u.rules := List.mem_of_find?_eq_some hfr
         have hk : rl.rule.k = true := by simpa using List.find?_some hfr
@@ -564,7 +574,7 @@ def iotaCtor (env : PEnv) : Nat → (Γ : Ctx) → (c : Name) → (us : List Lev
                 rw [hc0, Tm.toExpr_mkAppN, List.map_take] at h3
                 rw [ht0, Tm.toExpr_mkAppN] at h4
                 rw [Tm.toExpr_mkAppN, Tm.toExpr_mkAppN, hrhs, rl.h, List.map_take]
-                exact Red.iotaK u.hfind u.hkind ((List.length_map _).trans u.hus) (by rw [List.length_map]; exact u.hlen) u.hpis
+                exact Sw.Red.iotaK u.hfind u.hkind ((List.length_map _).trans u.hus) (by rw [List.length_map]; exact u.hlen) u.hpis
                   (List.mem_map_of_mem hmem) hk h1 h2 h3 h4, false⟩)
             | _ => pure none
           | _ => pure none
@@ -684,7 +694,7 @@ def residualAt (env : PEnv) : Nat → (Γ : Ctx) → (c : Name) → (us : List L
 /-- Each pair definitionally equal (`DefEq`, once per pair): only `yes`
 counts (0.3.2's `defEqPairs`), and no other attempt follows. -/
 def defEqPairs (env : PEnv) : Nat → (Γ : Ctx) → (ps : List (Tm × Tm)) →
-    CM env.env (Option (PLift (∀ o : LevelOracle, ∀ q ∈ ps, @DefEq o env.env Γ.toExprs q.1.toExpr q.2.toExpr)))
+    CM env.env (Option (PLift (∀ o : LevelOracle, ∀ q ∈ ps, @DefEq _ o env.env Γ.toExprs q.1.toExpr q.2.toExpr)))
   | 0, _, _ => outOfDepth
   | _ + 1, _, [] => pure (some ⟨fun _ _ hq => by simp at hq⟩)
   | n + 1, Γ, (a, b) :: ps => do
@@ -841,33 +851,41 @@ def structural (env : PEnv) : Nat → (Γ : Ctx) → (a b : Tm) → Ask → CM e
     if let some ⟨(A₁, b₁), hlb⟩ := lamOf? b then
       let r ← etaTry spec (etaLam env n Γ A₁ b₁ a)
       return r.map fun h o => by rw [hlb]; exact .symm (h o)
-    let stuckWhy := stuck? env a <|> stuck? env b
-    match hsa : Tm.spine a, hsb : Tm.spine b with
-    | (h₁, as), (h₂, bs) =>
-      chargeHeads h₁ h₂
-      match headEq? h₁ h₂, decide (as.length = bs.length) with
-      | .unk w, _ => return ← orProofs spec w (leafCheck env n Γ a b)
-      | .yes hh, true =>
-        match ← argsEq env n Γ as bs spec with
-        | .yes hargs =>
-          return .yes (fun o => by
-            rw [Tm.eq_of_spine hsa, Tm.eq_of_spine hsb, Tm.toExpr_mkAppN, Tm.toExpr_mkAppN]
-            exact defEq_mkAppN (hh env.env Γ o) (hargs o))
-        | .no =>
+    let r : R (TEq env.env Γ a b) ← (do
+      let stuckWhy := stuck? env a <|> stuck? env b
+      match hsa : Tm.spine a, hsb : Tm.spine b with
+      | (h₁, as), (h₂, bs) =>
+        chargeHeads h₁ h₂
+        match headEq? h₁ h₂, decide (as.length = bs.length) with
+        | .unk w, _ => return ← orProofs spec w (leafCheck env n Γ a b)
+        | .yes hh, true =>
+          match ← argsEq env n Γ as bs spec with
+          | .yes hargs =>
+            return .yes (fun o => by
+              rw [Tm.eq_of_spine hsa, Tm.eq_of_spine hsb, Tm.toExpr_mkAppN, Tm.toExpr_mkAppN]
+              exact defEq_mkAppN (hh env.env Γ o) (hargs o))
+          | .no =>
+            match stuckWhy with
+            | some w => return ← orProofs spec w (leafCheck env n Γ a b)
+            | none =>
+              if spec.onlyYes then return .no
+              let r ← leafCheck env n Γ a b
+              return r.map fun h o => (h o).1
+          | .unk w => return ← orProofs spec (stuckWhy.getD w) (leafCheck env n Γ a b)
+        | _, _ =>
           match stuckWhy with
           | some w => return ← orProofs spec w (leafCheck env n Γ a b)
           | none =>
             if spec.onlyYes then return .no
             let r ← leafCheck env n Γ a b
-            return r.map fun h o => (h o).1
-        | .unk w => return ← orProofs spec (stuckWhy.getD w) (leafCheck env n Γ a b)
-      | _, _ =>
-        match stuckWhy with
-        | some w => return ← orProofs spec w (leafCheck env n Γ a b)
-        | none =>
-          if spec.onlyYes then return .no
-          let r ← leafCheck env n Γ a b
-          return r.map fun h o => (h o).1
+            return r.map fun h o => (h o).1)
+    match r with
+    | .yes h => pure (.yes h)
+    | r =>
+      -- (0.15.0) structure eta, when nothing else has shown it. A failure leaves the answer as it was
+      match ← etaCompare env Γ ⟨infer env n Γ, whnf env n Γ, sortOf env n, fun a b => defEq env n Γ a b .all⟩ (decide (spec = .tried)) etaCap a b with
+      | some ⟨h⟩ => pure (.yes h)
+      | none => pure r
 
 /-- The arguments of two spines, pairwise (`DefEq.app`, once per
 argument). One decisive `no` decides: the heads are rigid. -/
@@ -975,7 +993,8 @@ def proofOrData (env : PEnv) : Nat → (Γ : Ctx) → (a b : Tm) → CM env.env 
       chargeSpine tw
       if let some w := stuck? env tw then return .unk w
       if headIsOneCtorType env tw || headIsOneCtorCtor env a || headIsOneCtorCtor env b then
-        return .unk "structure η: the compared terms' type (or its codomain) has one constructor; structure η is not a rule of the fragment"
+        return .unk (if Switch.on then "structure η: the compared terms' type (or its codomain) has one constructor, and with structure eta too they were not shown equal"
+          else "structure η: the compared terms' type (or its codomain) has one constructor; structure η is not a rule of the fragment")
       return .no
     if hza : ProvedCore.Level.eqC ua.l .zero = true then
       let ⟨tb, htb⟩ ← infer env n Γ b
@@ -1072,50 +1091,6 @@ def defEq (env : PEnv) : Nat → (Γ : Ctx) → (a b : Tm) → Ask → CM env.en
       | .unk w => pure (.unk w)
 
 end
-
-/-! ## From con-leche's terms (0.8.0)
-
-The declaration and block checks ask about con-leche's terms, the ones the fragment's judgements for them name.
-These two convert (`Tm.lean`) and give the fact about the terms asked. -/
-
-/-- A type of `e` in `Γ`, as the core's term. (0.9.2) What is converted is charged (`chargeNodes`): a block's check asks once for each field, with all the
-fields before it. -/
-def inferE (env : PEnv) (n : Nat) (Γ : List Expr) (e : Expr) :
-    CM env.env {T : Tm // ∀ o : LevelOracle, @Infer o env.env Γ e T.toExpr} := do
-  chargeNodes (e :: Γ)
-  let G := toCtx env.pool Γ
-  let t := toTm env.pool e
-  let ⟨T, hT⟩ ← infer env n G.1 t.1
-  pure ⟨T, fun o => by have h := hT o; rw [G.2, t.2] at h; exact h⟩
-
-/-- The level of the type `A` in `Γ`. -/
-def sortOfE (env : PEnv) (n : Nat) (Γ : List Expr) (A : Expr) :
-    CM env.env {u : Level // ∃ s : Expr, (∀ o : LevelOracle, @Infer o env.env Γ A s) ∧
-      ∀ o : LevelOracle, @Red o env.env Γ s (.sort u)} := do
-  chargeNodes (A :: Γ)
-  let G := toCtx env.pool Γ
-  let t := toTm env.pool A
-  let ⟨u, hu⟩ ← sortOf env n G.1 t.1
-  pure ⟨u.l, by
-    obtain ⟨s, h1, h2⟩ := hu
-    exact ⟨s.toExpr, fun o => by have h := h1 o; rw [G.2, t.2] at h; exact h,
-      fun o => by have h := h2 o; rw [G.2] at h; exact h⟩⟩
-
-/-- (0.9.2) The level of the type that stands at place `i` of a context `G`, in what is left of `G` after it: what a block's check asks of each field
-and of each binder of a field, `G` converted once for all of them (until 0.9.1 once for each). -/
-def sortInCtx (env : PEnv) (n : Nat) (G : Ctx) (i : Nat) (A : Expr) (hA : G.toExprs[i]? = some A) :
-    CM env.env {u : Level // ∃ s : Expr, (∀ o : LevelOracle, @Infer o env.env (G.toExprs.drop (i + 1)) A s) ∧
-      ∀ o : LevelOracle, @Red o env.env (G.toExprs.drop (i + 1)) s (.sort u)} := do
-  chargePast i
-  match h : G.at? i with
-  | ⟨some t, ht⟩ =>
-    let ⟨u, hu⟩ ← sortOf env n (G.drop (i + 1)) t
-    pure ⟨u.l, by
-      have e : t.toExpr = A := Option.some.inj ((ht.symm.trans hA : some t.toExpr = some A))
-      obtain ⟨s, h1, h2⟩ := hu
-      exact ⟨s.toExpr, fun o => by have h := h1 o; rw [Ctx.toExprs_drop, e] at h; exact h,
-        fun o => by have h := h2 o; rw [Ctx.toExprs_drop] at h; exact h⟩⟩
-  | ⟨none, ht⟩ => absurd (ht.symm.trans hA) (by simp)
 
 /-- **Which rule the proved ι step takes** at `c.{us}` applied to `args`
 (test tooling, read by no theorem): `some true` when `iotaSlot` returned

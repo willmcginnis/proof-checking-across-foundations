@@ -12,6 +12,7 @@ import ProvedCore.VerifyBytes
 `verifyBytes_yes`: if `ProvedCore.verifyBytes` says yes to a list of bytes, then the bytes are what the exporter writes for a header and a list of records, for no others, and `GoodWith` holds of the
 declarations these records say. The yes is the only hypothesis. The definitions this speaks of are in `ProvedCore/ExportFile.lean` (how a file is written, what its records say), `Axioms/GoodWith.lean` and
 `EveryFile.lean`.
+(A yes here is one by con-leche's rules, `bound?`. For one with structure eta, `boundEta?`, see `Eta/BytesMeaning.lean`.)
 -/
 
 namespace BoundedFragmentLink

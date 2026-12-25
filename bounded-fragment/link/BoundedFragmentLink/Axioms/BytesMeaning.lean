@@ -10,8 +10,9 @@ import BoundedFragmentLink.Axioms.LiteralsInFile
 # What the bytes of an accepted file mean
 
 `verifyBytes_yes` (Bytes.lean) says that the bytes are an export file, what declarations its records say, and that `GoodWith` holds of these. In the declarations a projection, a number and a string are written otherwise
-than in the file. `verifyBytes_means` adds that this changes nothing: there is ONE model of the file's constants that is as `GoodWith` says (`ModelOf`), in which what stands for `s.k` is field `k` of `s` (`FileProjections`), and
+than in the file. `verifyBytes_means` adds that this changes nothing: there is ONE model of the file's constants that is as `GoodWith` says (`ModelOf`), in which what stands for `s.k` is field `k` of `s`, or a proof (`FileProjections`), and
 every number and every string is what Lean's kernel takes it for, over Lean's own constants (`FileLiterals`). So these may be used together: that `s.k` is a field, and that terms of different constructors differ. The yes is the only hypothesis.
+(A yes here is one by con-leche's rules, `bound?`. For one with structure eta, `boundEta?`, see `Eta/BytesMeaning.lean`.)
 
 **It does not say that Lean's kernel would accept the file.** The proofs are checked after projections, numbers and strings are written out, and two terms that Lean tells apart may then be one: a file is known with a true theorem that has
 a yes and that Lean rejects (verify-tests/rs-rec-is-proj.ndjson; docs/what-a-yes-rests-on.md). What is accepted is true in the model as said.
@@ -37,8 +38,8 @@ declarations `recs`, and `GoodWith` holds of these. Each constant of the file th
 or not the file has a number; and no constant's name begins with `_nested`, which the kernel keeps for itself (`isNested`). And there is a model `M` of the file's constants, one for all that follows, such that
 
 * `M` is as `GoodWith` says of its model (`ModelOf`);
-* every well-typed term within the bound that is written as a projection is has the value of the field (`ProjectionsAreFields`);
-* so has what stands in the file's declarations for each projection record of `f` (`FileProjections`);
+* a well-typed term that is written as a projection is has the value of the field, or is a proof, if it and its context are within the bound and its variables have values of their types (`ProjectionsAreFields`);
+* so it is with what stands in the file's declarations for each projection record of `f`, at the level values covered (`FileProjections`);
 * for every number and every string of `f` the file declares Lean's own constants, and the term for it has the type `Nat` or `String` and the value of what Lean's kernel takes it for (`FileLiterals`). -/
 theorem verifyBytes_means (bytes : ByteArray) (budget N : Nat) (h : (verifyBytes bytes budget).bound? = some N) :
     ∃ (f : ExportFile.File) (recs : List Rec),

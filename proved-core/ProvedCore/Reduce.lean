@@ -24,7 +24,10 @@ decline, not a reject.
 
 namespace ProvedCore
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-- The definition at the head of `e`, if δ applies there: its name, its
 levels and its position. -/

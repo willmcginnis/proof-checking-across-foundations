@@ -41,7 +41,10 @@ theorems of `Ops.lean`, which hold for every number, and costs nothing when the 
 
 namespace ProvedCore.Numbers
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-! ## The facts about the environment, checked -/
 
@@ -178,12 +181,14 @@ def NumEnv.check (look : Look env) : NumEnv env :=
 /-- Every constant of `env` is stored alike in `env'`. -/
 def Extends (env env' : Env) : Prop := ∀ c ci, env.find? c = some ci → env'.find? c = some ci
 
+omit [Switch] in
 /-- Adding a constant under a new name. -/
 theorem Extends.add {env : Env} {c : Name} (ci : ConstInfo) (h : env.find? c = none) : Extends env (env.add c ci) := by
   intro x cx hx
   rw [Env.find?_add, ite_eq_right (by rintro rfl; simp [h] at hx)]
   exact hx
 
+omit [Switch] in
 theorem Extends.trans {e₁ e₂ e₃ : Env} (h : Extends e₁ e₂) (h' : Extends e₂ e₃) : Extends e₁ e₃ :=
   fun c ci hc => h' c ci (h c ci hc)
 
@@ -191,27 +196,42 @@ section
 variable {env' : Env} (H : Extends env env')
 include H
 
+omit [Switch] in
 theorem IsDef.mono {c ps v} : IsDef env c ps v → IsDef env' c ps v := fun ⟨ci, h, r⟩ => ⟨ci, H _ _ h, r⟩
+omit [Switch] in
 theorem IsConst.mono {c ps T} : IsConst env c ps T → IsConst env' c ps T := fun ⟨ci, h, r⟩ => ⟨ci, H _ _ h, r⟩
+omit [Switch] in
 theorem IsInd.mono {c ps nP s} : IsInd env c ps nP s → IsInd env' c ps nP s :=
   fun ⟨ci, cs, S, h, r⟩ => ⟨ci, cs, S, H _ _ h, r⟩
+omit [Switch] in
 theorem IsRec.mono {c ps T nP nMin rs} : IsRec env c ps T nP nMin rs → IsRec env' c ps T nP nMin rs :=
   fun ⟨ci, rules, h, r⟩ => ⟨ci, rules, H _ _ h, r⟩
 
+omit [Switch] in
 theorem NatOk.mono (h : NatOk env) : NatOk env' := ⟨h.ind.mono H, h.zero.mono H, h.succ.mono H, h.recr.mono H⟩
+omit [Switch] in
 theorem RecOk.mono (h : RecOk env) : RecOk env' :=
   ⟨h.toNatOk.mono H, h.pind.mono H, h.pmk.mono H, h.prec.mono H, h.below.mono H, h.go.mono H, h.brec.mono H⟩
+omit [Switch] in
 theorem CasesOk.mono (h : CasesOk env) : CasesOk env' := ⟨h.toRecOk.mono H, h.cases.mono H⟩
+omit [Switch] in
 theorem OfNatOk.mono (h : OfNatOk env) : OfNatOk env' :=
   ⟨h.oind.mono H, h.omk.mono H, h.orec.mono H, h.o.mono H, h.oi.mono H⟩
+omit [Switch] in
 theorem AddOk.mono (h : AddOk env) : AddOk env' := ⟨h.toCasesOk.mono H, h.am.mono H, h.af.mono H, h.a.mono H⟩
+omit [Switch] in
 theorem MulOk.mono (h : MulOk env) : MulOk env' :=
   ⟨h.toAddOk.mono H, h.toOfNatOk.mono H, h.mm.mono H, h.mf.mono H, h.m.mono H⟩
+omit [Switch] in
 theorem PredOk.mono (h : PredOk env) : PredOk env' :=
   ⟨h.toCasesOk.mono H, h.toOfNatOk.mono H, h.em.mono H, h.e.mono H⟩
+omit [Switch] in
 theorem SubOk.mono (h : SubOk env) : SubOk env' := ⟨h.toPredOk.mono H, h.sm.mono H, h.sf.mono H, h.s.mono H⟩
+omit [Switch] in
 theorem PowOk.mono (h : PowOk env) : PowOk env' := ⟨h.toMulOk.mono H, h.wm.mono H, h.wf.mono H, h.w.mono H⟩
+omit [Switch] in
 theorem BleOk.mono (h : BleOk env) : BleOk env' := ⟨h.toCasesOk.mono H, h.bm.mono H, h.bf.mono H, h.b.mono H⟩
+omit [Switch] in
 theorem BeqOk.mono (h : BeqOk env) : BeqOk env' := ⟨h.toCasesOk.mono H, h.qm.mono H, h.qf.mono H, h.q.mono H⟩
 
 /-- What is known of `env` is known of an environment with more constants. -/
@@ -425,6 +445,7 @@ abbrev NM (σ ε : Type) := ExceptT ε (StateM σ)
 def Budget.charge {σ ε : Type} (B : Budget σ ε) (k : Nat) : NM σ ε Unit :=
   ExceptT.mk (modifyGet fun s => if B.left s < k then (.error B.spent, B.spend s (B.left s)) else (.ok (), B.spend s k))
 
+omit [Switch] in
 /-- **A charge past the budget ends the run**: whatever was to come after it does not happen, and nothing is left. -/
 theorem Budget.charge_stops {σ ε α : Type} (B : Budget σ ε) {k : Nat} {s : σ} (h : B.left s < k) (f : Unit → NM σ ε α) :
     ∃ s', (B.charge k >>= f).run.run s = (.error B.spent, s') ∧ B.left s' = 0 := by
@@ -432,6 +453,7 @@ theorem Budget.charge_stops {σ ε α : Type} (B : Budget σ ε) {k : Nat} {s : 
   simp [Budget.charge, ExceptT.run, ExceptT.mk, bind, ExceptT.bind, StateT.bind, StateT.run, modifyGet,
     MonadStateOf.modifyGet, StateT.modifyGet, ExceptT.bindCont, pure, StateT.pure, h]
 
+omit [Switch] in
 /-- Any other charge takes exactly `k`. -/
 theorem Budget.charge_takes {σ ε : Type} (B : Budget σ ε) {k : Nat} {s : σ} (h : k ≤ B.left s) :
     ∃ s', (B.charge k).run.run s = (.ok (), s') ∧ B.left s' = B.left s - k := by

@@ -72,3 +72,16 @@ BoundedFragment.model_exists_all
 BoundedFragment.sound_covered
 BoundedFragment.value_of_proof
 BoundedFragment.no_proof_of_all
+# Structure eta: its rule is sound, a list checked with it has a model (BoundedFragment/Eta/)
+BoundedFragment.expand_value
+BoundedFragment.oneValue
+BoundedFragment.projectors_below
+BoundedFragment.Eta.DefEq.ctor
+BoundedFragment.Eta.DefEq.unitLike
+BoundedFragment.Eta.Red.major
+BoundedFragment.Eta.etaSound
+BoundedFragment.Eta.ChecksGiven.of_fragment
+BoundedFragment.install_value
+BoundedFragment.Eta.value_of_proof
+BoundedFragment.Eta.ChecksGiven.blockModel
+BoundedFragment.Eta.etaModel

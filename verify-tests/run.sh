@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# run.sh 0.3.0 (2026-12-24; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
+# run.sh 0.4.0 (2026-12-25; 0.4.0: the two kinds of yes; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
 #   bash verify-tests/run.sh [ARENA-DIR]       from the repository root (elsewhere, with the path to this file); needs bash, python3, xz and elan
 # Builds proved-core, then prints one line "RESULT <name> pass|FAIL ..." for each of:
-#   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: seventeen theorems about the command, among them that it gives the bytes of the file to ProvedCore.verifyBytes and that
-#            exit code 0 is a yes of that function
+#   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: twenty-two theorems about the command, among them that it gives the bytes of the file to ProvedCore.verifyBytes and that
+#            exit code 0 is a yes of that function, of one of its two kinds
 #   levels   the 14 files of level_files.py, each with the exit code and the bound written beside it
 #   shapes   the 27 files of shape_files.py, each with the exit code, the bound and the text written beside it. (shapes, propext and quot: a file that is not written as lean4export writes
 #            is first rewritten so, by ../tools/verify-bytes/as_exporter.py; without that `verify` declines it)
@@ -20,6 +20,7 @@
 #   kernel         kernel_files.py: 43 files that try what Lean's kernel does by a constant's name or beyond con-leche's rules: `verify` and Lean's kernel (official-lean.lean) each answer as
 #                  written beside the file
 #   leanchecker    six files with a yes of `verify` that leanchecker, Lean's program for export files, refuses, and four controls that it accepts
+#   eta      two files with the second kind of yes, with structure eta: exit code 0, and the line that names the declaration that needs the rule
 #   arena    only with ARENA-DIR: no file of its bad/ gets a yes, and at least one file of its good/ does. ARENA-DIR is
 #            con-leche's tests/arena/lean-arena-tests.tar.gz at its commit 4d39834, unpacked
 # (The files referees.tsv that two of the programs write are not read here: they say what con-leche and nanoda are expected to answer.)
@@ -29,7 +30,7 @@ here=$(cd "$(dirname "$0")" && pwd) || exit 2
 core=$here/../proved-core
 made=$here/../tools/verify-bytes
 arena=${1:-}
-if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,34p' "$0"; exit 2; fi
+if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,35p' "$0"; exit 2; fi
 work=$(mktemp -d) || exit 2
 trap 'find "$work" -depth -delete' EXIT
 fails=0
@@ -45,6 +46,7 @@ verify() {
   "$pc" verify "$1" >"$work/v.out" 2>&1
   rc=$?
   bound=$(sed -n 's/^bound: \([0-9a-z]*\).*/\1/p' "$work/v.out" | head -n 1)
+  ! head -n 1 "$work/v.out" | grep -q '^ACCEPTED: yes, with structure eta: ' || echo "${1##*/}" >>"$work/with-eta"
 }
 # rewritten FILE: the file as lean4export writes it; one that cannot be rewritten (malformed, cut in a line) stays as it is
 rewritten() { if python3 -I "$made/as_exporter.py" "$1" "$work/x.ndjson" 2>/dev/null; then echo "$work/x.ndjson"; else echo "$1"; fi; }
@@ -52,7 +54,7 @@ rewritten() { if python3 -I "$made/as_exporter.py" "$1" "$work/x.ndjson" 2>/dev/
 (cd "$core" && lake env lean ProvedCoreTests/EveryFileCommand.lean) >"$work/cmd.out" 2>&1
 rc=$?
 n=$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' "$work/cmd.out")
-result command "$([ $rc -eq 0 ] && [ "$n" -eq 17 ] && [ "$(wc -l <"$work/cmd.out")" -eq 17 ] && echo yes || echo no)" "lean exit code $rc; theorems with the three standard axioms: $n (want 17)"
+result command "$([ $rc -eq 0 ] && [ "$n" -eq 22 ] && [ "$(wc -l <"$work/cmd.out")" -eq 22 ] && echo yes || echo no)" "lean exit code $rc; theorems with the three standard axioms: $n (want 22)"
 
 for kind in level shape propext quot; do
   python3 -I "$here/${kind}_files.py" "$work/$kind" >/dev/null || exit 2
@@ -179,6 +181,10 @@ answers names "$here" <<'END'
 own-nat-add|2|DECLINED: Lean's kernel knows Nat.add by name
 rec-level-name|2|DECLINED: Lean's kernel knows
 END
+answers eta "$here" <<'END'
+eta-yes|0|with structure eta: declined without the rule within this budget, 1 definition or theorem: "EtaFiles.Yes.one"
+eta-major|0|with structure eta: declined without the rule within this budget, 1 definition or theorem: "At.major"
+END
 
 if [ -n "$arena" ]; then
   bad=0 badyes=0 good=0 goodyes=0
@@ -191,5 +197,6 @@ if [ -n "$arena" ]; then
   done < <(find "$arena/bad" "$arena/good" -name '*.ndjson' | LC_ALL=C sort)
   result arena "$([ $bad -gt 0 ] && [ $badyes -eq 0 ] && [ $goodyes -gt 0 ] && echo yes || echo no)" "bad files: $bad, of them a yes: $badyes (want 0); good files: $good, of them a yes: $goodyes (want at least 1)"
 fi
+echo "INFO files with the yes with structure eta: $(LC_ALL=C sort -u "$work/with-eta" 2>/dev/null | paste -sd ' ')"
 echo "DONE failed=$fails"
 [ $fails -eq 0 ]

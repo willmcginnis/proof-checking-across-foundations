@@ -31,7 +31,7 @@ accepts them all, and still takes 7 / 2 to 3; `operations?` says no, since the t
 
 ## `files [--budget N] FILE...`
 
-`verifyBytes` on each file, at the work budget N (20,000,000 without it), and of each with a yes the test `operationsCompute`, with the time of the test and its report together. A yes without the second is a FAIL. So is a file `library-…` without a yes, and a run in which no
+`verifyBytes` on each file, at the work budget N (20,000,000 without it), and of each with a yes, by con-leche's rules or with structure eta (which of the two is said), the test `operationsCompute`, with the time of the test and its report together. A yes without the second is a FAIL. So is a file `library-…` without a yes, and a run in which no
 file with a yes declares an operation. A file without a yes is named.
 
 One line `TEST name pass|FAIL` each; exit 1 on any FAIL.
@@ -143,23 +143,26 @@ def minimal : IO UInt32 := do
 def files (budget : Nat) (paths : List String) : IO UInt32 := do
   let mut bad := 0
   let mut yes := 0
+  let mut withEta := 0
   let mut held := 0
   for path in paths do
     let bytes ← IO.FS.readBinFile path
     let c := verifyBytes bytes budget
-    if c.bound?.isNone then
+    let eta := c.bound?.isNone && c.boundEta?.isSome
+    if c.bound?.isNone && !eta then
       IO.println s!"  no yes: {path}"
       if ((path.splitOn "/").getLast!).startsWith "library-" then bad := bad + (← report s!"files: {path}: a library has a yes" false)
-    if c.bound?.isSome then
+    if c.bound?.isSome || eta then
       yes := yes + 1
+      if eta then withEta := withEta + 1
       let t0 ← IO.monoNanosNow
       let ok := operationsCompute c
       let some recs := (match c.read with | .ok r => r.recs?.map (·.1) | .error _ => none : Option (List Rec)) | IO.println s!"FAIL {path}: no declarations"; return 1
       let ops := (NumberOp.all.map NumberOp.name ++ TruthOp.all.map TruthOp.name).filter (recs.flatMap Rec.declares).contains
       if !ops.isEmpty then held := held + 1
-      bad := bad + (← report s!"files: {path}: {recs.length} records, {ops.length} of the 14 operations" ok)
+      bad := bad + (← report s!"files: {path}: yes{if eta then ", with structure eta" else ""}: {recs.length} records, {ops.length} of the 14 operations" ok)
       IO.println s!"  {(← IO.monoNanosNow) / 1000000 - t0 / 1000000} ms"
-  IO.println s!"files: {paths.length}, with a yes {yes}, of these with one of the operations {held}"
+  IO.println s!"files: {paths.length}, with a yes {yes} ({withEta} of them with structure eta), of these with one of the operations {held}"
   bad := bad + (← report "files: some file with a yes declares one of the operations" (held != 0))
   finish bad
 

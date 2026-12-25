@@ -1,6 +1,6 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-New beside proved-core 0.14.4 (2026-12-24; the program does not use it yet): in a file with a yes of `verifyBytes` for which `operationsCompute` is true,
+New beside proved-core 0.14.4 (2026-12-24; since 0.16.0 `verify` asks `operationsCompute` after a yes and prints a line on it): in a file with a yes of `verifyBytes` for which `operationsCompute` is true,
 each of the fourteen operations that Lean's kernel computes by name gives, if the file declares it, by con-leche's rules the value of Lean's function of that name.
 -/
 import ProvedCore.VerifyBytes
@@ -21,7 +21,7 @@ all numbers, the value of Lean's function of that name.**
   them with one value are definitionally equal.
 * `Operations.atNumbers`: the same of one operation at two numbers as they are written, up to definitional equality alone.
 * `operations?` finds out whether an environment stores those terms, and gives the proof.
-* `verifyBytes_operations` is the theorem about a file: with a yes, and `operationsCompute` true, `Operations` holds of the declarations that the file says.
+* `verifyBytes_operations` is the theorem about a file: with a yes by con-leche's rules (`verifyBytes_operationsEta`, WidestCover.lean, has the other kind), and `operationsCompute` true, `Operations` holds of the declarations that the file says.
 
 **Why a test.** Our proofs ask for exact stored terms, and `LeansOwn` alone does not fix them. It says that the file declares what the records of Lean's library say; for a projection `s.k` those leave the levels, the motive, the
 parameters and the types of the binders of the recursor open (`TermSays.proj`, ExportFile.lean), and `Nat.brecOn`, `HDiv.hDiv` and others have a projection in them. So the hypotheses are found by a separate test. Whether a yes alone,
@@ -96,7 +96,7 @@ abbrev opTerm (c : Name) (a b : Expr) : Expr := .app (.app (.const c []) a) b
 abbrev truthTerm (v : Bool) : Expr := .const (if v then "Bool.true" else "Bool.false") []
 
 /-- **Each of the fourteen operations that is among `declared` gives, by con-leche's rules and in every context, the value of Lean's function of its name.** `IsNum env Γ t n` (Numbers/Ops.lean) says that `t` stands for the number `n`:
-it head-reduces to `Nat.succ` of a term that does so in turn, `n` times, and then to `Nat.zero`. `DerRed` is head reduction by con-leche's rules. -/
+it head-reduces to `Nat.succ` of a term that does so in turn, `n` times, and then to `Nat.zero`. `DerRed` is head reduction by con-leche's rules (by the core's, with the switch off: those are con-leche's, `DerRed.to_fragment`). -/
 structure Operations (env : Env) (declared : List Name) : Prop where
   number : ∀ op : NumberOp, op.name ∈ declared → ∀ {Γ : List Expr} {a b : Expr} {m n : Nat},
     IsNum env Γ a m → IsNum env Γ b n → IsNum env Γ (opTerm op.name a b) (op.fn m n)
@@ -228,11 +228,16 @@ theorem verifyBytes_read {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes 
       · rename_i hc hw
         split at h
         · rename_i hl hk
+          have hw' := hw
           rw [Bool.and_eq_true, decide_eq_true_eq] at hw
           cases h
           refine ⟨r, recs, ?_, hrecs, hw.1, hw.2, hl.down, hc⟩
-          simp only
-          split <;> rfl
+          simp only [hc, hw']
+        · cases h
+      · split at h
+        · split at h
+          · split at h <;> cases h
+          · cases h
         · cases h
       · cases h
 

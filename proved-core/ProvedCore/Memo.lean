@@ -3,7 +3,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core 0.8.2 (2026-12-23; first in 0.8.0): what a declaration's check has already worked out.
 -/
 import Std.Data.HashMap
-import Fragment.Rules
+import ProvedCore.Switch.Rules
 import ProvedCore.Tm
 import ProvedCore.Subst
 
@@ -27,28 +27,31 @@ derivation.
 
 namespace ProvedCore
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-- An inferred type, with its derivation at every level oracle. -/
 structure InferE (E : Env) where
   Γ : Ctx
   e : Tm
   T : Tm
-  h : ∀ o : LevelOracle, @Infer o E Γ.toExprs e.toExpr T.toExpr
+  h : ∀ o : LevelOracle, @Infer _ o E Γ.toExprs e.toExpr T.toExpr
 
 /-- A reduct, with its derivation. -/
 structure RedE (E : Env) where
   Γ : Ctx
   e : Tm
   e' : Tm
-  h : ∀ o : LevelOracle, @Red o E Γ.toExprs e.toExpr e'.toExpr
+  h : ∀ o : LevelOracle, @Red _ o E Γ.toExprs e.toExpr e'.toExpr
 
 /-- Two terms found definitionally equal, with the derivation. -/
 structure EqE (E : Env) where
   Γ : Ctx
   a : Tm
   b : Tm
-  h : ∀ o : LevelOracle, @DefEq o E Γ.toExprs a.toExpr b.toExpr
+  h : ∀ o : LevelOracle, @DefEq _ o E Γ.toExprs a.toExpr b.toExpr
 
 /-- A term at given levels, with the equation. -/
 structure InstE where
@@ -96,6 +99,8 @@ structure MemoSt (E : Env) where
   /-- (0.9.0) How many attempts at arithmetic (`capped`, `Basics.lean`) ran out of their own cap or of depth. A reduct
   worked out while this number grew is not kept (`whnfCore`): it may be less than another attempt would reach. -/
   lost : Nat := 0
+  /-- (0.15.0) With the switch off: was a place reached where the rule for structure eta would have been asked (`want`, `StructEta.lean`)? When none was, a run with the switch on, in the same environment, is the same run. -/
+  wanted : Bool := false
   /-- The stored constants' terms (`PEnv.pool`). -/
   pool : SPool
 
@@ -103,7 +108,7 @@ structure MemoSt (E : Env) where
 @[inline] def keyHash (Γ : Ctx) (e : Tm) : UInt64 := mixHash Γ.hcode e.hcode
 
 def findInfer {E : Env} (Γ : Ctx) (e : Tm) : List (InferE E) →
-    Option {T : Tm // ∀ o : LevelOracle, @Infer o E Γ.toExprs e.toExpr T.toExpr}
+    Option {T : Tm // ∀ o : LevelOracle, @Infer _ o E Γ.toExprs e.toExpr T.toExpr}
   | [] => none
   | x :: xs =>
     match tmDec x.e e with
@@ -113,7 +118,7 @@ def findInfer {E : Env} (Γ : Ctx) (e : Tm) : List (InferE E) →
     | .isFalse _ => findInfer Γ e xs
 
 def findRed {E : Env} (Γ : Ctx) (e : Tm) : List (RedE E) →
-    Option {e' : Tm // ∀ o : LevelOracle, @Red o E Γ.toExprs e.toExpr e'.toExpr}
+    Option {e' : Tm // ∀ o : LevelOracle, @Red _ o E Γ.toExprs e.toExpr e'.toExpr}
   | [] => none
   | x :: xs =>
     match tmDec x.e e with
@@ -123,7 +128,7 @@ def findRed {E : Env} (Γ : Ctx) (e : Tm) : List (RedE E) →
     | .isFalse _ => findRed Γ e xs
 
 def findEq {E : Env} (Γ : Ctx) (a b : Tm) : List (EqE E) →
-    Option (PLift (∀ o : LevelOracle, @DefEq o E Γ.toExprs a.toExpr b.toExpr))
+    Option (PLift (∀ o : LevelOracle, @DefEq _ o E Γ.toExprs a.toExpr b.toExpr))
   | [] => none
   | x :: xs =>
     match tmDec x.a a with

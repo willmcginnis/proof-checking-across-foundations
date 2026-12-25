@@ -173,3 +173,27 @@ BoundedFragmentLink.fileProjections
 BoundedFragmentLink.projectionsAreFields
 BoundedFragmentLink.natLitTerm_value
 BoundedFragmentLink.fileLiterals
+# The bound of a yes and how a projection is written (Axioms/Sparing.lean)
+BoundedFragmentLink.sparing_below
+BoundedFragmentLink.sparing_covers_most
+BoundedFragmentLink.sparing_same
+BoundedFragmentLink.yes_covers_most
+# What acceptance with structure eta means for a file (Eta/)
+BoundedFragmentLink.Eta.FileOk.of_fragment
+BoundedFragmentLink.Eta.goodWith_of_fileOk
+BoundedFragmentLink.Eta.fileOk_model
+BoundedFragmentLink.Eta.projectionsAreFields
+BoundedFragmentLink.Eta.fileProjections
+BoundedFragmentLink.Eta.etaMeaning
+BoundedFragmentLink.Eta.EtaBoundStatement.old
+BoundedFragmentLink.Eta.etaBound
+# The bytes of a file with a yes with structure eta
+ProvedCore.checkEta_yes
+ProvedCore.verifyBytes_foundEta
+BoundedFragmentLink.Eta.fileOk_of
+BoundedFragmentLink.verifyBytes_means_eta
+# When no other accepted reading of a file covers more
+ProvedCore.sparing?
+ProvedCore.widestCover_sparing
+ProvedCore.verifyBytes_readEta
+BoundedFragmentLink.verifyBytes_bound

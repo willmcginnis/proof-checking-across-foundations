@@ -3,13 +3,17 @@
 [&larr; back to the README](../README.md)
 
 What a yes means is on the [progress page](progress.md#a-yes-is-about-the-bytes-of-the-file), in words. This page is for a reader who asks what could still go wrong. It has three tables: every choice that unproved code makes on the way to a yes; what
-Lean's own kernel does that this check does not; and the names that Lean's kernel knows. It is about `proved-core` 0.14.4 and the kernel of Lean 4.36.0.
+Lean's own kernel does that this check does not; and the names that Lean's kernel knows. It is about `proved-core` 0.16.0 and the kernel of Lean 4.36.0.
+
+Since release 0.21.0 there are two kinds of yes, by con-leche's rules and [with structure eta](progress.md#a-second-kind-of-yes-structure-eta). The tables are about both. Where the kind matters, the row says so.
 
 The tables are readings of source code, ours and Lean's, with runs beside them. They are not proofs. One reading was wrong before this page was published: it had passed over how the kernel compares `Bool.true` (row 11 of the second table).
 
 "Lean's own", of a constant, means here: as in the library of Lean 4.34.1 or of 4.36.0, with all it is made of. Of a theorem among these the statement is compared; its proof is checked like any other, but not compared.
 
 ## The theorem
+
+For a yes by con-leche's rules:
 
 ```lean
 theorem verifyBytes_means (bytes : ByteArray) (budget N : Nat) (h : (verifyBytes bytes budget).bound? = some N) :
@@ -34,6 +38,8 @@ It is in [`BytesMeaning.lean`](../bounded-fragment/link/BoundedFragmentLink/Axio
 How a projection is written out is part of the definition. `s.k` is `I.rec params motive (fun … => f_k) s`, where `I` is the structure and the function has exactly as many binders as the premise of `I`'s recursor, counted in the recursor's own record. The motive, the universe levels
 and the types of the binders are left open there. The value does not depend on them.
 
+**For a yes with structure eta** the theorem is `verifyBytes_means_eta`, in [`Eta/BytesMeaning.lean`](../bounded-fragment/link/BoundedFragmentLink/Eta/BytesMeaning.lean). Its text is the one above with `boundEta?` for `bound?`, and with `GoodWith`, `ModelOf` and `ProjectionsAreFields` in the form that [`Eta/File.lean`](../bounded-fragment/link/BoundedFragmentLink/Eta/File.lean) gives them. To judge it, read that file as well, and the one rule that is added to con-leche's, in [`Eta/Rules.lean`](../bounded-fragment/BoundedFragment/Eta/Rules.lean).
+
 ## What unproved code chooses
 
 Between the bytes and the check stands code that no proof is about. It finds the records, writes the projections, declines files and prints the answer. For each of its choices: what follows if it is made wrongly.
@@ -46,7 +52,7 @@ Where the last column says "run", the source was changed to make the choice wron
 | 3 | what a record declares; that opaque, unsafe and partial constants and blocks of several types are refused | no yes: each declaration is made with a proof that the record says it, and the definition of "says" has no clause for these | run |
 | 4 | the texts of names, and that no two names have one text | no yes: both are made with a proof | run |
 | 5 | for a projection `s.k`: which variable the function gives back, and how many binders it has | no yes: the shape is compared with the definition | run |
-| 6 | for `s.k`: the motive, the levels, the parameters, the binders' types | the definition leaves them open, and the value does not depend on them. But the bound, and the level values at which the model covers a declaration, are counted on the terms written out. A needlessly high level there gives a higher bound or fewer level values. What the yes says at that bound stays true. **That the program writes no such level is trusted** | run |
+| 6 | for `s.k`: the motive, the levels, the parameters, the binders' types | the definition leaves them open, and the value does not depend on them. But the bound, and the level values at which the model covers a declaration, are counted on the terms written out. A needlessly high level there gives a higher bound or fewer level values. What the yes says at that bound stays true. **That the program writes no such level is trusted, unless the answer has the line `with the widest cover:`.** When the test behind that line passes, it is proved that no other accepted reading of the bytes covers more ([the statement](progress.md#what-a-yes-covers-and-how-projections-are-written-out)) | run |
 | 7 | whether Lean's rule lets `s.k` be taken at all | the theorem does not say it. The value is still that of the field, or `s.k` is a proof; but Lean refuses such a file. The program refuses the cases we know | run |
 | 8 | the budgets and depths of the reading | only a no can come of it | run |
 | 9 | that the constants Lean's kernel knows by name are Lean's own | nothing: this is tested with a proof. Only which constants to compare is searched for | files |
@@ -54,12 +60,12 @@ Where the last column says "run", the source was changed to make the choice wron
 | 11 | refusing long names and strings, numbers of more than 10,000 digits, and an escape that is no character | only a no can come of it | run |
 | 12 | which axioms are covered; that the four quotient records stand together; the two names that the program keeps for itself | no yes, or a yes that says the same: each is asked by the check or by the definition | run |
 | 13 | the version in the header | no yes: the writer writes 3.1.0 and nothing else | files |
-| 14 | which of the two checks is asked, the bound, each step of a derivation, the level values | no yes: each comes with its proof | |
+| 14 | which check is asked, that for a plain file or that for one with axioms; whether there is a second look, with structure eta, and at what; where that rule is tried; the bound, each step of a derivation, the level values | no yes: each comes with its proof | |
 | 15 | the comparison of the bytes, and the fast writer it uses | it is the equation itself, decided; the fast writer is proved equal | |
-| 16 | of the answer, as it is before it is printed: the exit code, and the lines that begin `bound:`, `axioms:`, `quotient constants:` and `theorem:` | proved of the whole report ([`EveryFileCommand.lean`](../proved-core/ProvedCoreTests/EveryFileCommand.lean)): the exit code is 0 only for a yes, and then these lines are the right ones | |
-| 17 | the other lines: counts, the last declaration, the words | **trusted** | |
+| 16 | of the answer, as it is before it is printed: the exit code, and the lines that begin `bound:`, `axioms:`, `quotient constants:` and `theorem:` | proved of the whole report ([`EveryFileCommand.lean`](../proved-core/ProvedCoreTests/EveryFileCommand.lean)): the exit code is 0 only for a yes, of one of the two kinds; then the first line says which, and these lines are the right ones | |
+| 17 | the other lines: what came of the two tests after a yes, counts, the last declaration, the names of what was declined without structure eta, the words | **trusted** | |
 | 18 | of a no: the exit code 1, 2 or 3 and the reason | the theorem says nothing of a no | |
-| 19 | reading the file from the disk, reading the command's arguments, writing the characters of a line that a terminal would act on as escapes, printing it, and that the compiled program computes these functions | **trusted** | |
+| 19 | reading the file from the disk, reading the command's arguments, writing the characters of a line that a terminal would act on as escapes, printing it, and that the compiled program computes these functions, the two tests after a yes (`widestCover`, `operationsCompute`) among them | **trusted** | |
 
 ## What Lean's kernel does by itself
 
@@ -68,14 +74,14 @@ and a no from Lean. Where the kernel accepts more than this check, no yes is con
 
 | | What Lean's kernel does | What this check does | Can Lean refuse what gets a yes? |
 |---|---|---|---|
-| 1 | computes `Nat.succ` and fourteen operations, `Nat.add` for one, by their names and its own arithmetic | asks that each, if the file declares it, is Lean's own. For a file that also passes a second test, which `verify` does not run yet, it is proved that the file's definitions of the fourteen give, by con-leche's rules and at all numbers, the value of Lean's function of that name ([the statement](progress.md#the-arithmetic-of-leans-kernel)). That the kernel's own arithmetic gives this value is trusted | no |
+| 1 | computes `Nat.succ` and fourteen operations, `Nat.add` for one, by their names and its own arithmetic | asks that each, if the file declares it, is Lean's own. If a second test passes too, which `verify` runs after a yes, it is proved that the file's definitions of the fourteen give, by con-leche's rules and at all numbers, the value of Lean's function of that name ([the statement](progress.md#the-arithmetic-of-leans-kernel)). That the kernel's own arithmetic gives this value is trusted | no |
 | 2 | gives a number the type `Nat`, and takes it for `Nat.succ` of the number before | the same, over Lean's own `Nat`; proved (`FileLiterals`) | no |
 | 3 | gives a string the type `String`, and takes it for `String.ofList` of its characters | the same, over Lean's own constants; proved; at most 10,000 characters | no |
 | 4 | refuses numbers past a size, and a power with an exponent of 2^32 or more | may compare two such terms without computing them | **yes**: a theorem 2^(2^32) = 2^(succ (2^32 - 1)) |
 | 5 | has rules of its own for a projection `s.k` | writes it out before the check, as a term with the recursor, which is equal to more than in Lean | **yes**: a proof (`rs-rec-is-proj`) or a statement (`stmt-needs-rec-is-proj`), both in [`verify-tests/`](../verify-tests/README.md#files-that-leanchecker-refuses) |
-| 6 | structure η, and that all members of a type like `Unit` are equal | has no such rule | no: the kernel accepts more here |
+| 6 | structure η, and that all members of a type like `Unit` are equal | for a yes by con-leche's rules: has no such rule. For a yes with structure eta: a rule of this project for both, proved sound and [narrower than Lean's](progress.md#a-second-kind-of-yes-structure-eta) | by con-leche's rules, no: the kernel accepts more here. With structure eta, we know of no such file |
 | 7 | compares universe levels by normal forms | finds two levels equal when they are equal at all values | **yes**: a definition (`levels-max-imax`) or a statement |
-| 8 | decides equality by a procedure with an order, caches and limits | follows con-leche's rules, by another search | **yes, in principle**; we know of no such file beside those of rows 4, 5 and 7 |
+| 8 | decides equality by a procedure with an order, caches and limits | follows the rules of the yes, by another search | **yes, in principle**; we know of no such file beside those of rows 4, 5 and 7 |
 | 9 | β, δ, ζ, ι, η for functions, proof irrelevance, K | con-leche's rules for the same. That they are Lean's is con-leche's claim, not ours. A theorem is never unfolded here | no, as far as con-leche's rules are Lean's |
 | 10 | knows `Quot`, `Quot.mk`, `Quot.lift` and `Quot.ind` once a file has the quotient records | the four have to be Lean's own then. Without the records they are ordinary names, here and to the kernel | not the kernel. **`leanchecker` does**: it leaves out `Quot.mk`, `Quot.lift` and `Quot.ind` of any file (`name-quot-lift`) |
 | 11 | takes two constants called `Bool.true` for equal without comparing their universe levels ([known upstream](https://github.com/leanprover/lean4/issues/17202), and closed there as not planned) | asks that `Bool.true`, if declared, is Lean's own, which has no levels | no |

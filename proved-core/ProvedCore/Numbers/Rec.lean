@@ -15,7 +15,10 @@ on the number, and four definitional comparisons of types that do not depend on 
 
 namespace ProvedCore.Numbers
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-! ## Names for the terms -/
 

@@ -98,6 +98,53 @@ def Entry.make (p : SPool) (ci : ConstInfo) (role : Role) (order : Nat) : {e : E
   let (rs, s) := TRule.convList (rulesOf ci.kind) s
   (⟨⟨ci, role, order, t.1, t.2, v.1, v.2, rs.1, rs.2⟩, rfl⟩, SPool.stop s)
 
+theorem filterMap_congr_mem {α β : Type} {f g : α → Option β} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.filterMap f = l.filterMap g
+  | [], _ => rfl
+  | x :: xs, h => by
+    rw [List.filterMap_cons, List.filterMap_cons, h x List.mem_cons_self, filterMap_congr_mem fun y hy => h y (List.mem_cons_of_mem _ hy)]
+
+/-- How many fields have an inductive hypothesis, in one pass: `recFields` finds each field of its list by going down it. -/
+theorem recFields_length (c : CtorSpec) : c.recFields.length = c.fields.countP (·.isRec) := by
+  unfold CtorSpec.recFields
+  generalize c.fields = l
+  induction l with
+  | nil => rfl
+  | cons x l ih =>
+    rw [List.length_cons, List.range_succ, List.filterMap_append, List.length_append, List.countP_cons, ← ih]
+    congr 1
+    · congr 1
+      refine filterMap_congr_mem fun k hk => ?_
+      have hk := List.mem_range.1 hk
+      have : l.length + 1 - 1 - k = (l.length - 1 - k) + 1 := by omega
+      rw [this, List.getElem?_cons_succ]
+    · simp only [List.filterMap_cons, List.filterMap_nil, Nat.add_sub_cancel, Nat.sub_self, List.getElem?_cons_zero]
+      cases x.isRec <;> rfl
+
+/-- (0.16.0) An entry of the table of structures: a type with one constructor, and what is asked of it again and again, counted once when it is stored. -/
+structure Kept where
+  S : IndSpec
+  c : CtorSpec
+  /-- How many fields; and how many of them have an inductive hypothesis. -/
+  nF : Nat
+  nR : Nat
+  /-- May structure eta be for it: is it not a proposition as it is declared, and has it no recursive field? -/
+  eta : Bool
+
+/-- (0.15.0) What the table of structures says of an entry: `p` is a structure of the environment (`IsStructure`,
+bounded-fragment/BoundedFragment/Eta/Projectors.lean) of the name `I`. (0.16.0: also one with a recursive field, and a proposition.) -/
+structure StructIn (env : Env) (I : Name) (p : Kept) : Prop where
+  name : p.S.name = I
+  is : BoundedFragment.IsStructure env p.S p.c
+  nF : p.nF = p.c.fields.length
+  nR : p.nR = p.c.recFields.length
+
+/-- A structure stays one when a constant of a new name is stored. -/
+theorem StructIn.add {env : Env} {I : Name} {p : Kept} (h : StructIn env I p) {c : Name} (hc : env.find? c = none) (ci : ConstInfo) :
+    StructIn (env.add c ci) I p :=
+  have keep : ∀ {n : Name} {i : ConstInfo}, env.find? n = some i → (env.add c ci).find? n = some i := fun {n i} hn => by
+    rw [Env.find?_add, ite_eq_right (fun e => by rw [e, hc] at hn; cases hn)]; exact hn
+  ⟨h.name, { h.is with type := keep h.is.type, ctor := keep h.is.ctor, recursor := keep h.is.recursor }, h.nF, h.nR⟩
+
 /-- The fragment's environment, indexed. -/
 structure PEnv where
   env : Env
@@ -109,6 +156,12 @@ structure PEnv where
   /-- (0.9.0) The operations on numbers of which `env` has what their lemmas ask, each with those facts about `env`
   (`NumEnv.check`, `Numbers/Eval.lean`). Any other operation is not here, and is reduced as any definition. -/
   num : Numbers.NumEnv env
+  /-- (0.15.0) The structures of `env`, for structure eta: from the name of a type to its block and its one constructor. A block is
+  put here when it is stored (`PEnv.installInd`), if it has one constructor, no index and no nesting. -/
+  structs : Std.HashMap Name Kept
+  hstructs : ∀ (I : Name) (p : Kept), structs[I]? = some p → StructIn env I p
+  /-- Has one of them that is not a proposition no field? No rule reads it (`etaUnit`, `StructEta.lean`). -/
+  units : Bool
 
 def PEnv.empty : PEnv where
   env := Env.empty
@@ -117,6 +170,17 @@ def PEnv.empty : PEnv where
   inv := by intro c; simp
   pool := Squash.mk {}
   num := .none
+  structs := {}
+  hstructs := by intro I p h; simp at h
+  units := false
+
+/-- (0.15.0) The table of structures after `c` is stored: as before when `c` is new. A name stored twice: empty. -/
+def structsAfter {env : Env} (t : Std.HashMap Name Kept) (h : ∀ I p, t[I]? = some p → StructIn env I p) (c : Name)
+    (ci : ConstInfo) (old : {o : Option ConstInfo // o = env.find? c}) :
+    {t : Std.HashMap Name Kept // ∀ I p, t[I]? = some p → StructIn (env.add c ci) I p} :=
+  match old with
+  | ⟨none, ho⟩ => ⟨t, fun I p hp => (h I p hp).add ho.symm ci⟩
+  | ⟨some _, _⟩ => ⟨{}, fun I p hp => by simp at hp⟩
 
 /-- (0.9.0) What is known of the numbers after `c` is stored: asked again when `c` is a name that can complete an operation
 (`NumEnv.triggers`), else as before, which needs `c` new. A name stored twice: nothing is known. `map` is the index after
@@ -147,7 +211,10 @@ def PEnv.add (E : PEnv) (c : Name) (ci : ConstInfo) (role : Role) : PEnv :=
     size := E.size + 1
     inv
     pool := r.2
-    num := numAfter E.num c ci map inv old }
+    num := numAfter E.num c ci map inv old
+    structs := (structsAfter E.structs E.hstructs c ci old).1
+    hstructs := (structsAfter E.structs E.hstructs c ci old).2
+    units := E.units }
 
 /-- The entry at a name, with what it says about the list. -/
 def PEnv.lookup (E : PEnv) (c : Name) : {o : Option Entry // o.map Entry.info = E.env.find? c} :=
@@ -394,15 +461,51 @@ def PEnv.addCtors (E : PEnv) (S : IndSpec) : PEnv := PEnv.addCtorList S S.ctors 
 theorem PEnv.addCtors_env (E : PEnv) (S : IndSpec) : (E.addCtors S).env = S.envCtors E.env :=
   PEnv.addCtorList_env S S.ctors (E.addInd S)
 
+/-- (0.15.0) The block `S`, just stored, put in the table of structures, if it is one.
+What the environment stores for the block is not looked at, it is known (`h2`): a comparison would go through every level of the block as a tree, with no budget. -/
+def PEnv.keepStruct (E : PEnv) (S : IndSpec) (h : E.env.find? S.recName = some S.recInfo)
+    (h2 : ∀ c, S.ctors = [c] → S.name ≠ c.name → S.name ≠ S.recName → c.name ≠ S.recName → E.env.find? S.name = some S.indInfo ∧ E.env.find? c.name = some (S.ctorInfo c)) : PEnv :=
+  match hc : S.ctors with
+  | [c] =>
+    if hs : S.indices = [] ∧ S.nest = none ∧ S.name ≠ c.name ∧ S.name ≠ S.recName ∧ c.name ≠ S.recName then
+      let nR := c.fields.countP (·.isRec)
+      { E with
+        structs := E.structs.insert S.name ⟨S, c, c.fields.length, nR, S.sort != .zero && nR == 0⟩
+        units := E.units || (c.fields.isEmpty && S.sort != .zero)
+        hstructs := fun I p hp => by
+          have h3 := h2 c hc hs.2.2.1 hs.2.2.2.1 hs.2.2.2.2
+          rw [Std.HashMap.getElem?_insert] at hp
+          split at hp
+          next hI =>
+            cases hp
+            exact ⟨by simpa using hI, ⟨h3.1, h3.2, h, hc, hs.1, hs.2.1⟩, rfl, (recFields_length c).symm⟩
+          next => exact E.hstructs I p hp }
+    else E
+  | _ => E
+
+/-- What is stored for a block with one constructor, when its three names differ. -/
+theorem PEnv.installInd_finds (E : PEnv) (S : IndSpec) (c : CtorSpec) (hc : S.ctors = [c]) (h1 : S.name ≠ c.name) (h2 : S.name ≠ S.recName) (h3 : c.name ≠ S.recName) :
+    ((E.addCtors S).add S.recName S.recInfo .block).env.find? S.name = some S.indInfo ∧ ((E.addCtors S).add S.recName S.recInfo .block).env.find? c.name = some (S.ctorInfo c) := by
+  have h4 : (E.addCtors S).env = ((E.env.add S.name S.indInfo).add c.name (S.ctorInfo c)) := by rw [PEnv.addCtors_env, IndSpec.envCtors, hc]; rfl
+  simp only [PEnv.add, h4, Env.find?_add]
+  simp [h1, h2, h3]
+
 /-- The whole block: former, constructors, recursor (`IndSpec.install`
 for a block with no nesting). -/
-def PEnv.installInd (E : PEnv) (S : IndSpec) : PEnv := (E.addCtors S).add S.recName S.recInfo .block
+def PEnv.installInd (E : PEnv) (S : IndSpec) : PEnv :=
+  ((E.addCtors S).add S.recName S.recInfo .block).keepStruct S (by rw [PEnv.add, Env.find?_add, ite_eq_left rfl]) (E.installInd_finds S)
+
+theorem PEnv.keepStruct_env (E : PEnv) (S : IndSpec) (h : E.env.find? S.recName = some S.recInfo) (h2) : (E.keepStruct S h h2).env = E.env := by
+  unfold PEnv.keepStruct
+  split
+  · split <;> rfl
+  · rfl
 
 theorem PEnv.installInd_env (E : PEnv) (S : IndSpec) (h : S.nest = none) :
     (E.installInd S).env = S.install E.env := by
   have hi : S.install E.env = (S.envCtors E.env).add S.recName S.recInfo := by
     simp only [IndSpec.install, h]
   rw [hi, ← PEnv.addCtors_env]
-  rfl
+  exact PEnv.keepStruct_env _ _ _ _
 
 end ProvedCore

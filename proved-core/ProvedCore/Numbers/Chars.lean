@@ -16,7 +16,10 @@ code (`Char.mk` of it, with the validity proof the chain builds). `natLe_red`, `
 
 namespace ProvedCore.Numbers
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 variable {env : Env} {Γ : List Expr}
 
@@ -262,14 +265,17 @@ theorem succChain_num : ∀ n, IsNum env Γ (succChain n) n
   | 0 => .zero .refl
   | n + 1 => .succ .refl (succChain_num n)
 
+omit [Switch] in
 theorem succChain_inst (a : Expr) (k : Nat) : ∀ n, (succChain n).inst a k = succChain n
   | 0 => rfl
   | n + 1 => by simp only [succChain, Expr.inst_app, Expr.inst_const, succChain_inst a k n]
 
+omit [Switch] in
 theorem succChain_instL (ps : List Name) (ls : List Level) : ∀ n, (succChain n).instL ps ls = succChain n
   | 0 => rfl
   | n + 1 => by simp only [succChain, Expr.instL_app, Expr.instL_const, List.map_nil, succChain_instL ps ls n]
 
+omit [Switch] in
 /-- A literal's term is closed. -/
 theorem numLit_inst (a : Expr) (k n : Nat) : (numLit n).inst a k = numLit n := by
   rw [numLit]
@@ -279,6 +285,7 @@ theorem numLit_inst (a : Expr) (k n : Nat) : (numLit n).inst a k = numLit n := b
 termination_by n
 decreasing_by omega
 
+omit [Switch] in
 theorem numLit_instL (ps : List Name) (ls : List Level) (n : Nat) : (numLit n).instL ps ls = numLit n := by
   rw [numLit]
   split

@@ -18,6 +18,7 @@ import BoundedFragmentLink.Axioms.GivenCovered
 constants `names` without a proof of its own: axioms, and Lean's quotient constants. The clauses that speak of these are new (`named`, `axioms`, `quotients`,
 `own_names`, `covered_given`, `covered_lift`, and the part `LiftComputes` of `model`); every other clause is that of `Good`, said of what the file stores, the given constants
 among them. So the promises cover proofs that use them. A file of declarations alone gives back `Good`, exactly (`goodWith_nil_iff`).
+(A yes here is one by con-leche's rules. For one with structure eta see `Eta/File.lean`.)
 
 **Nothing is assumed about the axioms or the quotient constants.** That they have members in the model is proved (`BoundedFragment.Given.extend`), and the
 yes is the only hypothesis of `everyFileWith` and `verifyWith_yes`.

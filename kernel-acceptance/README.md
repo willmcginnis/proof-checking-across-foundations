@@ -2,7 +2,7 @@
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** Version 0.4.0 of a Lean development,
+**ALPHA: work in progress, published as it stands.** Version 0.4.1 of a Lean development,
 with its link package `link/` 0.6.0. The theorems of
 [`bounded-fragment/`](../bounded-fragment/README.md) about three files assume that the
 compiled proved core accepts the file, which was established by running a program outside
@@ -14,6 +14,8 @@ When they were proved, the proved core did not accept that file, so those seven 
 ([below](#the-four-files-in-full)). The older theorems by themselves do not exclude a false equation such as `0 = 1`
 ([why](../docs/progress.md#what-the-older-theorems-leave-open)); the new statement does, for the equations it names.
 **Since release 0.19.0 its points 1 to 4 are proved of two chapters of the Principia formalization as well**, ✱2 and ✱54 of its release 11.0.0 ([below](#two-chapters-of-the-principia-formalization)).
+
+Where this page speaks of a yes of `proved-core verify`, it is one by con-leche's rules, not the [second kind](../docs/progress.md#a-second-kind-of-yes-structure-eta).
 
 What follows, up to that section, is about the four older files. In the assumption's place stand theorems, proved for each file:
 
@@ -240,8 +242,8 @@ statement of `…_annotations_identity`; the functions that the statements name 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. Controls are among the checks, and all passed.
 
-- *The run on the published copy of this release* (2026-12-24, over `proved-core` 0.14.4 and link 0.12.2 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
-- *A run on the project's own copy of the same code* (2026-12-24, on another machine, with other work on it): the same parts but the older files that must fail to compile. The table is of this run.
+- *The run on the published copy of this release* (2026-12-25, over `proved-core` 0.16.0 and link 0.14.0 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
+- *A run on the project's own copy of the code of release 0.19.0* (2026-12-24, on another machine, with other work on it): the same parts but the older files that must fail to compile. The table is of this run.
 - *Two runs of 2026-12-22*, with the older program that wrote the proofs: nanoda on the two facts of each older file, and the replay of their modules. They were not repeated on the proofs written now.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file | ✱2 | ✱54 |
@@ -252,7 +254,7 @@ containers; the logs and the script that ran them are not published. Controls ar
 
 (In the times the program that writes the proofs ran as compiled code. As a reader builds it, Lean interprets it, and it is slower: *Building*.)
 
-- **nanoda on the chapters** (`7aa17cf`). The two theorems of each, `…_good_zf` and `…_propositions`, were exported with everything they use, Lean's library and Mathlib's part included, and nanoda accepted all of it: 20,448 declarations for ✱2 and 51,143 for ✱54, with Lean's three axioms allowed and no other. Controls: with one record's theorem given the statement of
+- **nanoda on the chapters** (`7aa17cf`). The two theorems of each, `…_good_zf` and `…_propositions`, were exported with everything they use, Lean's library and Mathlib's part included, and nanoda accepted all of it: 20,977 declarations for ✱2 and 51,833 for ✱54, with Lean's three axioms allowed and no other. Controls: with one record's theorem given the statement of
   another it stops with a type error, and with `Quot.sound` not allowed it refuses the file.
 - **`leanchecker` on the chapters.** Lean's own second check read each of their modules again, and `PStar54Good`, which has ✱2's in it, also with everything it imports, from nothing. It is Lean's kernel again, not another one, and it skips unsafe and partial constants.
 - **Same statements.** For the full ✱9 file, the two facts, the seven theorems and one more (`star9Full_closed_iff`) are
@@ -320,8 +322,8 @@ lake env lean -s 900000 MustFail/WrongDeclarationKernel.lean  # must fail: the k
 lake env lean -s 900000 MustFail/GoodFirstSubjectWrongDeclaration.lean  # must fail: the same for `firstSubject_good`
 ```
 
-In that run, after the commands of `bounded-chain/` and `bounded-fragment/`, no Mathlib module was built from source: Mathlib's prebuilt cache was used. The
-commands were run as typed on a fresh copy of the published files on 2026-12-24: each came out as its
+In that run, after the commands of `bounded-fragment/`, no Mathlib module was built from source: Mathlib's prebuilt cache was used. The
+commands were run as typed on a fresh copy of the published files on 2026-12-25: each came out as its
 comment says. The three `MustFail/` files of each of the other three
 older files work the same way; the build script runs them. Two are heavy too: `MustFail/Star9WrongDeclaration.lean`,
 4 minutes of processor time and 2.3 GB, and `MustFail/Star9FullWrongDeclaration.lean`, 10 minutes and 3.1 GB.

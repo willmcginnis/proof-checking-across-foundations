@@ -24,6 +24,8 @@ namespace ProvedCore
 
 open Fragment
 
+variable [Switch]
+
 variable {E : Env}
 
 /-! ## By membership -/
@@ -103,6 +105,7 @@ def allIdx? {α : Type} {P : Nat → α → Prop} (xs : List α)
 
 /-! ## Along a zip -/
 
+omit [Switch] in
 theorem forall_zip_cons {α β : Type} {R : α → β → Prop} {a : α} {t : β} {as : List α}
     {ts : List β} (h : R a t) (hs : ∀ q ∈ as.zip ts, R q.1 q.2) :
     ∀ q ∈ (a :: as).zip (t :: ts), R q.1 q.2 := by
@@ -125,14 +128,17 @@ def collect {α β : Type} {R : α → β → Prop} : (xs : List α) → (∀ x 
     let ⟨ts, hl, hs⟩ ← collect xs (fun y hy => k y (by simp [hy]))
     pure ⟨t :: ts, by simp [hl], forall_zip_cons ht hs⟩
 
+omit [Switch] in
 theorem forall_zip_nil_left {α β : Type} {R : α → β → Prop} (ts : List β) :
     ∀ q ∈ ([] : List α).zip ts, R q.1 q.2 := by
   simp
 
+omit [Switch] in
 theorem forall_zip_nil_right {α β : Type} {R : α → β → Prop} (as : List α) :
     ∀ q ∈ as.zip ([] : List β), R q.1 q.2 := by
   simp
 
+omit [Switch] in
 theorem forall_zip_cons_iff {α β : Type} {R : α → β → Prop} {a : α} {t : β} {as : List α}
     {ts : List β} :
     (∀ q ∈ (a :: as).zip (t :: ts), R q.1 q.2) ↔ R a t ∧ ∀ q ∈ as.zip ts, R q.1 q.2 := by
@@ -149,36 +155,43 @@ theorem forall_zip_cons_iff {α β : Type} {R : α → β → Prop} {a : α} {t 
 The core's facts quantify over every oracle first (`Der`, `DerEq`);
 the fragment's list premises sit under one oracle. -/
 
+omit [Switch] in
 /-- Pull the oracle out of a membership fact. -/
 theorem forall_mem_oracle {γ : Type} {P : LevelOracle → γ → Prop} {l : List γ}
     (h : ∀ q ∈ l, ∀ o, P o q) : ∀ o, ∀ q ∈ l, P o q :=
   fun o q hq => h q hq o
 
+omit [Switch] in
 /-- Push the oracle into a membership fact. -/
 theorem mem_forall_oracle {γ : Type} {P : LevelOracle → γ → Prop} {l : List γ}
     (h : ∀ o, ∀ q ∈ l, P o q) : ∀ q ∈ l, ∀ o, P o q :=
   fun q hq o => h o q hq
 
+omit [Switch] in
 /-- `collect`'s zip fact with the oracle moved out: the shape
 `∀ o, ∀ q ∈ as.zip ts, @Infer o env Γ q.1 q.2` of `inferAll`. -/
 theorem forall_zip_oracle {α β : Type} {R : LevelOracle → α → β → Prop} {as : List α}
     {ts : List β} (h : ∀ q ∈ as.zip ts, ∀ o, R o q.1 q.2) : ∀ o, ∀ q ∈ as.zip ts, R o q.1 q.2 :=
   fun o q hq => h q hq o
 
+omit [Switch] in
 theorem oracle_zip_nil_left {α β : Type} {R : LevelOracle → α → β → Prop} (ts : List β) :
     ∀ o, ∀ q ∈ ([] : List α).zip ts, R o q.1 q.2 :=
   fun _ => forall_zip_nil_left ts
 
+omit [Switch] in
 theorem oracle_zip_cons {α β : Type} {R : LevelOracle → α → β → Prop} {a : α} {t : β}
     {as : List α} {ts : List β} (h : ∀ o, R o a t) (hs : ∀ o, ∀ q ∈ as.zip ts, R o q.1 q.2) :
     ∀ o, ∀ q ∈ (a :: as).zip (t :: ts), R o q.1 q.2 :=
   fun o => forall_zip_cons (h o) (hs o)
 
+omit [Switch] in
 /-- A list of pairs (`defEqPairs`), empty. -/
 theorem oracle_pairs_nil {α β : Type} {R : LevelOracle → α → β → Prop} :
     ∀ o, ∀ q ∈ ([] : List (α × β)), R o q.1 q.2 :=
   fun _ _ h => by simp at h
 
+omit [Switch] in
 /-- A list of pairs (`defEqPairs`), one more pair. -/
 theorem oracle_pairs_cons {α β : Type} {R : LevelOracle → α → β → Prop} {p : α × β}
     {ps : List (α × β)} (h : ∀ o, R o p.1 p.2) (hs : ∀ o, ∀ q ∈ ps, R o q.1 q.2) :
@@ -190,16 +203,19 @@ theorem oracle_pairs_cons {α β : Type} {R : LevelOracle → α → β → Prop
 
 /-! ## `Forall2` and the zip -/
 
+omit [Switch] in
 theorem Forall2.length_eq {α : Type} {rel : α → α → Prop} :
     ∀ {as bs : List α}, Forall2 rel as bs → as.length = bs.length
   | _, _, .nil => rfl
   | _, _, .cons _ h => by simp [Forall2.length_eq h]
 
+omit [Switch] in
 theorem Forall2.forall_zip {α : Type} {rel : α → α → Prop} :
     ∀ {as bs : List α}, Forall2 rel as bs → ∀ q ∈ as.zip bs, rel q.1 q.2
   | _, _, .nil => forall_zip_nil_left _
   | _, _, .cons h hs => forall_zip_cons h (Forall2.forall_zip hs)
 
+omit [Switch] in
 theorem Forall2.of_forall_zip {α : Type} {rel : α → α → Prop} :
     ∀ {as bs : List α}, as.length = bs.length → (∀ q ∈ as.zip bs, rel q.1 q.2) → Forall2 rel as bs
   | [], [], _, _ => .nil

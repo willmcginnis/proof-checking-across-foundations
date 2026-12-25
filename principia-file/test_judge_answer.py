@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""test_judge_answer.py 0.3.0 (2026-12-24): judge_answer.py on small answers and altered copies of them: every alteration has to make it say no.
+"""test_judge_answer.py 0.4.1 (2026-12-25): judge_answer.py on small answers and altered copies of them: every alteration has to make it say no.
 
     python3 -I test_judge_answer.py WORKDIR
 
@@ -27,6 +27,7 @@ theorem: A.b
 DEC = """DECLINED: 7 of 9 declarations accepted (theorems accepted: 2 of 3); 2 declined; 0 members of 0 declined inductive blocks assumed
 bound: none (levels are looked at only when every record is accepted)
 declined: 2, by reason:
+  2 budget
 DECLINED theorem A.a: budget: the work budget for this declaration ran out
 DECLINED definition A.d: budget: the work budget for this declaration ran out
 """
@@ -38,6 +39,7 @@ theorem: x
 theorem: A.b
 """
 SMALL = DEC.replace("DECLINED theorem", "  declined theorem").replace("DECLINED definition", "  declined definition")
+ETA = YES.replace("ACCEPTED: all", "ACCEPTED: yes, with structure eta: all", 1).replace("bound: 4\n", "bound: 4\nwith structure eta: declined without the rule within this budget, 2 definitions and theorems: \"A.a\", \"A.b\"\n", 1)
 STOP = "DECLINED: a projection could not be rewritten: translation work budget exhausted (a higher --budget raises it)\nbound: none\n"
 Y, D, R = ["roots", AX.replace(" ", ""), "quotients"], ["A.a,A.d", "budget"], ["unread"]
 cases = [  # what, kind, answer, exit code, arguments, the old text, the new one; the first of each kind is the answer as it is, wanted (and one more, which says so)
@@ -57,6 +59,12 @@ cases = [  # what, kind, answer, exit code, arguments, the old text, the new one
     ("a yes with an assumed member", "yes", YES, 0, Y, "theorem: A.a\n", "ASSUMED inductive type T (a member of a declined block: w)\ntheorem: A.a\n"),
     ("a yes without axioms", "yes", YES, 0, Y, YES.split("\n")[0], "ACCEPTED: all 9 records of the file (theorems: 3), universe levels below 4"),
     ("only propext wanted, more named", "yes", YES, 0, ["roots", "propext", "no-quotients"], "", ""),
+    ("a yes with structure eta", "yes-eta", ETA, 0, [*Y, "A.a,A.b"], "", ""),
+    ("one more needs it", "yes-eta", ETA, 0, [*Y, "A.a"], "", ""),
+    ("the line of what needs it is missing", "yes-eta", ETA, 0, [*Y, "A.a,A.b"], "with structure eta: declined without the rule within this budget, 2 definitions and theorems: \"A.a\", \"A.b\"\n", ""),
+    ("another bound", "yes-eta", ETA, 0, [*Y, "A.a,A.b"], "bound: 4", "bound: 3"),
+    ("a plain yes in its place", "yes-eta", YES, 0, [*Y, "A.a,A.b"], "", ""),
+    ("a yes with structure eta where one without is wanted", "yes", ETA, 0, Y, "", ""),
     ("two declined", "declines", DEC, 2, D, "", ""),
     ("the same, exit code 1", "declines", DEC, 1, D, "", ""),
     ("an assumed block, in a line", "declines", DEC, 2, D, "DECLINED theorem", "ASSUMED inductive type T (a member of a declined block: w)\nDECLINED theorem"),
@@ -92,6 +100,22 @@ cases = [  # what, kind, answer, exit code, arguments, the old text, the new one
     ("a yes where a stop is wanted", "stops", YES, 0, [], "", ""),
 ]
 cases.append(("two declined, in small letters", "declines", SMALL, 2, D, "", "", 0))
+COMMA = ETA.replace('"A.b"', '"A.b,c ""d"""')
+(work / "names").write_text('A.a\nA.b,c "d"\n')
+(work / "longer").write_text("A.a\nA.d: budget\n")
+(work / "colon").write_text("A.a\nA.d: x\n")
+cases += [
+    ("a name with a comma, in quotes", "yes-eta", COMMA, 0, [*Y, 'A.a,"A.b,c ""d"""'], "", "", 0),
+    ("the same names in a file", "yes-eta", COMMA, 0, [*Y, "@names"], "", "", 0),
+    ("the same without quotes: three names", "yes-eta", COMMA, 0, [*Y, "A.a,A.b,c"], "", "", 1),
+    ("names that cannot be read", "yes-eta", COMMA, 0, [*Y, 'A.a,"A.b'], "", "", 1),
+    ("a declined name with a comma and a blank, in a file", "declines", DEC.replace("A.d", 'A.b,c "d"'), 2, ["@names", "budget"], "", "", 0),
+    ("a name that is an expected one without its end: `A.d`, and `A.d: budget` is expected", "declines", DEC, 2, ["@longer", "any"], "", "", 1),
+    ("a name that holds a colon and is the expected one", "declines", DEC.replace("A.d", "A.d: x"), 2, ["@colon", "any"], "", "", 0),
+    ("the same, and `A.d` is expected", "declines", DEC.replace("A.d", "A.d: x"), 2, ["A.a,A.d", "any"], "", "", 1),
+    ("a name that ends as a reason begins, and `A.d` is expected", "declines", DEC.replace("A.d", "A.d: budget"), 2, ["A.a,A.d", "any"], "", "", 1),
+    ("the same, not among the names", "declines", DEC.replace("A.d", 'A.b,c "d"'), 2, D, "", "", 1),
+]
 fails, seen = 0, set()
 for what, kind, answer, rc, args, old, new, *wanted in cases:
     want = wanted[0] if wanted else 0 if kind not in seen else 1
@@ -101,7 +125,7 @@ for what, kind, answer, rc, args, old, new, *wanted in cases:
         sys.exit(f"{what}: nothing was altered")
     (work / "answer").write_text(altered)
     p = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("judge_answer.py")), kind, "answer", str(rc), *args], capture_output=True, text=True, cwd=work)
-    ok = p.returncode == want and not p.stderr
+    ok = p.returncode == want and (not p.stderr or p.stderr.startswith("NOT AS WANTED"))
     fails += not ok
     print(f"CASE {what}: {'pass' if ok else 'FAIL'} exit {p.returncode} (want {want}) | {(p.stdout + p.stderr).strip()[:200]}")
 print(f"RESULT judge-answer {'FAIL' if fails else 'pass'} {len(cases)} cases, {fails} failed")

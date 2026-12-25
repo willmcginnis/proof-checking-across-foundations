@@ -3,7 +3,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of proved-core 0.1.0 (2026-11-29). Adapted from the small checker's
 `checker/Checker/Core.lean` at commit a87db5ac1 (the monad, spines).
 -/
-import Fragment.Rules
+import ProvedCore.Switch.Contains
 import ProvedCore.LevelDefs
 import ProvedCore.Memo
 import ProvedCore.Weaken
@@ -35,7 +35,10 @@ theorems are about acceptance only.
 
 namespace ProvedCore
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 inductive Fail where
   | reject (msg : String)
@@ -285,6 +288,11 @@ def runCMLeft {E : Env} {α : Type} (budget : Nat) (x : CM E α) (pool : SPool :
   let (r, s) := Id.run (x.run.run { left := budget, pool })
   (r, s.left)
 
+/-- (0.15.0) Run with a budget; and was a place reached where structure eta would have been asked (`MemoSt.wanted`)? -/
+def runCMAsked {E : Env} {α : Type} (budget : Nat) (x : CM E α) (pool : SPool := Squash.mk {}) : Except Fail α × Bool :=
+  let (r, s) := Id.run (x.run.run { left := budget, pool })
+  (r, s.wanted)
+
 /-- Run with a budget. -/
 def runCM {E : Env} {α : Type} (budget : Nat) (x : CM E α) (pool : SPool := Squash.mk {}) : Except Fail α :=
   (runCMLeft budget x pool).1
@@ -303,15 +311,15 @@ def atEnv {E E' : Env} {α : Type} (x : CM E' α) : CM E α := do
 
 /-- `Infer env Γ e T` at every level oracle. -/
 abbrev Der (env : Env) (Γ : List Expr) (e T : Expr) : Prop :=
-  ∀ o : LevelOracle, @Infer o env Γ e T
+  ∀ o : LevelOracle, @Infer _ o env Γ e T
 
 /-- `Red env Γ e e'` at every level oracle. -/
 abbrev DerRed (env : Env) (Γ : List Expr) (e e' : Expr) : Prop :=
-  ∀ o : LevelOracle, @Red o env Γ e e'
+  ∀ o : LevelOracle, @Red _ o env Γ e e'
 
 /-- `DefEq env Γ a b` at every level oracle. -/
 abbrev DerEq (env : Env) (Γ : List Expr) (a b : Expr) : Prop :=
-  ∀ o : LevelOracle, @DefEq o env Γ a b
+  ∀ o : LevelOracle, @DefEq _ o env Γ a b
 
 /-- A relation between two lists, element by element. -/
 inductive Forall2 {α : Type} (rel : α → α → Prop) : List α → List α → Prop
@@ -320,19 +328,19 @@ inductive Forall2 {α : Type} (rel : α → α → Prop) : List α → List α �
 
 /-- Pairwise `DefEq` of two argument lists, at every level oracle. -/
 abbrev DerArgs (env : Env) (Γ : List Expr) (as bs : List Expr) : Prop :=
-  ∀ o : LevelOracle, Forall2 (@DefEq o env Γ) as bs
+  ∀ o : LevelOracle, Forall2 (@DefEq _ o env Γ) as bs
 
 /-- `DefEqLams.inner`'s typed premise: the two terms' inferred types,
 definitionally equal. -/
 abbrev Typed (env : Env) (Γ : List Expr) (a b : Expr) : Prop :=
-  ∀ o : LevelOracle, ∃ t₁ t₂, @Infer o env Γ a t₁ ∧ @Infer o env Γ b t₂ ∧ @DefEq o env Γ t₁ t₂
+  ∀ o : LevelOracle, ∃ t₁ t₂, @Infer _ o env Γ a t₁ ∧ @Infer _ o env Γ b t₂ ∧ @DefEq _ o env Γ t₁ t₂
 
 /-- What a λ-telescope comparison yields: a `DefEqLams` derivation, or a
 `DefEq` with the typed premise, which an outer level turns into
 `DefEqLams.inner`. -/
 abbrev LamOk (env : Env) (Γ : List Expr) (a b : Expr) : Prop :=
-  ∀ o : LevelOracle, @DefEqLams o env Γ a b ∨
-    (@DefEq o env Γ a b ∧ ∃ t₁ t₂, @Infer o env Γ a t₁ ∧ @Infer o env Γ b t₂ ∧ @DefEq o env Γ t₁ t₂)
+  ∀ o : LevelOracle, @DefEqLams _ o env Γ a b ∨
+    (@DefEq _ o env Γ a b ∧ ∃ t₁ t₂, @Infer _ o env Γ a t₁ ∧ @Infer _ o env Γ b t₂ ∧ @DefEq _ o env Γ t₁ t₂)
 
 theorem LamOk.defEq {env : Env} {Γ : List Expr} {a b : Expr} (h : LamOk env Γ a b) :
     DerEq env Γ a b := fun o =>
@@ -394,6 +402,7 @@ def spine (e : Expr) : Expr × List Expr := spineAux e []
 
 def headOf (e : Expr) : Expr := (spine e).1
 
+omit [Switch] in
 theorem mkAppN_spineAux : ∀ (e : Expr) (acc : List Expr),
     Expr.mkAppN (spineAux e acc).1 (spineAux e acc).2 = Expr.mkAppN e acc
   | .app f a, acc => mkAppN_spineAux f (a :: acc)
@@ -404,14 +413,17 @@ theorem mkAppN_spineAux : ∀ (e : Expr) (acc : List Expr),
   | .pi _ _, _ => rfl
   | .letE _ _ _, _ => rfl
 
+omit [Switch] in
 theorem mkAppN_spine (e : Expr) : Expr.mkAppN (spine e).1 (spine e).2 = e :=
   mkAppN_spineAux e []
 
+omit [Switch] in
 theorem eq_of_spine {e h : Expr} {as : List Expr} (hs : spine e = (h, as)) : e = Expr.mkAppN h as := by
   have := mkAppN_spine e
   rw [hs] at this
   exact this.symm
 
+omit [Switch] in
 theorem headOf_eq {e h : Expr} (hh : headOf e = h) : e = Expr.mkAppN h (spine e).2 := by
   have := mkAppN_spine e
   unfold headOf at hh
@@ -428,6 +440,7 @@ def Tm.spine (e : Tm) : Tm × List Tm := Tm.spineAux e []
 
 def Tm.headOf (e : Tm) : Tm := (Tm.spine e).1
 
+omit [Switch] in
 theorem Tm.mkAppN_spineAux : ∀ (e : Tm) (acc : List Tm),
     Tm.mkAppN (Tm.spineAux e acc).1 (Tm.spineAux e acc).2 = Tm.mkAppN e acc
   | .app f a, acc => Tm.mkAppN_spineAux f (a :: acc)
@@ -438,14 +451,17 @@ theorem Tm.mkAppN_spineAux : ∀ (e : Tm) (acc : List Tm),
   | .pi _ _, _ => rfl
   | .letE _ _ _, _ => rfl
 
+omit [Switch] in
 theorem Tm.mkAppN_spine (e : Tm) : Tm.mkAppN (Tm.spine e).1 (Tm.spine e).2 = e :=
   Tm.mkAppN_spineAux e []
 
+omit [Switch] in
 theorem Tm.eq_of_spine {e h : Tm} {as : List Tm} (hs : Tm.spine e = (h, as)) : e = Tm.mkAppN h as := by
   have := Tm.mkAppN_spine e
   rw [hs] at this
   exact this.symm
 
+omit [Switch] in
 theorem Tm.headOf_eq {e h : Tm} (hh : Tm.headOf e = h) : e = Tm.mkAppN h (Tm.spine e).2 := by
   have := Tm.mkAppN_spine e
   unfold Tm.headOf at hh

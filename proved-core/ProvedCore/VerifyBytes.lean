@@ -4,6 +4,7 @@ Part of proved-core 0.12.0 (2026-12-23; 0.14.0: every constant that Lean's kerne
 -/
 import ProvedCore.SayDecls
 import ProvedCore.AxiomReader
+import ProvedCore.EtaFile
 import ProvedCore.KernelNames
 
 /-!
@@ -17,6 +18,7 @@ import ProvedCore.KernelNames
 4. the constants of the file that Lean's kernel knows by name are Lean's own: those that numbers and strings are built from, if it has any, and `Nat.add` and the other operations that the kernel computes, and `Bool.true`, if it declares them (`KernelNamesOk`, KernelNames.lean).
 
 What a yes implies is `BoundedFragmentLink.verifyBytes_yes` and `verifyBytes_means` (bounded-fragment/link/), whose only hypothesis it is.
+(0.15.0) There is a second kind of yes, with structure eta (`boundEta? = some N`): then the third point is `checkEta`'s in the place of `checkFile`'s, and what follows is `verifyBytes_means_eta`.
 
 **Nothing vouches for how the records are found** (`fileOf`): the vendored parser reads the bytes, and what it says is turned into a header and records. If it misread a byte, what is written back differs from the
 file, and there is no yes. The guards and the lines that say why a file is declined are those of `readBytesA`, at the same places; its literal pins are not asked any more (0.14.0), since the fourth point asks more, with a proof.
@@ -239,6 +241,71 @@ def checkDecls (recs : List Rec) (budget : Nat) : DeclsChecked :=
   | [] => .plain (declsOf recs) (checkFile verifyBounds (declsOf recs) budget)
   | _ => .given (checkFileA verifyBounds recs budget)
 
+/-- (0.15.0) What became of each record in the first check. -/
+def DeclsChecked.items : DeclsChecked → List RecItem
+  | .plain _ r => itemsOfRun r.st
+  | .given r => r.run.items
+
+/-- (0.15.0) The names of the declined definitions and theorems whose first check came to a place where structure eta would have been asked. -/
+def DeclsChecked.asked : DeclsChecked → List Fragment.Name
+  | .plain _ r => r.st.askedR
+  | .given r => r.run.asked
+
+theorem known_items {recs : List Rec} {budget : Nat} : Known (checkDecls recs budget).items := by
+  unfold checkDecls
+  split
+  · exact known_run _
+  · exact known_runA
+
+theorem items_srcs {recs : List Rec} {budget : Nat} (h : (checkDecls recs budget).items.length = recs.length) : (checkDecls recs budget).items.map (·.src) = recs := by
+  unfold checkDecls at h ⊢
+  split at h
+  · rename_i hg
+    obtain ⟨ds, rfl⟩ := eq_decls_of_givenNames hg
+    have hd : declsOf (ds.map .decl) = ds := by simp [declsOf, List.filterMap_map, Function.comp_def]
+    rw [hd] at h ⊢
+    exact run_srcs (by simpa [DeclsChecked.items, itemsOfRun, checkFile] using h)
+  · exact runA_srcs h
+
+/-- (0.15.0) The answer of the second look at the declarations, with structure eta (`EtaFile.lean`). -/
+structure EtaCheck where
+  /-- `some N`: the declarations are accepted with structure eta, at the bound `N`. -/
+  bound? : Option Nat
+  /-- The definitions and theorems that need the rule, when every record is accepted. -/
+  needed : List Fragment.Name := []
+  /-- The first record that is not accepted with structure eta either, and why. -/
+  stopped : Option EtaStop := none
+  /-- What it cost, for the report. -/
+  cost : EtaCost := {}
+
+/-- **The second look**, at declarations that con-leche's rules did not settle: `c` is the first check's answer. None when it would be in vain (`mayPass`): a record was rejected, or one was declined that has the same environment in the second run and never came to a place where the rule would be asked. -/
+def checkEta (recs : List Rec) (budget : Nat) (c : DeclsChecked) (hc : c = checkDecls recs budget) : Option EtaCheck :=
+  if h : c.items.length = recs.length ∧ mayPass (Std.HashSet.ofList c.asked).contains c.items = true ∧ (c.items.any fun it => match it.outcome with | .accepted => false | _ => true) = true then
+    match etaRun budget c.items (by subst hc; exact known_items) with
+    | .error e => some { bound? := none, stopped := some e, cost := e.cost }
+    | .ok ⟨(ns, cost), _⟩ => some { bound? := firstBound verifyBounds (fileDeclsA recs) defaultLevelBudget, needed := ns, cost }
+  else none
+
+/-- **What a yes of the second look was found to be**: every record is accepted where it stands, by con-leche's rules and structure eta, and the level census passes at the bound. -/
+theorem checkEta_yes {recs : List Rec} {budget N : Nat} {c : DeclsChecked} {hc : c = checkDecls recs budget} {e : EtaCheck} (h : checkEta recs budget c hc = some e) (hN : e.bound? = some N) :
+    N ∈ verifyBounds ∧ FileOkE false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true := by
+  unfold checkEta at h
+  split at h
+  · rename_i h0
+    split at h
+    · cases h; cases hN
+    · rename_i ns hok _
+      cases h
+      have h1 : firstBound verifyBounds (fileDeclsA recs) defaultLevelBudget = some N := hN
+      unfold firstBound at h1
+      have h2 := List.find?_some h1
+      simp only [levelsBelow, Bool.and_eq_true] at h2
+      refine ⟨List.mem_of_find?_eq_some h1, ?_, _, h2.1, h2.2⟩
+      subst hc
+      rw [items_srcs h0.1] at hok
+      exact hok
+  · cases h
+
 /-- The answer of `verifyBytes`. -/
 structure BytesCheck where
   /-- What was read, or the line that ended the reading. -/
@@ -250,10 +317,14 @@ structure BytesCheck where
   /-- The first reason why the constants that Lean's kernel knows by name are not Lean's own. None when they are (`KernelNamesOk`); and (0.14.4) none when they were not looked at, because there is another reason for a no: the
   declarations are not accepted at a bound, or the bytes are not what the exporter writes. The command names that other reason, as before. -/
   names : Option String := none
-  /-- `some N`: yes, at the bound `N`. `none`: no. -/
+  /-- `some N`: yes by con-leche's rules, at the bound `N`. `none`: no yes of this kind; there may be one of the other, `boundEta?`. -/
   bound? : Option Nat := none
+  /-- (0.15.0) The second look, with structure eta, if there was one. -/
+  eta : Option EtaCheck := none
+  /-- (0.15.0) `some N`: **yes with structure eta**, at the bound `N`: con-leche's rules alone did not settle the file (`bound?` is none), and with the one rule more every declaration is accepted. -/
+  boundEta? : Option Nat := none
 
-/-- **The check of a list of bytes.** (0.14.4) The constants that Lean's kernel knows by name are looked at last, and only when all else says yes. Until 0.14.3 they were looked at in every successfully translated file: also in one that the check had refused because
+/-- **The check of a list of bytes.** (0.15.0) When con-leche's rules do not settle the declarations, they may be looked at once more, with structure eta (`checkEta` says when); a yes of that look is told apart: it is in `boundEta?`, and `bound?` stays none. (0.14.4) The constants that Lean's kernel knows by name are looked at last, and only when all else says yes. Until 0.14.3 they were looked at in every successfully translated file: also in one that the check had refused because
 its terms are too large, and what `kernelNamesOk?` makes of the declarations has no budget. -/
 def verifyBytes (bytes : ByteArray) (budget : Nat) : BytesCheck :=
   match readRecords bytes budget with
@@ -269,7 +340,16 @@ def verifyBytes (bytes : ByteArray) (budget : Nat) : BytesCheck :=
         match kernelNamesOk? ExportFile.fileOf r.file recs.1 with
         | .ok _ => { read := .ok r, checked := some c, written := true, bound? := some N }
         | .error why => { read := .ok r, checked := some c, written := true, names := some why }
-      | _, written => { read := .ok r, checked := some c, written := written }
+      | none, true =>
+        match checkEta recs.1 budget c rfl with
+        | some e => match e.bound? with
+          | some N =>
+            match kernelNamesOk? ExportFile.fileOf r.file recs.1 with
+            | .ok _ => { read := .ok r, checked := some c, written := true, eta := some e, boundEta? := some N }
+            | .error why => { read := .ok r, checked := some c, written := true, eta := some e, names := some why }
+          | none => { read := .ok r, checked := some c, written := true, eta := some e }
+        | none => { read := .ok r, checked := some c, written := true }
+      | _, false => { read := .ok r, checked := some c, written := false }
 
 /-- **What a yes was found to be.** -/
 theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) :
@@ -289,6 +369,40 @@ theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes
           rw [Bool.and_eq_true, decide_eq_true_eq] at hw
           cases h
           exact ⟨r.file, recs.1, hw.1, hw.2, recs.2, hl.down, hc⟩
+        · cases h
+      · split at h
+        · split at h
+          · split at h <;> cases h
+          · cases h
+        · cases h
+      · cases h
+
+/-- **What a yes with structure eta was found to be.** (0.15.0) The parts about the bytes are those of `verifyBytes_found`. -/
+theorem verifyBytes_foundEta {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).boundEta? = some N) :
+    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.inOrder = true ∧ f.Says recs ∧ KernelNamesOk f recs ∧
+      N ∈ verifyBounds ∧ FileOkE false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true := by
+  unfold verifyBytes at h
+  split at h
+  · cases h
+  · rename_i r _
+    split at h
+    · cases h
+    · rename_i recs _
+      simp only at h
+      split at h
+      · split at h <;> cases h
+      · rename_i _ hw
+        split at h
+        · rename_i e he
+          split at h
+          · rename_i N' hN
+            split at h
+            · rename_i hl _
+              rw [Bool.and_eq_true, decide_eq_true_eq] at hw
+              cases h
+              exact ⟨r.file, recs.1, hw.1, hw.2, recs.2, hl.down, checkEta_yes he hN⟩
+            · cases h
+          · cases h
         · cases h
       · cases h
 

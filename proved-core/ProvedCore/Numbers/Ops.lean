@@ -15,7 +15,10 @@ numbers: `Nat.ble`, `Nat.beq` reduce to the constructor of `Bool` that ordinary 
 
 namespace ProvedCore.Numbers
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 variable {env : Env} {Γ : List Expr}
 

@@ -5,7 +5,7 @@ Apache-2.0, modified: stated for the fragment's `Expr` instead of `Term`, by str
 the position written `k + d`; the case of a variable repeats its proof.)
 Part of proved-core 0.9.0 (2026-12-23): arithmetic, characters and strings by con-leche's rules.
 -/
-import Fragment.Rules
+import ProvedCore.Switch.Rules
 
 /-!
 # Head reduction of applied definitions and recursors, as equations on whole spines
@@ -20,13 +20,17 @@ type (0.8.0) reaches them through its map (`Eval.lean`, `TermLike`).
 
 namespace ProvedCore.Numbers
 
-open Fragment Fragment.Expr
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Fragment.Expr
+open Sw
+
+variable [Switch]
 
 /-- `Red env Γ e e'` at every level oracle, on con-leche's terms. -/
-abbrev ERed (env : Env) (Γ : List Expr) (e e' : Expr) : Prop := ∀ o : LevelOracle, @Red o env Γ e e'
+abbrev ERed (env : Env) (Γ : List Expr) (e e' : Expr) : Prop := ∀ o : LevelOracle, @Red _ o env Γ e e'
 
 /-- `DefEq env Γ a b` at every level oracle, on con-leche's terms. -/
-abbrev EEq (env : Env) (Γ : List Expr) (a b : Expr) : Prop := ∀ o : LevelOracle, @DefEq o env Γ a b
+abbrev EEq (env : Env) (Γ : List Expr) (a b : Expr) : Prop := ∀ o : LevelOracle, @DefEq _ o env Γ a b
 
 theorem ERed.refl {env : Env} {Γ : List Expr} {a : Expr} : ERed env Γ a a := fun _ => .refl
 
@@ -46,6 +50,7 @@ theorem red_mkAppN [LevelOracle] {env : Env} {Γ : List Expr} :
 
 /-! ## Terms under binders: an argument put under binders and taken out again -/
 
+omit [Switch] in
 theorem liftN_zero : ∀ (e : Expr) (k : Nat), e.liftN 0 k = e
   | .bvar i, k => by simp
   | .sort _, _ => rfl
@@ -55,6 +60,7 @@ theorem liftN_zero : ∀ (e : Expr) (k : Nat), e.liftN 0 k = e
   | .pi A B, k => by rw [liftN_pi, liftN_zero A k, liftN_zero B (k + 1)]
   | .letE T v b, k => by rw [liftN_letE, liftN_zero T k, liftN_zero v k, liftN_zero b (k + 1)]
 
+omit [Switch] in
 theorem inst_lift_lt : ∀ (e a : Expr) (n k d : Nat), k ≤ n →
     (e.liftN (n + 1) d).inst a (k + d) = e.liftN n d
   | .bvar i, a, n, k, d, h => by
@@ -80,6 +86,7 @@ theorem inst_lift_lt : ∀ (e a : Expr) (n k d : Nat), k ≤ n →
     simp only [liftN_letE, inst_letE, inst_lift_lt T a n k d h, inst_lift_lt v a n k d h, ← this,
       Nat.add_assoc]
 
+omit [Switch] in
 /-- The form `simp` uses: an instantiation inside a lift takes one off it. -/
 theorem inst_lift (e a : Expr) (n d k : Nat) (hd : d ≤ k) (h : k < n + d) :
     (e.liftN n d).inst a k = e.liftN (n - 1) d := by
@@ -94,11 +101,15 @@ def betaApp : List Expr → Expr → Expr
   | a :: as, .lam _ b => betaApp as (b.inst a)
   | as, f => mkAppN f as
 
+omit [Switch] in
 theorem betaApp_nil (f : Expr) : betaApp [] f = f := by cases f <;> rfl
+omit [Switch] in
 theorem betaApp_lam (a : Expr) (as : List Expr) (A b : Expr) :
     betaApp (a :: as) (.lam A b) = betaApp as (b.inst a) := rfl
+omit [Switch] in
 theorem betaApp_const (as : List Expr) (c : Name) (ls : List Level) :
     betaApp as (.const c ls) = mkAppN (.const c ls) as := by cases as <;> rfl
+omit [Switch] in
 theorem betaApp_app (as : List Expr) (f a : Expr) :
     betaApp as (.app f a) = mkAppN (.app f a) as := by cases as <;> rfl
 
@@ -115,7 +126,7 @@ theorem red_betaApp [LevelOracle] {env : Env} {Γ : List Expr} : ∀ (as : List 
 
 /-- β along the arguments, at every oracle. -/
 theorem ered_beta {env : Env} {Γ : List Expr} (as : List Expr) (f : Expr) {r : Expr} (h : betaApp as f = r) :
-    ERed env Γ (mkAppN f as) r := fun o => h ▸ @red_betaApp o env Γ as f
+    ERed env Γ (mkAppN f as) r := fun o => h ▸ @red_betaApp _ o env Γ as f
 
 /-! ## What the lemmas ask of the environment -/
 
@@ -164,7 +175,7 @@ theorem IsRec.red {env : Env} {Γ : List Expr} {c I cj : Name} {ps psI psj : Lis
     (hlev : ∀ φ, usj.map (Level.eval φ) = (us.drop (us.length - usj.length)).map (Level.eval φ))
     (hres : Expr.piResidual (Tj.instL psj usj) (mps ++ fs) = some (mkAppN (.const I usj) mps))
     (hx : ERed env Γ x (mkAppN (.const cj usj) (mps ++ fs)))
-    (hpar : ∀ o : LevelOracle, ∀ p ∈ mps.zip ps', @DefEq o env Γ p.1 p.2)
+    (hpar : ∀ o : LevelOracle, ∀ p ∈ mps.zip ps', @DefEq _ o env Γ p.1 p.2)
     (hb : betaApp (ps' ++ mids ++ fs) (rhs.instL ps us) = r) :
     ERed env Γ (mkAppN (.const c us) (ps' ++ mids ++ [x])) r := by
   intro o
@@ -180,7 +191,7 @@ theorem IsRec.red {env : Env} {Γ : List Expr} {c I cj : Name} {ps psI psj : Lis
   have hget : (ps' ++ mids ++ [x]).getD (nP + 1 + nMin + 0) (.bvar 0) = x := by
     rw [← hlen]; simp
   subst hb
-  have key := @Red.iotaStrict o env Γ c us ci nP 1 nMin 0 rules (ps' ++ mids ++ [x])
+  have key := @Sw.Red.iotaStrict _ o env Γ c us ci nP 1 nMin 0 rules (ps' ++ mids ++ [x])
     (mkAppN (.const cj usj) (mps ++ fs)) cj usj cij (mps ++ fs) rl (mkAppN (.const I usI) ps') bM I usI ps' ciI
     nP 0 cs S (mkAppN (.const I usj) mps) I usj mps []
     h1 h4 hus (by simp [hnP, hmids]; omega) hT (by rw [hget]; exact hx o) rfl r1 r2 r5 j1 husj

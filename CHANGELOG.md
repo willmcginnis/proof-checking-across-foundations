@@ -9,6 +9,51 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.21.0] - 2026-12-25
+
+**`proved-core verify` has a second kind of yes, with structure eta** (milestone EF9). In short:
+
+> Lean's kernel has a rule that con-leche's proof fragment has not, structure eta: a value of a structure is its
+> constructor at its fields. `proved-core verify` now has a second kind of yes, for a file that con-leche's rules alone
+> do not settle and that passes with this rule beside them. The first line of the answer tells the two kinds apart: this
+> one begins `ACCEPTED: yes, with structure eta:`. Its meaning is a theorem in Lean, for every file, about the function
+> that the program runs; that the compiled program computes it is trusted. The theorem says of the bytes of the file
+> what the theorem about the other kind says, but that the proofs and the definitions follow con-leche's rules together
+> with structure eta. Inductive types are still checked by con-leche's rules alone. The rule as used here is this
+> project's addition, narrower than Lean's, with a proof that it is sound; con-leche's authors have not endorsed it. A
+> yes by con-leche's rules means what it meant before, and a file that has one keeps it.
+
+The statement in full, the rule, its limits and what it brings: [docs/progress.md](docs/progress.md#a-second-kind-of-yes-structure-eta).
+
+**After a yes the program tests how it wrote the projections out** (milestone EF10). In short:
+
+> An export file does not say how its projections are to be written out as terms, and the level values that a yes covers
+> are counted on the terms that the program writes. After a yes of either kind `proved-core verify` now tests these
+> terms. If they pass, a line of the answer begins `with the widest cover:`, and a theorem in Lean says: no other
+> accepted reading of the same bytes covers more level values. That the compiled program computes the test, and reports
+> it rightly, is trusted. The line does not say that the bound is the least possible, and an answer without it is still
+> a yes.
+
+The statement in full: [docs/progress.md](docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out). It takes the levels that the program writes in projections off the list of what is trusted, for an answer that has that line.
+
+**Release 14.0.0 of the Principia formalization.** With ten times the usual work budget `proved-core verify` says yes, with structure eta, to one file with 8,482 of its 8,531 theorems, and by con-leche's rules alone to one with 8,465 of them. All 2,214 numbered propositions of volume I that the release proves, by its own count, are in both. At the usual budget it declines the larger file: [docs/progress.md](docs/progress.md#release-1400-of-the-principia-formalization). `principia-file/` has the steps.
+
+### Added
+
+- Milestones EF9 and EF10, met.
+- `proved-core/` 0.16.0: the second look with structure eta (`EtaFile.lean`, `StructEta.lean`, `Switch/`), and the test after a yes (`SparingTest.lean`, `WidestCover.lean`).
+- `bounded-fragment/` 0.5.0: `BoundedFragment/Eta/`, con-leche's rules with structure eta and the proof that they are sound; in its link package, 0.14.0, `Eta/`: `verifyBytes_means_eta` and `verifyBytes_bound`. And two tests, which show that two parts of the statement about the bytes of a file are needed (`LeftOutNames.lean`, `LeftOutBinders.lean`).
+- `verify-tests/`: two files with a yes with structure eta. One of them is a definition that Lean's kernel accepts and that con-leche and nanoda, in the versions we use, refuse ([what we saw](docs/progress.md#a-second-kind-of-yes-structure-eta)).
+
+### Changed
+
+- **A script that reads the exit code of `verify`**: it is 0 for both kinds of yes. For the first kind alone, read the first line of the answer. Some files that had a no have a yes with structure eta now; no file has lost a yes, in our tests.
+- After a yes the answer has two lines more: on what the yes covers, and on the operations that Lean's kernel computes by name. Until release 0.20.0 the second test was made by `numbers-pieces-tests` alone.
+- [docs/what-a-yes-rests-on.md](docs/what-a-yes-rests-on.md) is about both kinds of yes.
+- In its first look at a file with axioms or quotient constants, `proved-core verify` no longer copies its table of constants for each declaration.
+- The theorems about what a yes by con-leche's rules says of a file keep their statements (`verify_yes`, `verifyWith_yes`, `verifyBytes_means`); those about the printed report speak of both kinds of yes now.
+- `kernel-acceptance/` 0.4.1 builds over the core with the rule behind a switch: two of its files say in con-leche's rules what they took from `proved-core/`. The statements of its theorems about files are as they were.
+
 ## [0.20.0] - 2026-12-25
 
 **For all fourteen operations on numbers that Lean's kernel computes by name, it is proved that the definitions in a file give the values of Lean's functions, on two conditions** (milestone EF8). In short:

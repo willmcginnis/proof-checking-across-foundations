@@ -30,7 +30,10 @@ read as a number*, now or at any other time; the ordinary reduct is then the ans
 
 namespace ProvedCore
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-- The core's work budget, as `Numbers/Eval.lean` charges it. -/
 def numBudget {E : Env} : Numbers.Budget (MemoSt E) Fail where

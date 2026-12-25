@@ -14,7 +14,7 @@ import Fragment.Decl
 import ProvedCore.Env
 import ProvedCore.Lists
 import ProvedCore.LevelFacts
-import ProvedCore.Typing
+import ProvedCore.Off
 import ProvedCore.InductSpec
 
 /-!

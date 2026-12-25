@@ -135,7 +135,7 @@ theorem natLitTerm_value {V : Type w} [BoundedFragment.IndLib V] {adm : Name →
     obtain ⟨w1, -, hT, m1⟩ := infer_sound (m := m) hE (infer_natLitTerm h n fun _ => ha) ctxBelow_nil hb1 ρ (Sat_nil m.M φ ρ)
     obtain ⟨w2, -, -, m2⟩ := infer_sound (m := m) hE (infer_chain h n) ctxBelow_nil hb2 ρ (Sat_nil m.M φ ρ)
     have hd : DefEq env [] (natLitTerm n) (natSuccChain n) := by
-      have := (Numbers.numLit_num (Γ := []) ha.mul n).defEq (Numbers.succChain_num n) classicalOracle
+      have := Sw.defEq_to_fragment rfl ((Numbers.numLit_num (Γ := []) ha.mul n).defEq (Numbers.succChain_num n) classicalOracle)
       rwa [numLit_eq, succChain_eq] at this
     exact hT.eq_of_ne_pt m1 m2 (defeq_sound (m := m) hE hd ctxBelow_nil (belowTy_of_below hb1) (belowTy_of_below hb2) ρ (Sat_nil m.M φ ρ) w1 w2)
   · rw [natLitTerm_small (Nat.not_lt.1 hn)]

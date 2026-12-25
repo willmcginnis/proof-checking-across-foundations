@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 `proved-core verify FILE` ([`proved-core/`](../proved-core/README.md#the-command-verify)) says yes or no to a file in Lean's export
-format. A theorem says what a yes means; it is about the function in Lean that gets the bytes of the file ([progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file)). The tests here are about the compiled program, which that
+format. There are [two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta). On this page a yes is one by con-leche's rules, but in the test `eta` and for four files of `arena`. A theorem says what it means; the theorem is about the function in Lean that gets the bytes of the file ([progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file)). The tests here are about the compiled program, which that
 theorem does not cover. They show how it answers on a few files, and prove nothing.
 
 `run.sh` needs bash, Python 3, `xz` and [elan](https://github.com/leanprover/elan). It builds `../proved-core/` and prints one line for each test.
@@ -16,7 +16,7 @@ bash run.sh ARENA-DIR
 
 | Test | What it does |
 |---|---|
-| `command` | checks with Lean seventeen theorems about the command: that it gives the bytes of the file to the function the theorem is about, that exit code 0 is a yes of that function, and that some lines of its answer are right |
+| `command` | checks with Lean twenty-two theorems about the command: that it gives the bytes of the file to the function the theorem is about, that exit code 0 is a yes of that function, of one of the two kinds, and that some lines of its answer are right |
 | `levels` | 14 files written by `level_files.py`. Each but the last is correct; they reach universe levels 1 to 7, so the answers are yes at 3, yes at 4, or no. The last states `∀ p : Prop, p` with a wrong proof, and is rejected |
 | `shapes` | 27 files written by `shape_files.py`: types without constructors, a true and a false equation, two constructors of a proposition proved equal (rightly, so the answer is yes), a type called `Eq` that is no equality and one of `Eq`'s shape under another name, an axiom that is not Lean's, an opaque constant, missing or wrong headers, a file cut off at the end of a line |
 | `propext` | 22 files written by `propext_files.py`: Lean's axiom `propext` as it should be; with another statement; over an `Iff` that is not Lean's; before what it speaks of; twice; under another name; marked unsafe; and `sorryAx` |
@@ -30,6 +30,7 @@ bash run.sh ARENA-DIR
 | `kernel` | 43 files that try what Lean's kernel does by a constant's name, or beyond con-leche's rules. `verify` and Lean's own kernel each answer as `kernel_files.py` says; the test names the files on which the two differ ([what is behind each](../docs/what-a-yes-rests-on.md#what-leans-kernel-does-by-itself)) |
 | `leanchecker` | six files that `leanchecker`, Lean's program for export files, refuses, and four controls ([below](#files-that-leanchecker-refuses)): `verify` says yes to all ten |
 | `names` | two files that `verify` declines because a constant that Lean's kernel knows by name is not Lean's own ([below](#files-with-names-of-their-own)) |
+| `eta` | two files with a yes with structure eta ([below](#two-files-with-a-yes-with-structure-eta)): the exit code, and the line that names what needs the rule |
 | `arena` | only with `ARENA-DIR`: none of the files under its `bad/` gets a yes, and at least one under its `good/` does. The directory is con-leche's `tests/arena/lean-arena-tests.tar.gz`, at its commit `4d39834`, unpacked; those tests come from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena) and are not copied here |
 
 Exit code 0 means that every test passed. `propext_files.py` and `quot_files.py` also write `referees.tsv`: for each file, whether con-leche and nanoda accept it. `run.sh` does not
@@ -39,8 +40,8 @@ Both accept some files that `verify` declines: in our tests nanoda accepted alte
 
 The files of `shapes`, `propext` and `quot` are not all written as lean4export writes; `run.sh` rewrites them first, with [`as_exporter.py`](../tools/verify-bytes/README.md). The programs that write the files of `bytes` to `kernel` are in that directory too.
 
-Both commands were run as typed on a fresh copy of the published files on 2026-12-24, after the commands of `proved-core/`, and every test passed. Of the arena's 66
-files under `bad/` none got a yes; of the 116 under `good/`, 90 did. Why the other 26 did not is not looked at by this test.
+Both commands were run as typed on a fresh copy of the published files on 2026-12-25, after the commands of `proved-core/`, and every test passed. Of the arena's 66
+files under `bad/` none got a yes; of the 116 under `good/`, 94 did, 4 of these with structure eta. Why the other 22 did not is not looked at by this test.
 
 ## Files that `leanchecker` refuses
 
@@ -88,6 +89,20 @@ To ask `leanchecker` yourself, in this directory after `run.sh`:
 "$(cd ../proved-core && lean --print-prefix)/bin/leanchecker" --from-export rs-right.ndjson
 "$(cd ../proved-core && lean --print-prefix)/bin/leanchecker" --from-export rs-rec-is-proj.ndjson # refused, with exit code 1
 ```
+
+## Two files with a yes with structure eta
+
+By structure eta a value of a structure is its constructor at its fields. con-leche's rules do not have it, and `verify` looks at each of these two files a second time, with it ([the two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta)). The first line of the answer to both files begins `ACCEPTED: yes, with structure eta:`.
+
+**`eta-yes.ndjson`.** `One` is a structure with no fields, and the theorem is `theorem Yes.one (a b : One) : a = b := Eq.refl a`. Lean's kernel, con-leche and nanoda accept it too.
+
+**`eta-major.ndjson`.** Its one definition is
+
+```lean
+def major.{a} (x : PUnit.{a}) (A : Type) (y : A) : PUnit.rec (motive := fun _ => Type) A x := y
+```
+
+`leanchecker` accepts it, and Lean 4.34.1 compiled it. In our run con-leche (commit `4d39834`) and nanoda (`7aa17cf`) refused it. [What we make of that](../docs/progress.md#a-second-kind-of-yes-structure-eta).
 
 ## Files with names of their own
 

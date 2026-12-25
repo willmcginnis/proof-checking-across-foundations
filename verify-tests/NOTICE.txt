@@ -8,6 +8,6 @@ them is ours. The format has no place for a comment, so the notice stands here.
 propext_files.py and quot_files.py are Apache-2.0 only too, as their headers say: they write out the statements of Lean's three standard axioms, the types of its quotient constants, and its
 types Iff, Eq and Nonempty, restated from that library. The rest of both programs is ours.
 
-own-nat-foo.ndjson, own-nat-add.ndjson, rec-level-name.ndjson and name-quot-lift.ndjson hold Lean's type Nat, and shape_files.py a type of the shape of Eq under another name, a few lines each. The MIT option does
+own-nat-foo.ndjson, own-nat-add.ndjson, rec-level-name.ndjson and name-quot-lift.ndjson hold Lean's type Nat, eta-yes.ndjson Lean's Eq, eta-major.ndjson Lean's PUnit, and shape_files.py a type of the shape of Eq under another name, a few lines each. The MIT option does
 not cover those lines. Nothing else in this folder is taken from Lean's library.
 A copy of the licence: ../LICENSE-APACHE.

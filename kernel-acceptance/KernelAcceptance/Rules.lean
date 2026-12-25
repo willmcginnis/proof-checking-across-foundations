@@ -28,8 +28,11 @@ def C (E : Env) (a b : Expr) : Prop := ∀ (Γ : List Expr) (o : LevelOracle), @
 def R (E : Env) (Γ : List Expr) (a b : Expr) : Prop := ∀ o : LevelOracle, @Red o E Γ a b
 /-- `DefEq` at every oracle. -/
 def Q (E : Env) (Γ : List Expr) (a b : Expr) : Prop := ∀ o : LevelOracle, @DefEq o E Γ a b
-/-- A λ telescope comparison (`ProvedCore.LamOk`). -/
-def LOk (E : Env) (Γ : List Expr) (a b : Expr) : Prop := ProvedCore.LamOk E Γ a b
+/-- A λ telescope comparison: a `DefEqLams`, or a `DefEq` with its typed premise. (0.4.1) Said here of con-leche's rules. Until 0.4.0 it was `ProvedCore.LamOk`, which since proved-core 0.15.0
+is said of the rules that the core works with, those with a switch. -/
+def LOk (E : Env) (Γ : List Expr) (a b : Expr) : Prop :=
+  ∀ o : LevelOracle, @DefEqLams o E Γ a b ∨
+    (@DefEq o E Γ a b ∧ ∃ t₁ t₂, @Infer o E Γ a t₁ ∧ @Infer o E Γ b t₂ ∧ @DefEq o E Γ t₁ t₂)
 
 def InstEq (e a : Expr) (k : Nat) (r : Expr) : Prop := Expr.inst e a k = r
 def LiftEq (n : Nat) (e : Expr) (k : Nat) (r : Expr) : Prop := Expr.liftN n e k = r
@@ -421,10 +424,16 @@ theorem Q.const (E : Env) (Γ : List Expr) (c : Name) (us vs : List Level)
   fun _ => .const (ProvedCore.LevelFacts.eqList_oracle h)
 theorem Q.pi (E : Env) (Γ : List Expr) (A B A' B' : Expr) (hA : Q E Γ A A') (hB : Q E (A' :: Γ) B B') :
     Q E Γ (.pi A B) (.pi A' B') := fun o => .pi (hA o) (hB o)
-theorem Q.lam (E : Env) (Γ : List Expr) (a b : Expr) (h : LOk E Γ a b) : Q E Γ a b := ProvedCore.LamOk.defEq h
+theorem Q.lam (E : Env) (Γ : List Expr) (a b : Expr) (h : LOk E Γ a b) : Q E Γ a b := fun o =>
+  match h o with
+  | .inl hl => .lams hl
+  | .inr hr => hr.1
 theorem LOk.refl (E : Env) (Γ : List Expr) (a : Expr) : LOk E Γ a a := fun _ => .inl .refl
 theorem LOk.outer (E : Env) (Γ : List Expr) (A b A' b' : Expr) (hA : Q E Γ A A') (hb : LOk E (A' :: Γ) b b') :
-    LOk E Γ (.lam A b) (.lam A' b') := ProvedCore.LamOk.outer hA hb
+    LOk E Γ (.lam A b) (.lam A' b') := fun o =>
+  match hb o with
+  | .inl hl => .inl (.outer (hA o) hl)
+  | .inr ⟨hd, _, _, h₁, h₂, ht⟩ => .inl (.inner (hA o) hd h₁ h₂ ht)
 theorem LOk.typed (E : Env) (Γ : List Expr) (a b t t' : Expr) (h : Q E Γ a b) (ha : J E Γ a t) (hb : J E Γ b t')
     (ht : Q E Γ t t') : LOk E Γ a b := fun o => .inr ⟨h o, t, t', ha o, hb o, ht o⟩
 theorem Q.irrel (E : Env) (Γ : List Expr) (a ta sa : Expr) (u : Level) (b tb sb : Expr) (v : Level)

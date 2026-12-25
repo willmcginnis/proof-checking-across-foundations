@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""roots_without.py 1.1.0 (2026-12-23): EXPORT ROOTS NAME...: the roots (one name a line) whose closure in the export holds none of the names given,
+"""roots_without.py 1.2.0 (2026-12-24): EXPORT ROOTS NAME...: the roots (one name a line) whose closure in the export holds none of the names given,
 to standard output; how many were left out, and why, to standard error. lean_export_slice.py then cuts the slice of those that are left.
 (1.1.0) An inductive type among the names is found too: a constructor's type names it before its record is read, and an export stores such a term once for all who use it, so 1.0.0 missed those who
-use no other part of the block. (A theorem or a definition is not named before its record: for these 1.0.0 was right.) And a projection uses its structure."""
+use no other part of the block. (A theorem or a definition is not named before its record: for these 1.0.0 was right.) And a projection uses its structure.
+(1.2.0) A string rests on String.ofList and what else the slicer adds for it, a number on Nat: with those declared later than the string, the reading is repeated as for a block."""
 import json
 import sys
+
+
+STRING = ("String", "String.ofList", "List", "Char", "Char.ofNat", "Nat")
 
 
 def kids(n):
@@ -15,9 +19,9 @@ def kids(n):
     return []
 
 
-def read(path, out, known):
+def read(path, out, known, known_literal):
     """The names below each declaration that are in `out`, for the declarations that have one; `known`: the answer of the reading before."""
-    names, uses, tainted = {0: ""}, [], {}
+    names, uses, tainted, literal = {0: ""}, [], {}, {}
     for line in open(path):
         o = json.loads(line)
         if "in" in o:
@@ -34,6 +38,9 @@ def read(path, out, known):
             elif "proj" in o:
                 c = o["proj"]["typeName"]
                 u |= tainted.get(c, set()) | known.get(c, set())
+            elif "strVal" in o or "natVal" in o:
+                for c in STRING if "strVal" in o else ("Nat",):
+                    u |= literal.get(c, set()) | known_literal.get(c, set())
             uses.append(frozenset(u))
         elif "il" not in o and "meta" not in o:
             k = next(iter(o))
@@ -49,17 +56,19 @@ def read(path, out, known):
             if u:
                 for r in rs:
                     tainted[r["name"]] = u
-    return names, tainted
+                    if names[r["name"]] in STRING:
+                        literal[names[r["name"]]] = u
+    return names, tainted, literal
 
 
 def main():
     path, roots, out = sys.argv[1], open(sys.argv[2]).read().split("\n"), set(sys.argv[3:])
-    known = {}
+    known, known_literal = {}, {}
     while True:  # until a reading finds nothing that the one before did not
-        names, tainted = read(path, out, known)
-        if tainted == known:
+        names, tainted, literal = read(path, out, known, known_literal)
+        if (tainted, literal) == (known, known_literal):
             break
-        known = tainted
+        known, known_literal = tainted, literal
     bad = {names[n]: u for n, u in tainted.items()}
     roots = [r for r in roots if r]
     print("\n".join(r for r in roots if r not in bad))

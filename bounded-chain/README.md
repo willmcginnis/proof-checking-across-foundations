@@ -13,7 +13,7 @@ about the universe `univ n` is asked only up to a bound `N`, and it builds them 
 1. **This directory holds no soundness theorem and no model theorem.** The model
    statement of [`proved-core/`](../proved-core/README.md) still assumes an instance of
    con-leche's unbounded `IndLib` (or of a hypothesis that gives one), and nothing here
-   changes that. A theorem over these classes about every file with neither an axiom nor a quotient constant that `proved-core verify` says yes to, at the bound 3 or 4, is in
+   changes that. A theorem over these classes about every file with neither an axiom nor a quotient constant that `proved-core verify` says yes to by con-leche's rules, at the bound 3 or 4, is in
    [`bounded-fragment/`](../bounded-fragment/README.md#every-file). Older model theorems over them, for three named files
    (195 of the
    218 theorems of ✱1 to ✱5 on this project's list, with `String` swapped for `Nat` and with `String` kept, and 27 of ✱9's 28

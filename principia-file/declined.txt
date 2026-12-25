@@ -1,7 +1,2 @@
-PM.raise_needs_every_family
-PM.raise_54_43
-PM.Signif.condIs_settled
-PM.Signif.samePattern_mem._f
-PM.Signif.check_couples
 PM.Signif.check_table_kinds63._proof_1_1
 PM.Signif.check_table_kinds64._proof_1_1

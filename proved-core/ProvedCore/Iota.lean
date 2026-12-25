@@ -64,21 +64,27 @@ telescope (`Red.appFn`, through `red_mkAppN`).
 
 namespace ProvedCore
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 variable {E : Env}
 
 /-! ## Lists -/
 
+omit [Switch] in
 theorem getD_take {α : Type} (l : List α) {i n : Nat} (d : α) (h : i < n) :
     (l.take n).getD i d = l.getD i d := by
   simp [List.getD_eq_getElem?_getD, h]
 
+omit [Switch] in
 theorem length_take_of_le' {α : Type} {l : List α} {n : Nat} (h : n ≤ l.length) :
     (l.take n).length = n := by
   rw [List.length_take]
   exact Nat.min_eq_left h
 
+omit [Switch] in
 theorem getD_map_toExpr (l : List Tm) (i : Nat) (d : Tm) :
     (l.map Tm.toExpr).getD i d.toExpr = (l.getD i d).toExpr := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
@@ -293,8 +299,8 @@ def CtorCert (env : Env) (Γ : Ctx) (cij : ConstInfo) (usj : List Lev) (margs : 
   ∃ doms' tys' : List Tm,
     Expr.piDomains (cij.type.instL cij.lparams (lvs usj)) (margs.map Tm.toExpr) = some (doms'.map Tm.toExpr) ∧
     tys'.length = doms'.length ∧
-    (∀ o : LevelOracle, ∀ p ∈ margs.zip tys', @Infer o env Γ.toExprs p.1.toExpr p.2.toExpr) ∧
-    (∀ o : LevelOracle, ∀ p ∈ tys'.zip doms', @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr)
+    (∀ o : LevelOracle, ∀ p ∈ margs.zip tys', @Infer _ o env Γ.toExprs p.1.toExpr p.2.toExpr) ∧
+    (∀ o : LevelOracle, ∀ p ∈ tys'.zip doms', @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr)
 
 /-- The certificate from what 0.3.2's `ctorCert` computes: the domains
 (`Term.piDomains` of `Term.instL`), `inferAll`'s types (as long as the
@@ -303,8 +309,8 @@ theorem CtorCert.of_inferAll {env : Env} {Γ : Ctx} {cij : ConstInfo} {usj : Lis
     {margs doms tys : List Tm}
     (hd : Expr.piDomains (cij.type.instL cij.lparams (lvs usj)) (margs.map Tm.toExpr) = some (doms.map Tm.toExpr))
     (htl : tys.length = margs.length)
-    (hi : ∀ o : LevelOracle, ∀ p ∈ margs.zip tys, @Infer o env Γ.toExprs p.1.toExpr p.2.toExpr)
-    (he : ∀ o : LevelOracle, ∀ p ∈ tys.zip doms, @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr) :
+    (hi : ∀ o : LevelOracle, ∀ p ∈ margs.zip tys, @Infer _ o env Γ.toExprs p.1.toExpr p.2.toExpr)
+    (he : ∀ o : LevelOracle, ∀ p ∈ tys.zip doms, @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr) :
     CtorCert env Γ cij usj margs :=
   ⟨doms, tys, hd, by have := Expr.length_of_piDomains hd; simp only [List.length_map] at this; rw [htl, this], hi, he⟩
 
@@ -328,12 +334,12 @@ those definitionally the recursor's index arguments. -/
 structure ThreeCmp (env : Env) (Γ : Ctx) {c : Name} {us : List Lev} (u : RecUse env c us)
     (cij : ConstInfo) (usj : List Lev) (margs : List Tm) : Prop where
   hlev : ProvedCore.Level.eqList (lvs usj) (lvs (us.drop (us.length - usj.length))) = true
-  hpar : ∀ o : LevelOracle, ∀ p ∈ (margs.take u.nP).zip (u.args.take u.nP), @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr
+  hpar : ∀ o : LevelOracle, ∀ p ∈ (margs.take u.nP).zip (u.args.take u.nP), @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr
   hres : ∃ (residual : Tm) (I : Name) (lsI : List Lev) (rps ridx : List Tm),
     Expr.piResidual (cij.type.instL cij.lparams (lvs usj)) (margs.map Tm.toExpr) = some residual.toExpr ∧
     residual = Tm.mkAppN (.const I lsI) (rps ++ ridx) ∧ rps.length = u.nP ∧
     ∀ o : LevelOracle, ∀ p ∈ ridx.zip ((u.args.take (u.nP + u.nMot + u.nMin + u.nI)).drop
-      (u.nP + u.nMot + u.nMin)), @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr
+      (u.nP + u.nMot + u.nMin)), @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr
 
 /-- The third comparison (`ThreeCmp.hres`): the constructor's residual
 type, a constant applied to the recursor's parameter count of arguments
@@ -345,7 +351,7 @@ abbrev ResidualOk (env : Env) (Γ : Ctx) {c : Name} {us : List Lev} (u : RecUse 
     Expr.piResidual (cij.type.instL cij.lparams (lvs usj)) (margs.map Tm.toExpr) = some residual.toExpr ∧
     residual = Tm.mkAppN (.const I lsI) (rps ++ ridx) ∧ rps.length = u.nP ∧
     ∀ o : LevelOracle, ∀ p ∈ ridx.zip ((u.args.take (u.nP + u.nMot + u.nMin + u.nI)).drop
-      (u.nP + u.nMot + u.nMin)), @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr
+      (u.nP + u.nMot + u.nMin)), @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr
 
 /-- The third comparison from what 0.3.2's `residualAt` computes: the
 residual's spine a constant applied to at least the parameter count of
@@ -356,7 +362,7 @@ theorem ResidualOk.of_spine {env : Env} {Γ : Ctx} {c : Name} {us : List Lev}
     (hres : Expr.piResidual (cij.type.instL cij.lparams (lvs usj)) (margs.map Tm.toExpr) = some residual.toExpr)
     (hs : Tm.spine residual = (.const I lsI, rargs)) (hn : u.nP ≤ rargs.length)
     (hidx : ∀ o : LevelOracle, ∀ p ∈ (rargs.drop u.nP).zip ((u.args.take (u.nP + u.nMot + u.nMin + u.nI)).drop
-      (u.nP + u.nMot + u.nMin)), @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr) :
+      (u.nP + u.nMot + u.nMin)), @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr) :
     ResidualOk env Γ u cij usj margs :=
   ⟨residual, I, lsI, rargs.take u.nP, rargs.drop u.nP, hres,
     by rw [List.take_append_drop]; exact Tm.eq_of_spine hs, length_take_of_le' hn, hidx⟩
@@ -379,11 +385,11 @@ theorem ThreeCmp.of_spine {env : Env} {Γ : Ctx} {c : Name} {us : List Lev}
     {u : RecUse env c us} {cij : ConstInfo} {usj : List Lev} {margs : List Tm}
     {residual : Tm} {I : Name} {lsI : List Lev} {rargs : List Tm}
     (hlev : ProvedCore.Level.eqListC (lvs usj) (lvs (us.drop (us.length - usj.length))) = true)
-    (hpar : ∀ o : LevelOracle, ∀ p ∈ (margs.take u.nP).zip (u.args.take u.nP), @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr)
+    (hpar : ∀ o : LevelOracle, ∀ p ∈ (margs.take u.nP).zip (u.args.take u.nP), @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr)
     (hres : Expr.piResidual (cij.type.instL cij.lparams (lvs usj)) (margs.map Tm.toExpr) = some residual.toExpr)
     (hs : Tm.spine residual = (.const I lsI, rargs)) (hn : u.nP ≤ rargs.length)
     (hidx : ∀ o : LevelOracle, ∀ p ∈ (rargs.drop u.nP).zip ((u.args.take (u.nP + u.nMot + u.nMin + u.nI)).drop
-      (u.nP + u.nMot + u.nMin)), @DefEq o env Γ.toExprs p.1.toExpr p.2.toExpr) :
+      (u.nP + u.nMot + u.nMin)), @DefEq _ o env Γ.toExprs p.1.toExpr p.2.toExpr) :
     ThreeCmp env Γ u cij usj margs :=
   ⟨LevelFacts.eqListC_sound hlev, hpar,
     ⟨residual, I, lsI, rargs.take u.nP, rargs.drop u.nP, hres,
@@ -408,10 +414,12 @@ def iotaReduct {env : Env} {Γ : Ctx} {c : Name} {us : List Lev} (u : RecUse env
   pure ⟨r, by
     rw [hr, Tm.toExpr_mkAppN, h, m.rl.h]⟩
 
+omit [Switch] in
 theorem lvs_lastOf (us usj : List Lev) :
     lvs (us.drop (us.length - usj.length)) = (lvs us).drop ((lvs us).length - (lvs usj).length) := by
   simp [lvs, List.map_drop]
 
+omit [Switch] in
 theorem zip_map_toExpr {P : Expr → Expr → Prop} : ∀ {as bs : List Tm},
     (∀ p ∈ as.zip bs, P p.1.toExpr p.2.toExpr) → ∀ p ∈ (as.map Tm.toExpr).zip (bs.map Tm.toExpr), P p.1 p.2
   | [], _, _, _, hp => by simp at hp
@@ -442,7 +450,7 @@ theorem derRed_iotaSlot {env : Env} {Γ : Ctx} {c : Name} {us : List Lev}
   rw [List.map_drop, List.map_take] at hidx'
   have hlev := h3.hlev
   rw [lvs_lastOf] at hlev
-  exact Red.iotaSlot u.hfind u.hkind ((List.length_map _).trans u.hus) (by rw [List.length_map]; exact u.hlen) u.hpis hred
+  exact Sw.Red.iotaSlot u.hfind u.hkind ((List.length_map _).trans u.hus) (by rw [List.length_map]; exact u.hlen) u.hpis hred
     (by rw [m.hmaj, Tm.toExpr_mkAppN]; rfl) (List.mem_map_of_mem m.hrl) m.hctor m.hinst
     m.hfind ((List.length_map _).trans m.husj) (by rw [List.length_map]; exact m.hmlen) m.hpis hslot hd
     (by rw [List.length_map, List.length_map]; exact htl)
@@ -471,7 +479,7 @@ theorem derRed_iotaStrict {env : Env} {Γ : Ctx} {c : Name} {us : List Lev}
   rw [List.map_drop, List.map_take] at hidx'
   have hlev := h3.hlev
   rw [lvs_lastOf] at hlev
-  exact Red.iotaStrict u.hfind u.hkind ((List.length_map _).trans u.hus) (by rw [List.length_map]; exact u.hlen) u.hpis hred
+  exact Sw.Red.iotaStrict u.hfind u.hkind ((List.length_map _).trans u.hus) (by rw [List.length_map]; exact u.hlen) u.hpis hred
     (by rw [m.hmaj, Tm.toExpr_mkAppN]; rfl) (List.mem_map_of_mem m.hrl) m.hctor m.hinst
     m.hfind ((List.length_map _).trans m.husj) (by rw [List.length_map]; exact m.hmlen) m.hpis hslot
     (by rw [hdM, Tm.toExpr_mkAppN]; rfl) hf₀ hk₀ ((List.length_map _).trans hl₀) (by rw [List.length_map]; exact hd₀) hp₀
@@ -489,6 +497,7 @@ theorem derRed_extra {env : Env} {Γ : Ctx} {f r : Tm} {args : List Tm}
   rw [Tm.toExpr_mkAppN, Tm.toExpr_mkAppN, List.map_append, Expr.mkAppN_append]
   exact red_mkAppN _ h'
 
+omit [Switch] in
 /-- A spine at least as long as the telescope: the telescope's
 arguments, then the rest. -/
 theorem RecUse.append_drop {env : Env} {c : Name} {us : List Lev} {u : RecUse env c us}

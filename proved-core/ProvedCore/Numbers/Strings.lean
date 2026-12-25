@@ -23,7 +23,10 @@ computed (`boolRed`).
 
 namespace ProvedCore.Numbers
 
-open Fragment
+open Fragment hiding Infer Red DefEq DefEqLams DefEqIn
+open Sw
+
+variable [Switch]
 
 /-! ## The reading -/
 
@@ -57,10 +60,12 @@ def strDenote : Expr → Option String
   | .app (.const "String.ofList" []) l => (charsDenote l).map String.ofList
   | _ => none
 
+omit [Switch] in
 theorem numDenote_succChain : ∀ n, numDenote (succChain n) = some n
   | 0 => by simp only [succChain, numDenote]
   | n + 1 => by simp only [succChain, numDenote, numDenote_succChain n, Option.map_some]
 
+omit [Switch] in
 theorem numDenote_numLit (n : Nat) : numDenote (numLit n) = some n := by
   rw [numLit]
   split
@@ -70,16 +75,19 @@ theorem numDenote_numLit (n : Nat) : numDenote (numLit n) = some n := by
 termination_by n
 decreasing_by omega
 
+omit [Switch] in
 theorem charsDenote_charsLit : ∀ cs, charsDenote (charsLit cs) = some cs
   | [] => by simp only [charsLit, charsDenote]
   | c :: cs => by
     simp only [charsLit, charLit, charsDenote, numDenote_numLit, charsDenote_charsLit cs, Option.bind_some,
       Option.map_some, Char.ofNat_toNat]
 
+omit [Switch] in
 /-- **The term of a string literal stands for the string.** -/
 theorem strDenote_strLit (s : String) : strDenote (strLit s) = some s := by
   simp only [strLit, strDenote, charsDenote_charsLit, Option.map_some, String.ofList_toList]
 
+omit [Switch] in
 /-- Every character of a Lean string has a valid code. -/
 theorem char_valid (c : Char) : c.toNat.isValidChar := c.valid
 
@@ -139,12 +147,14 @@ section
 variable {env' : Env} (H : Extends env env')
 include H
 
+omit [Switch] in
 theorem DecOk.mono (h : DecOk env) : DecOk env' :=
   ⟨h.toBleOk.mono H, h.bind.mono H, h.btrue.mono H, h.bfalse.mono H, h.brecr.mono H, h.bcases.mono H, h.bdm.mono H,
     h.bd.mono H, h.bdi.mono H, h.dind.mono H, h.dfalse.mono H, h.dtrue.mono H, h.drecr.mono H, h.dcases.mono H,
     h.dite.mono H, h.leInd.mono H, h.leMk.mono H, h.leRec.mono H, h.leLe.mono H, h.leInst.mono H, h.ltInd.mono H,
     h.ltMk.mono H, h.ltRec.mono H, h.ltLt.mono H, h.ltInst.mono H, h.natLt.mono H, h.decLe.mono H, h.decLt.mono H⟩
 
+omit [Switch] in
 theorem CharOk.mono (h : CharOk env) : CharOk env' :=
   let m := h.toMulOk.mono H
   { toDecOk := h.toDecOk.mono H, toOfNatOk := m.toOfNatOk, am := m.am, af := m.af, a := m.a, mm := m.mm, mf := m.mf,
@@ -181,6 +191,7 @@ def Skel.of (x : T) (hole : Name) : Expr → Skel T
   | .app f a => .app (of x hole f) (of x hole a)
   | _ => .leaf x
 
+omit [Switch] in
 theorem Skel.of_succChain (x : T) {hole : Name} (h : hole = "$code") : ∀ n, (Skel.of x hole (succChain n)).expr = succChain n
   | 0 => by subst h; rfl
   | n + 1 => by
@@ -189,6 +200,7 @@ theorem Skel.of_succChain (x : T) {hole : Name} (h : hole = "$code") : ∀ n, (S
     simp only [succChain, Skel.of, Skel.expr, this]
     rfl
 
+omit [Switch] in
 theorem Skel.of_numLit (x : T) {hole : Name} (h : hole = "$code") (n : Nat) :
     (Skel.of x hole (numLit n)).expr = numLit n := by
   rw [numLit]
@@ -206,6 +218,7 @@ decreasing_by omega
 def charSkel (a : T) (n : Nat) : Skel T :=
   .of a "$code" (charE (.const "$code" []) (validProof (.const "$code" []) n))
 
+omit [Switch] in
 theorem charSkel_expr (a : T) (n : Nat) :
     (charSkel a n).expr = charE (TermLike.toExpr a) (validProof (TermLike.toExpr a) n) := by
   unfold charSkel validProof

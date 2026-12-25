@@ -23,6 +23,8 @@ import BoundedFragmentLink.ConstructorsApart
 (Bytes.lean), which asks this function of the declarations that the file's records say, when there is neither an axiom nor a quotient constant among them (`Axioms/GoodWith.lean` has the other files). The theorems here are about its yes, for every list of declarations and every budget; no file
 is named, and no hypothesis is made besides the yes.
 
+(Since proved-core 0.15.0 the command has a second kind of yes, with structure eta. In this file a yes is one by con-leche's rules; `Eta/` is about the other.)
+
 * `every_file`: at a bound `N`, in any `V` with bounded-chain's classes up to `N` (`good_of_checks` is its proof without
   the program: from con-leche's judgments, the agreement of the inductive blocks, the annotations and the level checks);
 * `every_file_3`, `every_file_4`: at `N = 3` in Mathlib's `ZFSet.{3}` and at `N = 4` in `ZFSet.{4}`, where those classes
@@ -309,7 +311,7 @@ the same chain of universes, fewer of its laws). -/
 noncomputable abbrev classesUpTo4 (N : Nat) (h : N ≤ 4) : BoundedChain.IndLibB N ZFSet.{4} :=
   BoundedChain.IndLibB.ofLe N h (I := BoundedChain.instIndLibB4.{0})
 
-/-- **What a yes of `proved-core verify` says**, for a file with neither an axiom nor a quotient constant: the command prints a yes for it only when this call, on the declarations that the file's records say, answers `some N`. Then
+/-- **What a yes of `proved-core verify` says**, for a file with neither an axiom nor a quotient constant: the command prints a yes by con-leche's rules for it only when this call, on the declarations that the file's records say, answers `some N`. Then
 `N` is 3 or 4, and all of `Good` holds at `N` in Mathlib's `ZFSet.{4}`. The yes is the only hypothesis. What that says: the
 docstring of `Good`, clause by clause; in short, the text at the top of this file. -/
 theorem verify_yes (decls : List Checker.Translate.FDecl) (budget N : Nat)
