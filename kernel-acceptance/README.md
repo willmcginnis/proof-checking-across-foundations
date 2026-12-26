@@ -1,9 +1,9 @@
-# Theorems about six files, with no acceptance condition (alpha)
+# Theorems about seven files, with no acceptance condition (alpha)
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** Version 0.4.1 of a Lean development,
-with its link package `link/` 0.6.0. The theorems of
+**ALPHA: work in progress, published as it stands.** Version 0.5.0 of a Lean development,
+with its link package `link/` 0.7.0. The theorems of
 [`bounded-fragment/`](../bounded-fragment/README.md) about three files assume that the
 compiled proved core accepts the file, which was established by running a program outside
 Lean. Here each of those 19 theorems is proved again without that assumption and with nothing
@@ -14,6 +14,7 @@ When they were proved, the proved core did not accept that file, so those seven 
 ([below](#the-four-files-in-full)). The older theorems by themselves do not exclude a false equation such as `0 = 1`
 ([why](../docs/progress.md#what-the-older-theorems-leave-open)); the new statement does, for the equations it names.
 **Since release 0.19.0 its points 1 to 4 are proved of two chapters of the Principia formalization as well**, ✱2 and ✱54 of its release 11.0.0 ([below](#two-chapters-of-the-principia-formalization)).
+**Since release 0.22.0 they are proved of one file with all 3,090 numbered propositions that its release 16.0.0 proves** ([below](#all-numbered-propositions-of-one-release)).
 
 Where this page speaks of a yes of `proved-core verify`, it is one by con-leche's rules, not the [second kind](../docs/progress.md#a-second-kind-of-yes-structure-eta).
 
@@ -215,6 +216,21 @@ no quotient constant. `pstar2_good` and `pstar54_good` are the same for every se
 - **Controls.** ✱2·12 and ✱54·43 with a changed statement or a changed proof get no proof; a wrong proof that the program was made to write is refused by Lean's kernel; each theorem is refused as a theorem about the altered list; and of the list in which ✱2·12, or ✱54·43, states `0 = 1` instead, the statement is proved false.
 - **The bound 4 for ✱54.** With 3 in its place Lean's kernel refuses the check of the universe levels, for the level values that our search lists. That no other list would pass is not proved.
 
+### All numbered propositions of one release
+
+| Theorem (`link/KernelAcceptancePropositions/R16_0_0/Good.lean`) | What it says |
+|---|---|
+| `propositions_good`, `propositions_good_zf` | `GoodWith []`, at the bound 4, of the file with the 3,090 numbered propositions of volume I that release 16.0.0 of the formalization proves, with everything they use: 6,646 declaration records |
+| `propositions_are_theorems` | the 3,091 names of these propositions are different, and each is the name of a theorem of that file |
+
+The statement in words, **the premises that the propositions have**, what is still trusted, and what it does not say are on the
+[progress page](../docs/progress.md#all-numbered-propositions-of-one-release-with-a-proof-that-leans-own-kernel-checked). As for the two chapters, what Lean's kernel accepts is the proof, and the theorem is about a list of declarations in Lean.
+
+- **The file** is in [`../subjects/principia-16.0.0-b5cada2/`](../subjects/principia-16.0.0-b5cada2/NOTICE.txt), a part of the formalization's export, with the list of names (`propositions.roots`), the count of the premises (`premises.txt`) and the numbers of the file (`release.json`).
+- **The list has no Lean source.** For the two chapters the declarations are written out in Lean. Here `Read.lean` makes them while Lean builds, by the reader of `proved-core/`, since the source would be too long. That reader is not proved. A program reads the export again and compares the two, record by record and term by term: that catches a changed file, not a reader that is wrong twice in the same way.
+- **The declaration records themselves, given to Lean's kernel**: it accepts all 6,646 of the export's. Of those that our reader wrote it refuses five, `LT.lt`, `LE.le`, `Pow.pow`, `NatPow.pow` and `List.hasDecEq._f`, for a universe level written in another way. Of the 13,478 types, values, constructors, recursors and rules that the reader wrote, 12,984 have the structure of the export's, binder names and marks aside, and Lean's kernel finds the other 494 definitionally equal to the export's. Each record that the reader wrote was tried by itself, on top of the export's records.
+- **How it is built.** One module writes out what is stored after each record; 77 modules check the records, each its part; 13 check the universe levels; one puts them together. They are not part of `lake build`. How to build them, and what it costs: [*Building*](#building).
+
 ### The older theorems
 
 The theorems of `bounded-fragment/link/` about the three files stay as they are, with their assumption. So does
@@ -242,8 +258,9 @@ statement of `…_annotations_identity`; the functions that the statements name 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. Controls are among the checks, and all passed.
 
-- *The run on the published copy of this release* (2026-12-25, over `proved-core` 0.16.0 and link 0.14.0 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
+- *The run on the published copy of this release* (2026-12-26, over `proved-core` 0.18.0 and link 0.15.0 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
 - *A run on the project's own copy of the code of release 0.19.0* (2026-12-24, on another machine, with other work on it): the same parts but the older files that must fail to compile. The table is of this run.
+- *The run on the file with all numbered propositions* (2026-12-25 and 26, over `proved-core` 0.18.0), of the project's own copy: 34 checks. The published Lean files differ from that copy in comments only. Below it is called the propositions' run.
 - *Two runs of 2026-12-22*, with the older program that wrote the proofs: nanoda on the two facts of each older file, and the replay of their modules. They were not repeated on the proofs written now.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file | ✱2 | ✱54 |
@@ -256,6 +273,12 @@ containers; the logs and the script that ran them are not published. Controls ar
 
 - **nanoda on the chapters** (`7aa17cf`). The two theorems of each, `…_good_zf` and `…_propositions`, were exported with everything they use, Lean's library and Mathlib's part included, and nanoda accepted all of it: 20,977 declarations for ✱2 and 51,833 for ✱54, with Lean's three axioms allowed and no other. Controls: with one record's theorem given the statement of
   another it stops with a type error, and with `Quot.sound` not allowed it refuses the file.
+- **The file with all numbered propositions** (the propositions' run). Lean's kernel accepted the proofs that its 6,646 declaration records pass. That took 58 minutes of processor time, with the program that writes the proofs as compiled code; the universe levels took 34 more. The largest process of the whole run needed 14.1 GB, when the theorems were written out for nanoda; the compiled files of the modules take 6.1 GB.
+  - *nanoda* accepted `propositions_good_zf` and `propositions_are_theorems` with everything they use, 165,285 declarations, with Lean's three axioms allowed and no other. (These axioms are used in the proofs about the file. Its own declaration records have none.) Controls as for the chapters: with the statement of one theorem altered it stops with a type error, and with `Quot.sound` not allowed it refuses the export. (The line in which nanoda accepts also counts one pretty printer error, "Unable to print axioms". It counts one for the chapters too. That is no answer about a proof; the axioms were read from the export.)
+  - *`leanchecker`* read each of the 98 modules again, and the last one also with everything it imports, from nothing.
+  - *What the theorems use*: the three standard axioms, no other, and no use of `ProvedCore.run`.
+  - *Controls*: ✱54·43 with the statement of ✱54·42, or with its proof altered, gets no proof; a program made to lie is refused by Lean's kernel; the theorem is refused as one about the altered list; and of the list in which ✱54·43 states `0 = 1`, `Good` is proved false at every bound.
+  - The compiled proved core says yes to the file too, by con-leche's rules, at the usual work budget and at the bound 4. No theorem uses that.
 - **`leanchecker` on the chapters.** Lean's own second check read each of their modules again, and `PStar54Good`, which has ✱2's in it, also with everything it imports, from nothing. It is Lean's kernel again, not another one, and it skips unsafe and partial constants.
 - **Same statements.** For the full ✱9 file, the two facts, the seven theorems and one more (`star9Full_closed_iff`) are
   each compared with the statement about the other file, as described above. For each of the 19 pairs a Lean program removes `budget` and `h` from the old
@@ -296,7 +319,7 @@ containers; the logs and the script that ran them are not published. Controls ar
 ## Building
 
 What a reader can rebuild is everything from the terms `Decls.lean` on: the derivations, the
-theorems and the tests below. For the four older files the terms themselves cannot be rebuilt, because the files they were read from are not in this repository; those of the two chapters are. The exports for nanoda, the replays and
+theorems and the tests below. For the four older files the terms themselves cannot be rebuilt, because the files they were read from are not in this repository; those of the two chapters, and the one with the numbered propositions of release 16.0.0, are. The exports for nanoda, the replays and
 the comparison of the terms with the files are done by this project's build script, which is not published.
 
 The toolchain is the one named in [`lean-toolchain`](lean-toolchain) (Lean 4.36.0; install with
@@ -308,7 +331,7 @@ lake build                                     # the rule lemmas and the produce
 ```
 
 The link package also needs Mathlib at commit `fc4f59e` (tag `v4.36.0`, fetched by Lake), and
-`../bounded-fragment/`, `../bounded-chain/` and `../proved-core/` by path. The first command below is long, most of all for the two ✱9 files and ✱54: in our run, on a busy machine and with 8 processor threads, it took 63 minutes by the clock and 40 of processor time, with at most 5.1 GB in one process and some 10 GB in all; the second command took 7 minutes. In `link/`:
+`../bounded-fragment/`, `../bounded-chain/` and `../proved-core/` by path. The first command below is long, most of all for the two ✱9 files and ✱54: in our run, on a shared machine and with 8 processor threads, it took 17 minutes by the clock and 23 of processor time, with at most 4.2 GB in one process and some 10 GB in all; the second command took 5 minutes. In `link/`:
 
 ```sh
 lake build                                     # the two facts of each older file, the general theorems, the theorems about all six files
@@ -323,10 +346,29 @@ lake env lean -s 900000 MustFail/GoodFirstSubjectWrongDeclaration.lean  # must f
 ```
 
 In that run, after the commands of `bounded-fragment/`, no Mathlib module was built from source: Mathlib's prebuilt cache was used. The
-commands were run as typed on a fresh copy of the published files on 2026-12-25: each came out as its
+commands were run as typed on a fresh copy of the published files on 2026-12-26: each came out as its
 comment says. The three `MustFail/` files of each of the other three
 older files work the same way; the build script runs them. Two are heavy too: `MustFail/Star9WrongDeclaration.lean`,
 4 minutes of processor time and 2.3 GB, and `MustFail/Star9FullWrongDeclaration.lean`, 10 minutes and 3.1 GB.
+
+The file with all numbered propositions is a library of its own, not part of `lake build`. The first block below, in `link/` too, unpacks the file and makes its first steps. In our run it took half an hour, on a fresh copy, fetching and building included:
+
+```sh
+xz -dkf ../../subjects/principia-16.0.0-b5cada2/propositions.ndjson.xz
+(cd ../../subjects/principia-16.0.0-b5cada2 && sha256sum -c SHA256SUMS)
+lake build KernelAcceptancePropositions.R16_0_0.Read     # the file, read into definitions
+lake build KernelAcceptancePropositions.R16_0_0.Store    # what is stored after each declaration record
+lake build KernelAcceptancePropositions.R16_0_0.Part040  # one of the 77 parts: its declaration records pass con-leche's rules
+lake build KernelAcceptanceLinkTests.Altered KernelAcceptancePropositionsTests.Altering
+PROPOSITIONS=../../subjects/principia-16.0.0-b5cada2/propositions.ndjson lake env lean KernelAcceptancePropositionsTests/R16_0_0/Records.lean  # the list against the file, read again; ✱54·43 altered
+```
+
+The second makes the theorems, and prints what they rest on. We ran both blocks as typed on a fresh copy of the published files on 2026-12-26: every line came out as its comment says. The machine was a shared Intel Xeon E5-1650 v4, with 8 processor threads for this. There the first command of the second block took 70 minutes by the clock and 2 hours 21 minutes of processor time, and the second 8 minutes. The largest process used 8.8 GB of memory, all together at most 9.6 GiB.
+
+```sh
+lake build KernelAcceptancePropositions.R16_0_0.Good       # all 77 parts, the levels, the theorems
+lake build KernelAcceptancePropositionsTests.R16_0_0.Good  # the statements, the axioms, what the proofs use, the controls
+```
 
 The comments of the published files were rewritten from the project's work copy; the code is the same
 (*What was measured*).

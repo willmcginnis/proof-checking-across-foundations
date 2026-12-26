@@ -36,19 +36,28 @@ theorem checkDecls_yes (recs : List Rec) (budget N : Nat) (h : (checkDecls recs 
     exact ⟨h34, hN, by rw [hg]; exact (@goodWith_nil_iff N ZFSet.{4} (classesUpTo4 N hN) ds).2 hgood⟩
   · exact verifyWith_yes recs budget N h
 
+/-- What a yes to a file's declarations means, whichever check was asked: `GoodWith`. -/
+theorem accepted_yes (recs : List Rec) (N : Nat) (h : Accepted recs N) : (N = 3 ∨ N = 4) ∧ ∃ hN : N ≤ 4, @GoodWith (givenNames recs) N ZFSet.{4} (classesUpTo4 N hN) recs := by
+  obtain ⟨hN, hok, A, hlev, hcov⟩ := h
+  have h34 : N = 3 ∨ N = 4 := by simpa [verifyBounds] using hN
+  have hN4 : N ≤ 4 := by omega
+  exact ⟨h34, hN4, @goodWith_of_fileOk N ZFSet.{4} (classesUpTo4 N hN4) recs A hok hlev hcov⟩
+
 /-- **What a yes says about the bytes of a file.** For every list of bytes and every budget: if the check says yes at the bound `N`, then there are a header with records `f` and declarations `recs` such that
 
 * the bytes are what the exporter writes for `f`, and for nothing else;
 * every record of `f` stands after those it speaks of;
 * `f` says `recs`: its records declare them, in order (`ExportFile.File.Says`);
-* `N` is 3 or 4, and all of `GoodWith` holds of `recs` at `N` in Mathlib's `ZFSet.{4}`, the names in it being those of the file's axioms and quotient constants. -/
+* `N` is 3 or 4, and all of `GoodWith` holds of `recs` at `N` in Mathlib's `ZFSet.{4}`, the names in it being those of the file's axioms and quotient constants.
+
+A constant that the file declares `opaque` stands in `recs` as a definition: that is what its value is in the model, and not that later proofs had it. That they did not is `verifyBytes_hides` (OpaqueBytes.lean), which belongs beside this theorem for a file that has one. -/
 theorem verifyBytes_yes (bytes : ByteArray) (budget N : Nat) (h : (verifyBytes bytes budget).bound? = some N) :
     ∃ (f : ExportFile.File) (recs : List Rec),
       f.bytes = bytes ∧ (∀ g : ExportFile.File, g.bytes = bytes → g = f) ∧
       f.inOrder = true ∧ f.Says recs ∧
       (N = 3 ∨ N = 4) ∧ ∃ hN : N ≤ 4, @GoodWith (givenNames recs) N ZFSet.{4} (classesUpTo4 N hN) recs := by
   obtain ⟨f, recs, hb, ho, hs, -, hc⟩ := verifyBytes_found h
-  exact ⟨f, recs, hb, fun g hg => ExportFile.File.bytes_injective (hg.trans hb.symm), ho, hs, checkDecls_yes recs budget N hc⟩
+  exact ⟨f, recs, hb, fun g hg => ExportFile.File.bytes_injective (hg.trans hb.symm), ho, hs, accepted_yes recs N hc⟩
 
 /-- Records without an axiom and without a quotient constant say declarations alone. -/
 theorem decls_of_no_given {T : ExportFile.Tables} {ds : List ExportFile.DeclRec} {recs : List Rec} (h : T.DeclsSay ds recs)

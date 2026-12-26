@@ -1,0 +1,14 @@
+SPDX-License-Identifier: Apache-2.0
+
+propositions.ndjson.xz is a part of an export of the Principia formalization. It holds text of two origins, and neither is this project's to license anew.
+
+1. The records whose names begin with "PM.", and those that Lean names "_private.PM.", are of the Principia formalization (https://github.com/willmcginnis/principia-mathematica-lean), release 16.0.0, commit
+   b5cada219d63d7b4656cee4eeeeafd5abad07cf9, Copyright (c) 2026 Will McGinnis, licensed MIT OR Apache-2.0, at your option.
+2. The other records (350 of the 6,646; 79 of them theorems, with their proofs) are of the library of Lean 4 (https://github.com/leanprover/lean4), version 4.34.1, Copyright (c) the Lean 4 authors (Lean FRO,
+   Microsoft Corporation and contributors), licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0; a copy: bounded-fragment/LICENSE-con-leche). The MIT option does not cover
+   them, so the file as a whole is Apache-2.0.
+
+Changed: written out by lean4export as records, cut to the propositions listed in propositions.roots with all they use, and renumbered (principia-file/lean_export_slice.py).
+
+release.json: which release, and its numbers. premises.txt: the premises in the statements of the propositions, as a program of this project counts them. (Neither that program nor the one that made the list of names is published;
+the rule for the names is the formalization's own, as in principia-file/book_propositions.py.)

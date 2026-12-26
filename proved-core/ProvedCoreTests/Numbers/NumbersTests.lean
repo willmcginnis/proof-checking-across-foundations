@@ -24,7 +24,7 @@ def lookOf (E : PEnv) : Look E.env := fun c => ⟨(E.lookup c).1.map Entry.info,
 def plain (E : PEnv) : PEnv := { E with num := .none }
 
 /-- The step the core passes to the number functions (`NumStep.lean`), in the empty context. -/
-def coreStep (E : PEnv) : Step E.env Ctx.nil.toExprs Tm (MemoSt E.env) Fail := numStep E .nil (whnfCore E fuel .nil)
+def coreStep (E : PEnv) : Step E.env (fun _ => Ctx.nil.toExprs) Tm (MemoSt E.env) Fail := numStep E .nil (whnfCore E fuel .nil)
 
 def op2 (c : Name) (a b : Expr) : Expr := .app (.app (.const c []) a) b
 

@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 `proved-core verify FILE` ([`proved-core/`](../proved-core/README.md#the-command-verify)) says yes or no to a file in Lean's export
-format. There are [two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta). On this page a yes is one by con-leche's rules, but in the test `eta` and for four files of `arena`. A theorem says what it means; the theorem is about the function in Lean that gets the bytes of the file ([progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file)). The tests here are about the compiled program, which that
+format. There are [two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta). On this page a yes is one by con-leche's rules, but in the test `eta`, for six files of `opaque` and for four files of `arena`. A theorem says what it means; the theorem is about the function in Lean that gets the bytes of the file ([progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file)). The tests here are about the compiled program, which that
 theorem does not cover. They show how it answers on a few files, and prove nothing.
 
 `run.sh` needs bash, Python 3, `xz` and [elan](https://github.com/leanprover/elan). It builds `../proved-core/` and prints one line for each test.
@@ -16,9 +16,9 @@ bash run.sh ARENA-DIR
 
 | Test | What it does |
 |---|---|
-| `command` | checks with Lean twenty-two theorems about the command: that it gives the bytes of the file to the function the theorem is about, that exit code 0 is a yes of that function, of one of the two kinds, and that some lines of its answer are right |
+| `command` | checks with Lean twenty-four theorems about the command: that it gives the bytes of the file to the function the theorem is about, that exit code 0 is a yes of that function, of one of the two kinds, and that some lines of its answer are right |
 | `levels` | 14 files written by `level_files.py`. Each but the last is correct; they reach universe levels 1 to 7, so the answers are yes at 3, yes at 4, or no. The last states `∀ p : Prop, p` with a wrong proof, and is rejected |
-| `shapes` | 27 files written by `shape_files.py`: types without constructors, a true and a false equation, two constructors of a proposition proved equal (rightly, so the answer is yes), a type called `Eq` that is no equality and one of `Eq`'s shape under another name, an axiom that is not Lean's, an opaque constant, missing or wrong headers, a file cut off at the end of a line |
+| `shapes` | 27 files written by `shape_files.py`: types without constructors, a true and a false equation, two constructors of a proposition proved equal (rightly, so the answer is yes), a type called `Eq` that is no equality and one of `Eq`'s shape under another name, an axiom that is not Lean's, an opaque constant (which gets a yes), missing or wrong headers, a file cut off at the end of a line |
 | `propext` | 22 files written by `propext_files.py`: Lean's axiom `propext` as it should be; with another statement; over an `Iff` that is not Lean's; before what it speaks of; twice; under another name; marked unsafe; and `sorryAx` |
 | `quot` | 68 files written by `quot_files.py`: Lean's quotient constants, `Quot.sound` and `Classical.choice`, right and wrong in the same ways; each of the 24 orders of the four quotient records (two get a yes); and theorems that use or take one of the two names that the program keeps for constants of its own |
 | `library` | `lean-funext.ndjson` and `lean-em.ndjson`: function extensionality and the law of the excluded middle from Lean 4.34.1's own library, each with all it uses. Both get a yes that names the axioms used |
@@ -30,6 +30,7 @@ bash run.sh ARENA-DIR
 | `kernel` | 43 files that try what Lean's kernel does by a constant's name, or beyond con-leche's rules. `verify` and Lean's own kernel each answer as `kernel_files.py` says; the test names the files on which the two differ ([what is behind each](../docs/what-a-yes-rests-on.md#what-leans-kernel-does-by-itself)) |
 | `leanchecker` | six files that `leanchecker`, Lean's program for export files, refuses, and four controls ([below](#files-that-leanchecker-refuses)): `verify` says yes to all ten |
 | `names` | two files that `verify` declines because a constant that Lean's kernel knows by name is not Lean's own ([below](#files-with-names-of-their-own)) |
+| `opaque` | 61 tests of opaque constants, right files and wrong ones, comparisons with `def` among them. `verify` and Lean's own kernel each answer as `opaque_files.py` says; the test names the files on which the two differ ([what a yes says of such a file](../docs/progress.md#opaque-constants)) |
 | `eta` | two files with a yes with structure eta ([below](#two-files-with-a-yes-with-structure-eta)): the exit code, and the line that names what needs the rule |
 | `arena` | only with `ARENA-DIR`: none of the files under its `bad/` gets a yes, and at least one under its `good/` does. The directory is con-leche's `tests/arena/lean-arena-tests.tar.gz`, at its commit `4d39834`, unpacked; those tests come from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena) and are not copied here |
 
@@ -38,7 +39,7 @@ read that; this project's own test runs both programs on these 90 files, where t
 Both accept some files that `verify` declines: in our tests nanoda accepted altered well-typed statements under permitted axiom names, and refused axioms marked unsafe. A longer test run of this project, with files that are not published, is described in
 [`proved-core/README.md`](../proved-core/README.md#what-was-measured).
 
-The files of `shapes`, `propext` and `quot` are not all written as lean4export writes; `run.sh` rewrites them first, with [`as_exporter.py`](../tools/verify-bytes/README.md). The programs that write the files of `bytes` to `kernel` are in that directory too.
+The files of `shapes`, `propext` and `quot` are not all written as lean4export writes; `run.sh` rewrites them first, with [`as_exporter.py`](../tools/verify-bytes/README.md). The programs that write the files of `bytes` to `kernel`, and of `opaque`, are in that directory too.
 
 Both commands were run as typed on a fresh copy of the published files on 2026-12-25, after the commands of `proved-core/`, and every test passed. Of the arena's 66
 files under `bad/` none got a yes; of the 116 under `good/`, 94 did, 4 of these with structure eta. Why the other 22 did not is not looked at by this test.
@@ -57,7 +58,7 @@ files, at the bound 3, and `leanchecker` of Lean 4.36.0 refuses each. What a yes
 | `rs-rec-level-name.ndjson` | a recursor's record, for another name of a level parameter | accepts | `rs-right.ndjson` |
 | `all-recursor.ndjson` | a recursor's record, for a wrong list `all` | accepts | `rs-right.ndjson` |
 
-These are examples of the ways we know of. [The whole table](../docs/what-a-yes-rests-on.md#what-leans-kernel-does-by-itself) has two more: a power whose exponent is too large for Lean's kernel, which the test `kernel` has; and that two programs search for an equality in different ways, for which we have no file. There may be other ways.
+These are examples of the ways we know of. [The whole table](../docs/what-a-yes-rests-on.md#what-leans-kernel-does-by-itself) has three more: a power whose exponent is too large for Lean's kernel, which the test `kernel` has; an inductive type over an opaque `semiOutParam`, which the test `opaque` has; and that two programs search for an equality in different ways, for which we have no file. There may be other ways.
 
 **Is a theorem with a yes false for Lean?** We know of none whose statement Lean accepts. That rests on our reading of the kernel's source and on our tests; it is not a theorem. Through release 0.17.0 there was a way to one, a file with a `Nat.add` of its own ([below](#files-with-names-of-their-own)).
 

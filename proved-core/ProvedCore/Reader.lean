@@ -158,7 +158,7 @@ def translateRunLit (f : Export.File) (names : Array String) (depth : Nat := Rew
     (budget : Nat := Rewrite.rewriteBudget) : Except Translate.Failure Rewrite.Result :=
   let proj := Read.hasProj f.exprs
   let exprF := exprTermsLit names (Read.levelTerms names f.levels) f.exprs proj
-  Rewrite.go ⟨names, f.exprs, proj, exprF, depth⟩ f.decls.toList {} { budget } #[]
+  Rewrite.go ⟨names, f.exprs, proj, exprF, depth⟩ f.decls.toList {} (.new budget f.exprs.size) #[]
 
 /-! ## The names (0.9.1) -/
 

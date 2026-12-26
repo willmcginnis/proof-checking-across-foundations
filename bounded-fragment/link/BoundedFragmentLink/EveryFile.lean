@@ -20,7 +20,7 @@ import BoundedFragmentLink.ConstructorsApart
 # Every file the check says yes to
 
 `ProvedCore.checkFile` (`proved-core/ProvedCore/EveryFile.lean`) is the check of a file's declarations. The command `proved-core verify` calls `ProvedCore.verifyBytes`
-(Bytes.lean), which asks this function of the declarations that the file's records say, when there is neither an axiom nor a quotient constant among them (`Axioms/GoodWith.lean` has the other files). The theorems here are about its yes, for every list of declarations and every budget; no file
+(Bytes.lean), which asks this function of the declarations that the file's records say, when there is neither an axiom, nor a quotient constant, nor an opaque constant among them (`Axioms/GoodWith.lean` and `OpaqueBytes.lean` have the other files). The theorems here are about its yes, for every list of declarations and every budget; no file
 is named, and no hypothesis is made besides the yes.
 
 (Since proved-core 0.15.0 the command has a second kind of yes, with structure eta. In this file a yes is one by con-leche's rules; `Eta/` is about the other.)
@@ -38,7 +38,7 @@ Mathlib's set theory at a limited range of level values, and none of its theorem
 of the file that has no constructor, or one of certain false equations, such as `Nat.zero = Nat.succ Nat.zero` with Lean's own `Nat` and `Eq`.
 Lean proves this here of the checking function, for the declarations given to it, and in `Bytes.lean` of the bytes of the file; that the compiled program computes these functions is
 trusted. This short form leaves out which level values and which equations are meant, what is said of proofs that are not
-in the file, and what the model rests on.
+in the file, and what the model rests on. It is of a yes by con-leche's rules; for one with structure eta the proofs follow these and structure eta.
 
 **Which equations.** Those between two terms that are `Apart` (`FalseStatement.lean`). In a type that is a proposition any two
 terms are equal, so a file may well prove that two of its constructors are: `verify-tests/shape_files.py`, `prop-two-eq`.
@@ -52,7 +52,8 @@ equality (`BoundedFragmentLinkTests/EveryFileZeroOne.lean`).
 **What the proof rests on.** Lean's logic with its three standard axioms, and Lean's own hierarchy of types: it supplies
 the three (or four) nested set-theoretic universes the model uses, in ZFC terms like assuming that many inaccessible
 cardinals. No axiom and no opaque constant of a file is involved: a list of declarations cannot hold one (for a file with Lean's own axioms
-see `Axioms/GoodWith.lean`; any other axiom, and an opaque constant, is declined by the reader).
+see `Axioms/GoodWith.lean`; any other axiom is declined; an opaque constant is declined by `check`, and `verify` takes it as a definition whose
+value is hidden, by another function, `checkFileH`: see `OpaqueBytes.lean`).
 
 What a yes does not say is in the README, section "Every file".
 -/

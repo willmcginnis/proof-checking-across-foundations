@@ -44,32 +44,8 @@ theorem widestCover_sparing {c : BytesCheck} {budget : Nat} (h : widestCover c b
 /-- What a yes with structure eta was found to be (`verifyBytes_foundEta`), of the declarations that the answer holds. -/
 theorem verifyBytes_readEta {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).boundEta? = some N) :
     ∃ r recs, (verifyBytes bytes budget).read = .ok r ∧ r.recs? = some recs ∧ r.file.bytes = bytes ∧ r.file.inOrder = true ∧ KernelNamesOk r.file recs.1 ∧ FileOkE false Env.empty recs.1 := by
-  unfold verifyBytes at h ⊢
-  split at h
-  · cases h
-  · rename_i r hr
-    split at h
-    · cases h
-    · rename_i recs hrecs
-      simp only at h
-      split at h
-      · split at h <;> cases h
-      · rename_i hc hw
-        split at h
-        · rename_i e he
-          split at h
-          · rename_i N' hN
-            split at h
-            · rename_i hl hk
-              have hw' := hw
-              rw [Bool.and_eq_true, decide_eq_true_eq] at hw
-              cases h
-              refine ⟨r, recs, ?_, hrecs, hw.1, hw.2, hl.down, (checkEta_yes he hN).2.1⟩
-              simp only [hc, hw', he, hN]
-            · cases h
-          · cases h
-        · cases h
-      · cases h
+  obtain ⟨r, recs, h1, h2, h3, h4, h5, -, h6, -⟩ := verifyBytes_readHE h
+  exact ⟨r, recs, h1, h2, h3, h4, h5.1, h6.fileOkE .empty⟩
 
 /-- **The operations of a file with a yes with structure eta**: as `verifyBytes_operations`, whose test and whose conclusion speak of con-leche's rules and of the environment of the file's declarations alone. -/
 theorem verifyBytes_operationsEta {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).boundEta? = some N) (ht : operationsCompute (verifyBytes bytes budget) = true) :

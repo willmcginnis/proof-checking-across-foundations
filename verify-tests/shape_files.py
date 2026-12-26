@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""shape_files.py 0.3.2 (2026-12-23; 0.3.2: the helpers can be imported, and take fields and an axiom's level parameters, for propext_files.py; the files are the same): small export files for `proved-core verify`.
+"""shape_files.py 0.3.3 (2026-12-25; 0.3.3: the opaque constant gets a yes; 0.3.2: the helpers can be imported, and take fields and an axiom's level parameters, for propext_files.py; the files are the same): small export files for `proved-core verify`.
 
     python3 -I shape_files.py OUTDIR
 
@@ -18,7 +18,8 @@ Writes, with what `verify` must do with each (OUTDIR/expected.tsv: name, exit co
                           with a data type is same-bad: the same theorem and proof, rejected
   prop-two-leibniz        (0.3.0) the same Two : Prop with no equality in the file, and forall P : Two -> Prop, P a -> P b by the identity: yes,
                           with the same words. Its twin with a data type is two-bad, rejected
-  axiom, opaque           a file with an axiom, or an opaque constant: declined
+  axiom                   a file with an axiom that is not Lean's: declined
+  opaque                  (0.3.3) an opaque constant: yes, and a line that names it (until proved-core 0.18.0: declined)
   header-only             a header and nothing else: yes to 0 records
   zero-bytes, no-header   an empty file, and one whose first line is a declaration: malformed
   version-99, version-none, version-twice   a header with another format version, with none, with two: declined
@@ -264,7 +265,7 @@ def main():
     f.write("axiom", 2, "", "axiom")
     f = File()
     f.opaque("o", sort(1), sort(0))
-    f.write("opaque", 2, "", "opaque")
+    f.write("opaque", 0, 3, 'opaque constants: 1 ("o"): ')
     f = File()
     f.write("header-only", 0, 3, "all 0 declaration records")
     f.lines = []

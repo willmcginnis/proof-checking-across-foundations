@@ -57,11 +57,11 @@ theorem sparing_same (h : BoundStatement) {f : ExportFile.File} {recs₁ recs₂
 
 /-- **Beside `verifyBytes_means`**: of the declarations that a yes was given for, if their projections are written sparingly, no other accepted reading of the same bytes covers more. -/
 theorem yes_covers_most (h : BoundStatement) {bytes : ByteArray} {budget N : Nat} (hy : (verifyBytes bytes budget).bound? = some N) :
-    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.Says recs ∧ (checkDecls recs budget).bound? = some N ∧
+    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.Says recs ∧ Accepted recs N ∧
       (SparingFile f.tables Env.empty f.tables.decls.toList recs → ∀ (g : ExportFile.File) (recs' : List Rec), g.bytes = bytes → g.Says recs' → FileOk false Env.empty recs' →
         ∀ (N' : Nat) (c : Name) (vs : List Nat), CoveredA recs' N' c vs → CoveredA recs N' c vs) := by
   obtain ⟨f, recs, hb, -, hs, -, hc⟩ := verifyBytes_found hy
-  obtain ⟨-, hok, -⟩ := checkFileA_yes (checkFileA_of_checkDecls hc)
+  have hok := hc.2.1
   refine ⟨f, recs, hb, hs, hc, fun hsp g recs' hb' hs' hok' N' c vs hcov => ?_⟩
   obtain rfl := ExportFile.File.bytes_injective (hb'.trans hb.symm)
   exact h g recs recs' hs hs' hok hok' hsp N' c vs hcov

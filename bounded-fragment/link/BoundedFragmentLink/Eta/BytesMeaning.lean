@@ -30,7 +30,9 @@ theorem Eta.fileOk_of {q : Bool} {E : Env} {fs : List Rec} (h : FileOkE q E fs) 
 
 /-- **What a yes with structure eta says about the bytes of a file, whole.** As `verifyBytes_means`, for `boundEta?`: the bytes are what the exporter writes for `f` and for nothing else, each record stands after those it speaks of, `f` says the
 declarations `recs`, the constants that Lean's kernel knows by name are Lean's own, `Eta.GoodWith` holds of the declarations (each definition and each theorem passes con-leche's rules with structure eta, each inductive type con-leche's own), and in ONE
-model, as `Eta.GoodWith` says of it, a term written for a projection is the field or a proof, under the conditions of `Eta.ProjectionsAreFields` and, for those of the file, of `FileProjections`; and every number and string is what Lean's kernel takes it for. -/
+model, as `Eta.GoodWith` says of it, a term written for a projection is the field or a proof, under the conditions of `Eta.ProjectionsAreFields` and, for those of the file, of `FileProjections`; and every number and string is what Lean's kernel takes it for.
+
+A constant that the file declares `opaque` stands in `recs` as a definition: that is what its value is in the model, and not that later proofs had it. That they did not is `verifyBytes_hides_eta` (OpaqueBytes.lean), which belongs beside this theorem for a file that has one. -/
 theorem verifyBytes_means_eta (bytes : ByteArray) (budget N : Nat) (h : (verifyBytes bytes budget).boundEta? = some N) :
     ∃ (f : ExportFile.File) (recs : List Rec),
       f.bytes = bytes ∧ (∀ g : ExportFile.File, g.bytes = bytes → g = f) ∧

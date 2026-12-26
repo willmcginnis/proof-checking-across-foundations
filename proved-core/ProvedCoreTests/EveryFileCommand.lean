@@ -116,10 +116,20 @@ theorem verifyReportA_code (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA
     · rename_i h
       simpa using h
 
+/-- (0.18.0) The same for a file with opaque constants. -/
+theorem hidingReport_code (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list : Bool) (last : Option String) (k : YesKind) :
+    (hidingReport fs r list last k).code = 0 ↔ ∃ N, r.bound? = some N := by
+  unfold hidingReport
+  split
+  · rename_i n h _
+    exact (verifyReport_code _ { st := ProvedCore.St.empty, bound? := some n } list k).trans ⟨fun _ => ⟨n, h⟩, fun _ => ⟨n, rfl⟩⟩
+  · exact verifyReportA_code fs r list last k
+
 theorem checkedReport_code (rd : ProvedCore.ReadBytes) (list : Bool) (a : After) (c : ProvedCore.DeclsChecked) : (checkedReport rd list a c).code = 0 ↔ ∃ N, c.bound? = some N := by
   cases c with
   | plain ds r => exact verifyReport_code ds r list _
   | given r => exact verifyReportA_code _ r list _ _
+  | hidden r => exact hidingReport_code _ r list _ _
 
 theorem stoppedReport_code (rd : ProvedCore.Reader.ReadA) (budget : Nat) : (stoppedReport rd budget).code ≠ 0 := by
   unfold stoppedReport
@@ -220,8 +230,8 @@ theorem main_verify (args : List String) (list : Bool) (budget : Nat) (path : St
 are then not what the exporter writes. That is not proved here.) -/
 theorem bytesReport_of_yes (bytes : ByteArray) (budget : Nat) (list : Bool) {N : Nat} (h : (ProvedCore.verifyBytes bytes budget).bound? = some N)
     (hh : ∀ rd, (ProvedCore.verifyBytes bytes budget).read = .ok rd → headerProblem rd.old.file.header = none) :
-    ∃ (rd : ProvedCore.ReadBytes) (recs : {recs : List ProvedCore.Rec // rd.file.Says recs}), (ProvedCore.verifyBytes bytes budget).read = .ok rd ∧ rd.recs? = some recs ∧ (ProvedCore.checkDecls recs.1 budget).bound? = some N ∧
-      bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list = checkedReport rd list (.of (ProvedCore.verifyBytes bytes budget) budget) (ProvedCore.checkDecls recs.1 budget) := by
+    ∃ (rd : ProvedCore.ReadBytes) (recs : {recs : List ProvedCore.Rec // rd.file.Says recs}), (ProvedCore.verifyBytes bytes budget).read = .ok rd ∧ rd.recs? = some recs ∧ (ProvedCore.checkHiding rd.hidden.1 recs.1 budget).bound? = some N ∧
+      bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list = checkedReport rd list (.of (ProvedCore.verifyBytes bytes budget) budget) (ProvedCore.checkHiding rd.hidden.1 recs.1 budget) := by
   unfold ProvedCore.verifyBytes at h hh ⊢
   split at h
   · cases h
@@ -252,7 +262,7 @@ theorem bytesReport_of_yes (bytes : ByteArray) (budget : Nat) (list : Bool) {N :
 theorem bytesReport_of_yesEta (bytes : ByteArray) (budget : Nat) (list : Bool) {N : Nat} (h : (ProvedCore.verifyBytes bytes budget).boundEta? = some N)
     (hh : ∀ rd, (ProvedCore.verifyBytes bytes budget).read = .ok rd → headerProblem rd.old.file.header = none) :
     ∃ (rd : ProvedCore.ReadBytes) (recs : {recs : List ProvedCore.Rec // rd.file.Says recs}) (e : ProvedCore.EtaCheck), (ProvedCore.verifyBytes bytes budget).read = .ok rd ∧ rd.recs? = some recs ∧
-      ProvedCore.checkEta recs.1 budget (ProvedCore.checkDecls recs.1 budget) rfl = some e ∧ e.bound? = some N ∧
+      ProvedCore.checkEta rd.hidden.1 recs.1 budget (ProvedCore.checkHiding rd.hidden.1 recs.1 budget) rfl = some e ∧ e.bound? = some N ∧
       bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list = etaReport (.of (ProvedCore.verifyBytes bytes budget) budget) recs.1 e.needed (etaCostLines budget e.cost) N list rd.old.lastQuot := by
   unfold ProvedCore.verifyBytes at h hh ⊢
   split at h
@@ -428,8 +438,16 @@ structure KindOk (k : YesKind) : Prop where
 
 theorem other_w {l : String} (h : first l = some 'w') : Other l := ⟨'w', h, by decide, by decide, by decide, by decide⟩
 
-theorem after_ok (a : After) (n : String) : ∀ l ∈ a.lines n, Other l := by
+theorem after_ok (a : After) (n m : String) : ∀ l ∈ a.lines n m, Other l := by
   intro l h
+  unfold After.lines at h
+  rcases List.mem_append.1 h with h | h
+  · split at h
+    · cases h
+    · obtain rfl := List.mem_singleton.1 h
+      unfold opaqueLine
+      simp only [String.append_assoc]
+      exact ⟨'o', by rw [first_append]; rfl, by decide, by decide, by decide, by decide⟩
   rcases List.mem_cons.1 h with rfl | h
   · unfold coverLine
     split
@@ -443,7 +461,7 @@ theorem after_ok (a : After) (n : String) : ∀ l ∈ a.lines n, Other l := by
     · simp only [String.append_assoc]
       exact ⟨'O', by rw [first_append]; rfl, by decide, by decide, by decide, by decide⟩
 
-theorem conLeche_ok (a : After) : KindOk (.conLeche a) := ⟨fun _ => first_trustedBy _ _ _, after_ok a _⟩
+theorem conLeche_ok (a : After) : KindOk (.conLeche a) := ⟨fun _ => first_trustedBy _ _ _, after_ok a _ _⟩
 
 theorem eta_ok (a : After) (needed : List String) {more : List String} (hm : ∀ l ∈ more, first l = some 'w') : KindOk (.eta a needed more) := ⟨fun _ => first_trustedBy _ _ _, fun l h => by
   rcases List.mem_cons.1 h with rfl | h
@@ -452,7 +470,7 @@ theorem eta_ok (a : After) (needed : List String) {more : List String} (hm : ∀
     rw [first_append]; rfl
   · rcases List.mem_append.1 h with h | h
     · exact other_w (hm l h)
-    · exact after_ok a _ l h⟩
+    · exact after_ok a _ _ l h⟩
 
 theorem etaCost_first (budget : Nat) (c : ProvedCore.EtaCost) : ∀ l ∈ etaCostLines budget c, first l = some 'w' := by
   intro l h
@@ -521,6 +539,67 @@ theorem verifyReportA_first (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheck
   simp only [verifyReportA, h, toString_string, String.append_assoc]
   exact ⟨_, rfl⟩
 
+/-- (0.18.0) The same for a file with opaque constants. -/
+theorem hidingReport_lines (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (hg : r.given = ProvedCore.givenNames fs) (list : Bool) (last : Option String) (N : Nat) (h : r.bound? = some N) (k : YesKind) (hk : KindOk k) :
+    YesLines (hidingReport fs r list last k).lines N (if list then ProvedCore.theoremNames (ProvedCore.declsOf fs) else []) (ProvedCore.givenNames fs) := by
+  unfold hidingReport
+  rw [h]
+  cases he : ProvedCore.givenNames fs with
+  | nil => exact verifyReport_lines _ _ list N rfl _ hk
+  | cons a l =>
+    have h1 := verifyReportA_lines fs r list last N h (by rw [hg, he]; exact List.cons_ne_nil _ _) k hk
+    rw [hg, he] at h1
+    exact h1
+
+theorem hidingReport_first (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list : Bool) (last : Option String) (N : Nat) (h : r.bound? = some N) (k : YesKind) :
+    ∃ x, (hidingReport fs r list last k).lines.head? = some ("ACCEPTED: " ++ (k.pre ++ ("all " ++ x))) := by
+  unfold hidingReport
+  split
+  · exact verifyReport_first _ _ list _ rfl k
+  · exact verifyReportA_first fs r list last N h k
+
+/-- (0.18.0) **The line that names the opaque constants is in the report of a yes to a file that has some**, whichever kind of yes it is, and its names are those that the file's records declare opaque (`mem_opaquesOf`). -/
+theorem opaque_line (bytes : ByteArray) (budget : Nat) (list : Bool) (h0 : (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).code = 0) :
+    ∃ (rd : ProvedCore.ReadBytes) (recs : {recs : List ProvedCore.Rec // rd.file.Says recs}), (ProvedCore.verifyBytes bytes budget).read = .ok rd ∧ rd.recs? = some recs ∧
+      (opaquesOf rd recs.1 ≠ [] → ∃ w ∈ ["verifyBytes_hides", "verifyBytes_hides_eta"], opaqueLine w (opaquesOf rd recs.1) ∈ (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).lines) := by
+  have own : ∀ (a : After) (x y : String), a.opaques ≠ [] → opaqueLine y a.opaques ∈ a.lines x y := fun a x y h => by simp [After.lines, h]
+  have inR : ∀ ds r k N l, r.bound? = some N → ∀ x ∈ k.own, x ∈ (verifyReport ds r l k).lines := fun ds r k N l h x hx => by simp [verifyReport, h, hx]
+  have inA : ∀ fs r last k N l, r.bound? = some N → ∀ x ∈ k.own, x ∈ (verifyReportA fs r l last k).lines := fun fs r last k N l h x hx => by simp [verifyReportA, h, hx]
+  rcases bytesReport_cases bytes budget list (ProvedCore.verifyBytes bytes budget) with ⟨o, ho⟩ | ⟨rd, c, M, N, hr, -, hM, -, hp, -⟩ | ⟨rd, recs, e, N, hr, -, hN, -, hp, -⟩
+  · rw [ho] at h0; rcases refusal_code o with h | h | h <;> rw [h] at h0 <;> exact absurd h0 (by decide)
+  · obtain ⟨rd', recs, hr', hs, hb, ho⟩ := bytesReport_of_yes bytes budget list hM fun rd' h => by rw [hr] at h; cases h; exact hp
+    refine ⟨rd', recs, hr', hs, fun hne => ⟨"verifyBytes_hides", by simp, ?_⟩⟩
+    have ha : (After.of (ProvedCore.verifyBytes bytes budget) budget).opaques = opaquesOf rd' recs.1 := by simp only [After.of, hr', hs]
+    have hm := own (.of (ProvedCore.verifyBytes bytes budget) budget) "verifyBytes_operations" "verifyBytes_hides" (by rw [ha]; exact hne)
+    rw [ha] at hm
+    rw [ho]
+    generalize ProvedCore.checkHiding rd'.hidden.1 recs.1 budget = c' at hb ⊢
+    cases c' with
+    | plain ds r => exact inR _ _ _ _ _ hb _ hm
+    | given r => exact inA _ _ _ _ _ _ hb _ hm
+    | hidden r =>
+      simp only [checkedReport, hidingReport]
+      split
+      · exact inR _ _ _ _ _ rfl _ hm
+      · exact inA _ _ _ _ _ _ hb _ hm
+  · obtain ⟨rd', recs, e, hr', hs, he, -, ho⟩ := bytesReport_of_yesEta bytes budget list hN fun rd' h => by rw [hr] at h; cases h; exact hp
+    refine ⟨rd', recs, hr', hs, fun hne => ⟨"verifyBytes_hides_eta", by simp, ?_⟩⟩
+    have ha : (After.of (ProvedCore.verifyBytes bytes budget) budget).opaques = opaquesOf rd' recs.1 := by simp only [After.of, hr', hs]
+    have hm := own (.of (ProvedCore.verifyBytes bytes budget) budget) "verifyBytes_operationsEta" "verifyBytes_hides_eta" (by rw [ha]; exact hne)
+    rw [ha] at hm
+    have hk : ∀ more, opaqueLine "verifyBytes_hides_eta" (opaquesOf rd' recs.1) ∈ (YesKind.eta (.of (ProvedCore.verifyBytes bytes budget) budget) e.needed more).own := fun more => by simp [YesKind.eta, hm]
+    rw [ho]
+    unfold etaReport
+    split
+    · exact inR _ _ _ _ _ rfl _ (hk _)
+    · exact inA _ _ _ _ _ _ rfl _ (hk _)
+
+/-- Whose names these are: the constants that the file's records declare opaque. -/
+theorem mem_opaquesOf (rd : ProvedCore.ReadBytes) (recs : List ProvedCore.Rec) (hs : rd.file.Says recs) (n : String) : n ∈ opaquesOf rd recs ↔ rd.file.tables.IsOpaque n := by
+  unfold opaquesOf
+  rw [List.mem_filter, rd.hidden.2 n]
+  exact ⟨fun h => h.2, fun h => ⟨ProvedCore.ExportFile.declsSay_opaque hs.decls h, h⟩⟩
+
 /-- **The line that names what needs structure eta** is in the report of such a yes. -/
 theorem etaReport_needed (a : After) (fs : List ProvedCore.Rec) (needed more : List String) (list : Bool) (last : Option String) (N : Nat) : etaNeededLine needed ∈ (etaReport a fs needed more N list last).lines := by
   unfold etaReport
@@ -551,7 +630,7 @@ theorem verify_yes_lines (bytes : ByteArray) (budget : Nat) (list : Bool) (h0 : 
     ∃ (N : Nat) (rd : ProvedCore.ReadBytes) (recs : {recs : List ProvedCore.Rec // rd.file.Says recs}),
       (((ProvedCore.verifyBytes bytes budget).bound? = some N ∧ ∃ x, (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).lines.head? = some ("ACCEPTED: all " ++ x)) ∨
         ((ProvedCore.verifyBytes bytes budget).boundEta? = some N ∧ (∃ x, (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).lines.head? = some ("ACCEPTED: yes, with structure eta: all " ++ x)) ∧
-          ∃ e, ProvedCore.checkEta recs.1 budget (ProvedCore.checkDecls recs.1 budget) rfl = some e ∧ etaNeededLine e.needed ∈ (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).lines)) ∧
+          ∃ e, ProvedCore.checkEta rd.hidden.1 recs.1 budget (ProvedCore.checkHiding rd.hidden.1 recs.1 budget) rfl = some e ∧ etaNeededLine e.needed ∈ (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).lines)) ∧
       (ProvedCore.verifyBytes bytes budget).read = .ok rd ∧ rd.recs? = some recs ∧
       YesLines (bytesReport bytes (ProvedCore.verifyBytes bytes budget) budget list).lines N (if list then ProvedCore.theoremNames (ProvedCore.declsOf recs.1) else []) (ProvedCore.givenNames recs.1) ∧
       ∀ x, x ∈ ProvedCore.theoremNames (ProvedCore.declsOf recs.1) ↔ ∃ c v, ProvedCore.Rec.decl (.thm c v) ∈ recs.1 ∧ c.name = x := by
@@ -561,10 +640,18 @@ theorem verify_yes_lines (bytes : ByteArray) (budget : Nat) (list : Bool) (h0 : 
   rcases bytesReport_cases bytes budget list (ProvedCore.verifyBytes bytes budget) with ⟨o, ho⟩ | ⟨rd, c, M, N, hr, -, hM, -, hp, -⟩ | ⟨rd, recs, e, N, hr, -, hN, -, hp, -⟩
   · rw [ho] at h0; rcases refusal_code o with h | h | h <;> rw [h] at h0 <;> exact absurd h0 (by decide)
   · obtain ⟨rd', recs, hr', hs, hb, ho⟩ := bytesReport_of_yes bytes budget list hM fun rd' h => by rw [hr] at h; cases h; exact hp
-    suffices hl : YesLines (checkedReport rd' list (.of (ProvedCore.verifyBytes bytes budget) budget) (ProvedCore.checkDecls recs.1 budget)).lines M (if list then ProvedCore.theoremNames (ProvedCore.declsOf recs.1) else []) (ProvedCore.givenNames recs.1) ∧
-        ∃ x, (checkedReport rd' list (.of (ProvedCore.verifyBytes bytes budget) budget) (ProvedCore.checkDecls recs.1 budget)).lines.head? = some ("ACCEPTED: all " ++ x) by
+    suffices hl : YesLines (checkedReport rd' list (.of (ProvedCore.verifyBytes bytes budget) budget) (ProvedCore.checkHiding rd'.hidden.1 recs.1 budget)).lines M (if list then ProvedCore.theoremNames (ProvedCore.declsOf recs.1) else []) (ProvedCore.givenNames recs.1) ∧
+        ∃ x, (checkedReport rd' list (.of (ProvedCore.verifyBytes bytes budget) budget) (ProvedCore.checkHiding rd'.hidden.1 recs.1 budget)).lines.head? = some ("ACCEPTED: all " ++ x) by
       rw [ho]
       exact ⟨M, rd', recs, .inl ⟨hM, hl.2⟩, hr', hs, hl.1, mem_theoremNames recs.1⟩
+    unfold ProvedCore.checkHiding at hb ⊢
+    split at hb
+    case isFalse he =>
+      simp only [he, Bool.false_eq_true, ite_false, checkedReport, hs]
+      obtain ⟨x, hx⟩ := hidingReport_first recs.1 _ list rd'.old.lastQuot M hb (.conLeche (.of (ProvedCore.verifyBytes bytes budget) budget))
+      exact ⟨hidingReport_lines _ _ rfl _ _ _ hb _ (conLeche_ok _), x, hx.trans (congrArg some (all1 x))⟩
+    rename_i he
+    simp only [he, ite_true]
     unfold ProvedCore.checkDecls at hb ⊢
     split at hb
     · rename_i hg
@@ -632,3 +719,5 @@ theorem verify_yes_lines (bytes : ByteArray) (budget : Nat) (list : Bool) (h0 : 
 #print axioms bytesReport_of_yesEta
 #print axioms verify_exit_of_yesEta
 #print axioms after_ok
+#print axioms opaque_line
+#print axioms mem_opaquesOf

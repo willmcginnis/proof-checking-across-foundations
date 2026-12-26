@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# run.sh 0.4.0 (2026-12-25; 0.4.0: the two kinds of yes; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
+# run.sh 0.5.0 (2026-12-25; 0.5.0: opaque constants; 0.4.0: the two kinds of yes; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
 #   bash verify-tests/run.sh [ARENA-DIR]       from the repository root (elsewhere, with the path to this file); needs bash, python3, xz and elan
 # Builds proved-core, then prints one line "RESULT <name> pass|FAIL ..." for each of:
-#   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: twenty-two theorems about the command, among them that it gives the bytes of the file to ProvedCore.verifyBytes and that
+#   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: twenty-four theorems about the command, among them that it gives the bytes of the file to ProvedCore.verifyBytes and that
 #            exit code 0 is a yes of that function, of one of its two kinds
 #   levels   the 14 files of level_files.py, each with the exit code and the bound written beside it
 #   shapes   the 27 files of shape_files.py, each with the exit code, the bound and the text written beside it. (shapes, propext and quot: a file that is not written as lean4export writes
@@ -20,6 +20,7 @@
 #   kernel         kernel_files.py: 43 files that try what Lean's kernel does by a constant's name or beyond con-leche's rules: `verify` and Lean's kernel (official-lean.lean) each answer as
 #                  written beside the file
 #   leanchecker    six files with a yes of `verify` that leanchecker, Lean's program for export files, refuses, and four controls that it accepts
+#   opaque   opaque_files.py: 61 tests of opaque constants, comparisons with `def` among them: `verify` and Lean's kernel each answer as written beside the file
 #   eta      two files with the second kind of yes, with structure eta: exit code 0, and the line that names the declaration that needs the rule
 #   arena    only with ARENA-DIR: no file of its bad/ gets a yes, and at least one file of its good/ does. ARENA-DIR is
 #            con-leche's tests/arena/lean-arena-tests.tar.gz at its commit 4d39834, unpacked
@@ -30,7 +31,7 @@ here=$(cd "$(dirname "$0")" && pwd) || exit 2
 core=$here/../proved-core
 made=$here/../tools/verify-bytes
 arena=${1:-}
-if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,35p' "$0"; exit 2; fi
+if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,36p' "$0"; exit 2; fi
 work=$(mktemp -d) || exit 2
 trap 'find "$work" -depth -delete' EXIT
 fails=0
@@ -54,7 +55,7 @@ rewritten() { if python3 -I "$made/as_exporter.py" "$1" "$work/x.ndjson" 2>/dev/
 (cd "$core" && lake env lean ProvedCoreTests/EveryFileCommand.lean) >"$work/cmd.out" 2>&1
 rc=$?
 n=$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' "$work/cmd.out")
-result command "$([ $rc -eq 0 ] && [ "$n" -eq 22 ] && [ "$(wc -l <"$work/cmd.out")" -eq 22 ] && echo yes || echo no)" "lean exit code $rc; theorems with the three standard axioms: $n (want 22)"
+result command "$([ $rc -eq 0 ] && [ "$n" -eq 24 ] && [ "$(wc -l <"$work/cmd.out")" -eq 24 ] && echo yes || echo no)" "lean exit code $rc; theorems with the three standard axioms: $n (want 24)"
 
 for kind in level shape propext quot; do
   python3 -I "$here/${kind}_files.py" "$work/$kind" >/dev/null || exit 2
@@ -140,26 +141,35 @@ END
 echo Nat.pow >"$work/roots"
 python3 -I "$here/../principia-file/lean_export_slice.py" slice --export "$work/library.ndjson" --roots "$work/roots" --out "$work/pow.ndjson" >/dev/null || exit 2
 python3 -I "$made/kernel_files.py" "$work/kernel" "$work/pow.ndjson" || exit 2
-(cd "$core" && lean --run "$made/official-lean.lean" "$work"/kernel/*.ndjson) >"$work/kernel.out" 2>&1
-ok=yes n=0 apart=''
-while IFS=$'\t' read -r name ours lean _; do
-  n=$((n + 1))
-  verify "$work/kernel/$name.ndjson"
-  case $ours in
-    yes) [ $rc -eq 0 ] ;;
-    'declined:the check') [ $rc -eq 2 ] && grep -q '^DECLINED: [0-9]* of [0-9]* declarations accepted' "$work/v.out" ;;
-    declined:*) [ $rc -eq 2 ] && grep -qF -- "${ours#declined:}" "$work/v.out" ;;
-    'no:the check') [ $rc -eq 1 ] && grep -q '^REJECTED: ' "$work/v.out" ;;
-    *) false ;;
-  esac || { ok=no; echo "  $name: exit code $rc, want $ours"; sed -n 1p "$work/v.out" | cut -c1-200; }
-  case $(sed -n "s/^ *LEANFILE|$name|\([A-Z]*\)|.*/\1/p" "$work/kernel.out"):$lean in
-    ACCEPT:yes) [ $rc -ne 0 ] || continue ;;
-    REJECT:no*) [ $rc -eq 0 ] || continue ;;
-    *) ok=no; echo "  $name: Lean's kernel does not answer as wanted: $lean" ;;
-  esac
-  apart="$apart $name"
-done <"$work/kernel/expected.tsv"
-result kernel "$([ $ok = yes ] && [ $n -eq 43 ] && echo yes || echo no)" "$n files (want 43); where the two answers differ:$apart"
+# both NAME WANT: the files of $work/NAME, whose expected.tsv has a file, the answer of `verify` and the answer of Lean's kernel in each line
+both() {
+  local ok=yes n=0 apart='' name ours lean
+  (cd "$core" && lean --run "$made/official-lean.lean" "$work/$1"/*.ndjson) >"$work/$1.out" 2>&1
+  while IFS=$'\t' read -r name ours lean _; do
+    n=$((n + 1))
+    verify "$work/$1/$name.ndjson"
+    case $ours in
+      yes) [ $rc -eq 0 ] && ! head -n 1 "$work/v.out" | grep -q '^ACCEPTED: yes, with structure eta: ' ;;
+      eta:*) [ $rc -eq 0 ] && head -n 1 "$work/v.out" | grep -q '^ACCEPTED: yes, with structure eta: ' && grep '^with structure eta: declined without the rule' "$work/v.out" | grep -qF -- ": ${ours#eta:}" ;;
+      'declined:the check') [ $rc -eq 2 ] && grep -q '^DECLINED: [0-9]* of [0-9]* declarations accepted' "$work/v.out" ;;
+      declined:*) [ $rc -eq 2 ] && grep -qF -- "${ours#declined:}" "$work/v.out" ;;
+      'no:the check') [ $rc -eq 1 ] && grep -q '^REJECTED: ' "$work/v.out" ;;
+      no:*) [ $rc -eq 1 ] && grep -qF -- "${ours#no:}" "$work/v.out" ;;
+      *) false ;;
+    esac || { ok=no; echo "  $name: exit code $rc, want $ours"; sed -n 1p "$work/v.out" | cut -c1-200; }
+    case $(sed -n "s/^ *LEANFILE|$name|\([A-Z]*\)|.*/\1/p" "$work/$1.out"):$lean in
+      ACCEPT:yes) [ $rc -ne 0 ] || continue ;;
+      REJECT:no*) [ $rc -eq 0 ] || continue ;;
+      *) ok=no; echo "  $name: Lean's kernel does not answer as wanted: $lean" ;;
+    esac
+    apart="$apart $name"
+  done <"$work/$1/expected.tsv"
+  result "$1" "$([ $ok = yes ] && [ $n -eq "$2" ] && echo yes || echo no)" "$n files (want $2); where the two answers differ:$apart"
+}
+both kernel 43
+xz -dc "$made/library-4.34.1.ndjson.xz" >"$work/library-4.34.1.ndjson" || exit 2
+python3 -I "$made/opaque_files.py" "$work/opaque" "$work/library-4.34.1.ndjson" "$here/lean-funext.ndjson" || exit 2
+both opaque 61
 
 ok=yes said='' lc=$prefix/bin/leanchecker
 for name in rs-right rs-rec-is-proj stmt-control stmt-needs-rec-is-proj levels-max-same levels-max-imax own-nat-foo name-quot-lift rs-rec-level-name all-recursor; do

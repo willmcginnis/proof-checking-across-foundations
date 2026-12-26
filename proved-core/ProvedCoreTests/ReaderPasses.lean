@@ -54,7 +54,7 @@ def passes (path : String) (core : Bool) (budget : Nat) : IO Unit := do
   let (lv, proj) ← pass "levels" fun _ => (Read.levelTerms names f.levels, Read.hasProj f.exprs)
   let ex ← pass "terms" fun _ => Reader.exprTermsLit names lv f.exprs proj
   match ← pass "rewrite" fun _ => Reader.Rewrite.go ⟨names, f.exprs, proj, ex, Reader.Rewrite.depthBound⟩ f.decls.toList {}
-      { budget := Reader.Rewrite.rewriteBudgetFor budget } #[] with
+      (.new (Reader.Rewrite.rewriteBudgetFor budget) f.exprs.size) #[] with
   | .error e => IO.println s!" | rewrite: {e.msg.take 100}"
   | .ok r =>
   match ← pass "pins" fun _ => Reader.pinDecline? f (.ok r) with

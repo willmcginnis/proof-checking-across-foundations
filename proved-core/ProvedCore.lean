@@ -118,3 +118,6 @@ import ProvedCore.SparingDefs
 import ProvedCore.SparingTest
 import ProvedCore.WidestCover
 import ProvedCore.AxiomReader
+import ProvedCore.Hidden
+import ProvedCore.HiddenFile
+import ProvedCore.OpaqueNames

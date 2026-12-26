@@ -72,6 +72,8 @@ open Lake DSL
 -- that is never a proposition; the model at those level values at which a declaration, and all it is built from, uses only sorts below
 -- the bound; what the marked spans of the control files show and what they do not. EveryFile.lean and ConstructorsApart.lean are Apache-2.0
 -- only, as StaysBelow.lean, NoProofOfFalse.lean and NoProofOfFalseRun.lean are: the headers of all five say what is con-leche's.
+-- 0.15.0: `verifyBytes_hides` and `verifyBytes_hides_eta` (OpaqueBytes.lean): what a yes says of a file with opaque constants (proved-core 0.18.0): all that `verifyBytes_means` says, and that no declaration was checked with the value of an opaque
+-- constant before it. `verifyBytes_bound` covers such files. `yes_covers_most` has another text (`Accepted recs N` for the answer of `checkDecls`); no other statement that was there changed.
 -- 0.14.0: `verifyBytes_bound` (Eta/BoundOfBytes.lean): for a file with a yes that passes the test `widestCover` (proved-core 0.16.0) no other accepted reading of its bytes covers more level values. The definitions
 -- (`Step`, `Finds`, `Sparing`, `SparingDecl`, `SparingFile`) stand in proved-core/ProvedCore/SparingDefs.lean now, word for word and under their names. No statement changed.
 -- 0.13.0: `verifyBytes_means_eta` (Eta/BytesMeaning.lean): what the bytes of a file mean that got a yes with structure eta (proved-core 0.15.0). `verifyBytes_means` and every other statement unchanged.

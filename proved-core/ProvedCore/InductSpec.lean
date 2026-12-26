@@ -427,6 +427,9 @@ kernel removes the annotation by name, the types no longer fit, and Lean
 rejects the block, which 0.6.3 accepted (two more crafted
 files). Both forms are pinned
 in `ProvedCoreTests/WidenReflTests.lean`.
+(0.18.0) Since a file may declare such a constant `opaque`, with the identity's value, the accept no longer always agrees with Lean: to Lean
+`semiOutParam D` and `D` are two types then, and it refuses the kept form, which is accepted here (tools/verify-bytes/opaque_files.py,
+`semiOutParam-on-a-hypothesis-opaque`). `outParam` cannot be opaque in a file with a yes (`LibraryShown`).
 
 The outer walk follows Π and λ binders alike: the generated type is all
 Π, a generated rule all λ, and neither body is a binder (an application

@@ -724,14 +724,97 @@ def levelsTo : Nat → List Level
     ls ++ ls.map .succ ++ ls.flatMap fun a => ls.flatMap fun b => [.max a b, .imax a b]
 
 def isZero? (l : Level) : Option Bool :=
-  match (ProvedCore.Reader.Rewrite.isZero 100 l).run 100000 with
+  match (ProvedCore.Reader.Rewrite.isZero 100 l).run { budget := 100000 } with
   | .ok (b, _) => some b
   | .error _ => none
 
-def substL? (l : Level) : Option Level :=
-  match (ProvedCore.Reader.Rewrite.substL ["u", "v"] [.succ (.param "w"), .max (.param "u") (.param "v")] 100 l).run 100000 with
-  | .ok (l, _) => some l
-  | .error _ => none
+instance : Inhabited Fragment.Expr := ⟨.bvar 0⟩
+instance : Inhabited Level := ⟨.zero⟩
+
+/-- Terms by random choice, parts of the ones made before among them, so that they are stored in fewer parts than they have as trees; 600 nodes as a tree at most, since con-leche's functions, with which they are
+compared, go over trees. -/
+def randomTerms (seed n : Nat) : Array Fragment.Expr := Id.run do
+  let ls := (levelsTo 1).toArray
+  let mut s := seed
+  let mut out : Array (Fragment.Expr × Nat) := #[(.bvar 0, 1), (.bvar 1, 1), (.bvar 4, 1), (.sort (.param "u"), 1), (.const "c" [.param "v"], 1), (.const "d" [], 1)]
+  for _ in [0:n] do
+    s := (s * 1103515245 + 12345) % 2147483648
+    let old (k : Nat) := out[out.size - 1 - (s / k) % (min 12 out.size)]!
+    let (a, b, c) := (old 19, old 23, old 29)
+    let m := a.2 + b.2 + c.2 + 1
+    out := out.push (match if m ≤ 600 then (s / 65536) % 9 else (s / 65536) % 3 with
+      | 0 => (.bvar ((s / 7) % 6), 1)
+      | 1 => (.sort (ls[(s / 11) % ls.size]!), 1)
+      | 2 => (.const "c" [ls[(s / 13) % ls.size]!, ls[(s / 17) % ls.size]!], 1)
+      | 3 | 4 => (.app a.1 b.1, m)
+      | 5 => (.lam a.1 b.1, m)
+      | 6 | 7 => (.pi a.1 b.1, m)
+      | _ => (.letE a.1 b.1 c.1, m))
+  return out.map (·.1)
+
+/-- (0.17.0) The operations of the search for a projection's type on `es`, all with one memory: each is con-leche's function, term for term. Asked of every term with two numbers, and with two lists of level arguments and two lists of parameters, so that an answer kept
+for one is a wrong one for the other. How many were compared. -/
+def operationsAgree (es : Array Fragment.Expr) : Option Nat :=
+  open ProvedCore.Reader.Rewrite in
+  let lists : List (List Fragment.Name × List Level) :=
+    [(["u", "v"], [.succ (.param "w"), .max (.param "u") (.param "v")]), (["u", "v"], [.param "v", .param "u"]), (["v", "u"], [.succ (.param "w"), .max (.param "u") (.param "v")])]
+  let all : E (Bool × Nat) := do
+    let mut ok := true
+    let mut n := 0
+    for i in [0:es.size] do
+      let e := es[i]!
+      let a := es[(i * 7 + 3) % es.size]!
+      let b := es[(i * 5 + 2) % es.size]!
+      let t ← toCore e
+      let k := i % 3
+      let same (x : ProvedCore.Tm) (y : Fragment.Expr) : E Bool := do
+        pure (x == (← toCore y) && (← ofCore x) == y)
+      for m in [1, 2] do
+        ok := ok && (← same (← lift 100 m t k) (e.liftN m k))
+        ok := ok && (← mentionsBelow 100 t m k) == (List.range m).any fun x => e.usesVar (k + x)
+        -- to take unused variables out is to undo a lift
+        ok := ok && (← same (← lowerGo m 100 (← lift 100 m t k) k) e)
+      ok := ok && (← same (← lowerGo 1 100 (← lift 100 2 t k) k) (e.liftN 1 k))
+      for x in [a, b] do
+        ok := ok && (← same (← instGo (← toCore x) 100 t k) (e.inst x k))
+      for (ps, ls) in lists do
+        ok := ok && (← same (← instL ps (ls.map fun l => (ProvedCore.Lev.ofLevel l).1) 100 t) (e.instL ps ls))
+      n := n + 12
+    pure (ok, n)
+  match all.run { budget := 100000000 } with
+  | .ok ((true, n), _) => some n
+  | _ => none
+
+/-- (0.17.0) **The answer does not depend on what is remembered**: each operation on each term of `es`, with each depth from 0 to 12, gives with a memory filled by all of them (and at a depth of 100 first) what it gives with an empty one: the same term, or "too deep" both times. How many were
+compared, and how many of them were too deep. -/
+def depthsAgree (es : Array Fragment.Expr) : Option (Nat × Nat) :=
+  open ProvedCore.Reader.Rewrite in
+  let us := [ProvedCore.Lev.succ (.param "w"), .param "u"]
+  let ops (e a : Fragment.Expr) (k d : Nat) : List (E ProvedCore.Tm) :=
+    [do lift d 2 (← toCore e) k, do instGo (← toCore a) d (← toCore e) k, do instL ["u", "v"] us d (← toCore e), do lowerGo 1 d (← toCore e) k,
+      do pure (.bvar (if ← mentionsBelow d (← toCore e) 2 k then 1 else 0))]
+  let said (x : Except String (ProvedCore.Tm × Work)) : Option (Except String ProvedCore.Tm) := match x with
+    | .ok (t, _) => some (.ok t)
+    | .error m => if m == depthMsg then some (.error m) else none
+  Id.run do
+    let mut w : Work := { budget := 1000000000 }
+    let mut n := 0
+    let mut deep := 0
+    for warm in [true, false] do
+      for i in [0:es.size] do
+        let e := es[i]!
+        let a := es[(i * 7 + 3) % es.size]!
+        for d in (if warm then [100] else List.range 13) do
+          for op in ops e a (i % 3) d do
+            let x := op.run w
+            unless warm do
+              match said x, said (op.run { budget := 1000000000 }) with
+              | some (.ok s), some (.ok t) => if s != t then return none
+              | some (.error _), some (.error _) => deep := deep + 1
+              | _, _ => return none
+              n := n + 1
+            if let .ok (_, w') := x then w := w'
+    return some (n, deep)
 
 /-- A name table by random choice (a linear congruential generator), with parts that make different names print alike. -/
 def randomNames (seed : Nat) : Array Export.NameEnt := Id.run do
@@ -773,7 +856,10 @@ def readerPassCases : List (String × Bool) :=
   let obj (n : Nat) := "{" ++ ",".intercalate ((List.range n).map fun i => s!"\"{i}\":0") ++ "}"
   [(s!"rewrite-isZero-is-the-level-procedure's ({lv.length} levels)",
       lv.length > 1000 && lv.all (fun l => isZero? l == Checker.Level.eqD l .zero) && lv.any (isZero? · == some true) && lv.any (isZero? · == some false)),
-   ("rewrite-substL-is-the-fragment's", lv.all fun l => substL? l == some (l.subst ["u", "v"] [.succ (.param "w"), .max (.param "u") (.param "v")])),
+   ("rewrite-operations-are-the-fragment's", [1, 2, 3, 4].all fun seed => operationsAgree (randomTerms seed 400) == some (12 * 406)),
+   ("rewrite-answers-do-not-depend-on-the-memory", [1, 2].all fun seed => match depthsAgree (randomTerms seed 120) with
+      | some (n, deep) => n == 126 * 13 * 5 && 1000 < deep && 1000 < n - deep
+      | none => false),
    (s!"names-as-the-vendored-pass ({tables.length} tables, {clashes} with a clash)",
       tables.all namesAgree && 50 < clashes && clashes < 3900),
    ("scan-passes-what-is-in-order", scanSays ["{\"meta\":{}}", "{\"ie\":0,\"strVal\":\"\\ud83d\\ude00 \\u00e9 \\\\ud800 \\\"\"}"] == none),

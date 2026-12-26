@@ -246,6 +246,20 @@ private theorem sparing_decl {d : DeclRec} {r s : Rec} {q q' : Bool} {E : Env}
           exact ⟨sparing_below_instL hE hB ht hd.2.2 _ _ hT,
             sparing_below_instL hE hB hv hw _ _ (hV W rfl)⟩
         · exact fun S hm => (not_ind_of_kind (fun _ _ _ _ he => by cases he) (.inl rfl) S hm).elim
+  | opaq ht hv =>
+    cases h₁ with
+    | opaq hc _ =>
+      cases h₂ with
+      | @opaq _ _ _ D W hd hw =>
+        obtain ⟨hn, hl⟩ := same_const hc hd
+        have h : CIBelow P N D.name ⟨D.lparams, D.type, .defn W⟩ := (hb _ List.mem_cons_self).1
+        simp only [recDecls, toDecls, hn, hl]
+        refine StoredBelow.single (ciBelow_defn ?_) ?_
+        · intro φ ls hlen ha
+          obtain ⟨hT, hV, -⟩ := h φ ls hlen ha
+          exact ⟨sparing_below_instL hE hB ht hd.2.2 _ _ hT,
+            sparing_below_instL hE hB hv hw _ _ (hV W rfl)⟩
+        · exact fun S hm => (not_ind_of_kind (fun _ _ _ _ he => by cases he) (.inl rfl) S hm).elim
   | thm ht hv =>
     cases h₁ with
     | thm hc _ =>

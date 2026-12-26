@@ -212,49 +212,69 @@ def operationsCompute (c : BytesCheck) : Bool :=
     | none => false
   | .error _ => false
 
-/-- What a yes was found to be (`verifyBytes_found`), of the declarations that the answer holds. -/
-theorem verifyBytes_read {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) :
-    ∃ r recs, (verifyBytes bytes budget).read = .ok r ∧ r.recs? = some recs ∧ r.file.bytes = bytes ∧ r.file.inOrder = true ∧ KernelNamesOk r.file recs.1 ∧
-      (checkDecls recs.1 budget).bound? = some N := by
-  unfold verifyBytes at h ⊢
-  split at h
-  · cases h
-  · rename_i r hr
-    split at h
-    · cases h
-    · rename_i recs hrecs
-      simp only at h
-      split at h
-      · rename_i hc hw
-        split at h
-        · rename_i hl hk
-          have hw' := hw
-          rw [Bool.and_eq_true, decide_eq_true_eq] at hw
-          cases h
-          refine ⟨r, recs, ?_, hrecs, hw.1, hw.2, hl.down, hc⟩
-          simp only [hc, hw']
-        · cases h
-      · split at h
-        · split at h
-          · split at h <;> cases h
-          · cases h
-        · cases h
-      · cases h
-
 /-- **The operations of a file with a yes.** The yes says that `f`, the one file with these bytes, says the declarations `recs`, that these are accepted, and that each constant of `kernelNames` that they declare is Lean's own (`LeansOwn`).
 If the test `operationsCompute` says yes too, then each of the fourteen operations that the file declares gives, by con-leche's rules, for all numbers and in the environment of the file's own declarations, the value of Lean's function of
-its name (`Operations`; `Operations.arithmetic` and `Operations.decides` say it of whole terms); and every number of the file is one of the written numbers that these speak of. -/
+its name (`Operations`; `Operations.arithmetic` and `Operations.decides` say it of whole terms); and every number of the file is one of the written numbers that these speak of.
+
+**The environment meant is `envOf recs`, in which every definition has its value, an opaque constant of the file too.** So with `opaque c : Nat := 5` the theorem gives `Nat.add c 1` the value 6, by unfolding `c`, which neither Lean nor the check of the file does.
+Where the values of the opaque constants are hidden, as they were in the check, `verifyBytes_operations_hidden` says it of the operations, with a test of its own, and nothing of the file's numbers.
+
+(Until 0.17.0 the fourth part said that `checkDecls` answers `N`; `verifyBytes_operations_noneOpaque` still says it, of a file without opaque constants.) -/
 theorem verifyBytes_operations {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) (ht : operationsCompute (verifyBytes bytes budget) = true) :
+    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ (∀ g : ExportFile.File, g.bytes = bytes → g = f) ∧ f.Says recs ∧ Accepted recs N ∧
+      (∀ c ∈ kernelNames, c ∈ recs.flatMap Rec.declares → LeansOwn recs c) ∧
+      Operations (envOf recs) (recs.flatMap Rec.declares) ∧
+      ∀ i n : Nat, f.tables.terms[i]? = some (ExportFile.TermRec.natVal n) → f.tables.TermSays i (natLitTerm n) ∧ IsNumeral (envOf recs) (natLitTerm n) n := by
+  obtain ⟨r, recs, h1, h2, h3, -, ⟨h5, -⟩, h6⟩ := verifyBytes_read h
+  simp only [operationsCompute, h1, h2] at ht
+  obtain ⟨⟨hops⟩, -⟩ := Option.isSome_iff_exists.1 ht
+  refine ⟨r.file, recs.1, h3, fun g hg => ExportFile.File.bytes_injective (hg.trans h3.symm), recs.2, (checkHiding_accepted h6).1, h5.names, hops, fun i n hi => ⟨.natVal hi, .written n ?_⟩⟩
+  by_cases hn : natLitSmall < n
+  · exact .inr (h5.big i _ hi (by simpa [ExportFile.TermRec.big] using hn))
+  · exact .inl (Nat.not_lt.1 hn)
+
+/-- (0.18.0) **As it was stated until 0.17.0, for a file without an opaque constant**: there our function `checkDecls` itself answers `N` for the declarations. `verifyBytes_operations` alone no longer says that; it says `Accepted recs N`, which is what that answer means (`checkDecls_accepted`). For a file with opaque constants
+the check is another function (`checkHiding`), and `checkDecls`, which hides nothing, may answer otherwise. -/
+theorem verifyBytes_operations_noneOpaque {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) (ht : operationsCompute (verifyBytes bytes budget) = true)
+    (hn : ∀ g : ExportFile.File, g.bytes = bytes → ∀ n, ¬ g.tables.IsOpaque n) :
     ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ (∀ g : ExportFile.File, g.bytes = bytes → g = f) ∧ f.Says recs ∧ (checkDecls recs budget).bound? = some N ∧
       (∀ c ∈ kernelNames, c ∈ recs.flatMap Rec.declares → LeansOwn recs c) ∧
       Operations (envOf recs) (recs.flatMap Rec.declares) ∧
       ∀ i n : Nat, f.tables.terms[i]? = some (ExportFile.TermRec.natVal n) → f.tables.TermSays i (natLitTerm n) ∧ IsNumeral (envOf recs) (natLitTerm n) n := by
-  obtain ⟨r, recs, h1, h2, h3, -, h5, h6⟩ := verifyBytes_read h
+  obtain ⟨r, recs, h1, h2, h3, -, ⟨h5, -⟩, h6⟩ := verifyBytes_read h
+  have he : r.hidden.1.isEmpty = true := by
+    refine Std.HashSet.isEmpty_iff_forall_contains.2 fun n => ?_
+    exact Bool.eq_false_iff.2 fun hc => hn r.file h3 n ((r.hidden.2 n).1 hc)
+  unfold checkHiding at h6
+  rw [ite_eq_left he] at h6
   simp only [operationsCompute, h1, h2] at ht
   obtain ⟨⟨hops⟩, -⟩ := Option.isSome_iff_exists.1 ht
   refine ⟨r.file, recs.1, h3, fun g hg => ExportFile.File.bytes_injective (hg.trans h3.symm), recs.2, h6, h5.names, hops, fun i n hi => ⟨.natVal hi, .written n ?_⟩⟩
   by_cases hn : natLitSmall < n
   · exact .inr (h5.big i _ hi (by simpa [ExportFile.TermRec.big] using hn))
   · exact .inl (Nat.not_lt.1 hn)
+
+/-- (0.18.0) The same test where the values of the file's opaque constants are hidden, as they were in the check. For a file without them the environment is `envOf recs`. -/
+def operationsComputeHidden (c : BytesCheck) : Bool :=
+  match c.read with
+  | .ok r => match r.recs? with
+    | some recs => (operations? (hiddenEnv (fun n => r.hidden.1.contains n) recs.1) (recs.1.flatMap Rec.declares)).isSome
+    | none => false
+  | .error _ => false
+
+/-- **The operations of a file with a yes of either kind, the values of its opaque constants hidden**: `Operations` for the environment in which each constant that the file declares opaque is a name with a type and has no value. It is a theorem beside `verifyBytes_operations`, with a test of its own; `verify` does not run
+that test (`numbers-pieces-tests` does). Of the numbers of the file it says nothing. -/
+theorem verifyBytes_operations_hidden {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N ∨ (verifyBytes bytes budget).boundEta? = some N)
+    (ht : operationsComputeHidden (verifyBytes bytes budget) = true) :
+    ∃ (f : ExportFile.File) (recs : List Rec) (H : Name → Bool), f.bytes = bytes ∧ (∀ g : ExportFile.File, g.bytes = bytes → g = f) ∧ f.Says recs ∧ (∀ n, H n = true ↔ f.tables.IsOpaque n) ∧
+      Operations (hiddenEnv H recs) (recs.flatMap Rec.declares) := by
+  have h' : ∃ r recs, (verifyBytes bytes budget).read = .ok r ∧ r.recs? = some recs ∧ r.file.bytes = bytes := by
+    rcases h with h | h
+    · obtain ⟨r, recs, h1, h2, h3, -⟩ := verifyBytes_read h; exact ⟨r, recs, h1, h2, h3⟩
+    · obtain ⟨r, recs, h1, h2, h3, -⟩ := verifyBytes_readHE h; exact ⟨r, recs, h1, h2, h3⟩
+  obtain ⟨r, recs, h1, h2, h3⟩ := h'
+  simp only [operationsComputeHidden, h1, h2] at ht
+  obtain ⟨⟨hops⟩, -⟩ := Option.isSome_iff_exists.1 ht
+  exact ⟨r.file, recs.1, _, h3, fun g hg => ExportFile.File.bytes_injective (hg.trans h3.symm), recs.2, r.hidden.2, hops⟩
 
 end ProvedCore

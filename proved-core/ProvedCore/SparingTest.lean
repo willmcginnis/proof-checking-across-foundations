@@ -592,8 +592,9 @@ def walk {T : Tables} (P : NoProj T) (env : PEnv) : Nat → (Δ : LCtx) → (key
 /-- The same of a stored term: in no context, on a budget of its own. -/
 def walkTop {T : Tables} (P : NoProj T) (env : PEnv) (budget : Nat) (i : Nat) (e : Expr) (h : T.TermSays i e) : Except String (PLift (Sparing T env.env [] i e)) :=
   if hm : P.mark.getD i true = false then .ok ⟨sparing_of_noProj P h hm _⟩ else
-  let t := toTm env.pool e
-  match runCM budget ((walk P env termDepth [] 7 i t.1 (by rw [t.2]; exact h)).run' {}) env.pool with
+  -- (0.18.0) the conversion's pool goes on: what the walk makes that is equal to a part of `e` is that part's object, and comparing the two costs one step
+  let (t, s) := convGo e env.pool.start
+  match runCM budget ((walk P env termDepth [] 7 i t.1 (by rw [t.2]; exact h)).run' {}) (SPool.stop s) with
   | .ok ⟨r⟩ => .ok ⟨by rw [t.2] at r; exact r⟩
   | .error e => .error e.msg
 
@@ -618,6 +619,11 @@ def declTest {T : Tables} (P : NoProj T) (env : PEnv) (budget : Nat) : (d : Decl
     let ⟨h1⟩ ← walkTop P env budget c.type C.type hi.1
     let ⟨h2⟩ ← walkTop P env budget v V hi.2
     pure ⟨.defn h1 h2⟩
+  | .opaqueD c v false _, .decl (.defn C V), h => do
+    have hi : T.TermSays c.type C.type ∧ T.TermSays v V := by cases h with | opaq h1 h2 => exact ⟨h1.2.2, h2⟩
+    let ⟨h1⟩ ← walkTop P env budget c.type C.type hi.1
+    let ⟨h2⟩ ← walkTop P env budget v V hi.2
+    pure ⟨.opaq h1 h2⟩
   | .thmD c v _, .decl (.thm C V), h => do
     have hi : T.TermSays c.type C.type ∧ T.TermSays v V := by cases h with | thm h1 h2 => exact ⟨h1.2.2, h2⟩
     let ⟨h1⟩ ← walkTop P env budget c.type C.type hi.1

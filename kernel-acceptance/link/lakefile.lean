@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
--- kernel-acceptance-link 0.6.0: the
+-- kernel-acceptance-link 0.7.0: the
 -- headline theorems of bounded-fragment/link/ for the first subject, the first subject with String kept and ✱9 without
 -- ✱9·31, without the hypothesis that the proved core's run accepted it. `KernelAcceptanceLink/<Subject>Accepted.lean`
 -- proves, by terms Lean's kernel checks, that the subject's declarations pass con-leche's judgments (no Mathlib);
@@ -16,6 +16,8 @@ open Lake DSL
 -- 0.6.0: chapters of the Principia formalization (✱2 and ✱54 of release 11.0.0, each with all it uses), the statement for a file
 -- that may have axioms (`GoodWith`), and tools for the controls about an altered file. No existing theorem changed; of the existing Lean files
 -- only the test KernelAcceptanceLinkTests/Closure.lean did (`checkModule` takes the least number of constants).
+-- 0.7.0: KernelAcceptancePropositions/, a library of its own: one file with all numbered propositions of a release of the Principia formalization. It is not built by `lake build`:
+-- it needs the export unpacked beside its .xz, and some time (../README.md, Building). No existing Lean file of the package changed.
 package «kernel-acceptance-link» where
 
 -- the order of bounded-fragment/link/lakefile.lean: a dependency shared by several packages resolves to the
@@ -42,3 +44,18 @@ lean_lib KernelAcceptanceLink where
 lean_lib KernelAcceptanceLinkTests where
   globs := #[.submodules `KernelAcceptanceLinkTests]
   allowNonModules := true
+
+-- the producer as native code, as above
+lean_lib KernelAcceptancePropositions where
+  globs := #[.submodules `KernelAcceptancePropositions]
+  allowNonModules := true
+  weakLeanArgs := match get_config? producerLib with
+    | some p => #[s!"--load-dynlib={p}"]
+    | none => #[]
+
+lean_lib KernelAcceptancePropositionsTests where
+  globs := #[.submodules `KernelAcceptancePropositionsTests]
+  allowNonModules := true
+  weakLeanArgs := match get_config? producerLib with
+    | some p => #[s!"--load-dynlib={p}"]
+    | none => #[]

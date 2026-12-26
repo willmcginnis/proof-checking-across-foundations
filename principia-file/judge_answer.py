@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""judge_answer.py 0.5.1 (2026-12-25; 0.5.1: the name of a declined declaration is read without looking at the names expected; 0.5.0: names in a file, or in quotes, so that one name may hold a comma; 0.4.0: yes-eta, a yes with structure eta, of proved-core 0.15.0; `yes` and `plain` are con-leche's rules alone and refuse one; 0.3.2: it counts "declaration records"; 0.3.1: the words of proved-core 0.14.3; 0.2.0: stops; 0.3.0: files without axioms: plain, and declines reads their answers too): is an answer of `proved-core verify --list` the one wanted, in every line that says something?
+"""judge_answer.py 0.5.2 (2026-12-25; 0.5.2: a reason that holds another one, `η: structure η: ...`, is told apart by how often the report counts each; 0.5.1: the name of a declined declaration is read without looking at the names expected; 0.5.0: names in a file, or in quotes, so that one name may hold a comma; 0.4.0: yes-eta, a yes with structure eta, of proved-core 0.15.0; `yes` and `plain` are con-leche's rules alone and refuse one; 0.3.2: it counts "declaration records"; 0.3.1: the words of proved-core 0.14.3; 0.2.0: stops; 0.3.0: files without axioms: plain, and declines reads their answers too): is an answer of `proved-core verify --list` the one wanted, in every line that says something?
 
     python3 -I judge_answer.py yes      ANSWER RC ROOTS AXIOMS quotients|no-quotients
     python3 -I judge_answer.py yes-eta  ANSWER RC ROOTS AXIOMS quotients|no-quotients NAMES
@@ -20,6 +20,8 @@ stops: exit code 2, the reader stopped because the projections of the file cost 
 NAMES: with commas between; a name that holds a comma, a blank or a quotation mark in quotes, as the program writes it ("a,b"; a quotation mark twice); or @FILE, a file with one name a line, as it is.
 Prints one line; exit 0 only if everything is as wanted. test_judge_answer.py feeds it altered answers.
 """
+import collections
+import itertools
 import re
 import sys
 
@@ -50,11 +52,17 @@ def about_declarations(lines):
     return big or [(m[1].upper(), m[2]) for m in (re.match(r"  (declined|rejected|assumed) (.*)", x) for x in lines[1:]) if m]
 
 
-def declined_name(rest, classes):
-    """The name in `NAME: REASON`, whatever names are expected. A name can hold ": " itself; but the report counts its reasons by what stands before their first colon (`classes`), so the true place is one where such a class
-    begins, and when there is only one such place it is that one. Else None."""
-    at = [m.start() for m in re.finditer("(?=: )", rest) if rest[m.start() + 2:].split(":")[0] in classes]
-    return (rest[:at[0]], rest[at[0] + 2:]) if len(at) == 1 else None
+def declined_names(texts, counted):
+    """The name and the reason in each `NAME: REASON`, whatever names are expected. A name can hold ": " itself, and so can a reason; but the report counts its reasons by what stands before their first colon (`counted`:
+    this class -> how often), so the true place is one where such a class begins, and all places together have to give these counts. The one way to do that; None if there is no way, or more than one."""
+    places = [[m.start() for m in re.finditer("(?=: )", t) if t[m.start() + 2:].split(":")[0] in counted] for t in texts]
+    ways = 1
+    for p in places:
+        ways *= len(p)
+    if not 0 < ways <= 1 << 16:
+        return None
+    found = [w for w in itertools.product(*places) if collections.Counter(t[i + 2:].split(":")[0] for t, i in zip(texts, w)) == counted]
+    return [(t[:i], t[i + 2:]) for t, i in zip(texts, found[0])] if len(found) == 1 else None
 
 
 def yes(lines, roots, axioms, quotients):
@@ -128,20 +136,25 @@ def declines(lines, names, budget):
         bad.append("the line of the bound is not `none`")
     got = []
     start = next((i + 1 for i, x in enumerate(lines) if re.fullmatch(r"declined: \d+, by reason:", x)), len(lines))
-    classes = set()
+    counted = collections.Counter()
     for x in lines[start:]:
-        if not (m := re.fullmatch(r"  \d+ (.*)", x)):
+        if not (m := re.fullmatch(r"  (\d+) (.*)", x)):
             break
-        classes.add(m[1])
+        counted[m[2]] += int(m[1])
+    texts = []
     for verdict, rest in about_declarations(lines):
         kind, _, text = rest.partition(" ")
-        read = declined_name(text, classes)
-        if verdict != "DECLINED" or kind not in ("theorem", "definition") or not read:
-            bad.append(f"not a declined theorem or definition whose name can be told from its reason: {verdict} {rest[:120]}")
-            continue
-        got.append(read[0])
-        if budget and not read[1].startswith("budget: "):
-            bad.append(f"declined for another reason than its budget: {read[0]}")
+        if verdict != "DECLINED" or kind not in ("theorem", "definition"):
+            bad.append(f"not a declined theorem or definition: {verdict} {rest[:120]}")
+        else:
+            texts.append(text)
+    read = declined_names(texts, counted)
+    if read is None:
+        bad.append(f"the names of the declined declarations cannot be told from their reasons, or these are not as the report counts them: {[t[:80] for t in texts[:3]]}")
+    for name, why in read or []:
+        got.append(name)
+        if budget and not why.startswith("budget: "):
+            bad.append(f"declined for another reason than its budget: {name}")
     if sorted(got) != sorted(names):
         bad.append(f"declined and not named: {sorted(set(got) - set(names))}; named and not declined: {sorted(set(names) - set(got))}" + ("; a name twice" if len(set(got)) != len(got) else ""))
     return bad or f"declined: the {len(names)} declarations named before the run, and nothing else{', each for its budget' if budget else ''}"

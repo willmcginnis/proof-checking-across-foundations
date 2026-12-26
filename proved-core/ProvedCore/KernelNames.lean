@@ -170,7 +170,7 @@ def readLibrary (fileOf : ByteArray → Checker.Export.File → ExportFile.File)
           match ExportFile.readTerms N L with
           | .error _ => none
           | .ok A =>
-            match ExportFile.sayOnesGo N A Reader.Rewrite.depthBound 0 {} {} { budget := Reader.Rewrite.rewriteBudget } ⟨#[], rfl, fun _ _ _ _ h => by simp at h⟩ #[] with
+            match ExportFile.sayOnesGo N A Reader.Rewrite.depthBound 0 {} {} (.new Reader.Rewrite.rewriteBudget g.tables.terms.size) ⟨#[], rfl, fun _ _ _ _ h => by simp at h⟩ #[] with
             | .error _ => none
             | .ok r => r.decls?.map fun own => ⟨own.1, g, h, own.2, N.apart⟩
     else none

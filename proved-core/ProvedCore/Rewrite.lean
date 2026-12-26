@@ -1,13 +1,13 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-Part of proved-core 0.9.1 (2026-12-23): the rewrite of projections, in place of the small checker 0.3.2's
+Part of proved-core 0.9.1 (2026-12-23; 0.17.0, 2026-12-25: the search for a projection's type goes over the core's terms and remembers what it found, ProjWork.lean): the rewrite of projections, in place of the small checker 0.3.2's
 (vendor/small-checker-65a990d, `Checker/Translate.lean`) and of 0.9.0's `DepProj.lean`. Adapted from the first, which stays there
 unchanged; the types of a translated declaration are still that file's.
 -/
 import Std.Data.HashMap
 import Fragment.Syntax
 import Checker.Export
-import Checker.Translate
+import ProvedCore.ProjWork
 
 /-!
 # The rewrite of a projection, on a budget
@@ -32,9 +32,10 @@ themselves: that they accept it says nothing of this rewrite.) When the pass can
 declined, but for the kinds of failure Lean's projection rule may reject, which `check` hands to the proved core
 (`ProvedCore.Proj.judgeProj`).
 
-**Its cost.** One budget for a file: `rewriteBudget` at the usual work budget, and in proportion to it (`rewriteBudgetFor`, 0.14.3; until then `rewriteBudget`, whatever `--budget` said). A node of a term built or visited is
-one unit, so is a node of a level, a level being walked as a tree, and lists gone through (a spine, a context, level parameters, a recursor's rules)
-and names hashed are charged by their length. (Until 0.9.0 levels were not charged.) Every
+**Its cost.** One budget for a file: `rewriteBudget` at the usual work budget, and in proportion to it (`rewriteBudgetFor`, 0.14.3; until then `rewriteBudget`, whatever `--budget` said). A step to a part of a term is
+one unit, so is a node of a level, and lists gone through (a spine, a context, level parameters, a recursor's rules)
+and names hashed are charged by their length. (Until 0.9.0 levels were not charged. Until 0.16.0 terms were gone through as trees; now a part met again is looked up, and a part without the variables or the
+parameters that an operation is about is not entered: ProjWork.lean, which also says why the memory is bounded.) Every
 recursion has a depth bound. The rewrite of a node is remembered for the context it stands
 in.
 -/
@@ -45,11 +46,6 @@ open Fragment
 open Checker.Export
 open Checker.Translate (FConst FRule FIndType FCtor FRec FDecl CKind CInfo Env LocalDecl ProjProblem ProjFault Failure)
 
-/-- The deepest any recursion of this pass goes. -/
-def depthBound : Nat := 3000
-
-def depthMsg : String := "translation depth bound reached: a term is deeper than the rewrite's bound"
-
 /-- The units of work a file's rewrite may spend at the usual work budget, 20,000,000. -/
 def rewriteBudget : Nat := 10000000
 
@@ -58,32 +54,7 @@ def rewriteBudgetFor (budget : Nat) : Nat := budget / 2
 
 example : rewriteBudgetFor 20000000 = rewriteBudget := rfl
 
-/-- The state is the budget left. Running out is a decline. -/
-abbrev E := StateT Nat (Except String)
-
-def charge (n : Nat) : E Unit := do
-  let b ← get
-  if b < n then throw "translation work budget exhausted (a higher --budget raises it)"
-  set (b - n)
-
-def tick : E Unit := charge 1
-
-/-- For a list gone through: a unit for eight items. -/
-def chargeList {α : Type} (xs : List α) : E Unit := charge (xs.length / 8)
-
-/-- For a name looked up in a table: a unit for 64 bytes. -/
-def chargeName (n : Name) : E Unit := charge (n.utf8ByteSize / 64)
-
 /-! ## Levels -/
-
-/-- `Level.subst ps ls`. -/
-def substL (ps : List Name) (ls : List Level) : Nat → Level → E Level
-  | 0, _ => throw depthMsg
-  | _ + 1, .zero => do tick; pure .zero
-  | d + 1, .succ l => do tick; pure (.succ (← substL ps ls d l))
-  | d + 1, .max a b => do tick; pure (.max (← substL ps ls d a) (← substL ps ls d b))
-  | d + 1, .imax a b => do tick; pure (.imax (← substL ps ls d a) (← substL ps ls d b))
-  | _ + 1, .param n => do tick; chargeList ps; pure (Level.subst ps ls (.param n))
 
 /-- Is the level 0 whatever its parameters are? A successor and a parameter are not, a maximum is when both are, and `imax a b`
 when `b` is (if some values make `b` positive, they make `imax a b` positive). -/
@@ -95,93 +66,83 @@ def isZero : Nat → Level → E Bool
   | d + 1, .max a b => do tick; if ← isZero d a then isZero d b else pure false
   | d + 1, .imax _ b => do tick; isZero d b
 
-/-! ## Terms
+/-! ## Types
 
-What the fragment's `Expr.liftN`, `Expr.inst` and `Expr.instL` compute, charged. The first `Nat` of each is the depth left. -/
+The search goes over the core's terms (`ProjWork.lean`, which has the term operations, the budget and the memory); the environment and the contexts hold con-leche's, which are converted where they are met. -/
 
-def liftGo (n : Nat) : Nat → Expr → Nat → E Expr
-  | 0, _, _ => throw depthMsg
-  | _ + 1, .bvar i, k => do tick; pure (.bvar (if i < k then i else i + n))
-  | _ + 1, .sort u, _ => do tick; pure (.sort u)
-  | _ + 1, .const c ls, _ => do tick; pure (.const c ls)
-  | d + 1, .app f a, k => do tick; pure (.app (← liftGo n d f k) (← liftGo n d a k))
-  | d + 1, .lam A b, k => do tick; pure (.lam (← liftGo n d A k) (← liftGo n d b (k + 1)))
-  | d + 1, .pi A B, k => do tick; pure (.pi (← liftGo n d A k) (← liftGo n d B (k + 1)))
-  | d + 1, .letE T v b, k => do
-    tick; pure (.letE (← liftGo n d T k) (← liftGo n d v k) (← liftGo n d b (k + 1)))
+/-- A variable of a context: one of the declaration's own binders, or the motive's variable or a field, whose type is worked out here. -/
+inductive Bound where
+  | file (d : LocalDecl)
+  | made (A : Tm)
 
-def lift (d n : Nat) (e : Expr) (k : Nat := 0) : E Expr :=
-  if n == 0 then pure e else liftGo n d e k
+/-- A context: what the search went under, innermost first, and the declaration's own binders outside it. -/
+structure Under where
+  added : List Bound
+  own : List LocalDecl
 
-def instGo (a : Expr) : Nat → Expr → Nat → E Expr
-  | 0, _, _ => throw depthMsg
-  | d + 1, .bvar i, k => do
-    tick
-    if i < k then pure (.bvar i) else if i == k then lift d k a else pure (.bvar (i - 1))
-  | _ + 1, .sort u, _ => do tick; pure (.sort u)
-  | _ + 1, .const c ls, _ => do tick; pure (.const c ls)
-  | d + 1, .app f b, k => do tick; pure (.app (← instGo a d f k) (← instGo a d b k))
-  | d + 1, .lam A b, k => do tick; pure (.lam (← instGo a d A k) (← instGo a d b (k + 1)))
-  | d + 1, .pi A B, k => do tick; pure (.pi (← instGo a d A k) (← instGo a d B (k + 1)))
-  | d + 1, .letE T v b, k => do
-    tick; pure (.letE (← instGo a d T k) (← instGo a d v k) (← instGo a d b (k + 1)))
+def Under.push (Γ : Under) (b : Bound) : Under := { Γ with added := b :: Γ.added }
 
-def inst (d : Nat) (e a : Expr) : E Expr := instGo a d e 0
+def Under.get? (Γ : Under) (i : Nat) : Option Bound :=
+  match Γ.added[i]? with
+  | some b => some b
+  | none => (Γ.own[i - Γ.added.length]?).map .file
 
-def instLGo (ps : List Name) (ls : List Level) : Nat → Expr → E Expr
-  | 0, _ => throw depthMsg
-  | _ + 1, .bvar i => do tick; pure (.bvar i)
-  | _ + 1, .sort u => do tick; pure (.sort (← substL ps ls depthBound u))
-  | _ + 1, .const c us => do tick; pure (.const c (← us.mapM (substL ps ls depthBound)))
-  | d + 1, .app f a => do tick; pure (.app (← instLGo ps ls d f) (← instLGo ps ls d a))
-  | d + 1, .lam A b => do tick; pure (.lam (← instLGo ps ls d A) (← instLGo ps ls d b))
-  | d + 1, .pi A B => do tick; pure (.pi (← instLGo ps ls d A) (← instLGo ps ls d B))
-  | d + 1, .letE T v b => do
-    tick; pure (.letE (← instLGo ps ls d T) (← instLGo ps ls d v) (← instLGo ps ls d b))
-
-/-- A stored term at the level arguments `ls`; with no parameter it is the term. -/
-def instL (ps : List Name) (ls : List Level) (d : Nat) (e : Expr) : E Expr :=
-  if ps.isEmpty then pure e else instLGo ps ls d e
-
-def spineAux : Expr → List Expr → Expr × List Expr
+def spineAux : Tm → List Tm → Tm × List Tm
   | .app f a, acc => spineAux f (a :: acc)
   | e, acc => (e, acc)
 
 /-- The head of a term and its arguments, charged by their number. -/
-def spine (e : Expr) : E (Expr × List Expr) := do
+def spine (e : Tm) : E (Tm × List Tm) := do
   let r := spineAux e []
   chargeList r.2
   pure r
 
+/-- `f a₁ … aₙ`, one object for equal terms. -/
+def apps (f : Tm) (as : List Tm) : E Tm := as.foldlM (fun f a => share (.app f a)) f
+
 /-- Head reduction: β, ζ (a `let` and a variable bound by one), δ (definitions, never theorems) and ι (a recursor on a
-constructor, by the file's rule). The `Nat` bounds the depth. -/
-def whnf (env : Env) : Nat → List LocalDecl → Expr → E Expr
-  | 0, _, _ => throw depthMsg
-  | f + 1, ctx, e => do
+constructor, by the file's rule), of `h` applied to `args`. The arguments stay a list until the end: put together after each step, a function of
+many arguments cost their number squared. The first `Nat` bounds the depth. -/
+def whnfGo (env : Env) : Nat → Under → (h : Tm) → (args : List Tm) → E Tm
+  | 0, _, _, _ => throw depthMsg
+  | f + 1, ctx, h, args => do
     tick
-    let (h, args) ← spine e
+    -- when no argument waits, a term that does not reduce is given back as it is
+    let whole := if args.isEmpty then some h else none
+    let (h, more) := spineAux h []
+    chargeList more
+    let args := if more.isEmpty then args else more ++ args
+    -- the arguments that were there before; a list of them is gone through once in a step
+    let rest := args.length / 8 - more.length / 8
+    let stuck : E Tm := match whole with
+      | some e => pure e
+      | none => do charge rest; apps h args
     match h with
     | .lam _ b =>
       match args with
-      | a :: rest => whnf env f ctx (Expr.mkAppN (← inst f b a) rest)
-      | [] => pure e
-    | .letE _ v b => whnf env f ctx (Expr.mkAppN (← inst f b v) args)
+      | a :: rest => whnfGo env f ctx (← inst f b a) rest
+      | [] => stuck
+    | .letE _ v b => whnfGo env f ctx (← inst f b v) args
     | .bvar i =>
-      charge (min i ctx.length / 64)
-      match ctx[i]? with
-      | some ⟨_, some v⟩ => whnf env f ctx (Expr.mkAppN (← lift f (i + 1) v) args)
-      | _ => pure e
+      charge (i / 64)
+      match ctx.get? i with
+      | some (.file ⟨_, some v⟩) => whnfGo env f ctx (← lift f (i + 1) (← toCore v)) args
+      | _ => stuck
     | .const c ls =>
       chargeName c
       match env[c]? with
-      | some ⟨lps, _, .defn v⟩ => whnf env f ctx (Expr.mkAppN (← instL lps ls f v) args)
+      | some ⟨lps, _, .defn v⟩ => whnfGo env f ctx (← instL lps ls f (← toCore v)) args
       | some ⟨lps, _, .recr r⟩ =>
         let nPre := r.numParams + r.numMotives + r.numMinors
         let majorIx := nPre + r.numIndices
+        charge rest
+        let stuck : E Tm := match whole with
+          | some e => pure e
+          | none => apps h args
         match args[majorIx]? with
-        | none => pure e
+        | none => stuck
         | some major =>
-          let m ← whnf env f ctx major
+          let m ← whnfGo env f ctx major []
           let (mh, margs) ← spine m
           match mh with
           | .const cn _ =>
@@ -190,59 +151,61 @@ def whnf (env : Env) : Nat → List LocalDecl → Expr → E Expr
             match r.rules.find? (·.ctor == cn), env[cn]? with
             | some rule, some ⟨_, _, .ctor np _⟩ =>
               let fields := margs.drop np
-              if fields.length != rule.nfields then pure e
-              else
-                let rhs := Expr.mkAppN (← instL lps ls f rule.rhs) (args.take nPre)
-                whnf env f ctx (Expr.mkAppN (Expr.mkAppN rhs fields) (args.drop (majorIx + 1)))
-            | _, _ => pure e
-          | _ => pure e
-      | _ => pure e
-    | _ => pure e
+              if fields.length != rule.nfields then stuck
+              else whnfGo env f ctx (← instL lps ls f (← toCore rule.rhs)) (args.take nPre ++ (fields ++ args.drop (majorIx + 1)))
+            | _, _ => stuck
+          | _ => stuck
+      | _ => stuck
+    | _ => stuck
+
+/-- The head normal form of `e`. -/
+def whnf (env : Env) (d : Nat) (ctx : Under) (e : Tm) : E Tm := whnfGo env d ctx e []
 
 /-- Type inference, enough to type a projection's structure. -/
-def infer (env : Env) : Nat → List LocalDecl → Expr → E Expr
+def infer (env : Env) : Nat → Under → Tm → E Tm
   | 0, _, _ => throw depthMsg
   | f + 1, ctx, e => do
     tick
     match e with
     | .bvar i =>
-      charge (min i ctx.length / 64)
-      match ctx[i]? with
-      | some d => lift f (i + 1) d.type
+      charge (i / 64)
+      match ctx.get? i with
+      | some (.file d) => lift f (i + 1) (← toCore d.type)
+      | some (.made A) => lift f (i + 1) A
       | none => throw "loose bound variable"
-    | .sort l => pure (.sort (.succ l))
+    | .sort l => share (.sort l.succ)
     | .const c ls =>
       chargeName c
       match env[c]? with
-      | some ci => instL ci.lparams ls f ci.type
+      | some ci => instL ci.lparams ls f (← toCore ci.type)
       | none => throw s!"unknown constant {c}"
     | .app fn a =>
       match ← whnf env f ctx (← infer env f ctx fn) with
       | .pi _ B => inst f B a
       | _ => throw "an application whose function's type is not a Π"
-    | .lam A b => pure (.pi A (← infer env f (⟨A, none⟩ :: ctx) b))
+    | .lam A b => share (.pi A (← infer env f (ctx.push (.made A)) b))
     | .pi A B =>
       let ta ← whnf env f ctx (← infer env f ctx A)
-      let tb ← whnf env f (⟨A, none⟩ :: ctx) (← infer env f (⟨A, none⟩ :: ctx) B)
+      let tb ← whnf env f (ctx.push (.made A)) (← infer env f (ctx.push (.made A)) B)
       match ta, tb with
-      | .sort l1, .sort l2 => pure (.sort (.imax l1 l2))
+      | .sort l1, .sort l2 => share (.sort (l1.imax l2))
       | _, _ => throw "a Π whose domain or codomain is not a type"
-    | .letE T v b => inst f (← infer env f (⟨T, some v⟩ :: ctx) b) v
+    | .letE T v b => inst f (← infer env f (ctx.push (.file ⟨← ofCore T, some (← ofCore v)⟩)) b) v
 
 /-- The level of the sort that a type's type reduces to. -/
-def sortOf (env : Env) (d : Nat) (ctx : List LocalDecl) (ty : Expr) (what : String) : E Level := do
+def sortOf (env : Env) (d : Nat) (ctx : Under) (ty : Tm) (what : String) : E Lev := do
   match ← whnf env d ctx (← infer env d ctx ty) with
   | .sort l => pure l
   | _ => throw s!"a {what} type that is not a type"
 
-def instPis : Nat → Expr → List Expr → E (Option Expr)
+def instPis : Nat → Tm → List Tm → E (Option Tm)
   | _, e, [] => pure (some e)
   | 0, _, _ :: _ => throw depthMsg
   | d + 1, .pi _ B, a :: as => do instPis d (← inst d B a) as
   | _ + 1, _, _ :: _ => pure none
 
 /-- The domains of a term's first `n` Πs, put in front of `acc` in the end. -/
-def piDoms : Nat → Expr → (acc : List Expr := []) → E (Option (List Expr))
+def piDoms : Nat → Tm → (acc : List Tm := []) → E (Option (List Tm))
   | 0, _, acc => pure (some acc.reverse)
   | n + 1, .pi A B, acc => do tick; piDoms n B (A :: acc)
   | _ + 1, _, _ => pure none
@@ -252,41 +215,13 @@ def countPis : Expr → Nat → E Nat
   | .pi _ B, n => do tick; countPis B (n + 1)
   | _, n => pure n
 
-/-- Does `e` (under `d` binders) mention one of the `k` innermost
-variables outside it? The first `Nat` is the depth left. -/
-def mentionsBelow : Nat → Expr → Nat → Nat → E Bool
-  | 0, _, _, _ => throw depthMsg
-  | _ + 1, .bvar i, k, d => do tick; pure (d ≤ i && i < d + k)
-  | _ + 1, .sort _, _, _ => do tick; pure false
-  | _ + 1, .const .., _, _ => do tick; pure false
-  | n + 1, .app f a, k, d => do tick; if ← mentionsBelow n f k d then pure true else mentionsBelow n a k d
-  | n + 1, .lam A b, k, d => do tick; if ← mentionsBelow n A k d then pure true else mentionsBelow n b k (d + 1)
-  | n + 1, .pi A B, k, d => do tick; if ← mentionsBelow n A k d then pure true else mentionsBelow n B k (d + 1)
-  | n + 1, .letE T v b, k, d => do
-    tick
-    if ← mentionsBelow n T k d then pure true
-    else if ← mentionsBelow n v k d then pure true
-    else mentionsBelow n b k (d + 1)
-
-/-- Remove `n` unused innermost variables. -/
-def lowerGo (n : Nat) : Nat → Expr → Nat → E Expr
-  | 0, _, _ => throw depthMsg
-  | _ + 1, .bvar i, d => do tick; pure (.bvar (if i < d then i else i - n))
-  | _ + 1, .sort l, _ => do tick; pure (.sort l)
-  | _ + 1, .const c ls, _ => do tick; pure (.const c ls)
-  | m + 1, .app f a, d => do tick; pure (.app (← lowerGo n m f d) (← lowerGo n m a d))
-  | m + 1, .lam A b, d => do tick; pure (.lam (← lowerGo n m A d) (← lowerGo n m b (d + 1)))
-  | m + 1, .pi A B, d => do tick; pure (.pi (← lowerGo n m A d) (← lowerGo n m B (d + 1)))
-  | m + 1, .letE T v b, d => do
-    tick; pure (.letE (← lowerGo n m T d) (← lowerGo n m v d) (← lowerGo n m b (d + 1)))
-
 /-! ## One projection -/
 
 /-- Lean's projection guard (`infer_proj`), as this pass's untrusted typing sees it: is there a field before field `idx` that
 a later field's domain mentions and whose own sort is not shown to be `Prop`? Out of a proof, Lean's projection rule
 rejects such a projection, while the recursor application this pass builds would be well-typed; so the projection goes to the proved
 core (`Proj.projGuard`), which decides. `doms` are the field domains, outermost first, each under the fields before it. -/
-def guardHit (env : Env) (d : Nat) (ctx : List LocalDecl) (doms : Array Expr) (idx : Nat) : E Bool := do
+def guardHit (env : Env) (d : Nat) (ctx : Under) (doms : Array Tm) (idx : Nat) : E Bool := do
   let mut fctx := ctx
   for i in [0:idx] do
     let some A := doms[i]? | return true
@@ -298,19 +233,16 @@ def guardHit (env : Env) (d : Nat) (ctx : List LocalDecl) (doms : Array Expr) (i
         break
     if used then
       match ← whnf env d fctx (← infer env d fctx A) with
-      | .sort l => unless ← isZero depthBound l do return true
+      | .sort l => unless ← isZero depthBound l.l do return true
       | _ => return true
-    fctx := ⟨A, none⟩ :: fctx
+    fctx := fctx.push (.made A)
   return false
-
-/-- What stands for the projection: the recursor, the parameters, the motive, the minor. -/
-abbrev Pieces := Expr × List Expr × Expr × Expr
 
 /-- The minor premise `fun f₀ … h₀ … => fᵢ`. The binders of a recursive type's are the domains of the recursor's own minor
 premise, at the parameters and the motive: the fields, then the hypotheses. `none` when that premise is not a syntactic Π
 telescope with the fields' number of binders at least. -/
-def minorOf (d : Nat) (r : FRec) (ls : List Level) (params : List Expr) (motive : Expr) (doms : List Expr) (idx : Nat) :
-    E (Option Expr) := do
+def minorOf (d : Nat) (r : FRec) (ls : List Lev) (params : List Tm) (motive : Tm) (doms : List Tm) (idx : Nat) :
+    E (Option Tm) := do
   let n := doms.length
   let mut t := r.c.type
   for _ in [0:params.length + 1] do
@@ -324,17 +256,24 @@ def minorOf (d : Nat) (r : FRec) (ls : List Level) (params : List Expr) (motive 
   let binders ←
     if k == n then pure doms
     else
-      let some (.pi m _) ← instPis d (← instL r.c.lparams ls d r.c.type) (params ++ [motive]) | return none
+      let some (.pi m _) ← instPis d (← instL r.c.lparams ls d (← toCore r.c.type)) (params ++ [motive]) | return none
       let some bs ← piDoms k m | return none
       pure bs
-  return some (binders.foldr (fun A b => Expr.lam A b) (.bvar (k - 1 - idx)))
+  return some (← binders.foldrM (fun A b => share (.lam A b)) (.bvar (k - 1 - idx)))
 
 /-- The pieces of the recursor application that replaces `s.idx`, or why there are none. `d` is the depth the inference may
-use; the first `Nat` bounds how many projections stand in one another's motives. -/
-def piecesGo (env : Env) (d : Nat) : Nat → (ctx : List LocalDecl) → (tn : Name) → (idx : Nat) → (s : Expr) →
-    E (Except ProjProblem Pieces)
-  | 0, _, _, _, _ => throw depthMsg
-  | n + 1, ctx, tn, idx, s => do
+use; the first `Nat` bounds how many projections stand in one another's motives.
+
+A field's type can speak of the fields before it, so the motive holds projections of its own variable, and each of these a motive with projections of its variable. For one projection the variable's type at a
+depth of motives is always the same, so an inner projection is worked out once for its depth and its field (`Mem.inner`), and not once for each way to come to it. -/
+def piecesGo (env : Env) (d : Nat) : Nat → (inner : Bool) → (ctx : Under) → (tn : Name) → (idx : Nat) → (s : Tm) →
+    E (Except ProjProblem Found)
+  | 0, _, _, _, _, _ => throw depthMsg
+  | n + 1, inner, ctx, tn, idx, s => do
+    if inner then
+      if let some r := (← get).mem.inner[(n, idx)]? then
+        tick
+        return .ok r
     let sty ← whnf env d ctx (← infer env d ctx s)
     let (h, args) ← spine sty
     let .const I ls := h | return .error (.notInductive "the structure's type is not an inductive type")
@@ -353,38 +292,49 @@ def piecesGo (env : Env) (d : Nat) : Nat → (ctx : List LocalDecl) → (tn : Na
     let large := r.c.lparams.length == tlps.length + 1 && r.c.lparams.drop 1 == tlps
     unless large || r.c.lparams == tlps do
       return .error (.unsupported s!"{I}'s recursor has level parameters the rewrite does not recognise")
-    let some tele ← instPis d (← instL clps ls d cty) args |
+    let some tele ← instPis d (← instL clps ls d (← toCore cty)) args |
       return .error (.unsupported s!"{cn}'s type has too few binders")
     let some doms ← piDoms nfields tele | return .error (.unsupported s!"{cn}'s type has too few fields")
     let some fi := doms[idx]? | return .error (.unsupported "field out of range")
     -- the motive's body, under the motive's variable: field j is that variable's projection j
-    let mctx : List LocalDecl := ⟨sty, none⟩ :: ctx
+    let mctx := ctx.push (.made sty)
     let mut body := fi
     if ← (if idx > 0 then mentionsBelow d fi idx 0 else pure false) then
       body ← lift d 1 fi idx
       for k in [0:idx] do
         let j := idx - 1 - k
-        match ← piecesGo env d n mctx tn j (.bvar 0) with
+        match ← piecesGo env d n true mctx tn j (.bvar 0) with
         | .error e => return .error e
-        | .ok (rc, ps, mo, mi) =>
-          body ← inst d body (← lift d j (.app (.app (.app (ps.foldl Expr.app rc) mo) mi) (.bvar 0)))
+        | .ok p =>
+          body ← inst d body (← lift d j (← apps (.const p.rc.1 p.rc.2) (p.params ++ [p.motive, p.minor, .bvar 0])))
     else
       body ← lift d 1 (← if idx == 0 then pure fi else lowerGo idx d fi 0)
     let fieldSort ← sortOf env d mctx body "field"
     unless large do
-      unless ← isZero depthBound fieldSort do
+      unless ← isZero depthBound fieldSort.l do
         return .error (.propData s!"field {idx} of {I} may not be a proposition, and {I} eliminates only into Prop")
-    if ← isZero depthBound (← sortOf env d ctx sty "structure") then
+    if ← isZero depthBound (← sortOf env d ctx sty "structure").l then
       if ← guardHit env d ctx doms.toArray idx then
         return .error (.propData s!"a field before field {idx} of {I}, which a later field depends on, may be data, and the structure is a proof (Lean's infer_proj guard)")
     let recLevels := if large then fieldSort :: ls else ls
-    let motive := Expr.lam sty body
+    let motive ← share (.lam sty body)
     let some minor ← minorOf d r recLevels args motive doms idx |
       return .error (.unsupported s!"{I}'s recursor does not have the minor premise the rewrite expects")
-    pure (.ok (.const r.c.name recLevels, args, motive, minor))
+    let p : Found := ⟨(r.c.name, recLevels), args, motive, minor⟩
+    if inner then modify fun w => { w with mem.inner := w.mem.inner.insert (n, idx) p }
+    pure (.ok p)
 
+/-- What stands for the projection: the recursor, the parameters, the motive, the minor. -/
+abbrev Pieces := Expr × List Expr × Expr × Expr
+
+/-- The pieces for `s.idx` in the declaration's context `ctx`, in con-leche's terms. -/
 def pieces (env : Env) (d : Nat) (ctx : List LocalDecl) (tn : Name) (idx : Nat) (s : Expr) :
-    E (Except ProjProblem Pieces) := piecesGo env d 16 ctx tn idx s
+    E (Except ProjProblem Pieces) := oneProjection do
+  match ← piecesGo env d 16 false ⟨[], ctx⟩ tn idx (← toCore s) with
+  | .error e => pure (.error e)
+  | .ok p => do
+    let params ← p.params.mapM ofCore
+    pure (.ok (.const p.rc.1 (lvs p.rc.2), params, ← ofCore p.motive, ← ofCore p.minor))
 
 /-! ## The pass -/
 
@@ -406,15 +356,20 @@ structure TS where
   memo : Std.HashMap (Nat × Nat) Expr := {}
   /-- The next context id; `0` is the empty context. -/
   nextCtx : Nat := 1
+  /-- What the search for a projection's type remembers (`ProjWork.lean`). -/
+  mem : Mem := {}
+
+/-- The state at the beginning of a file with `parts` terms. -/
+def TS.new (budget parts : Nat) : TS := { budget, mem := .new budget parts }
 
 /-- The state survives a failure, so a failed run still reports the projection's fault. -/
 abbrev TM := ExceptT String (StateM TS)
 
 def liftE {α : Type} (x : E α) : TM α := do
-  let s ← get
-  match x.run s.budget with
-  | .ok (a, rest) =>
-    set { s with budget := rest }
+  let (b, m) ← modifyGet fun (s : TS) => ((s.budget, s.mem), { s with mem := {} })
+  match x.run { budget := b, mem := m } with
+  | .ok (a, w) =>
+    modify fun s => { s with budget := w.budget, mem := w.mem }
     pure a
   | .error msg => throw msg
 

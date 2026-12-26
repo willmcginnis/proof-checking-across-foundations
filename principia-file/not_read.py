@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""not_read.py 0.1.0 (2026-12-23): the declarations of an export that proved-core's reader takes in no file, by kind.
+"""not_read.py 0.2.0 (2026-12-25; 0.2.0: opaque constants are read by proved-core 0.18.0, and no longer listed): the declarations of an export that proved-core's reader takes in no file, by kind.
 
     python3 -I not_read.py EXPORT.ndjson          one a line: the declaration's name (a block's first type), a tab, the kind
 
-The kinds: opaque constant; nested inductive type; mutual inductive types; unsafe or partial; another axiom than propext, Quot.sound and Classical.choice. A file with one of them is declined as
+The kinds: nested inductive type; mutual inductive types; unsafe or partial; another axiom than propext, Quot.sound and Classical.choice. A file with one of them is declined as
 a whole, so a theorem that rests on one is in no file with a yes (roots_without.py finds these). It is a reading of the record's own fields, and only a guide: `verify` decides.
 """
 import json
@@ -30,7 +30,7 @@ for line in open(sys.argv[1], encoding="utf-8"):
         n = names[t[0]["name"]]
     else:
         n = names[d["name"]]
-        why = ("opaque constant" if k == "opaque" else "unsafe or partial" if d.get("isUnsafe") or d.get("safety", "safe") != "safe"
+        why = ("unsafe or partial" if d.get("isUnsafe") or d.get("safety", "safe") != "safe"
                else "another axiom" if k == "axiom" and n not in ("propext", "Quot.sound", "Classical.choice") else None)
     if why:
         print(f"{n}\t{why}")

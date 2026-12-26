@@ -287,6 +287,7 @@ private theorem def_name {T : Tables} {ds : List DeclRec} {rs : List Rec} {c : F
     rcases List.mem_cons.mp hr with rfl | hr
     · cases hd with
       | defn hc _ => exact ⟨_, hc.1⟩
+      | opaq hc _ => exact ⟨_, hc.1⟩
     · exact ih hr
   | quot _ _ _ _ _ ih | quot' _ _ _ _ _ ih =>
     exact ih (by simpa using hr)

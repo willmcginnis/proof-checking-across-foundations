@@ -69,6 +69,8 @@ inductive Sparing (T : Tables) (env : Env) : List LocalDecl → Nat → Expr →
 /-- A record's declaration, on top of the constants `env`, has all its projections written sparingly. A constructor's type is read with the type former added. An axiom's statement has no projection: it is Lean's own. -/
 inductive SparingDecl (T : Tables) (env : Env) : DeclRec → Rec → Prop
   | defn {c v h al C V} : Sparing T env [] c.type C.type → Sparing T env [] v V → SparingDecl T env (.defnD c v h .safe al) (.decl (.defn C V))
+  /-- (0.18.0) An opaque constant is a definition of the declarations. -/
+  | opaq {c v al C V} : Sparing T env [] c.type C.type → Sparing T env [] v V → SparingDecl T env (.opaqueD c v false al) (.decl (.defn C V))
   | thm {c v al C V} : Sparing T env [] c.type C.type → Sparing T env [] v V → SparingDecl T env (.thmD c v al) (.decl (.thm C V))
   | ax {c C} : SparingDecl T env (.axiomD c false) (.ax C)
   | ind {t cs rs X Cs Rs S} : specOfE [X] Cs Rs = .ok S → Sparing T env [] t.const.type X.c.type →

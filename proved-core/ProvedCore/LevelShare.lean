@@ -557,4 +557,27 @@ theorem levsEq_iff : ∀ (as bs : List Lev) (s : Squash LOneSt), levsEq as bs s 
 20,000 places, were gone through 20,000 times. -/
 def levsDec (as bs : List Lev) : Decidable (as = bs) := decidable_of_iff _ (levsEq_iff as bs (Squash.mk {}))
 
+/-- (0.18.0) `levsEq`, its memory given back for the next question: of the same two stored lists that is then the look at one address for each level of 1,000 nodes or more, and not a walk through both. (Two smaller ones that are two objects are gone through each time, as in `levDecIn`: fewer than 1,000 nodes.) (For the search for a projection's type, ProjWork.lean, which asks for a list again and again.) -/
+def levsEqKeep : List Lev → List Lev → Squash LOneSt → Bool × Squash LOneSt
+  | [], [], s => (true, s)
+  | a :: as, b :: bs, s =>
+    if a.size ≠ b.size ∨ (8 ≤ a.size ∧ a.code ≠ b.code) then (false, s) else
+    match levDecIn a b s with
+    | (.isTrue _, s) => levsEqKeep as bs s
+    | (.isFalse _, s) => (false, s)
+  | [], _ :: _, s => (false, s)
+  | _ :: _, [], s => (false, s)
+
+theorem levsEqKeep_eq : ∀ (as bs : List Lev) (s : Squash LOneSt), (levsEqKeep as bs s).1 = levsEq as bs s
+  | [], [], _ => rfl
+  | a :: as, b :: bs, s => by
+    unfold levsEqKeep levsEq
+    split
+    · rfl
+    · split
+      · exact levsEqKeep_eq as bs _
+      · rfl
+  | [], _ :: _, _ => rfl
+  | _ :: _, [], _ => rfl
+
 end ProvedCore

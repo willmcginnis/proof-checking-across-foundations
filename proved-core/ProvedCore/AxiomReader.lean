@@ -50,6 +50,11 @@ def standIn : Export.DeclEnt → Export.DeclEnt
 /-- The file, with stand-ins for its axioms and quotient constants. -/
 def standIns (f : Export.File) : Export.File := { f with decls := f.decls.map fun (d, i) => (standIn d, i) }
 
+/-- (0.18.0) The file, each safe opaque constant's record as a definition's. For the guards of `verify` alone, which go through a file's records: none of them asks which of the two a record is but the front door, which takes a definition and no opaque constant. The declarations are made from the
+file's own records (`ExportFile.sayDecl`). `check` does not take such a file. -/
+def opaquesIn (f : Export.File) : Export.File :=
+  { f with decls := f.decls.map fun (d, i) => (match d with | .opaqueD cv v false all => .defnD cv v none "safe" all | d => d, i) }
+
 /-- The kinds of the four quotient records, in the order of `leansQuot`, in which Lean's exporter writes them. (The parser refuses any other kind.) -/
 def quotOrder : List String := ["type", "ctor", "lift", "ind"]
 

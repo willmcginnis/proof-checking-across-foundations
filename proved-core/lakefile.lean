@@ -1,6 +1,11 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.18.0 (2026-12-25): `verify` takes opaque constants. The record `opaque c : T := v` says `def c : T := v` (ExportFile.lean, one clause more in `DeclSays`, for records that said nothing before), and the check hides `v` from all later declarations (Hidden.lean,
+-- HiddenFile.lean, EtaFile.lean); that it did is a theorem of its own, `BoundedFragmentLink.verifyBytes_hides`, told together with `verifyBytes_means`. An opaque constant that Lean's kernel knows by name, or that such a constant is made of, makes `verify` decline (OpaqueNames.lean).
+-- Three theorems about a yes have another text: `verifyBytes_operations`, which is weaker by itself (KernelOps.lean: `verifyBytes_operations_noneOpaque` is the old one, for a file without opaque constants), `verifyBytes_found` and `verifyBytes_read`. And a cost that no budget saw is gone: before each question about numbers the compiled core wrote out its whole context as con-leche's terms, as trees (`Numbers.Step`, Numbers/Eval.lean).
+-- proved-core 0.17.0 (2026-12-25): the reader's search for a projection's type remembers what it found (ProjWork.lean): the same declarations, term for term, for less of the budget, so files with projections out of projections are read that were declined.
+-- No statement changed.
 -- proved-core 0.16.0 (2026-12-24): after a yes `verify` asks two things more, on which the yes does not depend, and prints a line for each: whether the file's projections are written with the levels that are found for them (`sparing?`, SparingTest.lean), so that no
 -- other accepted reading of the bytes covers more; and whether the operations that Lean's kernel computes by name compute by con-leche's rules (`operationsCompute`, KernelOps.lean). No yes and no bound changed.
 -- proved-core 0.15.0 (2026-12-24): structure eta. The core works with con-leche's rules behind a switch (Switch/): off, they are con-leche's, and every statement there was holds as it stood; on, `Red.etaStruct` is there too, whose

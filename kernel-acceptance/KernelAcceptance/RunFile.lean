@@ -17,7 +17,8 @@ import KernelAcceptance.RulesFile
 * `#assemble_file recs into N`: `N.fileOk0 : FileOk false Env.empty recs`.
 
 With the environment variable KA_PROGRESS set, a line for each record goes to that file at once. `limit ms`: give up on a record after that time. A record without a derivation
-is said (`FAIL`), the others are still tried, and the command fails in the end.
+is said (`FAIL`), the others are still tried, and the command fails in the end. For the controls: `strict`: the first failure is the command's own error, as it came; `lie arg|inst|k|said`: a producer
+that is wrong in that way (`Cfg`).
 -/
 
 set_option autoImplicit false
@@ -357,12 +358,14 @@ def givenFact [Ns] (f : File) (i : Nat) (r : ProvedCore.Rec) (rE : LE) : M Unit 
   let pf := mkApp4 (mkConst ``givenOf) q vE gs reflTrue
   addThm (thmName "given" i) (mkApp3 (mkConst ``BoundedFragment.Given) q vE gs) pf
 
-syntax (name := checkRecords) "#check_records " ident &" from " num &" to " num (&" limit " num)? (&" only" str+)? &" into " ident : command
+syntax (name := checkRecords) "#check_records " ident &" from " num &" to " num (&" limit " num)? (&" only" str+)? (&" lie" ident)? (&" strict")? &" into " ident : command
 @[command_elab checkRecords] def elabCheck : CommandElab := fun stx => liftCoreM do
-  let _ns : Ns := ⟨stx[9].getId⟩
+  let _ns : Ns := ⟨stx[11].getId⟩
   let lo := stx[3].isNatLit?.getD 0
   let limit : Nat := if stx[6].isNone then 0 else stx[6][1].isNatLit?.getD 0
   let only : Option (Array String) := if stx[7].isNone then none else some (stx[7][1].getArgs.map fun s => s.isStrLit?.getD "")
+  let lie : String := if stx[8].isNone then "" else stx[8][1].getId.toString
+  let strict := !stx[9].isNone
   let progress ← IO.getEnv "KA_PROGRESS"
   let note (s : String) : IO Unit := do
     if let some p := progress then
@@ -374,7 +377,7 @@ syntax (name := checkRecords) "#check_records " ident &" from " num &" to " num 
   let memo ← IO.mkRef {}
   let go : M Unit := do
     load f
-    modify fun s => { s with auxTag := s!"aux{lo}_" }
+    modify fun s => { s with auxTag := s!"aux{lo}_", cfg := { lieArg := lie == "arg", lieInst := lie == "inst", lieK := lie == "k", lieSaid := lie == "said" } }
     let mut okN : Nat := 0; let mut bad : Nat := 0
     let mut pMs : Nat := 0; let mut kMs : Nat := 0; let mut objs : Nat := 0; let mut sMs : Nat := 0
     for i in [lo:hi] do
@@ -405,6 +408,7 @@ syntax (name := checkRecords) "#check_records " ident &" from " num &" to " num 
         | _ => givenFact f i r rE; note s!"OK {i} {nm} given"
         okN := okN + 1
       catch e =>
+        if strict then throw e
         bad := bad + 1
         note s!"  failed after {(← IO.monoMsNow) - tStart} ms: {← hot}"
         let msg := (← e.toMessageData.toString).replace "\n" " "

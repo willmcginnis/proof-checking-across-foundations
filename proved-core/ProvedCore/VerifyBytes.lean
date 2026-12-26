@@ -6,6 +6,7 @@ import ProvedCore.SayDecls
 import ProvedCore.AxiomReader
 import ProvedCore.EtaFile
 import ProvedCore.KernelNames
+import ProvedCore.OpaqueNames
 
 /-!
 # The check of the bytes of a file
@@ -14,11 +15,11 @@ import ProvedCore.KernelNames
 
 1. the bytes are what the exporter writes for a header and a list of records (`ExportFile.File`): the records are written back, and every byte compared; and each record stands after those it speaks of;
 2. the records say the declarations that were checked (`ExportFile.File.Says`): each was made with a proof of it (`SayDecls.lean`);
-3. `checkFile`, or `checkFileA` when the file has an axiom or the quotient constants, says yes to these declarations;
-4. the constants of the file that Lean's kernel knows by name are Lean's own: those that numbers and strings are built from, if it has any, and `Nat.add` and the other operations that the kernel computes, and `Bool.true`, if it declares them (`KernelNamesOk`, KernelNames.lean).
+3. the check of these declarations says yes (`checkHiding`): `checkFile` when they are declarations alone, `checkFileA` when an axiom or the quotient constants are among them, and (0.18.0) `checkFileH`, whatever else they are, when the file has opaque constants, whose values it hides;
+4. the constants that Lean's kernel writes numbers and strings with, if the file has any, and `Nat.add` and the other operations that the kernel computes, and `Bool.true`, if the file declares them, are Lean's own (`KernelNamesOk`, KernelNames.lean), and none of these, nor what they are made of, is an opaque constant of the file (`LibraryShown`, OpaqueNames.lean).
 
 What a yes implies is `BoundedFragmentLink.verifyBytes_yes` and `verifyBytes_means` (bounded-fragment/link/), whose only hypothesis it is.
-(0.15.0) There is a second kind of yes, with structure eta (`boundEta? = some N`): then the third point is `checkEta`'s in the place of `checkFile`'s, and what follows is `verifyBytes_means_eta`.
+(0.15.0) There is a second kind of yes, with structure eta (`boundEta? = some N`): then the third point is `checkEta`'s, after a first check that was no yes, and what follows is `verifyBytes_means_eta`.
 
 **Nothing vouches for how the records are found** (`fileOf`): the vendored parser reads the bytes, and what it says is turned into a header and records. If it misread a byte, what is written back differs from the
 file, and there is no yes. The guards and the lines that say why a file is declined are those of `readBytesA`, at the same places; its literal pins are not asked any more (0.14.0), since the fourth point asks more, with a proof.
@@ -172,6 +173,8 @@ structure ReadBytes where
   old : ReadA
   file : ExportFile.File
   recs? : Option {recs : List Rec // file.Says recs}
+  /-- (0.18.0) The names of the file's opaque constants. -/
+  hidden : {H : Std.HashSet Fragment.Name // ∀ n, H.contains n = true ↔ file.tables.IsOpaque n}
 
 def outcomeOf (m : String) : Reader.Outcome := ⟨if m.startsWith "DECLINED" then 2 else 3, [if m.startsWith "DECLINED" || m.startsWith "ERROR" then m else "ERROR: malformed input: " ++ m]⟩
 
@@ -189,7 +192,7 @@ def readRecords (bytes : ByteArray) (budget : Nat) : Except Reader.Outcome ReadB
   let f₀ ← match Checker.Export.parseBytes bytes with
     | .ok f => pure f
     | .error msg => throw (Reader.Outcome.mk 3 [s!"ERROR: malformed input: {msg}"])
-  let f := Reader.standIns f₀
+  let f := Reader.opaquesIn (Reader.standIns f₀)
   let rs := Reader.frontDoorReasons f
   unless rs.isEmpty do
     throw (Reader.Outcome.mk 2 [s!"DECLINED: outside the supported part: {" ".intercalate rs}"])
@@ -201,7 +204,8 @@ def readRecords (bytes : ByteArray) (budget : Nat) : Except Reader.Outcome ReadB
   if let some line := Reader.strLiteralGuard f names then throw (Reader.Outcome.mk 2 [line])
   let L ← orOutcome (ExportFile.readLevels N)
   let A ← orOutcome (ExportFile.readTerms N L)
-  let ones := ExportFile.sayOnesGo N A Reader.Rewrite.depthBound 0 {} {} { budget := Reader.Rewrite.rewriteBudgetFor budget } ⟨#[], rfl, fun _ _ _ _ h => by simp at h⟩ #[]
+  let ones := ExportFile.sayOnesGo N A Reader.Rewrite.depthBound 0 {} {} (.new (Reader.Rewrite.rewriteBudgetFor budget) file.tables.terms.size) ⟨#[], rfl, fun _ _ _ _ h => by simp at h⟩ #[]
+  let H ← orOutcome (ExportFile.opaqueNames N)
   let marks := f₀.decls.toList.map fun (d, _) => Reader.markOf d
   for (d, _) in f₀.decls do
     if Reader.markOf d == .ax then
@@ -218,22 +222,24 @@ def readRecords (bytes : ByteArray) (budget : Nat) : Except Reader.Outcome ReadB
     | _ => none
   let old : ReadA := ⟨f₀, tr, marks, lastQuot⟩
   match ones with
-  | .error _ => pure ⟨old, file, none⟩
+  | .error _ => pure ⟨old, file, none, H⟩
   | .ok r =>
     match r.decls? with
-    | some recs => pure ⟨old, file, some ⟨recs.1, recs.2, N.apart⟩⟩
+    | some recs => pure ⟨old, file, some ⟨recs.1, recs.2, N.apart⟩, H⟩
     | none => throw (Reader.Outcome.mk 2 [Reader.quotRunsLine])
 
 /-! ## The check -/
 
-/-- What was asked of the declarations: `checkFile` when they are declarations alone, else `checkFileA`. -/
+/-- What was asked of the declarations: `checkFile` when they are declarations alone, `checkFileA` when an axiom or the quotient constants are among them, and (0.18.0) `checkFileH` when the file has opaque constants. -/
 inductive DeclsChecked where
   | plain (decls : List Checker.Translate.FDecl) (r : FileCheck)
   | given (r : FileCheckA)
+  | hidden (r : FileCheckA)
 
 def DeclsChecked.bound? : DeclsChecked → Option Nat
   | .plain _ r => r.bound?
   | .given r => r.bound?
+  | .hidden r => r.bound?
 
 /-- The check of declarations, at the bounds the command tries. -/
 def checkDecls (recs : List Rec) (budget : Nat) : DeclsChecked :=
@@ -241,23 +247,39 @@ def checkDecls (recs : List Rec) (budget : Nat) : DeclsChecked :=
   | [] => .plain (declsOf recs) (checkFile verifyBounds (declsOf recs) budget)
   | _ => .given (checkFileA verifyBounds recs budget)
 
+/-- (0.18.0) The check of declarations, the values of the opaque constants `H` hidden from what follows them. Without such constants it is `checkDecls`. -/
+def checkHiding (H : Std.HashSet Fragment.Name) (recs : List Rec) (budget : Nat) : DeclsChecked :=
+  if H.isEmpty then checkDecls recs budget else .hidden (checkFileH (fun n => H.contains n) verifyBounds recs budget)
+
 /-- (0.15.0) What became of each record in the first check. -/
 def DeclsChecked.items : DeclsChecked → List RecItem
   | .plain _ r => itemsOfRun r.st
   | .given r => r.run.items
+  | .hidden r => r.run.items
 
 /-- (0.15.0) The names of the declined definitions and theorems whose first check came to a place where structure eta would have been asked. -/
 def DeclsChecked.asked : DeclsChecked → List Fragment.Name
   | .plain _ r => r.st.askedR
   | .given r => r.run.asked
+  | .hidden r => r.run.asked
 
-theorem known_items {recs : List Rec} {budget : Nat} : Known (checkDecls recs budget).items := by
+theorem contains_none {H : Std.HashSet Fragment.Name} (h : H.isEmpty = true) : (fun n => H.contains n) = noneHidden := funext fun _ => Std.HashSet.contains_of_isEmpty h
+
+theorem known_decls {recs : List Rec} {budget : Nat} : Known noneHidden (checkDecls recs budget).items := by
   unfold checkDecls
   split
   · exact known_run _
   · exact known_runA
 
-theorem items_srcs {recs : List Rec} {budget : Nat} (h : (checkDecls recs budget).items.length = recs.length) : (checkDecls recs budget).items.map (·.src) = recs := by
+theorem known_items {H : Std.HashSet Fragment.Name} {recs : List Rec} {budget : Nat} : Known (fun n => H.contains n) (checkHiding H recs budget).items := by
+  unfold checkHiding
+  split
+  · rename_i h
+    rw [contains_none h]
+    exact known_decls
+  · exact known_runH
+
+theorem decls_srcs {recs : List Rec} {budget : Nat} (h : (checkDecls recs budget).items.length = recs.length) : (checkDecls recs budget).items.map (·.src) = recs := by
   unfold checkDecls at h ⊢
   split at h
   · rename_i hg
@@ -266,6 +288,40 @@ theorem items_srcs {recs : List Rec} {budget : Nat} (h : (checkDecls recs budget
     rw [hd] at h ⊢
     exact run_srcs (by simpa [DeclsChecked.items, itemsOfRun, checkFile] using h)
   · exact runA_srcs h
+
+theorem items_srcs {H : Std.HashSet Fragment.Name} {recs : List Rec} {budget : Nat} (h : (checkHiding H recs budget).items.length = recs.length) :
+    (checkHiding H recs budget).items.map (·.src) = recs := by
+  unfold checkHiding at h ⊢
+  by_cases he : H.isEmpty = true
+  · rw [ite_eq_left he] at h ⊢
+    exact decls_srcs h
+  · rw [ite_eq_right he] at h ⊢
+    exact runH_srcs h
+
+/-- **What a yes to declarations says**: `N` is one of the bounds tried, every declaration is accepted where it stands (`FileOk`), and the level census passes at `N`. -/
+def Accepted (recs : List Rec) (N : Nat) : Prop :=
+  N ∈ verifyBounds ∧ FileOk false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true
+
+theorem checkDecls_accepted {recs : List Rec} {budget N : Nat} (h : (checkDecls recs budget).bound? = some N) : Accepted recs N := by
+  unfold checkDecls at h
+  split at h
+  · rename_i hg
+    obtain ⟨ds, rfl⟩ := eq_decls_of_givenNames hg
+    have hd : declsOf (ds.map .decl) = ds := by simp [declsOf, List.filterMap_map, Function.comp_def]
+    rw [hd] at h
+    exact checkFileA_yes ((checkFileA_bound_decls _ _ _ _).trans h)
+  · exact checkFileA_yes h
+
+/-- (0.18.0) **What a yes to declarations with opaque constants says**: as `Accepted`, and every declaration is accepted where the values of the opaque constants before it are hidden. -/
+theorem checkHiding_accepted {H : Std.HashSet Fragment.Name} {recs : List Rec} {budget N : Nat} (h : (checkHiding H recs budget).bound? = some N) :
+    Accepted recs N ∧ FileOkH (fun n => H.contains n) false Fragment.Env.empty recs := by
+  unfold checkHiding at h
+  split at h
+  · rename_i he
+    have h1 := checkDecls_accepted h
+    exact ⟨h1, by rw [contains_none he]; exact h1.2.1.toH⟩
+  · obtain ⟨h1, h2, h3⟩ := checkFileH_yes h
+    exact ⟨⟨h1, h2.fileOk .empty, h3⟩, h2⟩
 
 /-- (0.15.0) The answer of the second look at the declarations, with structure eta (`EtaFile.lean`). -/
 structure EtaCheck where
@@ -279,16 +335,16 @@ structure EtaCheck where
   cost : EtaCost := {}
 
 /-- **The second look**, at declarations that con-leche's rules did not settle: `c` is the first check's answer. None when it would be in vain (`mayPass`): a record was rejected, or one was declined that has the same environment in the second run and never came to a place where the rule would be asked. -/
-def checkEta (recs : List Rec) (budget : Nat) (c : DeclsChecked) (hc : c = checkDecls recs budget) : Option EtaCheck :=
-  if h : c.items.length = recs.length ∧ mayPass (Std.HashSet.ofList c.asked).contains c.items = true ∧ (c.items.any fun it => match it.outcome with | .accepted => false | _ => true) = true then
-    match etaRun budget c.items (by subst hc; exact known_items) with
+def checkEta (H : Std.HashSet Fragment.Name) (recs : List Rec) (budget : Nat) (c : DeclsChecked) (hc : c = checkHiding H recs budget) : Option EtaCheck :=
+  if h : c.items.length = recs.length ∧ mayPass (fun n => H.contains n) (Std.HashSet.ofList c.asked).contains c.items = true ∧ (c.items.any fun it => match it.outcome with | .accepted => false | _ => true) = true then
+    match etaRun (fun n => H.contains n) budget c.items (by subst hc; exact known_items) with
     | .error e => some { bound? := none, stopped := some e, cost := e.cost }
     | .ok ⟨(ns, cost), _⟩ => some { bound? := firstBound verifyBounds (fileDeclsA recs) defaultLevelBudget, needed := ns, cost }
   else none
 
 /-- **What a yes of the second look was found to be**: every record is accepted where it stands, by con-leche's rules and structure eta, and the level census passes at the bound. -/
-theorem checkEta_yes {recs : List Rec} {budget N : Nat} {c : DeclsChecked} {hc : c = checkDecls recs budget} {e : EtaCheck} (h : checkEta recs budget c hc = some e) (hN : e.bound? = some N) :
-    N ∈ verifyBounds ∧ FileOkE false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true := by
+theorem checkEta_yes {H : Std.HashSet Fragment.Name} {recs : List Rec} {budget N : Nat} {c : DeclsChecked} {hc : c = checkHiding H recs budget} {e : EtaCheck} (h : checkEta H recs budget c hc = some e) (hN : e.bound? = some N) :
+    N ∈ verifyBounds ∧ FileOkHE (fun n => H.contains n) false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true := by
   unfold checkEta at h
   split at h
   · rename_i h0
@@ -305,6 +361,14 @@ theorem checkEta_yes {recs : List Rec} {budget N : Nat} {c : DeclsChecked} {hc :
       rw [items_srcs h0.1] at hok
       exact hok
   · cases h
+
+/-- (0.18.0) The test of the constants that Lean's kernel knows by name: they are Lean's own (`kernelNamesOk?`), and neither they nor what they are made of is opaque in the file (`libraryShown?`). -/
+def namesOk? (f : ExportFile.File) (recs : List Rec) (H : Std.HashSet Fragment.Name) : Except String (PLift (KernelNamesOk f recs ∧ LibraryShown fun n => H.contains n)) :=
+  match libraryShown? ExportFile.fileOf H with
+  | .error e => .error e
+  | .ok ⟨h1⟩ => match kernelNamesOk? ExportFile.fileOf f recs with
+    | .error e => .error e
+    | .ok ⟨h2⟩ => .ok ⟨h2, h1⟩
 
 /-- The answer of `verifyBytes`. -/
 structure BytesCheck where
@@ -334,41 +398,44 @@ def verifyBytes (bytes : ByteArray) (budget : Nat) : BytesCheck :=
     | none => { read := .ok r }
     | some recs =>
       let written : Bool := decide (r.file.bytes = bytes) && r.file.inOrder
-      let c := checkDecls recs.1 budget
+      let c := checkHiding r.hidden.1 recs.1 budget
       match c.bound?, written with
       | some N, true =>
-        match kernelNamesOk? ExportFile.fileOf r.file recs.1 with
+        match namesOk? r.file recs.1 r.hidden.1 with
         | .ok _ => { read := .ok r, checked := some c, written := true, bound? := some N }
         | .error why => { read := .ok r, checked := some c, written := true, names := some why }
       | none, true =>
-        match checkEta recs.1 budget c rfl with
+        match checkEta r.hidden.1 recs.1 budget c rfl with
         | some e => match e.bound? with
           | some N =>
-            match kernelNamesOk? ExportFile.fileOf r.file recs.1 with
+            match namesOk? r.file recs.1 r.hidden.1 with
             | .ok _ => { read := .ok r, checked := some c, written := true, eta := some e, boundEta? := some N }
             | .error why => { read := .ok r, checked := some c, written := true, eta := some e, names := some why }
           | none => { read := .ok r, checked := some c, written := true, eta := some e }
         | none => { read := .ok r, checked := some c, written := true }
       | _, false => { read := .ok r, checked := some c, written := false }
 
-/-- **What a yes was found to be.** -/
-theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) :
-    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.inOrder = true ∧ f.Says recs ∧ KernelNamesOk f recs ∧ (checkDecls recs budget).bound? = some N := by
-  unfold verifyBytes at h
+/-- **What a yes was found to be**, of what the answer holds. -/
+theorem verifyBytes_read {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) :
+    ∃ r recs, (verifyBytes bytes budget).read = .ok r ∧ r.recs? = some recs ∧ r.file.bytes = bytes ∧ r.file.inOrder = true ∧ (KernelNamesOk r.file recs.1 ∧ LibraryShown fun n => r.hidden.1.contains n) ∧
+      (checkHiding r.hidden.1 recs.1 budget).bound? = some N := by
+  unfold verifyBytes at h ⊢
   split at h
   · cases h
-  · rename_i r _
+  · rename_i r hr
     split at h
     · cases h
-    · rename_i recs _
+    · rename_i recs hrecs
       simp only at h
       split at h
       · rename_i hc hw
         split at h
-        · rename_i hl _
+        · rename_i hl hk
+          have hw' := hw
           rw [Bool.and_eq_true, decide_eq_true_eq] at hw
           cases h
-          exact ⟨r.file, recs.1, hw.1, hw.2, recs.2, hl.down, hc⟩
+          refine ⟨r, recs, ?_, hrecs, hw.1, hw.2, hl.down, hc⟩
+          simp only [hc, hw']
         · cases h
       · split at h
         · split at h
@@ -377,33 +444,48 @@ theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes
         · cases h
       · cases h
 
-/-- **What a yes with structure eta was found to be.** (0.15.0) The parts about the bytes are those of `verifyBytes_found`. -/
-theorem verifyBytes_foundEta {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).boundEta? = some N) :
-    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.inOrder = true ∧ f.Says recs ∧ KernelNamesOk f recs ∧
-      N ∈ verifyBounds ∧ FileOkE false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true := by
-  unfold verifyBytes at h
+/-- **What a yes with structure eta was found to be**, of what the answer holds. (0.15.0) -/
+theorem verifyBytes_readHE {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).boundEta? = some N) :
+    ∃ r recs, (verifyBytes bytes budget).read = .ok r ∧ r.recs? = some recs ∧ r.file.bytes = bytes ∧ r.file.inOrder = true ∧ (KernelNamesOk r.file recs.1 ∧ LibraryShown fun n => r.hidden.1.contains n) ∧
+      N ∈ verifyBounds ∧ FileOkHE (fun n => r.hidden.1.contains n) false Fragment.Env.empty recs.1 ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs.1) = true ∧ coversZero A (fileDeclsA recs.1) = true := by
+  unfold verifyBytes at h ⊢
   split at h
   · cases h
-  · rename_i r _
+  · rename_i r hr
     split at h
     · cases h
-    · rename_i recs _
+    · rename_i recs hrecs
       simp only at h
       split at h
       · split at h <;> cases h
-      · rename_i _ hw
+      · rename_i hc hw
         split at h
         · rename_i e he
           split at h
           · rename_i N' hN
             split at h
-            · rename_i hl _
+            · rename_i hl hk
+              have hw' := hw
               rw [Bool.and_eq_true, decide_eq_true_eq] at hw
               cases h
-              exact ⟨r.file, recs.1, hw.1, hw.2, recs.2, hl.down, checkEta_yes he hN⟩
+              refine ⟨r, recs, ?_, hrecs, hw.1, hw.2, hl.down, checkEta_yes he hN⟩
+              simp only [hc, hw', he, hN]
             · cases h
           · cases h
         · cases h
       · cases h
+
+/-- **What a yes was found to be.** -/
+theorem verifyBytes_found {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).bound? = some N) :
+    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.inOrder = true ∧ f.Says recs ∧ KernelNamesOk f recs ∧ Accepted recs N := by
+  obtain ⟨r, recs, -, -, h1, h2, h3, h4⟩ := verifyBytes_read h
+  exact ⟨r.file, recs.1, h1, h2, recs.2, h3.1, (checkHiding_accepted h4).1⟩
+
+/-- **What a yes with structure eta was found to be.** (0.15.0) The parts about the bytes are those of `verifyBytes_found`. -/
+theorem verifyBytes_foundEta {bytes : ByteArray} {budget N : Nat} (h : (verifyBytes bytes budget).boundEta? = some N) :
+    ∃ (f : ExportFile.File) (recs : List Rec), f.bytes = bytes ∧ f.inOrder = true ∧ f.Says recs ∧ KernelNamesOk f recs ∧
+      N ∈ verifyBounds ∧ FileOkE false Fragment.Env.empty recs ∧ ∃ A, BoundedFragment.levelCensus N A (fileDeclsA recs) = true ∧ coversZero A (fileDeclsA recs) = true := by
+  obtain ⟨r, recs, -, -, h1, h2, h3, h4, h5, h6⟩ := verifyBytes_readHE h
+  exact ⟨r.file, recs.1, h1, h2, recs.2, h3.1, h4, h5.fileOkE .empty, h6⟩
 
 end ProvedCore

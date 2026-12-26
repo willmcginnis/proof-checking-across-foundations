@@ -434,11 +434,15 @@ def RecSays (r : RecRec) (R : FRec) : Prop :=
   T.ConstSays r.const R.c ∧ R.numParams = r.numParams ∧ R.numMotives = r.numMotives ∧ R.numMinors = r.numMinors ∧ R.numIndices = r.numIndices ∧
     R.k = r.k ∧ Each T.RuleSays r.rules R.rules ∧ r.isUnsafe = false
 
-/-- **What one record declares.** (Left out: a definition's `hints`, and `all`. An `opaque` record, one marked unsafe or partial, and a block of several types say nothing here: a file with one is
-never checked.) -/
+/-- **What one record declares.** (Left out: a definition's `hints`, and `all`. A record marked unsafe or partial, and a block of several types, say nothing here: a file with one is never checked.)
+
+**`opaq` says a record otherwise than the file.** `opaque c : T := v` is the declaration `def c : T := v` here, and "def" means only: `c` has the type `T`, and in the model it has the value of `v`. The file does not say more, and Lean does not take `c = v` by unfolding `c`.
+From `Says` alone a reader would not learn that. That nothing after the record used `v`, and that every declaration would pass the rules with any other value accepted there, is a second theorem about the same yes, `verifyBytes_hides` (bounded-fragment/link/), which takes the opaque constants from the file's
+records (`Tables.IsOpaque`, OpaqueNames.lean). Of a file that has any, neither theorem should be told without the other. -/
 inductive DeclSays : DeclRec → Rec → Prop
   | defn {c v h al C V} : T.ConstSays c C → T.TermSays v V → DeclSays (.defnD c v h .safe al) (.decl (.defn C V))
   | thm {c v al C V} : T.ConstSays c C → T.TermSays v V → DeclSays (.thmD c v al) (.decl (.thm C V))
+  | opaq {c v al C V} : T.ConstSays c C → T.TermSays v V → DeclSays (.opaqueD c v false al) (.decl (.defn C V))
   | ax {c C} : T.ConstSays c C → DeclSays (.axiomD c false) (.ax C)
   | ind {t cs rs X Cs Rs} : T.TypeSays t X → Each (T.CtorSays X) cs Cs → Each T.RecSays rs Rs → DeclSays (.indD [t] cs rs) (.decl (.induct [X] Cs Rs))
 

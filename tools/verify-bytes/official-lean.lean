@@ -1,8 +1,9 @@
 /-
 SPDX-License-Identifier: MIT OR Apache-2.0
-official-lean.lean 0.2.1 (2026-12-24; 0.2.1: every exception of the kernel by its name; 0.2.0: a block's constructors go in the order of its type's own list, as Lean's program for export files takes them, and a definition keeps its hints; an error is exit code 1, and the last line says that
+official-lean.lean 0.4.0 (2026-12-25; 0.4.0: axioms, and Lean's four quotient constants; 0.3.0: opaque constants, unsafe ones too; 0.2.1: every exception of the kernel by its name; 0.2.0: a block's constructors go in the order of its type's own list, as Lean's program for export files takes them, and a definition keeps its hints; an error is exit code 1, and the last line says that
 the run came to its end): what Lean's own kernel says of an export file. A test, in Lean, of the Lean that runs it. The declarations are added
-one by one to an EMPTY environment (trust level 0) through `Environment.addDeclCore`; an inductive block goes in as `Declaration.inductDecl`, so the kernel builds its own recursor. Axioms and quotient records are not read (an error).
+one by one to an EMPTY environment (trust level 0) through `Environment.addDeclCore`; an inductive block goes in as `Declaration.inductDecl`, so the kernel builds its own recursor.
+An axiom goes in as it is written: whether it is one of Lean's own is not asked here. The first of the four quotient records has the kernel make its own four constants, and the type of each record has to be that of the kernel's constant.
 Run: lean --run official-lean.lean FILE...
 -/
 import Lean
@@ -113,6 +114,9 @@ def step (env : Environment) (j : Json) : M (Environment × Bool) := do
   else if has j "thm" then
     let d ← obj j "thm"; let n ← nm d "name"
     add s!"theorem {n}" (.thmDecl { name := n, levelParams := ← nms d "levelParams", type := ← ex d "type", value := ← ex d "value" })
+  else if has j "opaque" then
+    let d ← obj j "opaque"; let n ← nm d "name"
+    add s!"opaque constant {n}" (.opaqueDecl { name := n, levelParams := ← nms d "levelParams", type := ← ex d "type", value := ← ex d "value", isUnsafe := ← IO.ofExcept (← obj d "isUnsafe").getBool?, all := ← nms d "all" })
   else if has j "inductive" then
     let d ← obj j "inductive"
     let records ← (← arr d "ctors").toList.mapM fun c => do pure ({ name := ← nm c "name", type := ← ex c "type" } : Constructor)
@@ -125,6 +129,16 @@ def step (env : Environment) (j : Json) : M (Environment × Bool) := do
       return r
     unless ctors.length == records.length do throw (IO.userError s!"{n}: a constructor's record that its list does not name")
     add s!"inductive block {n}" (.inductDecl (← nms t "levelParams") (← nat t "numParams") [{ name := n, type := ← ex t "type", ctors }] false)
+  else if has j "axiom" then
+    let d ← obj j "axiom"; let n ← nm d "name"
+    add s!"axiom {n}" (.axiomDecl { name := n, levelParams := ← nms d "levelParams", type := ← ex d "type", isUnsafe := ← IO.ofExcept (← obj d "isUnsafe").getBool? })
+  else if has j "quot" then
+    let d ← obj j "quot"; let n ← nm d "name"
+    let (env, ok) ← if (← str d "kind") == "type" then add s!"quotient constants, at {n}" .quotDecl else pure (env, true)
+    let (ps, type) := (← nms d "levelParams", ← ex d "type")
+    match env.find? n with
+    | some (.quotInfo c) => if c.levelParams == ps && c.type == type then pure (env, ok) else IO.println s!"  LEAN REJECTED quotient constant {n}: its type is not that of Lean's own"; pure (env, false)
+    | _ => IO.println s!"  LEAN REJECTED quotient constant {n}: not one of Lean's own"; pure (env, false)
   else throw (IO.userError s!"record not supported: {(j.compress.take 80)}")
 
 def one (path : String) : M Bool := do
@@ -142,7 +156,7 @@ def one (path : String) : M Bool := do
   return all
 
 def main (args : List String) : IO UInt32 := do
-  IO.println s!"official-lean.lean 0.2.1 on Lean {Lean.versionString}"
+  IO.println s!"official-lean.lean 0.4.0 on Lean {Lean.versionString}"
   let mut errors := 0
   for a in args do
     IO.println s!"FILE {a}"

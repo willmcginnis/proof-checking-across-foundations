@@ -86,6 +86,14 @@ def sayDecl (c : Ctx T) (env : Env) : (d : DeclRec) → M T (OneRead T d)
     let V ← sayTerm c env c.depth 0 [] v
     let d := FDecl.thm C.1 V.1
     pure ⟨.whole (.decl d), .whole (.thm C.2 V.2), d, #[(C.1.name, ⟨C.1.lparams, C.1.type, .opaqueC⟩)]⟩
+  | .opaqueD x v u _ => do
+    let C ← sayConst c env x
+    let V ← sayTerm c env c.depth 0 [] v
+    -- what `pieces` reads of it: a name with a type, as Lean's kernel has it, so no projection's type is found by its value
+    if h : u = false then
+      let d := FDecl.defn C.1 V.1
+      pure ⟨.whole (.decl d), h ▸ .whole (.opaq C.2 V.2), d, #[(C.1.name, ⟨C.1.lparams, C.1.type, .opaqueC⟩)]⟩
+    else throw "an opaque constant that is not safe"
   | .axiomD x u => do
     let C ← sayConst c env x
     if h : u = false then pure ⟨.whole (.ax C.1), h ▸ .whole (.ax C.2), .thm C.1 C.1.type, #[(C.1.name, ⟨C.1.lparams, C.1.type, .opaqueC⟩)]⟩

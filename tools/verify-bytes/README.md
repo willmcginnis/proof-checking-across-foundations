@@ -14,8 +14,9 @@ of [`verify-tests/`](../../verify-tests/README.md). They are ordinary programs, 
 | `structure_files.py`, `recursive-structure.ndjson`, `RecursiveStructure.lean` | files with a structure that has a recursive field, and projections of it |
 | `literal_files.py` | files whose numbers or strings are over constants that are not Lean's |
 | `kernel_files.py` | 43 files that try what Lean's kernel does by a constant's name, or beyond con-leche's rules, each with the answers wanted of `verify`, of Lean's kernel, of nanoda and of con-leche |
-| `handmade.py` | a module that two of these use |
-| `official-lean.lean` | gives the declarations of a file one by one to the kernel of the Lean that runs it. The kernel makes the recursors itself. Axioms and quotient records are not read |
+| `opaque_files.py` | 61 tests of opaque constants, comparisons with `def` among them, each with the answers wanted of the same four |
+| `handmade.py` | a module that three of these use |
+| `official-lean.lean` | gives the declarations of a file one by one to the kernel of the Lean that runs it. The kernel makes the recursors itself. An axiom is given as it stands, whether it is Lean's or not; of the quotient constants the kernel makes its own, and the file's records are compared with them |
 
 [`run.sh`](../../verify-tests/run.sh) runs all of these but `library_sources.py`. To use the first alone, in this directory:
 

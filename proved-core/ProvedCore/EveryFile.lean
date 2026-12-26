@@ -20,7 +20,7 @@ bound (`bound? = some N`), or no (`none`). A yes at `N` means that two things we
 
 What a yes implies is proved, for every list of declarations, in the package `bounded-fragment/link/`, module `BoundedFragmentLink.EveryFile`. This module proves
 the two checking functions below equal (`checkFile_eq`). The command `proved-core verify` (`ProvedCoreMain.lean`) calls `verifyBytes`, which asks `checkFile` of the declarations that the file's records say,
-when there is neither an axiom nor a quotient constant among them; and the theorems of that module are about `checkFile`.
+when there is neither an axiom, nor a quotient constant, nor (0.18.0) an opaque constant among them (else `checkFileA` or `checkFileH`: `checkHiding`, VerifyBytes.lean); and the theorems of that module are about `checkFile`.
 (Since 0.15.0 the command has a second kind of yes, with structure eta, which is not a yes of `checkFile`: EtaFile.lean.)
 
 The list of level values (`levelPairs`) is found by an unproved search and then checked, so the theorems need nothing
@@ -35,8 +35,8 @@ remembers the larger stored parts (`LevelSearch.lean`), and its attribute `csimp
 proof.
 
 A file has definitions, theorems and inductive blocks here and nothing else (`Checker.Translate.FDecl` has these three
-constructors): a file with an opaque constant is declined by the reader, and one with an axiom or a quotient constant
-is declined or goes to `checkFileA` (`AxiomFile.lean`): neither reaches `checkFile`.
+constructors): a file with an opaque constant is declined by `check`, and (0.18.0) goes to `checkFileH` (`HiddenFile.lean`) by `verify`; without opaque constants, one with an axiom
+or a quotient constant is declined by `check` and goes to `checkFileA` (`AxiomFile.lean`) by `verify`: none of them reaches `checkFile`.
 -/
 
 namespace ProvedCore
@@ -112,7 +112,7 @@ def checkFileFast (bounds : List Nat) (decls : List Checker.Translate.FDecl) (bu
         bounds.find? fun N => LevelSearch.below N ix ds xs
       else none }
 
-/-- **The function compiled for `checkFile` equals it.** `verifyBytes`, what `verify` calls, asks it of the declarations that a file's records say, when there is neither an axiom nor a quotient constant among them. -/
+/-- **The function compiled for `checkFile` equals it.** `verifyBytes`, what `verify` calls, asks it of the declarations that a file's records say, when there is neither an axiom, nor a quotient constant, nor an opaque constant among them. -/
 @[csimp] theorem checkFile_eq : @checkFile = @checkFileFast := by
   funext bounds decls budget levelBudget
   unfold checkFile checkFileFast

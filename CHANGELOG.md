@@ -9,6 +9,69 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.22.0] - 2026-12-26
+
+**Lean's own kernel has checked a proof that all 3,090 numbered propositions that release 16.0.0 of the Principia formalization proves, with everything they use, pass con-leche's rules** (milestone EF12). In short:
+
+> Lean's own kernel has checked a proof that the declarations of one file pass con-leche's rules for Lean. The file
+> has all 3,090 numbered propositions of volume I that release 16.0.0 of the Principia formalization proves, by its
+> own count, with everything they use: 6,646 declaration records, no axiom among them. (145 of the 3,235 propositions
+> that volume I asserts are not among the 3,090; 115 of them are those of ✱63 to ✱65.) So these declarations have a
+> model in Mathlib's set theory, at a limited range of level values (values of their universe levels), and no theorem
+> among them states one of three kinds of false statement. The model is of these declarations, not of the book's
+> formulas. No program's verdict is assumed. nanoda, a second kernel for Lean, accepts the two theorems, and all they
+> use.
+>
+> Each proposition says in Lean that a formula can be derived in a system that the formalization defines, most of them
+> under premises: of the 3,091 names under which they are proved 2,736 have the axiom of reducibility as one, 652 that
+> some symbol is given by a predicative function, 46 a condition of extensionality, 19 a condition of another kind;
+> 351 have none. The formalization says which of these conditions the book does not print. That its system or a
+> statement is the book's is not said here: the propositions are matched by name only.
+>
+> What Lean's kernel accepts is the proof. Five of the declaration records, as our reader wrote them, it refuses, for
+> universe levels written in another way. The theorem is about the list of declarations in Lean that this reader, a
+> program, made from the file, not about the bytes of the file. Trusted are Lean's kernel, with its three axioms and
+> universes; that con-leche's rules are Lean's; Lean's exporter; our script that cut the propositions out; and the
+> reader.
+
+The statement in full, the premises, and what it does not say: [docs/progress.md](docs/progress.md#all-numbered-propositions-of-one-release-with-a-proof-that-leans-own-kernel-checked).
+
+**`proved-core verify` takes files with opaque constants** (milestone EF11). In short:
+
+> Lean's `opaque` declares a constant whose value is checked and then hidden from what follows. `proved-core verify`
+> takes such constants now. The theorem about the bytes of a file reads each as a definition: in the model it has the
+> value that the file gives it, at the level values that the model covers. A second theorem, always told with the
+> first, says that every later declaration passes the rules without that value: there the constant is a name with a
+> type. And if the value of one of them is replaced by any other that is accepted in its place, every declaration
+> passes the rules again; of the universe levels this says nothing. Both are theorems in Lean, for every file with a
+> yes, of either kind, about the function that the program runs; that the compiled program computes it is trusted. A
+> file gets no yes if it declares as opaque a constant that Lean's kernel computes with, compares by name or writes
+> numbers and strings with, or one that these are made of in Lean's library. As before, a yes does not say that Lean's
+> own kernel would accept the file: we know of one with an opaque constant that it refuses.
+
+The statement in full, what it does not say, and which theorems changed: [docs/progress.md](docs/progress.md#opaque-constants).
+
+**Lean's own library.** At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 44,808 of the 71,839 theorems of `Init` and `Std` of Lean 4.34.1, and by con-leche's rules alone to one with 37,432; with ten times that budget an earlier build of version 0.18.0 said yes, with structure eta, to one with 51,414. In each of these files two notes of Lean's, `autoParam` and `optParam`, are written out first: [docs/progress.md](docs/progress.md#leans-own-library).
+
+**Release 16.0.0 of the Principia formalization.** At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 13,388 of its 13,453 theorems, and by con-leche's rules alone to one with 12,819 of them. All 3,090 numbered propositions of volume I that the release proves, by its own count, are in both. [docs/progress.md](docs/progress.md#release-1600-of-the-principia-formalization). `principia-file/` has the steps.
+
+### Added
+
+- Milestones EF11 and EF12, met.
+- `kernel-acceptance/` 0.5.0, with its link package 0.7.0: the library `KernelAcceptancePropositions`, and the file in `subjects/principia-16.0.0-b5cada2/`. It is built by commands of its own ([kernel-acceptance/](kernel-acceptance/README.md#building)).
+- `proved-core/` 0.18.0: opaque constants in `verify` (`Hidden.lean`, `HiddenFile.lean`, `OpaqueNames.lean`); and, from 0.17.0, the memory of the reader (`ProjWork.lean`).
+- `bounded-fragment/`, link package 0.15.0: `OpaqueBytes.lean`, with `verifyBytes_hides` and `verifyBytes_hides_eta`.
+- `tools/verify-bytes/opaque_files.py`, which writes 61 tests of opaque constants, comparisons with `def` among them, and the test `opaque` of `verify-tests/`.
+
+### Changed
+
+- **A file with an opaque constant can have a yes now, and had none before.** The line of the answer that begins `opaque constants:` tells such a file.
+- **The Lean text of `verifyBytes_operations`** (milestone EF8). By itself it is weaker than before; for a file without opaque constants `verifyBytes_operations_noneOpaque` has the older text ([what changed](docs/progress.md#the-arithmetic-of-leans-kernel)). Two more theorems, `verifyBytes_found` in `proved-core/` and `yes_covers_most` in `bounded-fragment/link/`, have another text in the same place.
+- `verify_yes`, `verifyWith_yes`, `verifyBytes_yes`, `verifyBytes_means`, `verifyBytes_means_eta`, `verifyBytes_bound` and `verifyBytes_operationsEta` keep their texts. All but the first two now speak of files with opaque constants as well, since one definition under them has a clause more.
+- **The reader remembers what it has worked out** when it looks for the type of a projection. Files with many projections cost less of their limit. One projection may cost 10,000,000 steps at most, whatever `--budget` says; so with a budget above the usual one a file can lose a yes that it had ([proved-core/](proved-core/README.md#what-a-run-costs)).
+- [docs/what-a-yes-rests-on.md](docs/what-a-yes-rests-on.md) has opaque constants, and with them one more way to a file with a yes that Lean's kernel refuses (row 14 of the second table).
+- The README is shorter: the older results are pointers now. Their texts are in [docs/progress.md](docs/progress.md) and, in short, further down in this file.
+
 ## [0.21.0] - 2026-12-25
 
 **`proved-core verify` has a second kind of yes, with structure eta** (milestone EF9). In short:

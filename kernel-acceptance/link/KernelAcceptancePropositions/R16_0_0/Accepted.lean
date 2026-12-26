@@ -1,0 +1,92 @@
+/-
+SPDX-License-Identifier: MIT OR Apache-2.0
+Part of kernel-acceptance/link. Written by a program of this project (not published): do not edit.
+-/
+import KernelAcceptancePropositions.R16_0_0.Part001
+import KernelAcceptancePropositions.R16_0_0.Part002
+import KernelAcceptancePropositions.R16_0_0.Part003
+import KernelAcceptancePropositions.R16_0_0.Part004
+import KernelAcceptancePropositions.R16_0_0.Part005
+import KernelAcceptancePropositions.R16_0_0.Part006
+import KernelAcceptancePropositions.R16_0_0.Part007
+import KernelAcceptancePropositions.R16_0_0.Part008
+import KernelAcceptancePropositions.R16_0_0.Part009
+import KernelAcceptancePropositions.R16_0_0.Part010
+import KernelAcceptancePropositions.R16_0_0.Part011
+import KernelAcceptancePropositions.R16_0_0.Part012
+import KernelAcceptancePropositions.R16_0_0.Part013
+import KernelAcceptancePropositions.R16_0_0.Part014
+import KernelAcceptancePropositions.R16_0_0.Part015
+import KernelAcceptancePropositions.R16_0_0.Part016
+import KernelAcceptancePropositions.R16_0_0.Part017
+import KernelAcceptancePropositions.R16_0_0.Part018
+import KernelAcceptancePropositions.R16_0_0.Part019
+import KernelAcceptancePropositions.R16_0_0.Part020
+import KernelAcceptancePropositions.R16_0_0.Part021
+import KernelAcceptancePropositions.R16_0_0.Part022
+import KernelAcceptancePropositions.R16_0_0.Part023
+import KernelAcceptancePropositions.R16_0_0.Part024
+import KernelAcceptancePropositions.R16_0_0.Part025
+import KernelAcceptancePropositions.R16_0_0.Part026
+import KernelAcceptancePropositions.R16_0_0.Part027
+import KernelAcceptancePropositions.R16_0_0.Part028
+import KernelAcceptancePropositions.R16_0_0.Part029
+import KernelAcceptancePropositions.R16_0_0.Part030
+import KernelAcceptancePropositions.R16_0_0.Part031
+import KernelAcceptancePropositions.R16_0_0.Part032
+import KernelAcceptancePropositions.R16_0_0.Part033
+import KernelAcceptancePropositions.R16_0_0.Part034
+import KernelAcceptancePropositions.R16_0_0.Part035
+import KernelAcceptancePropositions.R16_0_0.Part036
+import KernelAcceptancePropositions.R16_0_0.Part037
+import KernelAcceptancePropositions.R16_0_0.Part038
+import KernelAcceptancePropositions.R16_0_0.Part039
+import KernelAcceptancePropositions.R16_0_0.Part040
+import KernelAcceptancePropositions.R16_0_0.Part041
+import KernelAcceptancePropositions.R16_0_0.Part042
+import KernelAcceptancePropositions.R16_0_0.Part043
+import KernelAcceptancePropositions.R16_0_0.Part044
+import KernelAcceptancePropositions.R16_0_0.Part045
+import KernelAcceptancePropositions.R16_0_0.Part046
+import KernelAcceptancePropositions.R16_0_0.Part047
+import KernelAcceptancePropositions.R16_0_0.Part048
+import KernelAcceptancePropositions.R16_0_0.Part049
+import KernelAcceptancePropositions.R16_0_0.Part050
+import KernelAcceptancePropositions.R16_0_0.Part051
+import KernelAcceptancePropositions.R16_0_0.Part052
+import KernelAcceptancePropositions.R16_0_0.Part053
+import KernelAcceptancePropositions.R16_0_0.Part054
+import KernelAcceptancePropositions.R16_0_0.Part055
+import KernelAcceptancePropositions.R16_0_0.Part056
+import KernelAcceptancePropositions.R16_0_0.Part057
+import KernelAcceptancePropositions.R16_0_0.Part058
+import KernelAcceptancePropositions.R16_0_0.Part059
+import KernelAcceptancePropositions.R16_0_0.Part060
+import KernelAcceptancePropositions.R16_0_0.Part061
+import KernelAcceptancePropositions.R16_0_0.Part062
+import KernelAcceptancePropositions.R16_0_0.Part063
+import KernelAcceptancePropositions.R16_0_0.Part064
+import KernelAcceptancePropositions.R16_0_0.Part065
+import KernelAcceptancePropositions.R16_0_0.Part066
+import KernelAcceptancePropositions.R16_0_0.Part067
+import KernelAcceptancePropositions.R16_0_0.Part068
+import KernelAcceptancePropositions.R16_0_0.Part069
+import KernelAcceptancePropositions.R16_0_0.Part070
+import KernelAcceptancePropositions.R16_0_0.Part071
+import KernelAcceptancePropositions.R16_0_0.Part072
+import KernelAcceptancePropositions.R16_0_0.Part073
+import KernelAcceptancePropositions.R16_0_0.Part074
+import KernelAcceptancePropositions.R16_0_0.Part075
+import KernelAcceptancePropositions.R16_0_0.Part076
+import KernelAcceptancePropositions.R16_0_0.Part077
+
+/-!
+# The file is accepted, record after record
+-/
+
+set_option Elab.async false
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+open KernelAcceptance.Producer in
+#assemble_file KernelAcceptancePropositions.R16_0_0.File.recs into KernelAcceptancePropositions.R16_0_0.File

@@ -118,7 +118,7 @@ not the identity on its type argument is declined, after its own check
 (`ProvedCore.annNameWhy`).
 
 (0.7.1) `proved-core verify [--budget N] FILE` reads the file the same way
-and answers with `ProvedCore.checkFile` (`ProvedCore/EveryFile.lean`), the
+and answered then with `ProvedCore.checkFile` (`ProvedCore/EveryFile.lean`; since 0.10.0 with `checkFileA` for a file with axioms, and since 0.12.0 with `ProvedCore.verifyBytes`, which asks one of these or, since 0.18.0, `checkFileH`), the
 function the theorem for every file is about
 (`BoundedFragmentLink.verify_yes`, package `bounded-fragment/link/`): the
 proved core accepts every declaration, and the file's universe levels stay
@@ -260,11 +260,16 @@ There is no second look when a record was rejected, or when a declined one, with
 (0.16.0) After a yes two things are asked, on which the yes does not depend, and each has a line. `with the widest cover:` when no other accepted reading of the same bytes covers more level values, at any bound (`ProvedCore.widestCover`,
 `BoundedFragmentLink.verifyBytes_bound`), else `could not show`, with the declaration where the test stopped, and the projection where it is known (a limit can end the test before); that the bound is the least possible is said by neither. After the first the words on what is trusted no longer name the levels that the reader writes into projections. And which of the fourteen operations that Lean's kernel computes by name the file declares, and whether each gives by
 con-leche's rules the value of Lean's function of that name (`ProvedCore.operationsCompute`, `ProvedCore.verifyBytes_operations`).
+
+(0.18.0) `verify` takes a file with opaque constants. Such a record is a definition of the file's declarations, whose value the check hides from every later declaration: to these the constant is a name with a type.
+A yes says so with the line `opaque constants:`, with their number and names (the first twenty), and names `BoundedFragmentLink.verifyBytes_hides` beside `verifyBytes_means`: that the constant has its value in the model, and that no later
+declaration was checked with it, belong together. An unsafe opaque constant is declined as before; so is a file in which one of the constants that Lean's kernel computes by name, or one that these are made of in Lean's library, is opaque. `check` declines every opaque
+constant, as before. Nothing changed for a file without them.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.16.0 (built 2026-12-24)"
+def version : String := "proved-core 0.18.0 (built 2026-12-25)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"
@@ -394,8 +399,13 @@ structure After where
   /-- The operations that the file declares, of the fourteen; and does each compute as Lean's function? -/
   operations : List String
   compute : Bool
+  /-- (0.18.0) The constants that the file declares opaque, in its order. -/
+  opaques : List String := []
 
-def After.none : After := ⟨some ("", ""), [], false⟩
+def After.none : After := { least := some ("", ""), operations := [], compute := false }
+
+/-- (0.18.0) The names that the file's records declare opaque (`ReadBytes.hidden`), in the order of the declarations. -/
+def opaquesOf (rd : ProvedCore.ReadBytes) (recs : List ProvedCore.Rec) : List String := (recs.flatMap ProvedCore.Rec.declares).filter rd.hidden.1.contains
 
 /-- The names of the fourteen operations that Lean's kernel computes by name (`KernelOps.lean`). -/
 def operationNames : List String :=
@@ -412,6 +422,11 @@ def After.of (r : ProvedCore.BytesCheck) (budget : Nat) : After where
       | Option.none => []
     | .error _ => []
   compute := ProvedCore.operationsCompute r
+  opaques := match r.read with
+    | .ok rd => match rd.recs? with
+      | some recs => opaquesOf rd recs.1
+      | Option.none => []
+    | .error _ => []
 
 /-- A name in quotes, a quote in it written twice: a name can hold a comma. -/
 def quotedName (n : String) : String :=
@@ -430,10 +445,20 @@ def operationsLine (theoremName : String) (names : List String) (compute : Bool)
       (if compute then "By con-leche's rules each gives, at all numbers, the value of Lean's function of that name (ProvedCore." ++ theoremName ++ ", by the test ProvedCore.operationsCompute)."
         else "That each gives, by con-leche's rules, the value of Lean's function of that name is not shown.")
 
-def After.lines (a : After) (theoremName : String) : List String := [coverLine a.least, operationsLine theoremName a.operations a.compute]
+/-- (0.18.0) The line on the file's opaque constants: how many and which, the first twenty of them; what was not used, and what they are in the model, said together. -/
+def opaqueLine (theoremName : String) (names : List String) : String :=
+  "opaque constants: " ++ toString names.length ++ " (" ++ ", ".intercalate ((names.take 20).map quotedName) ++ (if names.length ≤ 20 then "" else ", and " ++ toString (names.length - 20) ++ " more") ++ "): " ++
+    "no declaration was checked with the value of one that stands before it: to it that constant is a name with a type, and with any other value that is accepted in that place every declaration would pass the rules again (the universe bound is counted with the file's own values); in the model each has the value that the file gives it (BoundedFragmentLink." ++ theoremName ++ ")"
+
+def After.lines (a : After) (operations opaques : String) : List String :=
+  (if a.opaques = [] then [] else [opaqueLine opaques a.opaques]) ++ [coverLine a.least, operationsLine operations a.operations a.compute]
+
+/-- (0.18.0) Which theorem says what a yes means: for a file with opaque constants two, that belong together. -/
+def After.saidBy (a : After) (means hides : String) : String :=
+  if a.opaques = [] then means else means ++ ", and BoundedFragmentLink." ++ hides ++ ", which says the same and that the values of the opaque constants were used by nothing after them"
 
 /-- The yes there was: by con-leche's rules. -/
-def YesKind.conLeche (a : After) : YesKind := ⟨"", "con-leche's rules for Lean", trustedWordsBy "verifyBytes_means" a.least.isNone, a.lines "verifyBytes_operations"⟩
+def YesKind.conLeche (a : After) : YesKind := ⟨"", "con-leche's rules for Lean", trustedWordsBy (a.saidBy "verifyBytes_means" "verifyBytes_hides") a.least.isNone, a.lines "verifyBytes_operations" "verifyBytes_hides"⟩
 
 /-- (0.15.0) The line that names the definitions and theorems that were declined without structure eta, within the budget there was, and accepted with it. -/
 def etaNeededLine (needed : List String) : String :=
@@ -447,7 +472,7 @@ def etaCostLines (budget : Nat) (c : ProvedCore.EtaCost) : List String :=
 
 /-- (0.15.0) A yes with structure eta, without which the definitions and theorems `needed` were declined; `more`: further lines. -/
 def YesKind.eta (a : After) (needed more : List String) : YesKind :=
-  ⟨"yes, with structure eta: ", "con-leche's rules for Lean and structure eta (a value of a structure is its constructor at its fields)", trustedWordsBy "verifyBytes_means_eta" a.least.isNone, etaNeededLine needed :: more ++ a.lines "verifyBytes_operationsEta"⟩
+  ⟨"yes, with structure eta: ", "con-leche's rules for Lean and structure eta (a value of a structure is its constructor at its fields)", trustedWordsBy (a.saidBy "verifyBytes_means_eta" "verifyBytes_hides_eta") a.least.isNone, etaNeededLine needed :: more ++ a.lines "verifyBytes_operationsEta" "verifyBytes_hides_eta"⟩
 
 /-- What `verify` prints for a file's declarations: `r` is `checkFile`'s answer, and nothing else decides whether the
 first word is ACCEPTED. For a no the reasons are those `check` prints. -/
@@ -512,10 +537,17 @@ def verifyReportA (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list :
       ⟨2, [noBoundLine (ProvedCore.levelsUndecidedA fs ProvedCore.defaultLevelBudget), "bound: none"]⟩
     else ⟨s.code, s.first :: "bound: none (levels are looked at only when every record is accepted)" :: s.detail⟩
 
+/-- (0.18.0) What `verify` prints for the records of a file with opaque constants: as for one without them; the line that names them is among the lines of the kind of yes. -/
+def hidingReport (fs : List ProvedCore.Rec) (r : ProvedCore.FileCheckA) (list : Bool) (lastQuot : Option String) (k : YesKind) : Outcome :=
+  match r.bound?, ProvedCore.givenNames fs with
+  | some n, [] => verifyReport (ProvedCore.declsOf fs) { st := ProvedCore.St.empty, bound? := some n } list k
+  | _, _ => verifyReportA fs r list lastQuot k
+
 /-- (0.12.0) What `verify` prints for the declarations that were checked. -/
 def checkedReport (rd : ProvedCore.ReadBytes) (list : Bool) (a : After) : ProvedCore.DeclsChecked → Outcome
   | .plain decls r => verifyReport decls r list (.conLeche a)
   | .given r => verifyReportA (match rd.recs? with | some recs => recs.1 | none => []) r list rd.old.lastQuot (.conLeche a)
+  | .hidden r => hidingReport (match rd.recs? with | some recs => recs.1 | none => []) r list rd.old.lastQuot (.conLeche a)
 
 /-- (0.12.0) What `verify` prints when every declaration is accepted and the file is not written as the exporter writes. -/
 def notWrittenReport (bytes : ByteArray) (rd : ProvedCore.ReadBytes) : Outcome :=

@@ -16,6 +16,9 @@ every number and every string is what Lean's kernel takes it for, over Lean's ow
 
 **It does not say that Lean's kernel would accept the file.** The proofs are checked after projections, numbers and strings are written out, and two terms that Lean tells apart may then be one: a file is known with a true theorem that has
 a yes and that Lean rejects (verify-tests/rs-rec-is-proj.ndjson; docs/what-a-yes-rests-on.md). What is accepted is true in the model as said.
+
+**A file with opaque constants** (0.15.0): `opaque c : T := v` stands in the declarations as `def c : T := v`, which says that `c` has the value of `v` in the model. That nothing after it was checked with that value is another theorem about the same yes,
+`verifyBytes_hides` (OpaqueBytes.lean), and of such a file neither should be told without the other.
 -/
 
 namespace BoundedFragmentLink
@@ -40,7 +43,9 @@ or not the file has a number; and no constant's name begins with `_nested`, whic
 * `M` is as `GoodWith` says of its model (`ModelOf`);
 * a well-typed term that is written as a projection is has the value of the field, or is a proof, if it and its context are within the bound and its variables have values of their types (`ProjectionsAreFields`);
 * so it is with what stands in the file's declarations for each projection record of `f`, at the level values covered (`FileProjections`);
-* for every number and every string of `f` the file declares Lean's own constants, and the term for it has the type `Nat` or `String` and the value of what Lean's kernel takes it for (`FileLiterals`). -/
+* for every number and every string of `f` the file declares Lean's own constants, and the term for it has the type `Nat` or `String` and the value of what Lean's kernel takes it for (`FileLiterals`).
+
+A constant that the file declares `opaque` stands in `recs` as a definition: that is what its value is in the model, and not that later proofs had it. That they did not is `verifyBytes_hides` (OpaqueBytes.lean), which belongs beside this theorem for a file that has one. -/
 theorem verifyBytes_means (bytes : ByteArray) (budget N : Nat) (h : (verifyBytes bytes budget).bound? = some N) :
     ∃ (f : ExportFile.File) (recs : List Rec),
       f.bytes = bytes ∧ (∀ g : ExportFile.File, g.bytes = bytes → g = f) ∧
@@ -49,8 +54,8 @@ theorem verifyBytes_means (bytes : ByteArray) (budget N : Nat) (h : (verifyBytes
         ∃ M : Name → List Nat → ZFSet.{4}, @ModelOf N ZFSet.{4} (classesUpTo4 N hN) recs M ∧ @ProjectionsAreFields N ZFSet.{4} (classesUpTo4 N hN) recs M ∧
           @FileProjections N ZFSet.{4} (classesUpTo4 N hN) f.tables recs M ∧ @FileLiterals N ZFSet.{4} (classesUpTo4 N hN) f.tables recs M := by
   obtain ⟨f, recs, hb, ho, hs, hlit, hc⟩ := verifyBytes_found h
-  obtain ⟨h34, hN, hg⟩ := checkDecls_yes recs budget N hc
-  obtain ⟨-, hok, A, hlev, hcov⟩ := checkFileA_yes (checkFileA_of_checkDecls hc)
+  obtain ⟨h34, hN, hg⟩ := accepted_yes recs N hc
+  obtain ⟨-, hok, A, hlev, hcov⟩ := hc
   obtain ⟨m, hm, hsc, hE, hbelow, hfind⟩ := @fileOk_model N ZFSet.{4} (classesUpTo4 N hN) recs A hok hlev hcov
   exact ⟨f, recs, hb, fun g hg => ExportFile.File.bytes_injective (hg.trans hb.symm), ho, hs, hlit.names, hlit.nested, h34, hN, hg, _, hm,
     @projectionsAreFields N ZFSet.{4} (classesUpTo4 N hN) recs m hsc hE hfind,

@@ -10,7 +10,8 @@ import KernelAcceptance.RulesCensus
 # An export read into definitions
 
 `#read_file "PATH" into N` reads a lean4export file with proved-core's reader, the function `proved-core verify` reads every file with (`ProvedCore.Reader.readFileA`), and defines
-`N.r0`, `N.r1`, … (a declaration, or an axiom's constant, or the quotient constants) and `N.recs : List Rec`, the records in file order, with every shared part of a term shared. It is for
+`N.r0`, `N.r1`, … (a declaration, or an axiom's constant, or the quotient constants) and `N.recs : List Rec`, the records in file order, with every shared part of a term shared; for a file
+of declarations alone also `N.decls : List FDecl` and `N.recs_eq : N.recs = N.decls.map Rec.decl`. It is for
 files whose declarations are too large to be written out as Lean source. **What the theorems say is about `N.recs`; that it is the reading of the file is the reader's doing, and
 nothing here proves it.** The file's sha256 is for the caller to compare.
 -/
@@ -73,6 +74,14 @@ syntax (name := readFileCmd) "#read_file " str &" into " ident : command
       out := out.push (mkApp (mkConst con) (mkConst n))
       i := i + 1
     addDef (ns ++ `recs) (mkApp (mkConst ``List [0]) rT) (listE rT out.toList)
+    -- a file of declarations alone: the same list as declarations, `N.decls`, and `N.recs_eq : N.recs = N.decls.map Rec.decl`
+    if recs.all (fun | .decl _ => true | _ => false) then
+      let dT := mkConst ``FDecl
+      let ds := ns ++ `decls
+      addDef ds (mkApp (mkConst ``List [0]) dT) (listE dT (out.toList.map (·.appArg!)))
+      let lT := mkApp (mkConst ``List [0]) rT
+      let rhs := mkApp4 (mkConst ``List.map [0, 0]) dT rT (mkConst ``ProvedCore.Rec.decl) (mkConst ds)
+      addThm (ns ++ `recs_eq) (eqE lT (mkConst (ns ++ `recs)) rhs) (reflE lT (mkConst (ns ++ `recs)))
     IO.println s!"READ {path}: {recs.length} records ({(recs.filter fun | .ax _ => true | _ => false).length} axioms, {(recs.filter ProvedCore.Rec.isQuot).length} of quotient constants), {tr.rewritten} projections rewritten, {(← get).nodes.size} terms, reading {t1 - t0} ms, writing {(← IO.monoMsNow) - t1} ms"
   let ((), _) ← go.run {}
 

@@ -1,0 +1,20 @@
+{
+ "release": "16.0.0",
+ "commit": "b5cada219d63d7b4656cee4eeeeafd5abad07cf9",
+ "release_export_sha256": "488ff0657af101f8cf9a7a51512c860eaeb5b36157620c5c6759ec5d9630fe30",
+ "names": 3091,
+ "propositions": 3090,
+ "records": 6646,
+ "theorems": 5757,
+ "definitions": 838,
+ "inductive_types": 51,
+ "formalization_records": 6296,
+ "formalization_theorems": 5678,
+ "axioms": [],
+ "quotients": false,
+ "steps": 52152600,
+ "longest": 278890,
+ "bound": 4,
+ "parts": 77,
+ "level_parts": 13
+}

@@ -71,7 +71,7 @@ instance : Numbers.TermLike Tm where
 
 /-- Head reduction as arithmetic asks for it: `core` is `whnfCore` at the depth of the caller. -/
 def numStep (env : PEnv) (Γ : Ctx) (core : (t : Tm) → CM env.env {t' : Tm // TRed env.env Γ t t'}) :
-    Numbers.Step env.env Γ.toExprs Tm (MemoSt env.env) Fail where
+    Numbers.Step env.env (fun _ => Γ.toExprs) Tm (MemoSt env.env) Fail where
   core := core
   unfold t := do pure ((← unfold? env t).map fun ⟨b, hb⟩ => ⟨b, hb Γ⟩)
   budget := numBudget

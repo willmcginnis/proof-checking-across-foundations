@@ -197,3 +197,14 @@ ProvedCore.sparing?
 ProvedCore.widestCover_sparing
 ProvedCore.verifyBytes_readEta
 BoundedFragmentLink.verifyBytes_bound
+# What a yes says of a file with opaque constants
+ProvedCore.checkHiding_accepted
+ProvedCore.LibraryShown.of_leansOwn
+ProvedCore.FileOkH.fileOk
+ProvedCore.FileOkH.other_value
+ProvedCore.FileOkHE.fileOkE
+ProvedCore.FileOkHE.other_value
+BoundedFragmentLink.means_is
+BoundedFragmentLink.means_eta_is
+BoundedFragmentLink.verifyBytes_hides
+BoundedFragmentLink.verifyBytes_hides_eta

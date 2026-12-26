@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""test_judge_answer.py 0.4.1 (2026-12-25): judge_answer.py on small answers and altered copies of them: every alteration has to make it say no.
+"""test_judge_answer.py 0.4.2 (2026-12-25): judge_answer.py on small answers and altered copies of them: every alteration has to make it say no.
 
     python3 -I test_judge_answer.py WORKDIR
 
@@ -103,6 +103,7 @@ cases.append(("two declined, in small letters", "declines", SMALL, 2, D, "", "",
 COMMA = ETA.replace('"A.b"', '"A.b,c ""d"""')
 (work / "names").write_text('A.a\nA.b,c "d"\n')
 (work / "longer").write_text("A.a\nA.d: budget\n")
+TWO = DEC.replace("  2 budget", "  1 η\n  1 structure η").replace("A.a: budget: the work", "A.a: η: structure η: the work").replace("A.d: budget:", "A.d: structure η:")
 (work / "colon").write_text("A.a\nA.d: x\n")
 cases += [
     ("a name with a comma, in quotes", "yes-eta", COMMA, 0, [*Y, 'A.a,"A.b,c ""d"""'], "", "", 0),
@@ -114,6 +115,9 @@ cases += [
     ("a name that holds a colon and is the expected one", "declines", DEC.replace("A.d", "A.d: x"), 2, ["@colon", "any"], "", "", 0),
     ("the same, and `A.d` is expected", "declines", DEC.replace("A.d", "A.d: x"), 2, ["A.a,A.d", "any"], "", "", 1),
     ("a name that ends as a reason begins, and `A.d` is expected", "declines", DEC.replace("A.d", "A.d: budget"), 2, ["A.a,A.d", "any"], "", "", 1),
+    ("a reason that holds another one, both counted", "declines", TWO, 2, ["A.a,A.d", "any"], "", "", 0),
+    ("the same, with the counts of the other reading", "declines", TWO, 2, ["A.a,A.d", "any"], "  1 η\n  1 structure η", "  2 structure η", 1),
+    ("the same, a count that is not right", "declines", TWO, 2, ["A.a,A.d", "any"], "  1 η", "  2 η", 1),
     ("the same, not among the names", "declines", DEC.replace("A.d", 'A.b,c "d"'), 2, D, "", "", 1),
 ]
 fails, seen = 0, set()

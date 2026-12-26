@@ -1,0 +1,11 @@
+STATEMENTS 3091; conclusions: {'PM.Thm': 188, 'PM.QThm': 2903}
+BINDERS {'about PM.Arg': 3108, 'about PM.Arg.Sym': 4070, 'about PM.F': 433, 'about PM.QF': 2064, 'about PM.Sys': 2903, 'about PM.Ty': 1737, 'about a universe': 2903, 'about a variable': 283, 'premise PM.ClsExt': 11, 'premise PM.Double': 14, 'premise PM.Kind.Ext': 24, 'premise PM.PairExt': 26, 'premise PM.QThm': 859, 'premise PM.Reducibility': 2736, 'premise PM.RelExt': 4}
+PREMISE reducibility: 2736
+PREMISE a premise beside reducibility: 702
+PREMISE given: 652
+PREMISE no premise: 351
+PREMISE extensionality: 46: PM.q37_707 PM.q71_331 PM.q54_44 PM.q71_33 PM.q52_601 PM.q35_931 PM.q95_12 PM.q95_14 PM.q54_45 PM.q54_451 PM.q54_452 PM.q54_441 PM.q55_41 PM.q35_93 PM.q22_94 PM.q37_713 PM.q51_235 PM.q54_442 PM.q71_32 PM.q91_17 PM.q37_706 PM.q23_94 PM.q55_42 PM.q51_239 PM.q90_112 PM.q37_711 PM.q37_71 PM.q71_321 PM.q52_602 PM.q37_712 PM.q72_242 PM.q71_44 PM.q51_238 PM.q91_171 PM.q35_932 PM.q95_11 PM.q22_95 PM.q23_95 PM.q31_51 PM.q31_52 PM.q51_234 PM.q54_443 PM.q91_373 PM.q72_243 PM.q91_371 PM.q71_441
+PREMISE PM.Double: 14: PM.q38_1 PM.q38_101 PM.q38_131 PM.q38_21 PM.q38_24 PM.q38_11 PM.q38_13 PM.q38_3 PM.q38_12 PM.q40_7 PM.q72_14 PM.q38_22 PM.q38_23 PM.q38_31
+PREMISE other derivability: 5: PM.q21_62 PM.q14_3 PM.q21_633 PM.q20_633 PM.q20_62
+PREMISE a premise, and not reducibility: 4: PM.q21_62 PM.q21_633 PM.q20_633 PM.q20_62
+DIFFERENT STATEMENTS 3076; the same twice or more: 15: PM.q10_27 = PM.q9_21; PM.q10_28 = PM.q9_22; PM.q20_31 = PM.q20_43; PM.q20_32 = PM.q20_42; PM.q21_31 = PM.q21_43; PM.q21_32 = PM.q21_42; PM.q91_51 = PM.q91_571; PM.q51_43 = PM.q54_22; PM.q21_19 = PM.q21_71; PM.q14_1 = PM.q14_101; PM.q51_41 = PM.q54_21; PM.q72_451 = PM.q74_131; PM.q72_45 = PM.q74_13; PM.q91_263 = PM.q91_41; PM.q20_19 = PM.q20_71

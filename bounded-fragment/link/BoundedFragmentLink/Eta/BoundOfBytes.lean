@@ -29,7 +29,7 @@ theorem verifyBytes_bound (bytes : ByteArray) (budget b N : Nat) (h : (verifyByt
     · obtain ⟨r', recs', h1, h2, h3, -, -, h4⟩ := verifyBytes_read h
       rw [hr] at h1; cases h1
       rw [hrecs] at h2; cases h2
-      exact ⟨h3, .of_fragment (checkFileA_yes (checkFileA_of_checkDecls h4)).2.1⟩
+      exact ⟨h3, .of_fragment (checkHiding_accepted h4).1.2.1⟩
     · obtain ⟨r', recs', h1, h2, h3, -, -, h4⟩ := verifyBytes_readEta h
       rw [hr] at h1; cases h1
       rw [hrecs] at h2; cases h2

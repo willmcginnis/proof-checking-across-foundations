@@ -463,16 +463,19 @@ theorem Budget.charge_takes {σ ε : Type} (B : Budget σ ε) {k : Nat} {s : σ}
 
 section Reducing
 
-variable {T : Type} [TermLike T] {σ ε : Type} {Γ : List Expr}
+/-! The context stands in the types here and is never looked at. It is a function of no argument, `Δ`, and the context is `Δ ()`: so a caller hands over a function that is never called. Until 0.18.0 it was the list itself, which the compiled core made before each question,
+every term of its context written out as con-leche's, as a tree; no budget saw that, and a proof about `Int32` took minutes for a few thousand steps. -/
+
+variable {T : Type} [TermLike T] {σ ε : Type} {Δ : Unit → List Expr}
 
 /-- The core's ordinary head reduction, passed in, in two halves: `core` reduces at the head without unfolding a
 definition (`whnfCore`), `unfold` unfolds the definition at the head, or finds none. They are apart because an operation
 on numbers has to be met between the two. With them comes the core's work budget: `tick` is the core's own step of work,
 and `tick_eq` says that it is a charge of one by `budget`. So `budget` is the budget the core itself runs out of, and
 going past it here raises the error the core raises. -/
-structure Step (env : Env) (Γ : List Expr) (T : Type) [TermLike T] (σ ε : Type) where
-  core : (t : T) → NM σ ε {t' : T // ERed env Γ (toExpr t) (toExpr t')}
-  unfold : (t : T) → NM σ ε (Option {t' : T // ERed env Γ (toExpr t) (toExpr t')})
+structure Step (env : Env) (Δ : Unit → List Expr) (T : Type) [TermLike T] (σ ε : Type) where
+  core : (t : T) → NM σ ε {t' : T // ERed env (Δ ()) (toExpr t) (toExpr t')}
+  unfold : (t : T) → NM σ ε (Option {t' : T // ERed env (Δ ()) (toExpr t) (toExpr t')})
   budget : Budget σ ε
   tick : NM σ ε Unit
   tick_eq : tick = budget.charge 1
@@ -491,18 +494,18 @@ level); an operation not in `N` is unfolded as any definition. The first argumen
 recognised whole by `numValGo`, so a small bound (64) is enough. `cored` says that `core` has just been applied. The last
 argument is the allowance of nodes for all of it together, one of them for the call itself: when a walk has used it up,
 the term is given up, not split. -/
-def evalNumGo (N : NumEnv env) (step : Step env Γ T σ ε) :
-    Nat → (cored : Bool) → (t : T) → (left : Nat) → NM σ ε (Rest left (Option {n : Nat // IsNum env Γ (toExpr t) n}))
+def evalNumGo (N : NumEnv env) (step : Step env Δ T σ ε) :
+    Nat → (cored : Bool) → (t : T) → (left : Nat) → NM σ ε (Rest left (Option {n : Nat // IsNum env (Δ ()) (toExpr t) n}))
   | 0, _, _, left => pure ⟨left, Nat.le_refl _, none⟩
   | _ + 1, _, _, 0 => pure ⟨0, Nat.le_refl _, none⟩
   | k + 1, cored, t, left + 1 => do
     let ⟨l, hl, r⟩ := numValGo N numDepth t left
     step.budget.charge (left + 1 - l)
     match r with
-    | some ⟨n, h⟩ => pure ⟨l, by omega, some ⟨n, h Γ⟩⟩
+    | some ⟨n, h⟩ => pure ⟨l, by omega, some ⟨n, h (Δ ())⟩⟩
     | none =>
       if l = 0 then return ⟨0, Nat.zero_le _, none⟩
-      let go : NM σ ε (Rest (left + 1) (Option {n : Nat // IsNum env Γ (toExpr t) n})) := do
+      let go : NM σ ε (Rest (left + 1) (Option {n : Nat // IsNum env (Δ ()) (toExpr t) n})) := do
         if cored then
           match ← step.unfold t with
           | none => pure ⟨l, by omega, none⟩
@@ -539,18 +542,18 @@ def evalNumGo (N : NumEnv env) (step : Step env Γ T σ ε) :
       | _ => go
 
 /-- With no allowance left a term is not looked at: no walk, no reduction, no split. -/
-theorem evalNumGo_zero (N : NumEnv env) (step : Step env Γ T σ ε) (k : Nat) (cored : Bool) (t : T) :
+theorem evalNumGo_zero (N : NumEnv env) (step : Step env Δ T σ ε) (k : Nat) (cored : Bool) (t : T) :
     evalNumGo N step k cored t 0 = pure ⟨0, Nat.le_refl _, none⟩ := by
   cases k <;> rw [evalNumGo]
 
-def evalNum (N : NumEnv env) (step : Step env Γ T σ ε) (fuel : Nat) (t : T) :
-    NM σ ε (Option {n : Nat // IsNum env Γ (toExpr t) n}) := do
+def evalNum (N : NumEnv env) (step : Step env Δ T σ ε) (fuel : Nat) (t : T) :
+    NM σ ε (Option {n : Nat // IsNum env (Δ ()) (toExpr t) n}) := do
   return (← evalNumGo N step fuel false t numNodes).ans
 
 /-- `Nat.ble a b` and `Nat.beq a b` at numbers, reduced to the constructor of `Bool`. `none` when `t` is neither, or a
 side is no number. -/
-def boolRed (N : NumEnv env) (step : Step env Γ T σ ε) (fuel : Nat) (t : T) :
-    NM σ ε (Option {t' : T // ERed env Γ (toExpr t) (toExpr t')}) :=
+def boolRed (N : NumEnv env) (step : Step env Δ T σ ε) (fuel : Nat) (t : T) :
+    NM σ ε (Option {t' : T // ERed env (Δ ()) (toExpr t) (toExpr t')}) :=
   match shape t with
   | .bin c a b h =>
     match boolOp? N c with
@@ -613,19 +616,19 @@ inductive NumAns (env : Env) (Γ : List Expr) (a b : Expr) where
 /-- Two terms compared as numbers, where one is a number by its shape and the other after head reduction. A side whose
 walk ended on the node bound has nothing left for the second look, and is given up. `cored`: the core has just reduced
 both at the head, without unfolding a definition. -/
-def evalCmp {T : Type} [TermLike T] {σ ε : Type} {Γ : List Expr} (N : NumEnv env) (step : Step env Γ T σ ε)
-    (fuel : Nat) (a b : T) (cored : Bool := false) : NM σ ε (NumAns env Γ (toExpr a) (toExpr b)) := do
+def evalCmp {T : Type} [TermLike T] {σ ε : Type} {Δ : Unit → List Expr} (N : NumEnv env) (step : Step env Δ T σ ε)
+    (fuel : Nat) (a b : T) (cored : Bool := false) : NM σ ε (NumAns env (Δ ()) (toExpr a) (toExpr b)) := do
   let ⟨la, _, ra⟩ ← numValCharged N step.budget a
   let ⟨lb, _, rb⟩ ← numValCharged N step.budget b
   match ra, rb with
-  | some ⟨x, hx⟩, some ⟨y, hy⟩ => pure (if h : x = y then .eq ((hx Γ).defEq (h ▸ hy Γ)) else .ne)
+  | some ⟨x, hx⟩, some ⟨y, hy⟩ => pure (if h : x = y then .eq ((hx (Δ ())).defEq (h ▸ hy (Δ ()))) else .ne)
   | some ⟨x, hx⟩, none =>
     match (← evalNumGo N step fuel cored b lb).ans with
-    | some ⟨y, hy⟩ => pure (if h : x = y then .eq ((hx Γ).defEq (h ▸ hy)) else .ne)
+    | some ⟨y, hy⟩ => pure (if h : x = y then .eq ((hx (Δ ())).defEq (h ▸ hy)) else .ne)
     | none => pure .unknown
   | none, some ⟨y, hy⟩ =>
     match (← evalNumGo N step fuel cored a la).ans with
-    | some ⟨x, hx⟩ => pure (if h : x = y then .eq (hx.defEq (h ▸ hy Γ)) else .ne)
+    | some ⟨x, hx⟩ => pure (if h : x = y then .eq (hx.defEq (h ▸ hy (Δ ()))) else .ne)
     | none => pure .unknown
   | none, none => pure .unknown
 
