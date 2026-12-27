@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 The current figures of this record. This page, the other pages under `docs/` and the charts
-take each routine update; the README's hand-written text changes only at a major milestone, when a code
+take each routine update; the README's hand-written text normally changes only at a major milestone, when a code
 directory is first published, or to correct an error ([docs/maintaining.md](maintaining.md)).
 
 <!-- generated:chart-milestones:start -->
@@ -17,7 +17,7 @@ directory is first published, or to correct an error ([docs/maintaining.md](main
 
 **The checker has no soundness proof yet.** The small checker is published as alpha code,
 version 0.6.0 ([checker/](../checker/README.md)). What is proved is about a second program,
-the proved core ([proved-core/](../proved-core/README.md), version 0.18.0), which began as a
+the proved core ([proved-core/](../proved-core/README.md), version 0.19.0), which began as a
 re-implementation of the checker's checks. What it accepts is proved to follow the rules of con-leche's proof fragment (milestones PC2 and
 PC4), with one rule more, structure eta, for definitions and theorems in the second kind of yes that it has since release 0.21.0 (milestone EF9). The first line of its answer says which kind it is; the exit code is 0 for both. Where this page names no kind, a yes is one by con-leche's rules. Since release 0.16.0 it accepts more than the checker does ([below](#new-in-release-0160)).
 
@@ -348,8 +348,9 @@ A program of its own, `numbers-pieces-tests`, asks a file for the yes, of either
 **What this does not say:**
 
 - **anything about the kernel's own arithmetic.** The theorem compares the definitions in the file with Lean's functions of the same names. That the kernel, which is written in C++, computes the values of these functions is trusted; so is that these are all the operations it computes by name;
-- **that everything the kernel does with numbers is covered.** Not covered are: that it takes `Nat.succ` off both sides of an equation; how it compares a number with a term that stands for no number, such as a bare variable; that it takes a large number for `Nat.succ` of the number before it, where the written terms are definitionally equal by con-leche's rules, but not the same term; an operation at a term that stands for no number; and the sizes past which it refuses to compute. ([Rows 2 and 4 of the table](what-a-yes-rests-on.md#what-leans-kernel-does-by-itself) are about two of these; what row 2 calls proved is the value in the model);
-- **that `verify` computes with the eight new theorems.** In its check it still uses the older ones, and unfolds the other eight operations step by step.
+- **that everything the kernel does with numbers is covered.** Not covered are: that it takes `Nat.succ` off both sides of an equation; how it compares a number with a term that stands for no number, such as a bare variable; that it takes a large number for `Nat.succ` of the number before it, where the written terms are definitionally equal by con-leche's rules, but not the same term; an operation at a term that stands for no number; and the sizes past which it refuses to compute. ([Rows 2 and 4 of the table](what-a-yes-rests-on.md#what-leans-kernel-does-by-itself) are about two of these; what row 2 calls proved is the value in the model.)
+
+Since release 0.24.0 the check too computes with all fourteen, by these theorems, in a file whose definitions are the ones that they are about. Before, it did so with `Nat.add`, `Nat.sub`, `Nat.mul`, `Nat.pow`, `Nat.beq` and `Nat.ble` alone, and unfolded the other eight.
 
 ### Release 16.0.0 of the Principia formalization
 
@@ -385,6 +386,8 @@ That the declarations of the propositions alone pass con-leche's rules is also [
 | every theorem that the program reads, 13,410 | 21,445 | 200,000,000 | no: 51 declarations declined, the 49 and the two | 15,354 MiB | accepts | accepts |
 
 No times are given: the machine had other work.
+
+**With proved-core 0.19.0**, since release 0.24.0, the file at the usual budget has seven theorems more: 13,395 with structure eta, 21,422 declaration records, and 12,826 by con-leche's rules alone, 20,402 records. Six of those twelve declarations, all in `PM.Signif`, are still refused there, and no other. con-leche and nanoda accept the larger file; the smaller was not given to them. These runs are of 2026-12-27, again of this project's own copy. What is said above of ten times the budget was not measured again.
 
 ### Release 14.0.0 of the Principia formalization
 
@@ -548,41 +551,45 @@ The new condition lets three more kinds of function types through, if both their
 
 ### Lean's own library
 
-*Since release 0.22.0, with proved-core 0.18.0. The subject is `Init` and `Std`, two parts of the library that comes with Lean 4.34.1, whole: 71,839 theorem records in the export.*
+*Since release 0.22.0; the numbers here are of release 0.24.0, with proved-core 0.19.0. The subject is `Init` and `Std`, two parts of the library that comes with Lean 4.34.1, whole: 71,839 theorem records in the export.*
 
-> **At the usual work budget `proved-core verify` says yes, with structure eta, at the bound 4, to one file with 44,808 of these 71,839 theorems, and by con-leche's rules alone to one with 37,432.** With ten times that budget an earlier build of version 0.18.0 said yes, with structure eta, to one with 51,414. Each file holds its theorems and everything they use. In each of them two notes of Lean's are written out first, `autoParam` and `optParam`, so some of its records are not those of the library, letter for letter; what that changes is said below. The yes names Lean's three standard axioms and the four quotient constants; and it says that the file has 27 opaque constants, with the names of twenty. con-leche and nanoda accept each of the files.
+> **At the usual work budget `proved-core verify` says yes, with structure eta, at the bound 4, to one file with 70,318 of these 71,839 theorems, and by con-leche's rules alone to one with 38,895.** With ten times that budget it is 71,506 with structure eta, and 39,156 by con-leche's rules alone. Each file holds its theorems and everything they use. In each of them two notes of Lean's are written out first, `autoParam` and `optParam`, so some of its records are not those of the library, letter for letter; what that changes is said below. The yes names Lean's three standard axioms and the four quotient constants; and it says how many opaque constants the file has, 35 in the one with 71,506 theorems and 27 in the others, with the names of twenty. con-leche and nanoda accept the two files with structure eta; the other two were not given to them.
 > This is measured, by runs of the compiled program. What a yes means is said [above](#a-yes-is-about-the-bytes-of-the-file), [with structure eta](#a-second-kind-of-yes-structure-eta) and [for opaque constants](#opaque-constants). It is not a statement about the theorems that are left out, and it does not show that Lean or its axioms are consistent.
 
+With version 0.18.0 the files at the usual budget had 44,808 theorems with structure eta, and 37,432 by con-leche's rules alone. Only the search for derivations changed ([how](../proved-core/README.md#what-changed-from-version-0180-to-version-0190)): what a yes means, and the rules, are the same.
+
+- **Not every yes of version 0.18.0 is kept.** We asked both versions about each declaration by itself, at the usual budget: 121,299 in all, from this library and from releases 14.0.0 and 16.0.0 of the Principia formalization, one that is in several files counted in each. No declaration lost its yes, of either kind; 974 that had none have one, 146 of these with structure eta. All together the declarations with a yes from both take fewer steps: 1,181 million for 4,997 million in this library, 542 for 679 and 745 for 900 in the two releases. Some take more, the worst, of those with 20,000 steps or more now, eleven times as many: 109,110 for 9,890.
+  At the usual budget `proved-core check` 0.19.0 declines two valid files, made by hand, that 0.18.0 accepts ([known limits](../proved-core/README.md#known-limits)).
 - **What is counted.** The theorem records of the export, with private lemmas and those that Lean generates.
 - **The two notes.** `autoParam P s` is `P`, with a note `s` for the part of Lean that reads source text: which tactic finds this argument when it is left out. `optParam P d` is `P` with a default value. Both are definitions of Lean's library that unfold to `P`. A program writes `P` for each. The reason is that the tactics are written with the type `Lean.Syntax`, a nested inductive type, which our program does not read.
   Of the 101,286 records of the export 931 change, and each is the old one once both notes are read as `P`. Separately, Lean's kernel was asked about the constants of `Init` and `Std`, unsafe and partial ones left out. There 867 types and 168 values of definitions and opaque constants change, and for each it accepts by `rfl` that the old and the new are equal; for none of 313 wrong pairs does it. The `rfl` test skipped proof terms; those in the files with a yes are checked there, as proofs of the changed statements.
-- **How the files were found.** First a file was cut whose projections fit the reader's limit. Each of its declarations was asked by itself, with all before it taken for accepted. At ten times the budget some refusals were carried over from the usual one, not asked again, and most of the 6,460 theorems below rest on one of these. Then a file was cut with the theorems that rest on no refused declaration, without those whose universe levels go above the bound, and `verify` was asked about that file. Only its answer counts here.
+- **How the files were found.** First a file was cut whose projections fit the reader's limit. Then we used the program's answers about single declarations, each with all before it taken for accepted. At the usual budget nearly all of these answers were taken over from an earlier run. At ten times it the refusals for depth, on which 67 theorems rest, were taken over too, so more may pass there. Then a file was cut with the theorems that rest on no refused declaration, without those whose universe levels go above the bound, and `verify` was asked about that file. Only its answer counts here.
 
-**What keeps the others out.** A theorem is counted once, under the first declaration in its way. So where one cause goes, the next shows: that is why "too deep", the universe levels and the reductions grow with the budget.
+**What keeps the others out.** A theorem is counted once, under the first declaration in its way. So with less in the way more of them reach the limit on universe levels, 142 where it was 64.
 
-| Why | At the usual budget | At ten times it |
-|---|---|---|
-| the work budget for a declaration | 24,532 | 6,460 |
-| not decided, since the run was cut off | 0 | 7 |
-| the reader's limit for projections | 1,245 | 38 |
-| too deep | 1,112 | 4,517 |
-| nested inductive types, which the program does not read | 65 | 65 |
-| universe levels above the bound 4 | 64 | 142 |
-| a reduction that did not come, with structure eta too | 11 | 9,194 |
-| a record that names something the export does not have | 2 | 2 |
-| together | 27,031 | 20,425 |
+| Why | At the usual budget, version 0.18.0 | At the usual budget | At ten times it |
+|---|---|---|---|
+| the reader's limit for the projections of a file | 1,245 | 1,245 | 38 |
+| universe levels above the bound 4 | 64 | 142 | 142 |
+| too deep | 1,112 | 67 | 67 |
+| nested inductive types, which the program does not read | 65 | 65 | 65 |
+| the work budget for a declaration | 24,532 | 0 | 19 |
+| a reduction that did not come, with structure eta too | 11 | 0 | 0 |
+| a record that names something the export does not have | 2 | 2 | 2 |
+| together | 27,031 | 1,521 | 333 |
 
-"Too deep" is a limit of the program on terms and derivations, and "a reduction that did not come" is that a recursor met a value which the program could not bring into the form of a constructor. No declaration was rejected in any of these runs. More theorems may pass at ten times the budget than were found, because of the refusals carried over.
+"Too deep" is a limit of the program on terms and derivations, and "a reduction that did not come" is that a recursor met a value which the program could not bring into the form of a constructor. The 142 all rest on one declaration, `Std.BundledIterM.Equiv._proof_1`. No declaration was rejected in any of these runs.
 
-**The runs**, one of each, of 2026-12-25, on machines that had other work:
+**The runs**, one of each, of 2026-12-27, on machines that had other work:
 
-| File | Declaration records | Work budget | `verify` | Its memory | con-leche `4d39834` | nanoda `7aa17cf` |
-|---|---|---|---|---|---|---|
-| 44,808 theorems | 57,532 | 20,000,000, the usual one | yes, with structure eta, at the bound 4 | 3,829 MiB | accepts | accepts |
-| 37,432 theorems | 48,782 | 20,000,000 | yes, by con-leche's rules, at the bound 4 | 2,941 MiB | accepts | accepts |
-| 51,414 theorems | 65,477 | 200,000,000 | yes, with structure eta, at the bound 4 | 5,564 MiB | accepts | accepts |
+| File | Declaration records | Work budget | `verify` | Its processor time | Its memory | con-leche `4d39834` | nanoda `7aa17cf` |
+|---|---|---|---|---|---|---|---|
+| 70,318 theorems | 86,026 | 20,000,000, the usual one | yes, with structure eta, at the bound 4 | 2,362 s | 5,493 MiB | accepts | accepts |
+| 38,895 theorems | 50,341 | 20,000,000 | yes, by con-leche's rules, at the bound 4 | 754 s | 3,321 MiB | | |
+| 71,506 theorems | 87,606 | 200,000,000 | yes, with structure eta, at the bound 4 | 3,020 s | 6,421 MiB | accepts | accepts |
+| 39,156 theorems | 50,697 | 200,000,000 | yes, by con-leche's rules, at the bound 4 | 828 s | 3,218 MiB | | |
 
-The first two rows are of version 0.18.0 as it is published, in this project's own copy (the program is the published one but for comments). The third is of a build of this version made earlier that day; what changed after it is how opaque constants are stored, how large universe levels are compared, and how the program asks a question about numbers. The first two files were made and asked with that build too, with the same bytes and the same answers. The programs that wrote out the notes and cut the files are not in this repository yet.
+con-leche took 91 s of processor time for the first file, and nanoda 82 s. The runs of `verify` are of this project's own copy (the program is the published one but for comments). The programs that wrote out the notes and cut the files are not in this repository yet.
 
 ### Two chapters, with a proof that Lean's own kernel checked
 
@@ -799,6 +806,12 @@ results about the statements, not about the proof checker.
 This project has yet to prove the checker itself sound. That proof is planned on the base
 that con-leche's proof uses (ZF without infinity and choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
+
+### New in release 0.24.0
+
+**At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of `Init` and `Std`, two parts of Lean's own library; with version 0.18.0 it was 44,808.** By con-leche's rules alone it is 38,895 theorems, where it was 37,432. In both files two of Lean's notes are written out first. This is measured, by runs of the compiled program. At the usual budget `proved-core check` 0.19.0 declines two valid files, made by hand, that 0.18.0 accepts ([known limits](../proved-core/README.md#known-limits)). The numbers, and what stops the rest: [above](#leans-own-library).
+
+What changed is the search for derivations, in proved-core 0.19.0. The rules, the theorems about a yes and what a yes means are the same. How the search changed, and its known limits: [proved-core/](../proved-core/README.md#what-changed-from-version-0180-to-version-0190).
 
 ### New in release 0.23.0
 

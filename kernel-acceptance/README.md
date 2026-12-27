@@ -258,9 +258,10 @@ statement of `…_annotations_identity`; the functions that the statements name 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. Controls are among the checks, and all passed.
 
-- *The run on the published copy of this release* (2026-12-26, over `proved-core` 0.18.0 and link 0.15.0 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
+- *The run on the published copy of release 0.22.0* (2026-12-26, over `proved-core` 0.18.0 and link 0.15.0 of `bounded-fragment/`): the four older files, 102 checks; then the two chapters, with nanoda and `leanchecker`, the small file with axioms and the controls, 56 checks. The Mathlib modules needed were built from source in it.
 - *A run on the project's own copy of the code of release 0.19.0* (2026-12-24, on another machine, with other work on it): the same parts but the older files that must fail to compile. The table is of this run.
 - *The run on the file with all numbered propositions* (2026-12-25 and 26, over `proved-core` 0.18.0), of the project's own copy: 34 checks. The published Lean files differ from that copy in comments only. Below it is called the propositions' run.
+- *Runs over `proved-core` 0.19.0* (2026-12-27, of the project's own copy; the code of this directory has not changed): the four older files, the two chapters with the same controls, and the propositions' run again, its 34 checks. All checks passed.
 - *Two runs of 2026-12-22*, with the older program that wrote the proofs: nanoda on the two facts of each older file, and the replay of their modules. They were not repeated on the proofs written now.
 
 | | First subject | `String` kept | ✱9 file | Full ✱9 file | ✱2 | ✱54 |

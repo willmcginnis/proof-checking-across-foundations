@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 What a yes means is on the [progress page](progress.md#a-yes-is-about-the-bytes-of-the-file), in words. This page is for a reader who asks what could still go wrong. It has three tables: every choice that unproved code makes on the way to a yes; what
-Lean's own kernel does that this check does not; and the names that Lean's kernel knows. It is about `proved-core` 0.18.0 and the kernel of Lean 4.36.0.
+Lean's own kernel does that this check does not; and the names that Lean's kernel knows. It is about `proved-core` 0.19.0 and the kernel of Lean 4.36.0.
 
 Since release 0.21.0 there are two kinds of yes, by con-leche's rules and [with structure eta](progress.md#a-second-kind-of-yes-structure-eta). The tables are about both. Where the kind matters, the row says so.
 

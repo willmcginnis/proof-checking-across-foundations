@@ -12,6 +12,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr} {w : LeansVersion}
 
 /-- The instance of `BEq Bool` that `Nat.xor` uses, and the function in it. -/

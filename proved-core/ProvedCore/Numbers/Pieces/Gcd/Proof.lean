@@ -14,6 +14,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr} {w : LeansVersion}
 
 /-- `Nat.gcd a b` is `fixE F (a, b)`, and `F` at a pair, with recursive call `G`, decides `a = 0`: `b`, or `G (b % a, a) _`. -/

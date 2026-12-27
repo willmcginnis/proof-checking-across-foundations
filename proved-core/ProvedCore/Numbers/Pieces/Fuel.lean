@@ -15,6 +15,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- The motive of the recursion on fuel. -/
 abbrev fuelM : Expr := .lam cNat (.pi cNat (.pi (ltE (.bvar 0) (.bvar 1)) cNat))
 /-- The recursive call, as the compiled definition writes it. -/

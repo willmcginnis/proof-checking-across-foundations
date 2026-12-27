@@ -6,7 +6,8 @@ Part of proved-core 0.1.0 (2026-11-29). Adapted from the small checker's
 import Std.Data.HashMap
 import Fragment.Decl
 import ProvedCore.Basics
-import ProvedCore.Numbers.Eval
+import ProvedCore.Numbers.More
+import ProvedCore.RenameRules
 
 /-!
 # The environment
@@ -74,6 +75,9 @@ structure Entry where
   hval : val.map Tm.toExpr = info.kind.value?
   rules : List TRule
   hrules : rules.map TRule.rule = rulesOf info.kind
+  /-- (0.19.0) How many `∀` the type begins with, and what follows them. No rule reads either (Guess.lean). -/
+  pis : Nat
+  out : Tm
 
 /-- The rules with their right-hand sides converted. -/
 def TRule.convList : (rs : List RecRule) → Squash ConvSt → {ts : List TRule // ts.map TRule.rule = rs} × Squash ConvSt
@@ -96,7 +100,7 @@ def Entry.make (p : SPool) (ci : ConstInfo) (role : Role) (order : Nat) : {e : E
   let (t, s) := convGo ci.type p.start
   let (v, s) := convVal ci.kind s
   let (rs, s) := TRule.convList (rulesOf ci.kind) s
-  (⟨⟨ci, role, order, t.1, t.2, v.1, v.2, rs.1, rs.2⟩, rfl⟩, SPool.stop s)
+  (⟨⟨ci, role, order, t.1, t.2, v.1, v.2, rs.1, rs.2, (t.1.tailOf 0).1, (t.1.tailOf 0).2⟩, rfl⟩, SPool.stop s)
 
 theorem filterMap_congr_mem {α β : Type} {f g : α → Option β} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.filterMap f = l.filterMap g
   | [], _ => rfl
@@ -145,6 +149,45 @@ theorem StructIn.add {env : Env} {I : Name} {p : Kept} (h : StructIn env I p) {c
     rw [Env.find?_add, ite_eq_right (fun e => by rw [e, hc] at hn; cases hn)]; exact hn
   ⟨h.name, { h.is with type := keep h.is.type, ctor := keep h.is.ctor, recursor := keep h.is.recursor }, h.nF, h.nR⟩
 
+theorem Tm.closedAt_loose : ∀ (e : Tm) (k : Nat), e.loose ≤ k → e.toExpr.closedAt k = true
+  | .bvar i, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_bvar, Expr.closedAt, decide_eq_true_eq]; omega
+  | .sort _, _, _ => rfl
+  | .const _ _, _, _ => rfl
+  | .app f a, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_app, Expr.closedAt, closedAt_loose f k (by omega), closedAt_loose a k (by omega), Bool.and_self]
+  | .lam A b, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_lam, Expr.closedAt, closedAt_loose A k (by omega), closedAt_loose b (k + 1) (by omega), Bool.and_self]
+  | .pi A b, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_pi, Expr.closedAt, closedAt_loose A k (by omega), closedAt_loose b (k + 1) (by omega), Bool.and_self]
+  | .letE T v b, k, h => by
+    simp only [Tm.loose] at h
+    simp only [Tm.toExpr_letE, Expr.closedAt, closedAt_loose T k (by omega), closedAt_loose v k (by omega),
+      closedAt_loose b (k + 1) (by omega), Bool.and_self]
+
+theorem rulesOf_eq (k : ConstKind) : rulesOf k = kindRules k := by cases k <;> rfl
+
+/-- (0.19.0) Are the terms of an entry closed, and its rules those of its own constructors? Then its constant is a `ClosedConst`. -/
+def Entry.closed? (e : Entry) : Option (PLift (ClosedConst e.info)) :=
+  if h : e.ty.loose = 0 ∧ (∀ v ∈ e.val, v.loose = 0) ∧ ∀ r ∈ e.rules, r.rhs.loose = 0 ∧ r.rule.inst.isNone = true then
+    some ⟨{
+      type := by rw [← e.hty]; exact Tm.closedAt_loose _ 0 (Nat.le_of_eq h.1)
+      value := fun v hv => by
+        have h2 := e.hval
+        rw [show e.info.kind.value? = some v from hv] at h2
+        obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.1 h2
+        exact Tm.closedAt_loose _ 0 (Nat.le_of_eq (h.2.1 t ht))
+      rules := fun r hr => by
+        rw [← rulesOf_eq, ← e.hrules] at hr
+        obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hr
+        have h3 := h.2.2 t ht
+        exact ⟨by rw [← t.h]; exact Tm.closedAt_loose _ 0 (Nat.le_of_eq h3.1), by simpa using h3.2⟩ }⟩
+  else none
+
 /-- The fragment's environment, indexed. -/
 structure PEnv where
   env : Env
@@ -154,7 +197,7 @@ structure PEnv where
   /-- (0.8.0) The pool of the stored constants' terms (`Tm.lean`). -/
   pool : SPool
   /-- (0.9.0) The operations on numbers of which `env` has what their lemmas ask, each with those facts about `env`
-  (`NumEnv.check`, `Numbers/Eval.lean`). Any other operation is not here, and is reduced as any definition. -/
+  (`NumEnv.checkAll`, `Numbers/More.lean`). Any other operation is not here, and is reduced as any definition. -/
   num : Numbers.NumEnv env
   /-- (0.15.0) The structures of `env`, for structure eta: from the name of a type to its block and its one constructor. A block is
   put here when it is stored (`PEnv.installInd`), if it has one constructor, no index and no nesting. -/
@@ -162,6 +205,8 @@ structure PEnv where
   hstructs : ∀ (I : Name) (p : Kept), structs[I]? = some p → StructIn env I p
   /-- Has one of them that is not a proposition no field? No rule reads it (`etaUnit`, `StructEta.lean`). -/
   units : Bool
+  /-- (0.19.0) Every stored constant's terms are closed, if it was found so of each (`Entry.closed?`): then what is asked of a term may be asked in the part of its context that it needs (Thin.lean). -/
+  closed : Option (PLift (ClosedEnv env))
 
 def PEnv.empty : PEnv where
   env := Env.empty
@@ -173,6 +218,7 @@ def PEnv.empty : PEnv where
   structs := {}
   hstructs := by intro I p h; simp at h
   units := false
+  closed := some ⟨ClosedEnv.empty⟩
 
 /-- (0.15.0) The table of structures after `c` is stored: as before when `c` is new. A name stored twice: empty. -/
 def structsAfter {env : Env} (t : Std.HashMap Name Kept) (h : ∀ I p, t[I]? = some p → StructIn env I p) (c : Name)
@@ -188,7 +234,7 @@ def structsAfter {env : Env} (t : Std.HashMap Name Kept) (h : ∀ I p, t[I]? = s
 def numAfter {env : Env} (N : Numbers.NumEnv env) (c : Name) (ci : ConstInfo) (map : Std.HashMap Name Entry)
     (inv : ∀ x, (map[x]?).map Entry.info = (env.add c ci).find? x) (old : {o : Option ConstInfo // o = env.find? c}) :
     Numbers.NumEnv (env.add c ci) :=
-  if Numbers.NumEnv.triggers.contains c then .check fun x => ⟨(map[x]?).map Entry.info, inv x⟩
+  if Numbers.NumEnv.triggers.contains c then .checkAll fun x => ⟨(map[x]?).map Entry.info, inv x⟩
   else match old with
     | ⟨none, h⟩ => N.mono (.add ci h.symm)
     | ⟨some _, _⟩ => .none
@@ -214,7 +260,10 @@ def PEnv.add (E : PEnv) (c : Name) (ci : ConstInfo) (role : Role) : PEnv :=
     num := numAfter E.num c ci map inv old
     structs := (structsAfter E.structs E.hstructs c ci old).1
     hstructs := (structsAfter E.structs E.hstructs c ci old).2
-    units := E.units }
+    units := E.units
+    closed := match E.closed, r.1.1.closed? with
+      | some ⟨h⟩, some ⟨h1⟩ => some ⟨h.add c (by rw [← r.1.2]; exact h1)⟩
+      | _, _ => none }
 
 /-- The entry at a name, with what it says about the list. -/
 def PEnv.lookup (E : PEnv) (c : Name) : {o : Option Entry // o.map Entry.info = E.env.find? c} :=
@@ -261,26 +310,6 @@ it with a memory of the larger stored parts, each with its proof. It spends no w
 success
 is used, and it carries `Expr.Scoped`; the answers are those of the
 three walks. -/
-
-theorem Tm.closedAt_loose : ∀ (e : Tm) (k : Nat), e.loose ≤ k → e.toExpr.closedAt k = true
-  | .bvar i, k, h => by
-    simp only [Tm.loose] at h
-    simp only [Tm.toExpr_bvar, Expr.closedAt, decide_eq_true_eq]; omega
-  | .sort _, _, _ => rfl
-  | .const _ _, _, _ => rfl
-  | .app f a, k, h => by
-    simp only [Tm.loose] at h
-    simp only [Tm.toExpr_app, Expr.closedAt, closedAt_loose f k (by omega), closedAt_loose a k (by omega), Bool.and_self]
-  | .lam A b, k, h => by
-    simp only [Tm.loose] at h
-    simp only [Tm.toExpr_lam, Expr.closedAt, closedAt_loose A k (by omega), closedAt_loose b (k + 1) (by omega), Bool.and_self]
-  | .pi A b, k, h => by
-    simp only [Tm.loose] at h
-    simp only [Tm.toExpr_pi, Expr.closedAt, closedAt_loose A k (by omega), closedAt_loose b (k + 1) (by omega), Bool.and_self]
-  | .letE T v b, k, h => by
-    simp only [Tm.loose] at h
-    simp only [Tm.toExpr_letE, Expr.closedAt, closedAt_loose T k (by omega), closedAt_loose v k (by omega),
-      closedAt_loose b (k + 1) (by omega), Bool.and_self]
 
 /-- What does not depend on the binders above: every constant stored, every level parameter one of `ps`. -/
 structure PartOk (E : PEnv) (ps : List Name) (e : Expr) : Prop where

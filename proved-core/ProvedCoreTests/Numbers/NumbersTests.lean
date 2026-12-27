@@ -9,7 +9,7 @@ import ProvedCore.Numbers.Strings
 # `numbers-tests FILE.ndjson`: the number functions on a real environment
 
 Reads FILE with proved-core's own reader, runs the core on it (every constant below is then one the core accepted),
-asks `NumEnv.check` which operations it knows, and tests each function on small and large numbers; since 0.9.0 the core's
+asks `NumEnv.checkAll` which operations it knows, and tests each function on small and large numbers; since 0.9.0 the core's
 own `whnf` and `defEq` too, which use them. One line `TEST name pass|FAIL` per group (`SKIP` where this file cannot show it;
 the build script wants each shown by some file), `TIME` lines for the large cases, then one summary line. Exit 1 on any FAIL.
 The core's `whnf` and `defEq` without its knowledge of numbers (`plain`) are the reference for small numbers;
@@ -63,6 +63,27 @@ def isEq {env : Env} {a b : Expr} : NumCmp env a b → Option Bool
 def bools : List (Name × (Nat → Nat → Bool)) := [("Nat.ble", Nat.ble), ("Nat.beq", Nat.beq)]
 def nums : List (Name × (Nat → Nat → Nat)) := [("Nat.add", (· + ·)), ("Nat.mul", (· * ·)), ("Nat.sub", (· - ·))]
 
+/-- (0.19.0) The eight others, and whether a pair is one to try: a shift by a large number is not computed, or is the number zero. -/
+def mores : List (Name × (Nat → Nat → Nat)) := [("Nat.div", (· / ·)), ("Nat.mod", (· % ·)), ("Nat.gcd", Nat.gcd), ("Nat.land", Nat.land), ("Nat.lor", Nat.lor), ("Nat.xor", Nat.xor),
+  ("Nat.shiftLeft", Nat.shiftLeft), ("Nat.shiftRight", Nat.shiftRight)]
+def fair (c : Name) (j : Nat) : Bool := !(c = "Nat.shiftLeft" || c = "Nat.shiftRight") || j ≤ 600
+
+/-- (0.19.0) `Nat.succ t` as `t`. -/
+def under : Tm → Option Tm
+  | .app (.const "Nat.succ" []) t => some t
+  | _ => none
+
+/-- (0.19.0) The core's `whnf` in a context of one number, within a budget. The answer is a term of the core: what is left of a large number shares its parts, and written out it would not end. -/
+def coreWhnf (E : PEnv) (t : Tm) (budget : Nat) : Option Tm := (runOk (whnf E fuel (.cons (tm E cNat) .nil) t) budget).map (·.1)
+
+/-- (0.19.0) Head reduction again and again, `k` times: what is left of the number. -/
+def takeOff (E : PEnv) : Nat → Tm → Option Tm
+  | 0, t => some t
+  | k + 1, t => do takeOff E k (← under (← coreWhnf E t 100000))
+
+/-- (0.19.0) Both are there, and give the same con-leche term. -/
+def sameTerm (a b : Option Tm) : Bool := a.isSome && a.map Tm.toExpr == b.map Tm.toExpr
+
 /-- Numbers around every size at which the reading of a literal changes shape, and sizes that occur in characters. -/
 def bigs : List Nat := [0, 1, 255, 256, 257, 258, 513, 514, 55295, 55296, 57343, 57344, 65536, 66048, 66049, 66050,
   1114111, 1114112, 4294967295, 4294967296, 18446744073709551615, 18446744073709551616, 10 ^ 40]
@@ -91,13 +112,21 @@ def ansOf {env : Env} {Γ : List Expr} {a b : Expr} : NumAns env Γ a b → Opti
   | .ne => some false
   | .unknown => none
 
+/-- The nanoseconds this thread has had of a processor, which a crowded machine does not change (Linux; elsewhere, or when it cannot be read, those of the clock). -/
+def nanosNow : IO Nat := do
+  match (← (IO.FS.readFile "/proc/thread-self/schedstat").toBaseIO) with
+  | .ok t => match (t.splitOn " ").head?.bind (·.toNat?) with
+    | some n => pure n
+    | none => IO.monoNanosNow
+  | .error _ => IO.monoNanosNow
+
 /-- Run `f`: how many microseconds it took, or none when it did not give `want` within `ms` milliseconds (then a line
 says so). -/
 def within (ms : Nat) (what : String) (want : List String) (f : Unit → String × Nat) : IO (Option Nat) := do
-  let t0 ← IO.monoNanosNow
+  let t0 ← nanosNow
   let (r, left) := f ()
   if r == "" then IO.print " "
-  let t := ((← IO.monoNanosNow) - t0) / 1000
+  let t := ((← nanosNow) - t0) / 1000
   if t ≤ ms * 1000 && want.contains r then return some t
   IO.println s!"  NOT AS WANTED: {what}: {r}, {t} microseconds, budget left {left}"
   (← IO.getStdout).flush
@@ -105,9 +134,9 @@ def within (ms : Nat) (what : String) (want : List String) (f : Unit → String 
 
 /-- Which facts are known, by the fields of `NumEnv`: every one of them, in order. -/
 def flags {env : Env} : NumEnv env → List (String × Bool)
-  | ⟨cases, ofNat, add, mul, pred, sub, pow, ble, beq⟩ => [("cases", cases.isSome), ("ofNat", ofNat.isSome),
+  | ⟨cases, ofNat, add, mul, pred, sub, pow, ble, beq, more⟩ => [("cases", cases.isSome), ("ofNat", ofNat.isSome),
     ("add", add.isSome), ("mul", mul.isSome), ("pred", pred.isSome), ("sub", sub.isSome), ("pow", pow.isSome),
-    ("ble", ble.isSome), ("beq", beq.isSome)]
+    ("ble", ble.isSome), ("beq", beq.isSome)] ++ mores.map fun (c, _) => (c, more.any (·.name = c))
 
 /-- Store the constants one by one, as the core does (`PEnv.add`, which keeps `PEnv.num`); the first after which it knows
 something else than a fresh check does. -/
@@ -115,15 +144,15 @@ def firstDifference (cs : List (Name × ConstInfo)) : Option Name × List (Strin
   let mut E : PEnv := .empty
   for (c, ci) in cs do
     E := E.add c ci .defn
-    if flags E.num != flags (NumEnv.check (lookOf E)) then return (some c, flags E.num)
+    if flags E.num != flags (NumEnv.checkAll (lookOf E)) then return (some c, flags E.num)
   return (none, flags E.num)
 
 /-- Time `f`; true when its answer is right and came within 100 milliseconds (on an idle machine all take under 2). -/
 def timeIt (what : String) (f : Unit → Bool) : IO Bool := do
-  let t0 ← IO.monoNanosNow
+  let t0 ← nanosNow
   let ok := f ()
   if ok then IO.print "" else IO.print " "
-  let t1 ← IO.monoNanosNow
+  let t1 ← nanosNow
   IO.println s!"TIME {what}: {(t1 - t0) / 1000} microseconds, {if ok then "right" else "NOT RIGHT"}"
   pure (ok && t1 - t0 ≤ 100000000)
 
@@ -133,7 +162,7 @@ def main (args : List String) : IO UInt32 := do
   let st := run r.decls.toList 20000000
   let E := st.env
   IO.println s!"FILE {(path.splitOn "/").getLast!}: {st.items.length} declarations, {(st.items.filter fun i => match i.outcome with | .accepted => true | _ => false).length} accepted"
-  let N := NumEnv.check (lookOf E)
+  let N := NumEnv.checkAll (lookOf E)
   IO.println s!"KNOWN {" ".intercalate ((flags N).map fun (k, b) => s!"{k}={b}")}"
   for i in st.items do
     match i.outcome with
@@ -180,6 +209,48 @@ def main (args : List String) : IO UInt32 := do
         (N.mul.isNone && f i j ≥ 256) || coreEq E t (natLitTerm (f i j)) 100000 == some true && coreEq E t (natLitTerm (f i j + 1)) 100000 == some false &&
           coreEq E (natLitTerm (f i j + 1)) t 100000 == some false
       n := n + 1; bad := bad + (← check s!"{c} on {bigs.length * bigs.length} large pairs, by the core's defEq with 100,000 ticks: the right answer equal, a wrong one not" ok)
+  -- (0.19.0) the other operations, in the core's own table
+  for (c, f) in mores do
+    if (numOp? N c).isSome then
+      n := n + 1; bad := bad + (← check s!"{c} on 49 small pairs, right and wrong answers" (pairs.all fun (i, j) =>
+        let t := op2 c (natLitTerm i) (natLitTerm j)
+        (numVal? N t).map (·.1) == some (f i j) && isEq (cmpNum N t (natLitTerm (f i j + 1))) == some false))
+      let ok := bigs.all fun i => (bigs.filter (fair c)).all fun j =>
+        let t := op2 c (natLitTerm i) (natLitTerm j)
+        coreEq E t (natLitTerm (f i j)) 100000 == some true && coreEq E t (natLitTerm (f i j + 1)) 100000 == some false && coreEq E (natLitTerm (f i j + 1)) t 100000 == some false
+      n := n + 1; bad := bad + (← check s!"{c} on {bigs.length * (bigs.filter (fair c)).length} large pairs, by the core's defEq with 100,000 ticks: the right answer equal, a wrong one not" ok)
+      n := n + 1; bad := bad + (← check s!"{c} on something that is no number: no answer" ((numVal? N (op2 c (natLitTerm 3) (.const "Bool.true" []))).isNone && (numVal? N (op2 c (.bvar 0) (natLitTerm 3))).isNone))
+  if (numOp? N "Nat.shiftLeft").isSome then
+    n := n + 1; bad := bad + (← check "a shift that would fill the memory is not computed: 1 <<< 10 ^ 40, 1 <<< 2 ^ 21" ([10 ^ 40, 2 ^ 21].all fun j => (numVal? N (op2 "Nat.shiftLeft" (natLitTerm 1) (natLitTerm j))).isNone))
+  -- (0.19.0) head reduction of an operation: at small numbers the term that the ordinary rules leave, at large ones the right number within 200,000 ticks
+  if N.sub.isSome && N.pow.isSome then
+    for (c, f) in nums ++ [("Nat.pow", (· ^ ·))] do
+      let t := fun (i j : Nat) => tm E (op2 c (natLitTerm i) (natLitTerm j))
+      let tiny := pairs.filter fun (_, j) => c != "Nat.pow" || j ≤ 2
+      let no := tiny.filter fun (i, j) => !sameTerm (coreWhnf E (t i j) 20000) (coreWhnf (plain E) (t i j) 5000000)
+      unless no.isEmpty do IO.println s!"  another term at {no}"
+      n := n + 1; bad := bad + (← check s!"{c} on {tiny.length} small pairs: the core's whnf gives the term that the ordinary rules give" no.isEmpty)
+      let two := tiny.filter fun (i, j) => f i j ≥ 2
+      let no := two.filter fun (i, j) => !sameTerm (takeOff E 2 (t i j)) (takeOff (plain E) 2 (t i j))
+      unless no.isEmpty do IO.println s!"  another term after two at {no}"
+      n := n + 1; bad := bad + (← check s!"{c}: the same after two are taken off, on {two.length} pairs" no.isEmpty)
+      let large := if c = "Nat.pow" then [(0, 0), (0, 257), (1, 64), (2, 32), (2, 63), (2, 64), (7, 20), (257, 5), (10 ^ 40, 1)] else bigs.flatMap fun i => bigs.map fun j => (i, j)
+      let no := large.filter fun (i, j) => match coreWhnf E (t i j) 200000 with
+        | some r => if f i j = 0 then r.toExpr != cZ else (under r >>= fun u => (numVal? N u).map (·.1)) != some (f i j - 1)
+        | none => true
+      unless no.isEmpty do IO.println s!"  not so at {no.take 5}"
+      n := n + 1; bad := bad + (← check s!"{c} on {large.length} large pairs: the core's whnf gives zero, or Nat.succ of the number one less, within 200,000 ticks" no.isEmpty)
+    let open5 := tm E (op2 "Nat.add" (.bvar 0) (natLitTerm 5))
+    n := n + 1; bad := bad + (← check "a variable and 5: the core's whnf gives the term that the ordinary rules give, five times; and x + 10 ^ 40 begins with Nat.succ"
+      ((List.range 6).all (fun k => sameTerm (takeOff E k open5) (takeOff (plain E) k open5)) && (coreWhnf E (tm E (op2 "Nat.add" (.bvar 0) (natLitTerm (10 ^ 40)))) 20000 >>= under).isSome))
+    let left := takeOff E 300 (tm E (op2 "Nat.sub" (op2 "Nat.pow" (natLitTerm 2) (natLitTerm 32)) (natLitTerm 97)))
+    n := n + 1; bad := bad + (← check "2 ^ 32 - 97, three hundred taken off one by one: the number that is left"
+      ((left >>= fun u => (numVal? N u).map (·.1)) == some (2 ^ 32 - 97 - 300)))
+    let behind := fun (e : Expr) => Expr.app (.lam cNat (.bvar 0)) e
+    let sum := op2 "Nat.add" (behind (natLitTerm 97)) (op2 "Nat.sub" (behind (op2 "Nat.pow" (natLitTerm 2) (natLitTerm 32))) (behind (natLitTerm 97)))
+    n := n + 1; bad := bad + (← check "two sums whose sides are numbers only after head reduction: equal, and one more not"
+      (coreEq E sum (op2 "Nat.mul" (behind (natLitTerm 65536)) (natLitTerm 65536)) 100000 == some true &&
+        coreEq E (.app (.const "Nat.succ" []) sum) (op2 "Nat.mul" (behind (natLitTerm 65536)) (natLitTerm 65536)) 100000 == some false))
   n := n + 1; bad := bad + (← check "numLit is the reader's natLitTerm" (_root_.bigs.all fun i => numLit i == natLitTerm i))
   let on := fun (i j : Nat) => Expr.app (.app (.app (.const "OfNat.ofNat" [.zero]) cNat) (natLitTerm i)) (.app (.const "instOfNatNat" []) (natLitTerm j))
   if N.ofNat.isSome then
@@ -193,6 +264,8 @@ def main (args : List String) : IO UInt32 := do
         (runOk (evalCmp N (coreStep E) 64 (tm E hidden) (tm E (natLitTerm 15000005000000)))).map ansOf == some (some true) &&
         (runOk (evalCmp N (coreStep E) 64 (tm E hidden) (tm E (natLitTerm 15000005000001)))).map ansOf == some (some false) &&
         coreEq E hidden (natLitTerm 15000005000000) == some true && coreEq E hidden (natLitTerm 15000005000001) == some false))
+    n := n + 1; bad := bad + (← check "the same number under 200 Nat.succ, with 64 steps: a Nat.succ takes none of them"
+      ((runOk (evalNum N (coreStep E) 64 (tm E (Nat.repeat cS 200 hidden)))).map (·.map (·.1)) == some (some 15000005000200)))
   if N.pow.isSome then
     let pw := fun (i j : Nat) => op2 "Nat.pow" (natLitTerm i) (natLitTerm j)
     n := n + 1; bad := bad + (← check "Nat.pow on 49 small pairs, right and wrong answers" (pairs.all fun (i, j) =>
@@ -296,7 +369,7 @@ def main (args : List String) : IO UInt32 := do
     let E' := match E.env.find? "Nat.isValidChar" with
       | some ci => E.add "Nat.isValidChar" { ci with kind := .defn (.sort .zero) } .defn
       | none => E
-    n := n + 1; bad := bad + (← check "another Nat.isValidChar: Char.ofNat is no longer known" (CharOk.check (lookOf E') (NumEnv.check (lookOf E'))).isNone)
+    n := n + 1; bad := bad + (← check "another Nat.isValidChar: Char.ofNat is no longer known" (CharOk.check (lookOf E') (NumEnv.checkAll (lookOf E'))).isNone)
     n := n + 1; bad := bad + (← check "Char.ofNat at a tower of height 60 with a budget of 1000: the core's own budget error, within 3 seconds"
       (← within 3000 "charRed" [budgetGone] fun _ => ending (E := E.env) 1000 (charRed N k numBudget (tm E (Expr.app (.const "Char.ofNat" []) (tower "Nat.add" 60 one))))).isSome)
     let _ ← timeIt "Char.ofNat 1114111" fun _ => fastChar E N k (ch 1114111) == some (want 1114111)
@@ -309,12 +382,14 @@ def main (args : List String) : IO UInt32 := do
   -- an environment where an operation, or something it is built from, is not Lean's: every field of `NumEnv` compared
   let everything := ["cases", "ofNat", "add", "mul", "pred", "sub", "pow", "ble", "beq"]
   let was := flags N
-  for (c, v, gone) in ([("Nat.ble", some (.lam cNat (.lam cNat (.const "Bool.true" []))), ["ble"]),
-      ("Nat.ble._f", some (.lam cNat (.lam cNat (.lam cNat (.const "Bool.true" [])))), ["ble"]),
-      ("Nat.add", some (.lam cNat (.lam cNat (.bvar 0))), ["add", "mul", "pow"]),
-      ("Nat.brecOn", some (.sort .zero), ["cases", "add", "mul", "pred", "sub", "pow", "ble", "beq"]),
-      ("OfNat.ofNat", some (.sort .zero), ["ofNat", "mul", "pred", "sub", "pow"]),
-      ("Nat.succ", none, everything.filter (· != "ofNat")),
+  -- (0.19.0) `Nat.div` asks for `Nat.add`, `Nat.sub` and `Nat.ble`, `Nat.mod` for the last two; the files here know no other of the eight
+  let dm := (["Nat.div", "Nat.mod"] : List String).filter fun k => was.lookup k == some true
+  for (c, v, gone) in ([("Nat.ble", some (.lam cNat (.lam cNat (.const "Bool.true" []))), ["ble"] ++ dm),
+      ("Nat.ble._f", some (.lam cNat (.lam cNat (.lam cNat (.const "Bool.true" [])))), ["ble"] ++ dm),
+      ("Nat.add", some (.lam cNat (.lam cNat (.bvar 0))), ["add", "mul", "pow"] ++ dm.filter (· == "Nat.div")),
+      ("Nat.brecOn", some (.sort .zero), ["cases", "add", "mul", "pred", "sub", "pow", "ble", "beq"] ++ dm),
+      ("OfNat.ofNat", some (.sort .zero), ["ofNat", "mul", "pred", "sub", "pow"] ++ dm),
+      ("Nat.succ", none, everything.filter (· != "ofNat") ++ dm),
       ("Nat.ble", E.env.find? "Nat.ble" >>= ConstInfo.value?, [])] : List (Name × Option Expr × List String)) do
     let missing := gone.filter fun k => was.lookup k != some true
     let known := (was.filter (·.2)).map (·.1)
@@ -326,7 +401,7 @@ def main (args : List String) : IO UInt32 := do
         let ci' : ConstInfo := match v with
           | some v => { ci with kind := .defn v }
           | none => { ci with type := .sort .zero }
-        let now := flags (NumEnv.check (lookOf (E.add c ci' .defn)))
+        let now := flags (NumEnv.checkAll (lookOf (E.add c ci' .defn)))
         let what := if gone.isEmpty then s!"the same {c} stored again: nothing is lost" else s!"another {c}: exactly {gone} are no longer known"
         n := n + 1; bad := bad + (← check what (now == was.map fun (k, before) => (k, before && !gone.contains k)))
   -- the facts kept while the constants are stored one by one, as the core keeps them
@@ -350,7 +425,7 @@ def main (args : List String) : IO UInt32 := do
     times := (← timeIt "Nat.sub 5000000 3000000 = 2000000" fun _ => isEq (cmpNum N (op2 "Nat.sub" (natLitTerm 5000000) (natLitTerm 3000000)) (natLitTerm 2000000)) == some true) && times
   if N.mul.isSome then
     times := (← timeIt "Nat.mul 5000000 3000000 = 15000000000000" fun _ => isEq (cmpNum N (op2 "Nat.mul" (natLitTerm 5000000) (natLitTerm 3000000)) (natLitTerm 15000000000000)) == some true) && times
-  times := (← timeIt "NumEnv.check" fun _ => (NumEnv.check (lookOf (E.add "x" ⟨[], .sort .zero, .assumed⟩ .thm))).cases.isSome) && times
+  times := (← timeIt "NumEnv.checkAll" fun _ => (NumEnv.checkAll (lookOf (E.add "x" ⟨[], .sort .zero, .assumed⟩ .thm))).cases.isSome) && times
   n := n + 1; bad := bad + (← check "every timed answer is right and came within 100 milliseconds" times)
   IO.println s!"SUMMARY {n} tests, {bad} failed"
   return if bad == 0 then 0 else 1

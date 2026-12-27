@@ -249,6 +249,10 @@ def ownTermFailures : List String := Id.run do
   let red : ProvedCore.RedE Env.empty := ⟨.nil, x, x, fun _ => .refl⟩
   if (ProvedCore.findRed .nil x [red]).isNone then fails := fails ++ ["findRed: the entry's own question is not found"]
   if (ProvedCore.findRed .nil y [red]).isSome then fails := fails ++ ["findRed: another term's entry was used"]
+  -- (0.19.0) a failure is an answer for as much or less, but not for less where it passed over whether the two are proofs
+  let failed (ask : Nat) (passed : Bool) (n : Nat) : Bool := (ProvedCore.findNeq .nil x y n [⟨.nil, x, y, ask, passed, none⟩]).isSome
+  unless failed 2 false 2 && failed 2 false 1 && failed 1 false 0 && !failed 1 false 2 && failed 2 true 2 && !failed 2 true 1 && !failed 2 true 0 && !(ProvedCore.findNeq .nil y x 0 [⟨.nil, x, y, 2, false, none⟩]).isSome do
+    fails := fails ++ ["findNeq: a kept failure is used for a question it does not answer, or not for one it does"]
   let inf : ProvedCore.InferE Env.empty := ⟨.nil, toT (.sort .zero), toT (.sort one), fun _ => .sort⟩
   if (ProvedCore.findInfer .nil (toT (.sort .zero)) [inf]).isNone then fails := fails ++ ["findInfer: the entry's own question is not found"]
   let su : ProvedCore.SubE := ⟨.cons x .nil, 0, toT (.bvar 0), x, rfl⟩
@@ -804,6 +808,108 @@ def deepFailures : List String := Id.run do
       fails := fails ++ [s!"{name}: {s.code} {s.first} {s.detail.map (·.take 300)}"]
   return fails
 
+/-! ## The smallest context, and comparisons that failed (0.19.0) -/
+
+/-- `K (K .. ) (K ..)`, `n` doublings of the variable `x`, each part one object. -/
+def doubled (K x : Nat) : Nat → ProvedCore.Tm
+  | 0 => .bvar x
+  | n + 1 => let t := doubled K x n; .app (.app (.bvar K) t) t
+
+/-- What `place` finds, and that the same term beside another variable, which it does not speak of, is not typed or compared again. -/
+def contextFailures : List String := Id.run do
+  let mut fails : List String := []
+  let E : ProvedCore.PEnv := .empty
+  let prop : ProvedCore.Tm := .sort (ProvedCore.Lev.ofLevel .zero).1
+  let type : ProvedCore.Tm := .sort (ProvedCore.Lev.ofLevel one).1
+  let k : ProvedCore.Tm := .pi prop (.pi prop prop)
+  let ctx (ts : List ProvedCore.Tm) : ProvedCore.Ctx := ts.foldr (fun t G => .cons t G) .nil
+  -- the first entry's type is the third variable; the second, the fourth and the fifth are not needed
+  let Γ := ctx [.bvar 1, prop, prop, type, k]
+  let asked (Γ : ProvedCore.Ctx) (a : ProvedCore.Tm) : Option (Nat × Fragment.Expr × Fragment.Expr) :=
+    match ProvedCore.runCM (E := E.env) 100000 (do let P ← ProvedCore.place (E := E.env) E Γ a a; let y ← P.P.back P.a'; pure (y.map fun y => (P.P.G.len, P.a'.toExpr, y.1.toExpr))) with
+    | .ok r => r
+    | .error _ => none
+  let many := ctx (List.replicate 80 prop)
+  for (what, got, want) in [
+      ("a variable and the one in its type", asked Γ (.bvar 0), some (2, Fragment.Expr.bvar 0, Fragment.Expr.bvar 0)),
+      ("that one alone", asked Γ (.bvar 2), some (1, Fragment.Expr.bvar 0, Fragment.Expr.bvar 2)),
+      ("two, under a binder", asked Γ (.lam prop (.app (.bvar 3) (.bvar 5))), some (2, .lam (.sort .zero) (.app (.bvar 1) (.bvar 2)), .lam (.sort .zero) (.app (.bvar 3) (.bvar 5)))),
+      ("no variable", asked Γ prop, some (0, .sort .zero, .sort .zero)),
+      ("the variable 62", asked many (.bvar 62), some (1, .bvar 0, .bvar 62)),
+      ("the variable 63: the first entries, as before", asked many (.bvar 63), some (64, .bvar 63, .bvar 63))] do
+    if got != want then fails := fails ++ [s!"place: {what}: another answer, {got.map (·.1)} entries"]
+  -- a long context gone through is charged: `n` entries, each with the 62nd one further out for its type, and the innermost asked about
+  let far (n : Nat) : Nat := let r := ProvedCore.runCMLeft (E := E.env) 100000 (do let P ← ProvedCore.place (E := E.env) E (ctx (List.replicate n (.bvar 61))) (.bvar 0) (.bvar 0); pure P.P.G.len); 100000 - r.2
+  -- n / 512 to find what is needed, n / 64 to make the part, and what the n / 62 entries of it take
+  if (far 620, far 6200) != (22, 210) then fails := fails ++ [s!"place: under 620 and 6,200 binders: {far 620} and {far 6200} steps, want 22 and 210"]
+  -- 200 doublings typed and compared beside a variable of one type, then beside one of another, and with one more between
+  let cost (first second : ProvedCore.CM E.env Bool) : Nat × Nat × Bool := match ProvedCore.runCMLeft (E := E.env) 1000000 (do
+      let a ← first; let l ← modifyGet fun s => (s.left, s); let b ← second; pure (l, a && b)) with
+    | (.ok (l, ok), l') => (1000000 - l, l - l', ok)
+    | (.error _, _) => (0, 0, false)
+  let typed (Γ : ProvedCore.Ctx) (e : ProvedCore.Tm) : ProvedCore.CM E.env Bool := do let ⟨T, _⟩ ← ProvedCore.infer E ProvedCore.fuel Γ e; pure (T.toExpr == .sort .zero)
+  let same (Γ : ProvedCore.Ctx) (a b : ProvedCore.Tm) (want : Bool) : ProvedCore.CM E.env Bool := do
+    match ← ProvedCore.defEq E ProvedCore.fuel Γ a b .all with | .yes _ => pure want | .no => pure (!want) | .unk _ => pure false
+  let red (n : Nat) (i : Nat) : ProvedCore.Tm := .app (.lam prop (doubled (i + 2) 0 n)) (.bvar i)
+  for (what, (a, b, ok), most) in [
+      ("typed", cost (typed (ctx [prop, prop, k]) (doubled 2 1 200)) (typed (ctx [type, prop, k]) (doubled 2 1 200)), 20),
+      ("typed, one variable more between", cost (typed (ctx [prop, prop, k]) (doubled 2 1 200)) (typed (ctx [prop, type, type, k]) (doubled 3 0 200)), 1200),
+      ("compared, equal", cost (same (ctx [prop, prop, k]) (doubled 2 1 200) (red 200 1) true) (same (ctx [type, prop, k]) (doubled 2 1 200) (red 200 1) true), 40),
+      ("compared, different: the failure is kept", cost (same (ctx [prop, prop, k]) (doubled 2 1 200) (red 199 1) false) (same (ctx [type, prop, k]) (doubled 2 1 200) (red 199 1) false), 40)] do
+    unless ok && a ≥ 1000 && b ≤ most do fails := fails ++ [s!"the smallest context: {what}: {ok}, {a} steps, then {b}, want at least 1000 and at most {most}"]
+  -- a comparison that failed for its cap is asked again when there is more
+  let again := ProvedCore.runCM (E := E.env) 1000000 (do
+    let r ← ProvedCore.trying 100 (do pure (match ← ProvedCore.defEq E ProvedCore.fuel (ctx [prop, prop, k]) (doubled 2 1 200) (red 200 1) .all with | .yes _ => ProvedCore.R.yes True.intro | _ => .no))
+    let b ← same (ctx [prop, prop, k]) (doubled 2 1 200) (red 200 1) true
+    pure ((match r with | .yes _ => false | _ => true), b))
+  match again with
+  | .ok (true, true) => pure ()
+  | .ok (a, b) => fails := fails ++ [s!"a comparison after one cut short: cut {a}, then equal {b}, want true, true"]
+  | .error _ => fails := fails ++ ["a comparison after one cut short: ended"]
+  -- the same where only a part of it is cut short: `f x` and `g x`, `f : Prop → A`, `g : Prop → B`, proofs of one proposition written in two ways, which takes more than the quarter that is given to it. The comparison ends with a no, and not for want
+  -- of ticks; that no may not be kept
+  let Δ : ProvedCore.Ctx := .cons (.pi prop (red 200 3)) (.cons (.pi prop (doubled 3 2 200)) (ctx [prop, prop, k]))
+  let ask : ProvedCore.CM E.env (Option Bool) := do match ← ProvedCore.defEq E ProvedCore.fuel Δ (.app (.bvar 0) (.bvar 2)) (.app (.bvar 1) (.bvar 2)) .yes with | .yes _ => pure (some true) | .no => pure (some false) | _ => pure none
+  let parts := ProvedCore.runCM (E := E.env) 1000000 (do
+    let first ← ProvedCore.trying 3000 (do pure (match ← ask with | some false => ProvedCore.R.no | _ => .unk "another answer"))
+    let cuts := (← get).cuts
+    pure (((match (first : ProvedCore.R True) with | .yes _ => false | .no => true | _ => false) : Bool), cuts, ← ask))
+  match (parts : Except ProvedCore.Fail (Bool × Nat × Option Bool)) with
+  | .ok (true, 1, some true) => pure ()
+  | .ok (a, n, b) => fails := fails ++ [s!"a comparison of which a part was cut short: ended with a no: {a}, {n} tries cut short; asked again: {b}; want true, 1, true"]
+  | .error m => fails := fails ++ [s!"a comparison of which a part was cut short: ended, {m.msg}"]
+  -- what a comparison itself keeps of its failure: `f x` and `g x`, `f : Prop → A`, `g : Prop → B`, `A` and `B` variables, so that of neither it is known whether it is a proof. A full question passes that over and says so (`NeqE.passed`), and a
+  -- question for a yes alone is then worked out again, and kept beside it
+  let Θ := ctx [.pi prop (.bvar 3), .pi prop (.bvar 1), prop, prop, k]
+  let x := doubled 4 2 3
+  let kept : ProvedCore.CM E.env (List (Nat × Bool)) := do pure ((← get).neqs.toList.flatMap (·.2.map fun e => (e.ask, e.passed)))
+  let two := ProvedCore.runCM (E := E.env) 1000000 (do
+    let _ ← ProvedCore.defEq E ProvedCore.fuel Θ (.app (.bvar 1) x) (.app (.bvar 0) x) .all; let one ← kept
+    let _ ← ProvedCore.defEq E ProvedCore.fuel Θ (.app (.bvar 1) x) (.app (.bvar 0) x) .yes; pure (one, ← kept))
+  match two with
+  | .ok ([(2, true)], both) => unless both.length == 2 && both.contains (1, false) do fails := fails ++ [s!"a failure that was kept: beside the full question's {both}, want one more, (1, false)"]
+  | .ok (one, _) => fails := fails ++ [s!"a failure that was kept: by a full question {one}, want [(2, true)]"]
+  | .error m => fails := fails ++ [s!"a failure that was kept: ended, {m.msg}"]
+  -- what a guess goes through is charged, under a λ too: the variable at the head of the body has a type with `n` binders
+  let pis (n : Nat) : ProvedCore.Tm := n.repeat (fun T => .pi prop T) prop
+  let look (n : Nat) : Nat := let r := ProvedCore.runCMLeft (E := E.env) 100000 (ProvedCore.guessed E (ctx [pis n]) (.lam prop (.app (.bvar 1) (.bvar 0)))); 100000 - r.2
+  if (look 80, look 800) != (10, 100) then fails := fails ++ [s!"a guess through 80 and 800 binders: {look 80} and {look 800} steps, want 10 and 100"]
+  -- what a smaller context leaves out is one object for each of its ends, as it is made: here three
+  let ends := ProvedCore.runCM (E := E.env) 100000 (do let _ ← ProvedCore.place (E := E.env) E Γ (.lam prop (.app (.bvar 3) (.bvar 5))) (.bvar 0); pure ((← get).gaps.toList.map (·.2.length)).sum)
+  match ends with
+  | .ok 3 => pure ()
+  | .ok n => fails := fails ++ [s!"the ends of what a smaller context leaves out: {n} kept, want 3"]
+  | .error m => fails := fails ++ [s!"the ends of what a smaller context leaves out: ended, {m.msg}"]
+  -- work on a share of the budget: not begun without room, stopped where there is none, counted either way, and no failure of the run
+  let share (spent cost : Nat) : Option (Option Nat × Nat) := match ProvedCore.runCM (E := E.env) 100000 (do
+      ProvedCore.spend spent; modify fun s => { s with thinCost := cost }
+      let r ← ProvedCore.thinning 100 200 (do ProvedCore.spend 150; pure (some 1)); pure (r, (← get).thinCost)) with
+    | .ok r => some r
+    | .error _ => none
+  for (spent, cost, want) in [(0, 0, (some 1, 150)), (0, 25, (some 1, 175)), (0, 26, (none, 174)), (0, 50, (none, 50)), (1000, 549, (none, 651)), (1000, 550, (none, 550))] do
+    if share spent cost != some want then fails := fails ++ [s!"a share of the budget: {spent} spent, {cost} of it on such work: {share spent cost}, want {want}"]
+  return fails
+
 /-! ## η (0.8.0) -/
 
 /-- `∀ (q : (Prop → Prop) → Prop) (f : Prop → Prop), q f → q g`, proved by `fun q f h => h`; with `flip`,
@@ -964,11 +1070,11 @@ end UnitTests
 
 open UnitTests in
 def main : IO UInt32 := do
-  IO.println "proved-core-tests 0.9.3 (released 2026-12-23)"
+  IO.println "proved-core-tests 0.19.0 (2026-12-26)"
   let groups := [("levels", levelFailures), ("capped levels", capFailures), ("terms", termFailures),
     ("own terms", ownTermFailures), ("shared levels", levelShareFailures), ("tries", tryingFailures), ("capped", cappedFailures), ("scope", scopeFailures), ("declarations", declFailures),
     ("empty-block", emptyBlockFailures), ("render", renderFailures), ("report", reportFailures), ("iota rules", iotaRuleFailures),
-    ("deep terms", deepFailures), ("eta", etaFailures), ("budget", budgetFailures), ("level check", levelCheckFailures)]
+    ("deep terms", deepFailures), ("smallest context", contextFailures), ("eta", etaFailures), ("budget", budgetFailures), ("level check", levelCheckFailures)]
   let mut n : Nat := 0
   for (g, fs) in groups do
     IO.println s!"{g}: {fs.length} failures"

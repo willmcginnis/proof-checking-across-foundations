@@ -9,6 +9,18 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.24.0] - 2026-12-27
+
+**At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of `Init` and `Std`, two parts of Lean's own library; with version 0.18.0 it was 44,808.** By con-leche's rules alone it is 38,895, where it was 37,432. In both files two of Lean's notes are written out first. This is measured, by runs of the compiled program. con-leche and nanoda accept the file with 70,318.
+
+What changed is the search for derivations. The rules, the theorems about a yes and what a yes means are the same. At the usual budget `proved-core check` 0.19.0 declines two valid files, made by hand, that 0.18.0 accepts ([known limits](proved-core/README.md#known-limits)). The numbers, and what stops the rest: [docs/progress.md](docs/progress.md#leans-own-library).
+
+### Changed
+
+- `proved-core/` 0.19.0: the search changed in three places ([which](proved-core/README.md#what-changed-from-version-0180-to-version-0190)). New files: `Thin.lean`, `Rename.lean`, `RenameRules.lean` (Apache-2.0 only), `RenameStruct.lean`, `Guess.lean`, `NumDrop.lean`, and in `Numbers/` `Drop.lean`, `More.lean` and `Pieces/Mono.lean`.
+- `docs/progress.md`: the section on Lean's own library is measured again. Release 16.0.0 of the Principia formalization has seven theorems more at the usual budget, 13,395 of 13,453 with structure eta.
+- `proved-core/README.md`: a section on known limits, with the files that lost a yes; the figures of the tests are of version 0.19.0 where the page does not say otherwise.
+
 ## [0.23.0] - 2026-12-27
 
 **The 188 numbered propositions of ✱2 to ✱5 have a model over the laws of milestone U** (milestone U2). In short:

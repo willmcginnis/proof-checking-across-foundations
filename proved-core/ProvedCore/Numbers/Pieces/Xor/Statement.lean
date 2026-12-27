@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.xor`, which is `Nat.bitwise bne`, `bne` on `Bool` (`Bool.not` of the `BEq` that comes from `Bool.decEq`), and
 `Nat.bitwise` with what it is made of. -/
 structure XorOk (w : LeansVersion) (env : Env) : Prop extends BitwiseOk w env where

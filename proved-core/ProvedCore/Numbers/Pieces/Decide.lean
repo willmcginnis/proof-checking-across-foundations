@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr}
 
 /-- The two versions of Lean's library that this package knows. -/
@@ -107,18 +109,23 @@ def DecideOk : LeansVersion → Env → Prop
 
 variable {w : LeansVersion}
 
+omit [Switch] in
 theorem IteOk.le (h : IteOk w env) : LeOk w env := match w, h with
   | .v4_34_1, h => IteOk34.toDecOk h
   | .v4_36_0, h => IteOk36.toDecOk36 h
+omit [Switch] in
 theorem EqOk.ite (h : EqOk w env) : IteOk w env := match w, h with
   | .v4_34_1, h => EqOk34.toIteOk34 h
   | .v4_36_0, h => EqOk36.toIteOk36 h
+omit [Switch] in
 theorem EqOk.beq (h : EqOk w env) : BeqOk env := match w, h with
   | .v4_34_1, h => EqOk34.toBeqOk h
   | .v4_36_0, h => EqOk36.toBeqOk h
+omit [Switch] in
 theorem DecideOk.eq (h : DecideOk w env) : EqOk w env := match w, h with
   | .v4_34_1, h => DecideOk34.toEqOk34 h
   | .v4_36_0, h => h
+omit [Switch] in
 theorem LeOk.bool (h : LeOk w env) : BoolOk env := match w, h with
   | .v4_34_1, h => ⟨DecOk.bind h, DecOk.btrue h, DecOk.bfalse h, DecOk.brecr h⟩
   | .v4_36_0, h => DecOk36.toBoolOk h

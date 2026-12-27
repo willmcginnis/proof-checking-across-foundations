@@ -48,7 +48,7 @@ each page that differs and the file name of each chart that differs.
 ## A routine update
 
 A routine update is new figures: a milestone met or started, a verification step run, an
-upstream project re-measured. It touches only:
+upstream project re-measured. It normally touches only:
 
 - `data/*.json`;
 - the hand-written prose of [docs/progress.md](progress.md) (its *Where it stands*
@@ -56,19 +56,19 @@ upstream project re-measured. It touches only:
 - the generated regions and the charts, by running `python3 scripts/render.py`;
 - [CHANGELOG.md](../CHANGELOG.md).
 
-It does **not** touch `README.md`'s hand-written text (that changes only in the cases
+It normally does **not** touch `README.md`'s hand-written text (that changes in the cases
 the next section names). Before committing,
 `python3 -B scripts/render.py --check` must pass.
 
 ## A major milestone
 
-The README's hand-written text changes only at a major milestone, to correct an error (as in 0.10.1), or when a
+The README's hand-written text normally changes only at a major milestone, to correct an error (as in 0.10.1), or when a
 code directory is first published (as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
 the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Release 0.11.0 changed it for a major milestone, the wider
 proved core and the theorems for three files, and release 0.12.0 for another, those theorems without their
 acceptance condition, with the new directory `kernel-acceptance/`. Release 0.13.0 changed it for milestone U and two new
 directories, `zf-stages/` and `speed-test/`. Release 0.14.0 changed it for milestone BF5, the theorems about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). Release 0.15.0 changed it for milestones EF1 and EF2, a theorem for every file, for a correction to
-what it said of the older theorems, and for a new directory, `verify-tests/`. Release 0.16.0 changed it for milestone EF3, a yes for 2,231 theorems of the Principia formalization in one file, and for a new directory, `principia-file/`. Release 0.17.0 changed it for milestone EF4, files with Lean's own axioms. Release 0.18.0 changed it for milestones EF5 and EF6, a yes that is about the bytes of the file and, with ten times the usual work budget, a yes to a file with 7,190 of the 7,235 theorems of the formalization's release 12.0.0, and for a new directory, `tools/verify-bytes/`. Release 0.19.0 changed it for milestone EF7, two chapters with a proof that Lean's own kernel checked, and for a new directory, `subjects/`. Release 0.20.0 changed it for the measurement of the formalization's release 13.0.0, and for a link to what is proved of the kernel's arithmetic. Release 0.21.0 changed it for milestone EF9, a second kind of yes, and for the formalization's release 14.0.0. Release 0.22.0 made it shorter, with pointers for the older results, and changed it for milestones EF11 and EF12, opaque constants and all numbered propositions of a release with a proof that Lean's own kernel checked. Release 0.23.0 changed it for milestone U2, the propositions of ✱2 to ✱5 over the laws of milestone U, and for a new directory, `zf-wider/`. Its generated milestone block shows how
+what it said of the older theorems, and for a new directory, `verify-tests/`. Release 0.16.0 changed it for milestone EF3, a yes for 2,231 theorems of the Principia formalization in one file, and for a new directory, `principia-file/`. Release 0.17.0 changed it for milestone EF4, files with Lean's own axioms. Release 0.18.0 changed it for milestones EF5 and EF6, a yes that is about the bytes of the file and, with ten times the usual work budget, a yes to a file with 7,190 of the 7,235 theorems of the formalization's release 12.0.0, and for a new directory, `tools/verify-bytes/`. Release 0.19.0 changed it for milestone EF7, two chapters with a proof that Lean's own kernel checked, and for a new directory, `subjects/`. Release 0.20.0 changed it for the measurement of the formalization's release 13.0.0, and for a link to what is proved of the kernel's arithmetic. Release 0.21.0 changed it for milestone EF9, a second kind of yes, and for the formalization's release 14.0.0. Release 0.22.0 made it shorter, with pointers for the older results, and changed it for milestones EF11 and EF12, opaque constants and all numbered propositions of a release with a proof that Lean's own kernel checked. Release 0.23.0 changed it for milestone U2, the propositions of ✱2 to ✱5 over the laws of milestone U, and for a new directory, `zf-wider/`. Release 0.24.0 changed it for the measurement of Lean's own library, and its list of licences. Its generated milestone block shows how
 many milestones are met out of how many set, the most recently met with their date, those
 in progress and the IDs of those not started, so that block changes exactly when one of
 those changes in `data/milestones.json`.

@@ -206,12 +206,30 @@ def main (args : List String) : IO UInt32 := do
     bad := bad + (← check s!"computed: {c} at {ps.length} pairs, by con-leche's rules, with the proof (first {m} and {n}: {f m n})" wrong.isEmpty)
   bad := bad + (← check "control: Nat.mod at 7 and 2 is not found to be what Nat.div is"
     (match computed (plain E) "Nat.mod" 7 2 with | .inr k => k != Nat.div 7 2 | .inl _ => false))
-  -- larger ones, with the six done operations' lemmas
+  -- larger ones, with the core's arithmetic (the printed text below is older than its table of all fourteen)
   for (c, f, m, n) in [("Nat.div", Nat.div, 100, 7), ("Nat.mod", Nat.mod, 100, 7), ("Nat.gcd", Nat.gcd, 36, 48), ("Nat.land", Nat.land, 100, 77)] do
     let r := computed E c m n
     let ok := match r with | .inr k => k == f m n | .inl _ => false
     match r with | .inl e => IO.println s!"  {c} {m} {n}: {e}" | _ => pure ()
     bad := bad + (← check s!"computed: {c} {m} {n} = {f m n}, the core using the six lemmas it has" ok)
+  -- (0.19.0) the eight operations in the core's own table: known in this library, right at small and large numbers in both kinds of rules, and a wrong answer refused
+  bad := bad + (← check s!"core: the eight operations are in the core's table" (ops.all fun (c, _, _) => E.num.more.any (·.name = c)))
+  let large : List (Nat × Nat) := [(55296, 4096), (65535, 256), (2 ^ 64 - 1, 2 ^ 32), (10 ^ 40, 12345678901), (12345678901, 10 ^ 40), (2 ^ 100, 0), (0, 2 ^ 100)]
+  for (c, f, ps) in ops do
+    let shift := c = "Nat.shiftLeft" || c = "Nat.shiftRight"
+    let ps := ps ++ if shift then [(2 ^ 64 - 1, 32), (1, 512), (10 ^ 40, 64)] else large
+    let t := fun (e : Expr) => (toTm E.pool e).1
+    let eq := fun (sw : Switch) (a b : Expr) => match runCMLeft 100000 (@defEq sw E fuel .nil (t a) (t b) .all) with
+      | (.ok (.yes _), _) => some true
+      | (.ok .no, _) => some false
+      | _ => none
+    let ok := [(⟨false⟩ : Switch), ⟨true⟩].all fun sw => ps.all fun (m, n) =>
+      eq sw (op2 c (numLit m) (numLit n)) (numLit (f m n)) == some true && eq sw (op2 c (numLit m) (numLit n)) (numLit (f m n + 1)) == some false
+    bad := bad + (← check s!"core: {c} at {ps.length} pairs, by the core's defEq with 100,000 ticks, with structure eta and without: the right answer equal, one more not" ok)
+    let behind := fun (n : Nat) => Expr.app (.lam cNat (.bvar 0)) (numLit n)
+    let (m, n) := ps.getLast!
+    bad := bad + (← check s!"core: {c}, both sides numbers only after head reduction, on both sides of the comparison"
+      (eq ⟨false⟩ (op2 c (behind m) (behind n)) (op2 "Nat.add" (behind (f m n)) (behind 0)) == some true && eq ⟨false⟩ (op2 c (behind m) (behind n)) (op2 "Nat.add" (behind (f m n)) (behind 1)) == some false))
   -- other declarations that the same records say: of what the fourteen operations are made of, proofs included
   let part := madeOf recs.1 (NumberOp.all.map NumberOp.name ++ TruthOp.all.map TruthOp.name)
   let names := part.flatMap Rec.declares

@@ -5,7 +5,7 @@
 Five programs that check Lean export files, run on the same four files on 2026-12-22 (milestone B1). Each was timed on the
 files it accepts; two of the five decline the fourth.
 
-**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0; now 0.18.0), and much faster on the ✱9 file. It has not been run
+**The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0, and then much faster on the ✱9 file; now 0.19.0). It has not been run
 with this script; what was measured of it is [below](#the-proved-core-since-release-0160).
 
 **Read the tables with these conditions.**
@@ -108,6 +108,8 @@ processor time in the table above.
 
 On the file with 2,231 theorems of the Principia formalization's release 3.0.0, `verify`, with ten times the usual work budget, took 181 seconds of processor time and con-leche 4.9, one run each, some 37 times as long
 ([docs/progress.md](progress.md#2231-theorems-of-the-principia-formalization-in-one-file)). The whole export of that release it still declines. No times are given for release 11.0.0.
+
+To one file with 70,318 theorems of `Init` and `Std`, with `autoParam` and `optParam` written out ([Lean's own library](progress.md#leans-own-library)), `verify` of version 0.19.0 says yes, with structure eta, at the usual budget. It took 2,362 seconds of processor time and con-leche 91, one run each, some 26 times as long.
 
 ## What each program checks
 

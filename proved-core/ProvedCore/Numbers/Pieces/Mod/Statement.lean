@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.mod`, `Nat.modCore`, its recursion on fuel, and what they are computed with (`-` on `Nat`
 and its classes, the literal 0, `ite` and `dite` on `≤` and `<`). `Nat.div.go.match_1` is the match of both recursions. -/
 structure ModOk (w : LeansVersion) (env : Env) : Prop extends SubOk env where

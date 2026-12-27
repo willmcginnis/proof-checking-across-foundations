@@ -23,6 +23,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {w : LeansVersion} {env : Env} {Γ : List Expr} {a b : Expr} {m n : Nat}
 
 theorem natDiv_num (h : DivOk w env) (ha : IsNum env Γ a m) (hb : IsNum env Γ b n) :

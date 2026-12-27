@@ -23,6 +23,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr} {w : LeansVersion}
 
 theorem ered_zeta (T v b : Expr) {r : Expr} (h : b.inst v = r) : ERed env Γ (.letE T v b) r := fun _ => h ▸ .zeta

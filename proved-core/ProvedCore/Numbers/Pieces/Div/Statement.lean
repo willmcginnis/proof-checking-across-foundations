@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.div`, its recursion on fuel, and what they are computed with (`-` and `+` on `Nat` and
 their classes, the literals 0 and 1, `dite` on `≤` and `<`). -/
 structure DivOk (w : LeansVersion) (env : Env) : Prop extends AddOk env, SubOk env where

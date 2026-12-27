@@ -12,6 +12,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr}
 
 theorem land_num : LandStatement := by

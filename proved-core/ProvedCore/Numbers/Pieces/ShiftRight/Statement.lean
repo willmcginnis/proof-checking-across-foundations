@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.shiftRight`, a structural recursion on its second argument, and `n / 2` on `Nat`. The match
 is `Nat.shiftLeft`'s, which Lean shares. -/
 structure ShiftRightOk (w : LeansVersion) (env : Env) : Prop extends DivOk w env where

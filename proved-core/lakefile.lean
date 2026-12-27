@@ -1,6 +1,9 @@
 import Lake
 open Lake DSL
 
+-- proved-core 0.19.0 (2026-12-26): the search alone. Three causes for which proofs of Lean's own library ran out of the budget or of depth: one term typed and reduced again in contexts that differ in variables it does not speak of
+-- (Thin.lean, by the theorems of RenameRules.lean); proofs of one proposition unfolded before the core asked whether they are proofs, and failed comparisons asked again (Guess.lean, `NeqE`); numbers taken apart one `Nat.succ` at a time, and eight of the kernel's operations unfolded (NumDrop.lean, Numbers/More.lean).
+-- Every step still comes with its derivation by the same rules. No statement about a yes changed. The theorems on the eight operations hold with structure eta too now.
 -- proved-core 0.18.0 (2026-12-25): `verify` takes opaque constants. The record `opaque c : T := v` says `def c : T := v` (ExportFile.lean, one clause more in `DeclSays`, for records that said nothing before), and the check hides `v` from all later declarations (Hidden.lean,
 -- HiddenFile.lean, EtaFile.lean); that it did is a theorem of its own, `BoundedFragmentLink.verifyBytes_hides`, told together with `verifyBytes_means`. An opaque constant that Lean's kernel knows by name, or that such a constant is made of, makes `verify` decline (OpaqueNames.lean).
 -- Three theorems about a yes have another text: `verifyBytes_operations`, which is weaker by itself (KernelOps.lean: `verifyBytes_operations_noneOpaque` is the old one, for a file without opaque constants), `verifyBytes_found` and `verifyBytes_read`. And a cost that no budget saw is gone: before each question about numbers the compiled core wrote out its whole context as con-leche's terms, as trees (`Numbers.Step`, Numbers/Eval.lean).

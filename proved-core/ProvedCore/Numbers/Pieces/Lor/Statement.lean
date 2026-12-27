@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.lor`, which is `Nat.bitwise Bool.or`, `Bool.or`, and `Nat.bitwise` with what it is made of. -/
 structure LorOk (w : LeansVersion) (env : Env) : Prop extends BitwiseOk w env where
   bor : IsDef env "Bool.or" boolOrPs boolOrV

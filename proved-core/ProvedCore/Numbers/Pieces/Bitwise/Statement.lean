@@ -33,6 +33,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.bitwise`, `Nat.bitwise._unary` (the same on a pair), `WellFounded.Nat.fix` and what it is
 made of (`FixOk`), `/` and `%` on `Nat` and their classes, `Decidable.decide`. -/
 structure BitwiseOk (w : LeansVersion) (env : Env) : Prop extends DivOk w env, ModOk w env, FixOk w env where

@@ -26,6 +26,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.land`, which is `Nat.bitwise Bool.and`, `Bool.and`, and `Nat.bitwise` with what it is made of. -/
 structure LandOk (w : LeansVersion) (env : Env) : Prop extends BitwiseOk w env where
   band : IsDef env "Bool.and" boolAndPs boolAndV

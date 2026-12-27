@@ -17,6 +17,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr}
 
 /-- The two classes, the instance on `Nat` and the unfoldings behind one of `+ - * / %`. -/

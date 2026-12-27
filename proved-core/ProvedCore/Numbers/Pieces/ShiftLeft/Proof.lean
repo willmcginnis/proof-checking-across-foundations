@@ -14,6 +14,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr}
 
 theorem shiftLeftF_zero (h : ShiftLeftOk env) {b x a : Expr} (hb : ERed env Γ b cZ) :

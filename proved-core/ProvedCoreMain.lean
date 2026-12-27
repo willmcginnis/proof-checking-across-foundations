@@ -182,7 +182,7 @@ steps, and says so when that runs out (`not decided`) instead of leaving open wh
 was.
 
 (0.9.0) Arithmetic: where the stored `Nat` and operations have what the theorems about them
-ask (`NumEnv.check`), two numbers are compared, and `Nat.ble` and `Nat.beq` decided, with
+ask (`NumEnv.checkAll`), two numbers are compared, and `Nat.ble` and `Nat.beq` decided, with
 con-leche's derivation (`ProvedCore/Numbers/`), instead of one by one; numbers found to be
 different are rejected where they were declined.
 A string literal is read
@@ -265,11 +265,14 @@ con-leche's rules the value of Lean's function of that name (`ProvedCore.operati
 A yes says so with the line `opaque constants:`, with their number and names (the first twenty), and names `BoundedFragmentLink.verifyBytes_hides` beside `verifyBytes_means`: that the constant has its value in the model, and that no later
 declaration was checked with it, belong together. An unsafe opaque constant is declined as before; so is a file in which one of the constants that Lean's kernel computes by name, or one that these are made of in Lean's library, is opaque. `check` declines every opaque
 constant, as before. Nothing changed for a file without them.
+
+(0.19.0) The search alone changed: smaller contexts (Thin.lean), proofs compared early (Guess.lean), and arithmetic (NumDrop.lean, Numbers/More.lean). So a file can have another answer than before. What a yes means and the form of the
+answer are as they were.
 -/
 
 open Checker
 
-def version : String := "proved-core 0.18.0 (built 2026-12-25)"
+def version : String := "proved-core 0.19.0 (built 2026-12-26)"
 
 def usage : String :=
   version ++ "\nusage: proved-core check [--list] [--budget N] FILE\n       proved-core verify [--list] [--budget N] FILE\n       proved-core --version"

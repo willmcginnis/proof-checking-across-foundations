@@ -15,6 +15,7 @@ The fragment's rules (`Rules.lean`, vendored unchanged) speak of `Fragment.Expr`
 computed when it is built, by Lean's `computed_field`, from those of its parts:
 
 * `loose`: every free index of the term is below it;
+* `used` (0.19.0): an overestimate of the variables that occur in it;
 * `hcode`: a hash;
 * `noPar`: no level parameter occurs in it;
 * `size`: how many nodes it has as a tree, up to 1000, the nodes of a level of eight or more among them.
@@ -34,7 +35,16 @@ open Fragment
 /-- The nodes a level counts for in a term: none below eight. -/
 @[inline] def Lev.nodes (u : Lev) : Nat := if u.size < 8 then 0 else u.size
 
-/-- The core's terms: con-leche's (`Fragment.Expr`), with the core's levels and four computed values at every node. -/
+/-- (0.19.0) The mark, in a set of variables, of all variables from 63 on. -/
+def farVars : UInt64 := 0x8000000000000000
+
+/-- (0.19.0) A set of variables seen from outside one binder. -/
+@[inline] def lessOne (m : UInt64) : UInt64 := (m >>> 1) ||| (m &&& farVars)
+
+/-- (0.19.0) The set of one variable. -/
+@[inline] def oneVar (i : Nat) : UInt64 := if i < 63 then (1 : UInt64) <<< i.toUInt64 else farVars
+
+/-- The core's terms: con-leche's (`Fragment.Expr`), with the core's levels and five computed values at every node. -/
 inductive Tm where
   | bvar (i : Nat)
   | sort (l : Lev)
@@ -53,6 +63,15 @@ with
     | .lam A b => max A.loose (b.loose - 1)
     | .pi A B => max A.loose (B.loose - 1)
     | .letE T v b => max (max T.loose v.loose) (b.loose - 1)
+  /-- (0.19.0) An overestimate of the variables that occur: a bit for each below 63, and one for all others together. No proof reads it. -/
+  @[computed_field] used : Tm → UInt64
+    | .bvar i => oneVar i
+    | .sort _ => 0
+    | .const _ _ => 0
+    | .app f a => f.used ||| a.used
+    | .lam A b => A.used ||| lessOne b.used
+    | .pi A B => A.used ||| lessOne B.used
+    | .letE T v b => T.used ||| v.used ||| lessOne b.used
   /-- A hash. Proofs use it in one way: terms with different hashes are different. -/
   @[computed_field] hcode : Tm → UInt64
     | .bvar i => mixHash 11 (hash i)
@@ -83,6 +102,26 @@ with
     | .letE T v b => min 1000 (T.size + v.size + b.size + 1)
 
 instance : Inhabited Tm := ⟨.bvar 0⟩
+
+/-- (0.19.0) How many `∀` a type begins with, and what follows them. -/
+def Tm.tailOf : Tm → Nat → Nat × Tm
+  | .pi _ B, n => tailOf B (n + 1)
+  | t, n => (n, t)
+
+/-- (0.19.0) How many `∀` a type begins with. -/
+def Tm.pisOf (t : Tm) : Nat := (t.tailOf 0).1
+
+/-- (0.19.0) The head of a spine. -/
+def Tm.head : Tm → Tm
+  | .app f _ => head f
+  | t => t
+
+/-- (0.19.0) How many arguments a spine has. -/
+def Tm.nArgs (t : Tm) : Nat := go t 0
+where
+  go : Tm → Nat → Nat
+    | .app f _, n => go f (n + 1)
+    | _, n => n
 
 /-! ## The map -/
 

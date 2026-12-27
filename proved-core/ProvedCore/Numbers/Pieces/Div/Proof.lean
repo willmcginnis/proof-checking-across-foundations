@@ -16,6 +16,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr} {w : LeansVersion}
 
 /-- The step function of `Nat.div.go`, at the divisor `y`. -/

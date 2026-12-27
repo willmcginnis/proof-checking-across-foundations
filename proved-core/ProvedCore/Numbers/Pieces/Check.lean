@@ -14,9 +14,9 @@ import ProvedCore.Numbers.Pieces.Xor.Statement
 /-!
 # Does an environment store what a statement asks? A test, with the proof
 
-As `NumEnv.check` (Numbers/Eval.lean) for the other six operations: a yes is a proof of `DivOk w env` and so on, by lookups and
+As `NumEnv.check` (Numbers/Eval.lean) for the first six, this is for the eight others: a yes is a proof of `DivOk w env` and so on, by lookups and
 term comparisons. ProvedCoreTests/Numbers/PiecesTests.lean runs it on the libraries of Lean 4.34.1 and 4.36.0, so that no
-statement speaks about environments that do not exist. The core does not use it.
+statement speaks about environments that do not exist. Since 0.19.0 the core uses it (`NumEnv.checkAll`, More.lean).
 -/
 
 namespace ProvedCore.Numbers

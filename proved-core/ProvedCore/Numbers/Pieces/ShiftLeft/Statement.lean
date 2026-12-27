@@ -23,6 +23,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.shiftLeft`, a structural recursion on its second argument, and `2 * n` on `Nat`. -/
 structure ShiftLeftOk (env : Env) : Prop extends MulOk env where
   hmul : OpOk mulN env

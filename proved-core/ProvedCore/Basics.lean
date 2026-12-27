@@ -235,33 +235,59 @@ terms, and keep it in a table (until 0.8.1 one could). -/
 def trying {E : Env} {P : Prop} (cap : Nat) (x : CM E (R P)) : CM E (R P) := do
   let left := (← get).left
   let give := min cap left
-  modify fun s => { s with left := give }
+  modify fun s => { s with left := give, held := s.held + (left - give) }
   let r ← attempt x
-  modify fun s => { s with left := left - (give - s.left) }
+  modify fun s => { s with left := left - (give - s.left), held := s.held - (left - give) }
   match r with
   | .ok r => pure r
-  | .error (.limit m) => if (← get).left = 0 then throw (.limit m) else pure (.unk m)
+  | .error (.limit m) =>
+    if (← get).left = 0 then throw (.limit m)
+    modify fun s => { s with cuts := s.cuts + 1 }
+    pure (.unk m)
   | .error e => pure (.unk e.msg)
 
 /-- (0.9.0) Run an attempt at arithmetic on at most `cap` ticks, and on at most `cap / (n + 1)` after `n` attempts that gave up, so that
 `n` of them together cost no more than `cap * (1 + 1/2 + .. + 1/n)`. `none`: it ran out of them, or of depth, or failed; the caller
 must go on by the ordinary rules. What it spends is spent. As in `trying`, a budget around it that ran out is not answered
 here: the failure goes on to whoever gave that budget. `MemoSt.lost` counts the attempts that ended so, and what is
-worked out around one is not kept in a table. -/
+worked out around one is not kept in a table (`MemoSt.cuts`). -/
 def capped {E : Env} {α : Type} (cap : Nat) (x : CM E α) : CM E (Option α) := do
   let s ← get
   let left := s.left
   let give := min (cap / (s.lost + 1)) left
-  modify fun s => { s with left := give }
+  modify fun s => { s with left := give, held := s.held + (left - give) }
   let r ← attempt x
-  modify fun s => { s with left := left - (give - s.left) }
+  modify fun s => { s with left := left - (give - s.left), held := s.held - (left - give) }
   match r with
   | .ok r => pure (some r)
   | .error e =>
     if e matches .limit _ then
       if (← get).left = 0 then throw e
-    modify fun s => { s with lost := s.lost + 1 }
+    modify fun s => { s with lost := s.lost + 1, cuts := s.cuts + 1 }
     pure none
+
+/-- (0.19.0) How much more may be spent on a kind of work that the core can do without, `cost` having been spent on it: so that it is never more than half of all that the run has spent, and half of `free`. -/
+def MemoSt.room {E : Env} (s : MemoSt E) (cost free : Nat) : Nat := (s.start - s.held - s.left) + free - 2 * cost
+
+/-- (0.19.0) Run work that the core can do without on its share of the budget (`MemoSt.room`): it is begun when there is room with `gate`, and stopped where there is none with `free`, which is more, so that what is begun is mostly also
+finished. `none`: it was not begun, or its share ran out, or the work went out of depth, and the caller goes the way that it would have gone without this work. What was spent is
+counted however it ends. As in `trying`, a budget around it that ran out is not answered here. `cost` and `set`: what was spent on this kind of work so far; when such work is done inside such work it is counted once. `none` is no answer about a
+term, and the ordinary rules' answer is kept in the tables, so this is no cut (`MemoSt.cuts`); a reduct kept so can be one step less reduced than this work would have made it. -/
+def within {E : Env} {α : Type} (gate free : Nat) (cost : MemoSt E → Nat) (set : MemoSt E → Nat → MemoSt E) (x : CM E (Option α)) : CM E (Option α) := do
+  let s ← get
+  let left := s.left
+  let before := cost s
+  if s.room before gate = 0 then return none
+  let give := min (s.room before free) left
+  modify fun s => { s with left := give, held := s.held + (left - give) }
+  let r ← attempt x
+  modify fun s => set { s with left := left - (give - s.left), held := s.held - (left - give) } (before + (give - s.left))
+  match r with
+  | .ok r => pure r
+  | .error (.limit m) =>
+    if (← get).left = 0 then throw (.limit m)
+    pure none
+  | .error e => throw e
 
 /-- What is asked of a comparison: any answer; only a `yes`, so that the checks that make a `no` decisive are left out (ι's
 comparisons); or only a `yes`, and another attempt follows if there is none (lazy δ trying the arguments of two uses of one
@@ -271,6 +297,12 @@ inductive Ask where
   | yes
   | tried
   deriving DecidableEq
+
+/-- (0.19.0) How much is asked: what fails for more fails for less, but for one thing that a full question passes over (`NeqE.passed`). -/
+def Ask.rank : Ask → Nat
+  | .tried => 0
+  | .yes => 1
+  | .all => 2
 
 /-- Is only a `yes` of use? -/
 def Ask.onlyYes : Ask → Bool

@@ -11,9 +11,12 @@ and η (`DefEq.eta`).
 -/
 import ProvedCore.Reduce
 import ProvedCore.NumStep
+import ProvedCore.NumDrop
 import ProvedCore.LevelFacts
 import ProvedCore.Iota
 import ProvedCore.StructEta
+import ProvedCore.Thin
+import ProvedCore.Guess
 
 /-!
 # Type inference and definitional equality, proved by construction
@@ -27,7 +30,7 @@ the sub-calls' derivations.
 (0.8.0) Terms are `Tm` and contexts `Ctx`; every derivation is about
 con-leche's terms of them (`Tm.toExpr`, `Ctx.toExprs`). `infer`,
 `whnfCore`, `whnf` and `defEq` look the question up, in the part of the
-context the terms can reach (`part`), and only then work it out
+context the terms need (0.19.0: `place`, else `part`), and only then work it out
 (`inferRaw`, `whnfCoreRaw`, `whnfRaw`, `defEqRaw`: the functions 0.7.0
 had under the plain names).
 
@@ -47,9 +50,9 @@ sorts, Πs or λs.
 | `threeComparisons`, `residualIdx`, `residualAt`, `defEqPairs` | the two rules' shared `DefEq` premises |
 | `whnfRaw` | `whnfCore`, then `Red.delta` (`unfold?`), repeated |
 | `inferRaw`, `inferArgs` | `Infer.bvar`, `.sort`, `.const`, `.app`, `.lam`, `.pi`, `.letE` |
-| `infer`, `whnfCore`, `whnf`, `defEq` | none of their own: a kept derivation, put in the whole context by `Weaken.lean`; `defEq` also `DefEq.refl` |
+| `infer`, `whnfCore`, `whnf`, `defEq` | none of their own: a kept derivation, put in the whole context by `RenameRules.lean` or `Weaken.lean`; `defEq` also `DefEq.refl` |
 | `defEqRaw` | `DefEq.refl`; `redL` with β/ζ/ι on each side (`symm` on the right); `sort`; `pi`; λ telescopes (`lams`) |
-| `numRed`, `numCmp` (`NumStep.lean`) | the rules at the numerals, by the theorems of `Numbers/Ops.lean` |
+| `numRed`, `numCmp` (`NumStep.lean`) | the rules at the numerals, by the theorems of `Numbers/Ops.lean` and `Numbers/Pieces/` |
 | `lazyDelta` | `redL` with δ on either side; same head: `const` and `app` down the spine |
 | `structural`, `etaLam` | `app` down the spine, `const` or `refl` at the head; `eta` when one side is a λ |
 | `lamCongr`, `lamBodies`, `bodiesTyped` | `DefEqLams.outer`, `.inner`, `.refl` |
@@ -304,6 +307,46 @@ def inferArgs (env : PEnv) (Γ : Ctx) (inf : (e : Tm) → CM env.env {T : Tm // 
       | .unk why => decline why
     | tf, _ => notA env tf "a function type"
 
+/-- (0.19.0) Two terms that look like what head reduction leaves of one operation at one number (`callHead`: the head and two places, so that a term made to look so is taken for one; its yes has its derivation all the same, but the comparison
+can run out of depth where the ordinary rules would not), compared by what else they have: by the other side of a sum, a product or a difference, or as spines, where it is a power. Head reduction takes such a term
+apart in one of two ways (`callRed`), so two that differ only there can come out in different forms, and then meet again one step further down, or never. Asked where the two are not both read as numbers, and before what came out is unfolded: as lazy
+δ asks the arguments of two applications of one definition. -/
+def sameCall (env : PEnv) {Γ : Ctx} (eq : (a b : Tm) → Ask → CM env.env (R (TEq env.env Γ a b))) (args : (as bs : List Tm) → Ask → CM env.env (R (TArgs env.env Γ as bs))) (a b : Tm) : CM env.env (Option (PLift (TEq env.env Γ a b))) := do
+  if !(callHead env.num a && callHead env.num b) then return none
+  if (recCallParts a).isSome then
+    match ha : a, hb : b with
+    | .app f x, .app g y =>
+      let ⟨q, hq⟩ ← synEq f g
+      if h : q = true then
+        match ← eq x y .tried with
+        | .yes hxy => pure (some ⟨fun o => by rw [ha, hb, Tm.toExpr_app, Tm.toExpr_app, hq h]; exact .app .refl (hxy o)⟩)
+        | _ => pure none
+      else pure none
+    | _, _ => pure none
+  else match powCallParts a, powCallParts b with
+    | some (_, i), some (_, j) =>
+      let ⟨q, _⟩ ← synEq i j
+      if !q then return none
+      match hsa : Tm.spine a, hsb : Tm.spine b with
+      | (f, as), (g, bs) =>
+        let ⟨q, hq⟩ ← synEq f g
+        if h : q = true then
+          match ← args as bs .tried with
+          | .yes hs => pure (some ⟨fun o => by
+              rw [Tm.eq_of_spine hsa, Tm.eq_of_spine hsb, Tm.toExpr_mkAppN, Tm.toExpr_mkAppN, hq h]
+              exact defEq_mkAppN .refl (hs o)⟩)
+          | _ => pure none
+        else pure none
+    | _, _ => pure none
+
+/-- (0.19.0) A question about `e`, asked in the part of `Γ` that it needs (`place`); and where its answer could not be brought back from there, asked in the first entries of `Γ`. -/
+def placed (env : PEnv) (Γ : Ctx) (e : Tm) {α : Type} (ask : Placed env.env Γ e e → CM env.env (Option α)) : CM env.env α := do
+  match ← ask (← place env Γ e e) with
+  | some r => pure r
+  | none => match ← ask (← placeFirst Γ e e) with
+    | some r => pure r
+    | none => outOfDepth
+
 mutual
 
 /-- **`Infer env Γ e T`**, case by case. -/
@@ -403,6 +446,8 @@ def whnfCoreRaw (env : PEnv) : Nat → (Γ : Ctx) → (e : Tm) → CM env.env {e
   | 0, _, _ => outOfDepth
   | n + 1, Γ, e => do
     tick
+    -- (0.19.0) what reduction leaves of an operation is a recursor at a number: its shape says the next step
+    if let some r ← (if callHead env.num e then callRed env Γ e else pure none) then return r
     match hs : Tm.spine e with
     | (h, args) =>
       chargeArgs args
@@ -444,11 +489,17 @@ def whnfRaw (env : PEnv) : Nat → (Γ : Ctx) → (e : Tm) → CM env.env {e' : 
   | 0, _, _ => outOfDepth
   | n + 1, Γ, e => do
     let ⟨e1, h1⟩ ← whnfCore env n Γ e
-    match ← unfold? env e1 with
+    -- (0.19.0) a difference of two numbers, before it is unfolded
+    match ← subRed env Γ (whnfCore env n Γ) (whnf env n Γ) e1 with
     | some ⟨e2, h2⟩ =>
       let ⟨e3, h3⟩ ← whnf env n Γ e2
-      pure ⟨e3, DerRed.trans (DerRed.trans h1 (h2 Γ)) h3⟩
-    | none => pure ⟨e1, h1⟩
+      pure ⟨e3, DerRed.trans (DerRed.trans h1 h2) h3⟩
+    | none =>
+      match ← unfold? env e1 with
+      | some ⟨e2, h2⟩ =>
+        let ⟨e3, h3⟩ ← whnf env n Γ e2
+        pure ⟨e3, DerRed.trans (DerRed.trans h1 (h2 Γ)) h3⟩
+      | none => pure ⟨e1, h1⟩
 
 /-- ι at the head `c.{us}` of a spine with arguments `allArgs` (0.3.2's
 `iota`): when `c` is stored, `iotaRec` on its entry (its rule tag
@@ -762,6 +813,7 @@ def defEqRaw (env : PEnv) : Nat → (Γ : Ctx) → (a b : Tm) → Ask → CM env
       | .yes h => pure (.yes (DerEq.redL ha (DerEq.redR hb h)))
       | .no => pure .no
       | .unk _ =>
+        if let some ⟨h⟩ ← sameCall env (defEq env n Γ) (argsEq env n Γ) a b then return .yes h
         let r ← lazyDelta env n Γ a' b' spec
         pure (r.map fun h => DerEq.redL ha (DerEq.redR hb h))
 
@@ -1014,42 +1066,48 @@ def proofOrData (env : PEnv) : Nat → (Γ : Ctx) → (a b : Tm) → CM env.env 
     else
       return .unk "proof irrelevance: whether the compared terms are proofs depends on a universe parameter"
 
-/-- **`Infer env Γ e T`** (0.8.0): looked up, else worked out (`inferRaw`) and kept with its derivation. Asked and kept in the part `G` of the context that `e` can reach (`part`), and
-put back in the whole (`TDer.weaken`), so a kept answer serves in every context with that part. A term of one node and a small one of variables, sorts and binders (`Tm.easy`) are not
+/-- **`Infer env Γ e T`** (0.8.0): looked up, else worked out (`inferRaw`) and kept with its derivation. Asked and kept in the part of the context that `e` needs (`place`), else in the first entries that it can reach (`part`), and
+put back in the whole (`Place.up`), so a kept answer serves in every context with that part. A term of one node and a small one of variables, sorts and binders (`Tm.easy`) are not
 kept. -/
 def infer (env : PEnv) : Nat → (Γ : Ctx) → (e : Tm) → CM env.env {T : Tm // TDer env.env Γ e T}
   | 0, _, _ => outOfDepth
   | n + 1, Γ, e => do
     if e.size ≤ 1 || e.easy then return ← inferRaw env n Γ e
-    let ⟨G, hG⟩ ← part Γ e.loose
-    let k := keyHash G e
-    let known := (← get).infers.getD k []
-    match findInfer G e known with
-    | some ⟨T, h⟩ => do tick; pure ⟨T, TDer.weaken h hG⟩
-    | none =>
-      let ⟨T, h⟩ ← inferRaw env n G e
-      modify fun s => { s with infers := s.infers.put k ⟨G, e, T, h⟩ }
-      pure ⟨T, TDer.weaken h hG⟩
+    placed env Γ e fun ⟨P, x, _, hx, _⟩ => do
+      let k := keyHash P.G x
+      let known := (← get).infers.getD k []
+      let ⟨T, h⟩ ← match findInfer P.G x known with
+        | some r => do tick; pure r
+        | none =>
+          let ⟨T, h⟩ ← inferRaw env n P.G x
+          modify fun s => { s with infers := s.infers.put k ⟨P.G, x, T, h⟩ }
+          pure ⟨T, h⟩
+      match ← P.back T with
+      | some ⟨T', hT⟩ => pure (some ⟨T', P.infer hx hT h⟩)
+      | none => pure none
 
 /-- β, ζ and ι at the head (0.8.0): looked up, else worked out (`whnfCoreRaw`) and kept, as `infer`. (0.9.0) `Nat.ble` and
 `Nat.beq` of two numbers are worked out by arithmetic (`numRed`), and what was worked out around an attempt at arithmetic
-that ran out of its bounds is not kept (`MemoSt.lost`). -/
+that ran out of its bounds is not kept. (0.19.0) Nor what was worked out around anything else that was only tried and ran
+out (`MemoSt.cuts`, which counts both): a step of ι may be missing for that alone. -/
 def whnfCore (env : PEnv) : Nat → (Γ : Ctx) → (e : Tm) → CM env.env {e' : Tm // TRed env.env Γ e e'}
   | 0, _, _ => outOfDepth
   | n + 1, Γ, e => do
     if worthKeeping e then
-      let ⟨G, hG⟩ ← part Γ e.loose
-      let k := keyHash G e
-      let known := (← get).cores.getD k []
-      match findRed G e known with
-      | some ⟨r, h⟩ => do tick; pure ⟨r, TRed.weaken h hG⟩
-      | none =>
-        let lost := (← get).lost
-        let ⟨r, h⟩ ← match ← numRed env G (whnfCore env n G) e with
-          | some r => pure r
-          | none => whnfCoreRaw env n G e
-        if (← get).lost = lost then modify fun s => { s with cores := s.cores.put k ⟨G, e, r, h⟩ }
-        pure ⟨r, TRed.weaken h hG⟩
+      placed env Γ e fun ⟨P, x, _, hx, _⟩ => do
+        let k := keyHash P.G x
+        let (known, cuts) ← modifyGet fun s => ((s.cores.getD k [], s.cuts), s)
+        let ⟨r, h⟩ ← match findRed P.G x known with
+          | some r => do tick; pure r
+          | none =>
+            let ⟨r, h⟩ ← match ← numRed env P.G (whnfCore env n P.G) x with
+              | some r => pure r
+              | none => whnfCoreRaw env n P.G x
+            if (← get).cuts = cuts then modify fun s => { s with cores := s.cores.put k ⟨P.G, x, r, h⟩ }
+            pure ⟨r, h⟩
+        match ← P.back r with
+        | some ⟨r', hr⟩ => pure (some ⟨r', P.red hx hr h⟩)
+        | none => pure none
     else whnfCoreRaw env n Γ e
 
 /-- Full head reduction (0.8.0): looked up, else worked out (`whnfRaw`) and kept, as `infer`. -/
@@ -1057,17 +1115,43 @@ def whnf (env : PEnv) : Nat → (Γ : Ctx) → (e : Tm) → CM env.env {e' : Tm 
   | 0, _, _ => outOfDepth
   | n + 1, Γ, e => do
     if worthKeeping e then
-      let ⟨G, hG⟩ ← part Γ e.loose
-      let k := keyHash G e
-      let known := (← get).whnfs.getD k []
-      match findRed G e known with
-      | some ⟨r, h⟩ => do tick; pure ⟨r, TRed.weaken h hG⟩
-      | none =>
-        let lost := (← get).lost
-        let ⟨r, h⟩ ← whnfRaw env n G e
-        if (← get).lost = lost then modify fun s => { s with whnfs := s.whnfs.put k ⟨G, e, r, h⟩ }
-        pure ⟨r, TRed.weaken h hG⟩
+      placed env Γ e fun ⟨P, x, _, hx, _⟩ => do
+        let k := keyHash P.G x
+        let (known, cuts) ← modifyGet fun s => ((s.whnfs.getD k [], s.cuts), s)
+        let ⟨r, h⟩ ← match findRed P.G x known with
+          | some r => do tick; pure r
+          | none =>
+            let ⟨r, h⟩ ← whnfRaw env n P.G x
+            if (← get).cuts = cuts then modify fun s => { s with whnfs := s.whnfs.put k ⟨P.G, x, r, h⟩ }
+            pure ⟨r, h⟩
+        match ← P.back r with
+        | some ⟨r', hr⟩ => pure (some ⟨r', P.red hx hr h⟩)
+        | none => pure none
     else whnfRaw env n Γ e
+
+/-- (0.19.0) What `guess` says of `e`, the parts that it went through charged as a list is. -/
+def guessed (env : PEnv) (Γ : Ctx) (e : Tm) : CM env.env Guess := do
+  let (g, w) := guess env guessSteps Γ e 0
+  chargeList w
+  pure g
+
+/-- (0.19.0) Two terms that may be proofs (`guess`), compared by proof irrelevance before either is reduced. Only a yes is an answer. It is tried on a quarter of the ticks that are left, since the ordinary comparison follows; on a sixteenth when
+that ran out of them once before in this run, on a 36th after two times, and so on: all the tries that run out of what they were given so take less than half of the ticks, however often the same is asked. (One that ends without a yes before that costs what it used, and is not counted.) It is not tried where one of them is known to be no proof. `.error true`: a full comparison, which asks this again where nothing else has shown the two equal, passed it over, since of neither term it is known. -/
+def proofsFirst (env : PEnv) (full : Bool) : Nat → (Γ : Ctx) → (a b : Tm) → CM env.env (Except Bool (PLift (TEq env.env Γ a b)))
+  | 0, _, _, _ => outOfDepth
+  | n + 1, Γ, a, b => do
+    let ga ← guessed env Γ a
+    if ga = .data then return .error false
+    let gb ← guessed env Γ b
+    if gb = .data then return .error false
+    if full && ga = .open_ && gb = .open_ then return .error true
+    let s ← get
+    let give := s.left / (4 * (s.proofsOut + 1) ^ 2)
+    match ← trying give (leafCheck env n Γ a b) with
+    | .yes h => pure (.ok ⟨fun o => (h o).1⟩)
+    | _ =>
+      modify fun t => if s.left - t.left ≥ give then { t with proofsOut := t.proofsOut + 1 } else t
+      pure (.error false)
 
 /-- **`DefEq env Γ a b`** (0.8.0): looked up, else worked out (`defEqRaw`); a `yes` is kept with its derivation, as
 `infer`. -/
@@ -1077,18 +1161,29 @@ def defEq (env : PEnv) : Nat → (Γ : Ctx) → (a b : Tm) → Ask → CM env.en
     let ⟨q, hq⟩ ← synEq a b
     if h : q = true then return .yes (fun _ => by rw [hq h]; exact .refl)
     if a.easy && b.easy then return ← defEqRaw env n Γ a b spec
-    let ⟨G, hG⟩ ← part Γ (max a.loose b.loose)
-    let k := mixHash (keyHash G a) b.hcode
+    let ⟨P, x, y, hx, hy⟩ ← place env Γ a b
+    let k := mixHash (keyHash P.G x) y.hcode
     let known := (← get).eqs.getD k []
-    match findEq G a b known with
-    | some ⟨h⟩ => do tick; pure (.yes (TEq.weaken h hG))
+    match findEq P.G x y known with
+    | some ⟨h⟩ => do tick; pure (.yes (P.eq hx hy h))
     | none =>
-      match ← defEqRaw env n G a b spec with
-      | .yes h =>
-        modify fun s => { s with eqs := s.eqs.put k ⟨G, a, b, h⟩ }
-        pure (.yes (TEq.weaken h hG))
-      | .no => pure .no
-      | .unk w => pure (.unk w)
+      match findNeq P.G x y spec.rank ((← get).neqs.getD k []) with
+      | some why => do tick; pure (match why with | none => .no | some w => .unk w)
+      | none =>
+        let cuts := (← get).cuts
+        let keep (passed : Bool) (why : Option String) : CM env.env Unit := do
+          if (← get).cuts = cuts then modify fun s => { s with neqs := s.neqs.put k ⟨P.G, x, y, spec.rank, passed, why⟩ }
+        match ← proofsFirst env (decide (spec = .all)) n P.G x y with
+        | .ok ⟨h⟩ =>
+          modify fun s => { s with eqs := s.eqs.put k ⟨P.G, x, y, h⟩ }
+          pure (.yes (P.eq hx hy h))
+        | .error passed =>
+          match ← defEqRaw env n P.G x y spec with
+          | .yes h =>
+            modify fun s => { s with eqs := s.eqs.put k ⟨P.G, x, y, h⟩ }
+            pure (.yes (P.eq hx hy h))
+          | .no => do keep passed none; pure .no
+          | .unk w => do keep passed (some w); pure (.unk w)
 
 end
 

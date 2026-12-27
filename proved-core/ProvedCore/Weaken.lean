@@ -9,7 +9,7 @@ import ProvedCore.Switch.Rules
 # More variables outside
 
 Contexts are innermost first, so more outer variables are more entries at the end, and no index changes. Every rule reads the context at one place only, a variable's type (`Infer.bvar`). So each judgement keeps holding
-when entries are put at the end. The core uses it to take what it has kept for a term in one context to another: that is asked and kept in the part of the context the term can reach (`Ctx.reach`, `Typing.lean`).
+when entries are put at the end. The core uses it where a question is asked and kept in the first entries of its context, as far as the term can reach (`Ctx.reach`, `Typing.lean`). Since 0.19.0 it asks in a smaller part where it can (Thin.lean, by RenameRules.lean).
 -/
 
 namespace ProvedCore.Weaken

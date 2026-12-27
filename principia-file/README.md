@@ -3,7 +3,7 @@
 [&larr; back to the README](../README.md)
 
 At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 13,388 of the 13,453 theorems of release 16.0.0 of the
-[Principia formalization](https://github.com/willmcginnis/principia-mathematica-lean/tree/b5cada2) (commit `b5cada2`), and yes by con-leche's rules alone to one with 12,819 of them ([the two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta)). With ten times that budget it is 13,404 and 12,834. What the yes means,
+[Principia formalization](https://github.com/willmcginnis/principia-mathematica-lean/tree/b5cada2) (commit `b5cada2`), and yes by con-leche's rules alone to one with 12,819 of them ([the two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta)). With ten times that budget it is 13,404 with structure eta, and 12,834 by con-leche's rules alone. All of this, with the lists and the steps below, is of version 0.18.0 of the program: to get these files and answers, follow the steps in [release 0.23.0 of this repository](https://github.com/willmcginnis/proof-checking-across-foundations/tree/ed95c0c/principia-file), which has that version. What the yes means,
 what it does not say, how a theorem is counted, and what is left out are on the
 [progress page](../docs/progress.md#release-1600-of-the-principia-formalization). The files themselves are not here. This directory holds the programs that
 cut them from the formalization's export and compare them with that export, so that a reader can make them and run the check.
@@ -105,7 +105,7 @@ python3 -I lean_export_slice.py slice --export work/all.ndjson --roots work/read
 python3 -I judge_answer.py declines work/answer-read.txt 2 "$(cat declined.txt needs-eta.txt)" any
 ```
 
-The four blocks were run as written on 2026-12-26, from the public repositories, in a fresh container with 8 processors. Every line came out as described. The largest single process of the first block used 6.9 GB of memory, that of the second 4.9, of the third 5.6 and of the fourth, the check, 15.7 GB; the container about 15.1 GiB.
+The four blocks were run as written on 2026-12-26, with version 0.18.0 of the program, from the public repositories, in a fresh container with 8 processors. Every line came out as described. The largest single process of the first block used 6.9 GB of memory, that of the second 4.9, of the third 5.6 and of the fourth, the check, 15.7 GB; the container about 15.1 GiB.
 
 ## What this does not check
 

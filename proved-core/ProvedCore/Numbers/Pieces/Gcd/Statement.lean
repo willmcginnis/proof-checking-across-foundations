@@ -28,6 +28,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 /-- What the environment stores: `Nat.gcd`, `Nat.gcd._unary` (the same on a pair), `WellFounded.Nat.fix` and what it is made of
 (`FixOk`), `%` on `Nat` and its classes. -/
 structure GcdOk (w : LeansVersion) (env : Env) : Prop extends ModOk w env, FixOk w env where

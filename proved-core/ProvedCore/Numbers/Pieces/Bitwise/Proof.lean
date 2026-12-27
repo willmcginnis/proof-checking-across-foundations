@@ -15,6 +15,8 @@ namespace ProvedCore.Numbers
 
 open Fragment
 
+variable [Switch]
+
 variable {env : Env} {Γ : List Expr} {w : LeansVersion}
 
 /-- `if x = true then … else …`, `if x = 0 then … else …`, `a % 2 = 1` as a truth value, and `a / 2`, as the definition writes them. -/
