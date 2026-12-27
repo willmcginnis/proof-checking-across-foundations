@@ -9,9 +9,9 @@ Colours have one meaning each across every chart:
 
     state   done = green, in progress = blue, not started = gray,
             superseded = pale gray
-    checker has a proof about the checker = green,
+    checker marked as verified in the arena = green,
             partial verification = amber,
-            checked by differential testing only = violet
+            not marked as verified = violet
 
 Besides colour: every chart has a legend; state tiles carry a glyph (filled
 disc = done, half disc = in progress, ring = not started, slashed ring =
@@ -306,9 +306,9 @@ def milestones_chart(milestones: dict, theme: dict) -> str:
 
 
 CLASS_WORDS = {
-    "proved": "with a proof about the checker",
+    "proved": "marked as verified",
     "partial": "partial verification",
-    "differential": "differential testing only",
+    "differential": "not marked as verified",
 }
 
 
@@ -333,9 +333,9 @@ def families_chart(upstream: dict, theme: dict) -> str:
     body = heading(f"Lean Kernel Arena: {total} checkers, by code family",
                    f"Measured {upstream['meta']['as_of']} from the arena's checker files "
                    f"(last commit {arena['sha']}). From data/upstream.json.", theme)
-    parts, _ = legend(16, 72, [("proved", "has a proof about the checker", None),
+    parts, _ = legend(16, 72, [("proved", "marked as verified", None),
                                ("partial", "partial verification", None),
-                               ("differential", "differential testing only", None)],
+                               ("differential", "not marked as verified", None)],
                       theme, glyphs=False)
     body.extend(parts)
     label_w, bar_x = 220, 236
@@ -386,9 +386,9 @@ def chart_specs(load: Callable[[str], dict]) -> dict[str, tuple[str, Callable]]:
     partial = [n for f in families for n in f["partial"]]
     if proved:
         noun = "family" if len(proved) == 1 else "families"
-        marked = f"the {', '.join(proved)} {noun}, whose members have a proof about the checker"
+        marked = f"the {noun} {', '.join(repr(p) for p in proved)}"
     else:
-        marked = "no family with a proof about the checker"
+        marked = "no family marked as verified"
     if partial:
         marked += f", and {', '.join(partial)} as partial verification"
     return {

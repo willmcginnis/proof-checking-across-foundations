@@ -103,7 +103,7 @@ By structure eta a value of a structure is its constructor at its fields. con-le
 def major.{a} (x : PUnit.{a}) (A : Type) (y : A) : PUnit.rec (motive := fun _ => Type) A x := y
 ```
 
-`leanchecker` accepts it, and Lean 4.34.1 compiled it. In our run con-leche (commit `4d39834`) and nanoda (`7aa17cf`) refused it. [What we make of that](../docs/progress.md#a-second-kind-of-yes-structure-eta).
+`leanchecker` accepts it, and Lean 4.34.1 compiled it. In our run con-leche (commit `4d39834`) and nanoda (`7aa17cf`) refused it. The con-leche that comes with Lean 4.38.0-rc2 accepts it. [What we make of that](../docs/progress.md#a-second-kind-of-yes-structure-eta).
 
 ## Files with names of their own
 

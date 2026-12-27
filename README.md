@@ -50,6 +50,24 @@ checker, accept too. That was measured, not proved.
 
 [The statement in full, the premises, and what it does not say](docs/progress.md#all-numbered-propositions-of-one-release-with-a-proof-that-leans-own-kernel-checked).
 
+**The propositions of ✱2 to ✱5 over ZF-style axioms stated in Lean** (milestone U2, release 0.23.0).
+
+> Lean has checked that the 188 numbered propositions of ✱2 to ✱5, as release 16.0.0 of the Principia formalization
+> proves them, with everything they use, have one model over 28 laws about sets. These are the laws of milestone U: they
+> speak of stages of the cumulative hierarchy, and none of them asks for a large universe. Nothing of the
+> formalization's text was changed, and Lean's strings are kept. In the model, at every level value, each constant is a
+> member of the set of its declared type, and the proof of each theorem is a member of the set of its statement. So no
+> constant of the file proves `∀ p : Prop, p`. No program's verdict is assumed. For the members of the set V_(ω³) in
+> Mathlib Lean proves the 28 laws too, and there no hypothesis is left.
+>
+> The label is "ZF-style axioms stated in Lean". This is not a proof in plain ZF: that ZF proves the laws is an argument
+> on paper, and the proof from the laws is a Lean proof. The theorem is about a list of declarations in Lean that our
+> reader, a program, made from the file, not about the bytes of the file. What has a model are the Lean statements that
+> these formulas can be derived in the calculus that the formalization defines; that the formulas are true is not said.
+> Nor is it said that a statement is the book's: the propositions are matched by name only.
+
+[The statement in full, and what it does not say](docs/progress.md#the-188-propositions-of-2-to-5-over-the-same-laws).
+
 **What a yes of this program's command `proved-core verify` means.** This is a theorem in Lean, for every file. (It is about the first kind of yes, by con-leche's rules; the first line of its answer begins `ACCEPTED: all`.)
 
 > If `proved-core verify` says yes to a file, the file's bytes are exactly one export, that is, what Lean's exporter
@@ -110,6 +128,7 @@ published as work in progress:
   those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), and [EF1's points 1 to 4](docs/progress.md#one-theorem-for-every-file) for the four files, two chapters of the formalization and all numbered propositions of one of its releases, without assuming a program's verdict;
 - [`zf-stages/`](zf-stages/README.md): the first subject over stages of the cumulative hierarchy,
   labelled "ZF-style axioms stated in Lean";
+- [`zf-wider/`](zf-wider/README.md): the 188 propositions of ✱2 to ✱5 over the same laws, with the same label;
 - [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
   derivation certificates, proved sound, and with it 195 theorem statements from ✱1 to ✱5
   proved with no axiom (193 from certificates, 2 by induction from those), and the 28
@@ -131,21 +150,18 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 47 milestones in the order set, by its state now (34 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 48 milestones in the order set, by its state now (35 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**34 of the 47 milestones** set so far are met.
+**35 of the 48 milestones** set so far are met.
 
-The most recent, first met on 2026-12-25:
+The most recent, first met on 2026-12-27:
 
-- **EF9**: A second kind of yes, for files that need structure eta, a rule of Lean's kernel that con-leche's fragment does not have
-- **EF10**: No other accepted reading of a file covers more level values than the one that was checked, for a file with a yes that passes a test
-- **EF11**: Files with opaque constants: every later declaration passes the rules without the value of one
-- **EF12**: All numbered propositions that a release of the Principia formalization proves, with a proof, checked by Lean's own kernel, that they pass con-leche's rules
+- **U2**: All 188 numbered propositions of ✱2 to ✱5 of the Principia formalization's release 16.0.0 have a model over the laws of milestone U (ZF-style axioms stated in Lean)
 
 In progress:
 
@@ -174,7 +190,7 @@ changes only at a major milestone, when a code directory is first published, or 
 | [docs/verification.md](docs/verification.md) | Building upstream's verified checkers and printing the axioms their main theorems rest on | each update |
 | [docs/what-a-yes-rests-on.md](docs/what-a-yes-rests-on.md) | What could still go wrong with a yes of `proved-core verify`: three tables | when the program changes |
 | [docs/speed.md](docs/speed.md) | Five Lean checkers timed on the same files, with the conditions | rarely |
-| [docs/zf-laws.md](docs/zf-laws.md) | The argument on paper that ZF proves the laws `zf-stages/` starts from | rarely |
+| [docs/zf-laws.md](docs/zf-laws.md) | The argument on paper that ZF proves the laws `zf-stages/` and `zf-wider/` start from | rarely |
 | [docs/approach.md](docs/approach.md) | The four lanes of the plan, why a fragment rather than all of Lean, and where trust stops | rarely |
 | [docs/maintaining.md](docs/maintaining.md) | How the tables and charts are regenerated, and what a routine update touches | rarely |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each update | each update |
@@ -182,11 +198,8 @@ changes only at a major milestone, when a code directory is first published, or 
 ## What this is not
 
 - It is not affiliated with the Lean FRO or with any project listed on
-  [docs/upstream.md](docs/upstream.md). What those projects prove is stated as their
-  repositories state it; what we have run ourselves is on
-  [docs/verification.md](docs/verification.md), except our run of con-leche-hol
-  (a version of one con-leche theorem in another prover, HOL4), which is on
-  [docs/upstream.md](docs/upstream.md), and the timing of five checkers, on [docs/speed.md](docs/speed.md).
+  [docs/upstream.md](docs/upstream.md). What those projects prove is stated there as their
+  repositories state it. Our three build and test reports are on [docs/verification.md](docs/verification.md).
 - It is not a verified checker for Lean, and nothing here should be relied on as one. (The
   certificate checker in `derivation-certificates/` is proved sound for its own small
   certificate format; milestone DC1 uses neither `checker/` nor `proved-core/`.)
@@ -219,7 +232,8 @@ which hold three functions adapted from con-leche; `proved-core/ProvedCore/Induc
 `ProjField.lean`, `Axioms/Given.lean`, `Axioms/Layer.lean`, `Quot/Install.lean`, `Quot/Laws.lean`, `Quot/Model.lean` and `Choice/All.lean` in `bounded-fragment/BoundedFragment/`, which restate parts of con-leche's text; `checker/Checker/NatPin.lean` and
 `proved-core/ProvedCore/NatPin.lean`, and `StrPin.lean`, `Numbers/Stored.lean`, `Numbers/Pieces/Stored.lean`, `LeansLibrary_4_34_1.lean` and `LeansLibrary_4_36_0.lean` in the same directory, which hold the text of definitions of Lean's own library; `Axioms/LeansOwn.lean`, `Quot/Decls.lean` and `Choice/Decls.lean` in `bounded-fragment/BoundedFragment/`, `BoundedFragmentTests/QuotPins.lean` and `ChoicePins.lean` in `bounded-fragment/`, `propext_files.py` and `quot_files.py` in `verify-tests/`, and `handmade.py`, `structure_files.py` and `kernel_files.py` in `tools/verify-bytes/`, which restate types and statements of that library; `Weaken.lean` in `proved-core/ProvedCore/`, made from the text of con-leche's rules, `Numbers/Steps.lean`, with one of its lemmas, modified, `SparingDefs.lean`, which restates some of these rules, modified, and `Switch/Rules.lean`, `Switch/Decl.lean` and `Switch/Contains.lean`, which hold them with structure eta added; the 14 files of `bounded-fragment/BoundedFragment/Eta/` and the 8 of `bounded-fragment/link/BoundedFragmentLink/Eta/` whose headers say so, among them `BoundedFragment/Eta/Rules.lean`, con-leche's list of rules with one more; and in `zf-stages/`, every module of
 `ZfStages/`, both files of `ZfStagesTests/`, `EndToEnd.lean` and `TypesHaveValues.lean` in `subject/ZfStagesSubject/`,
-`link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment;
+`link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment; in `zf-wider/`, every module of
+`ZfWider/`, and `Meaning.lean` in `subject/ZfWiderSubject/`, most of which adapt parts of `zf-stages/`;
 and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean`, `NoProofOfFalseRun.lean`, `EveryFile.lean`, `Axioms/GoodWith.lean` and `Axioms/OneModel.lean` in
 `bounded-fragment/link/BoundedFragmentLink/`, and `kernel-acceptance/link/KernelAcceptanceLink/General.lean`,
 in each of which one step of a proof is con-leche's, modified (in `EveryFile.lean`, `GoodWith.lean` and `OneModel.lean` more: part of its proof of `model_exists`).
@@ -228,7 +242,7 @@ Three files in `proved-core/ProvedCoreTests/Numbers/`, two in `verify-tests/` an
 Five of the seven generated files named `Decls.lean` under
 `bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,
 written out as data. Those definitions are under Lean's licence, Apache-2.0; the MIT option
-in the files' headers does not cover them. The other two, in `PStar2/` and `PStar54/`, and the three packed files in `subjects/` hold more of it, and are under Apache-2.0 only as whole files (`NOTICE.txt` in each of the two directories there). The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
+in the files' headers does not cover them. The other two, in `PStar2/` and `PStar54/`, and the three packed files in `subjects/` hold more of it, and are under Apache-2.0 only as whole files (`NOTICE.txt` in each of the two directories there), as is the packed file in `zf-wider/subject/export/`. The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
 
 In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of

@@ -9,6 +9,41 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.23.0] - 2026-12-27
+
+**The 188 numbered propositions of ✱2 to ✱5 have a model over the laws of milestone U** (milestone U2). In short:
+
+> Lean has checked that the 188 numbered propositions of ✱2 to ✱5, as release 16.0.0 of the Principia formalization
+> proves them, with everything they use, have one model over 28 laws about sets. These are the laws of milestone U: they
+> speak of stages of the cumulative hierarchy, and none of them asks for a large universe. Nothing of the
+> formalization's text was changed, and Lean's strings are kept. In the model, at every level value, each constant is a
+> member of the set of its declared type, and the proof of each theorem is a member of the set of its statement. So no
+> constant of the file proves `∀ p : Prop, p`. No program's verdict is assumed. For the members of the set V_(ω³) in
+> Mathlib Lean proves the 28 laws too, and there no hypothesis is left.
+>
+> The label is "ZF-style axioms stated in Lean". This is not a proof in plain ZF: that ZF proves the laws is an argument
+> on paper, and the proof from the laws is a Lean proof. The theorem is about a list of declarations in Lean that our
+> reader, a program, made from the file, not about the bytes of the file. What has a model are the Lean statements that
+> these formulas can be derived in the calculus that the formalization defines; that the formulas are true is not said.
+> Nor is it said that a statement is the book's: the propositions are matched by name only.
+
+The statement in full, how it stands beside milestones U, Z and EF12, and what it does not say: [docs/progress.md](docs/progress.md#the-188-propositions-of-2-to-5-over-the-same-laws).
+
+**Other projects, read again on 2026-12-26 and 27.** Verified checkers that did not exist, or that we did not know, in November are on [docs/upstream.md](docs/upstream.md) now: soulgem, Doppio, Leap, con-panqueque and Rocq4All. A new section there says what [soulgem](docs/upstream.md#soulgem-and-this-project), the project closest to this one, has that this project has not, and the other way round.
+
+### Added
+
+- Milestone U2, met.
+- `zf-wider/` 0.4.1, with its packages `subject/` and `link/`: the weaker condition, the theorem for every list of declarations that passes con-leche's rules and meets it, the 188 propositions, and the sets of V<sub>ω³</sub>. The file with the propositions is in it.
+- `docs/upstream.md`: rows for soulgem, Doppio, Leap, con-panqueque, Rocq4All, con-leche-hol and lean-models.
+
+### Changed
+
+- `docs/zf-laws.md`: what the weaker condition asks of the argument on paper. The argument for the 28 laws is unchanged.
+- `docs/upstream.md`: metalean's row is of its commit `de4f46d`; the Lean Kernel Arena's list is that of 2026-12-27, by where its entries say they come from; what the projects' models assume. The rows on the projects are short summaries now, with links to the documents that have the conditions.
+- A newer con-leche than the one that this project compares with accepts the definition `major`, on which the programs differ (`docs/progress.md`, `verify-tests/README.md`, `proved-core/README.md`).
+- `docs/approach.md`: two sentences point to the newer projects, and two to milestone U2.
+
 ## [0.22.0] - 2026-12-26
 
 **Lean's own kernel has checked a proof that all 3,090 numbered propositions that release 16.0.0 of the Principia formalization proves, with everything they use, pass con-leche's rules** (milestone EF12). In short:

@@ -540,8 +540,8 @@ def checked_taken_in() -> dict:
 
 
 def proof_classes(arena: dict) -> tuple[int, int, int]:
-    """Arena checkers counted by class: with a proof about the checker, partial
-    verification, differential testing only. The three always sum to checker_files."""
+    """Arena checkers counted by class: marked as verified in the arena, partial
+    verification, not marked as verified. The three always sum to checker_files."""
     total = sum(len(f["members"]) for f in arena["families"])
     proved = sum(len(f["members"]) for f in arena["families"] if f["proved"])
     partial = sum(len(f["partial"]) for f in arena["families"])
@@ -601,8 +601,8 @@ def block_progress_status(depth: int) -> list[str]:
          ", ".join(f"{relations.get(r, 0)} {r}" for r in RELATIONS if relations.get(r)),
          page("docs/upstream.md", depth)],
         ["Lean Kernel Arena checkers", arena["checker_files"],
-         f"{proved} with a proof about the checker, {partial} partial verification, "
-         f"{differential} differential only",
+         f"{proved} marked as verified" + (f", {partial} partial verification" if partial else "")
+         + f", {differential} not",
          page("docs/upstream.md", depth, "the-lean-kernel-arena")],
         [f"Checking tasks of the Principia formalization tracked here (states as its "
          f"roadmap records them at `{taken_in['meta']['commit']}`)",
@@ -712,7 +712,7 @@ def block_upstream_checkers(depth: int) -> list[str]:
 
 
 def proof_cell(family: dict) -> str:
-    """yes, no, or which members are partial verification and which have no proof."""
+    """yes, no, or which members are partial verification and which are not marked."""
     if family["proved"]:
         return "yes"
     if not family["partial"]:
@@ -725,23 +725,17 @@ def proof_cell(family: dict) -> str:
 def block_upstream_families(depth: int) -> list[str]:
     upstream = checked_upstream()
     arena = upstream["arena"]
-    proved = [f["name"] for f in arena["families"] if f["proved"]]
     partial = [n for f in arena["families"] for n in f["partial"]]
-    if proved:
-        noun = "family has" if len(proved) == 1 else "families have"
-        proof = f"Only the {', '.join(proved)} {noun} a proof about the checker"
-    else:
-        proof = "No family has a proof about the checker"
+    counts = proof_classes(arena)
+    proof = f"{counts[0]} of them are marked as verified in the arena"
     if partial:
         verb = "is" if len(partial) == 1 else "are"
-        proof += f"; {', '.join(partial)} {verb} partial verification"
-    proof += "; the others are checked by differential testing only."
-    counts = proof_classes(arena)
+        proof += f", {', '.join(partial)} {verb} partial verification"
+    proof += f", the other {counts[2]} are not."
     out = [(f"{link(arena['name'], arena['url'])}: last commit `{arena['sha']}`, "
             f"{arena['date']}; {arena['checker_files']} checker files. {arena['what']} "
-            f"{proof} By class: {counts[0]} with a proof about the checker, {counts[1]} "
-            f"partial verification, {counts[2]} differential only."), ""]
-    out.extend(table(["Family", "Checkers", "Proof about the checker", "Members", "Notes"],
+            f"{proof}"), ""]
+    out.extend(table(["Family", "Checkers", "Marked verified", "Members", "Notes"],
                      [[f["name"], len(f["members"]), proof_cell(f),
                        ", ".join(f["members"]), f.get("note")]
                       for f in arena["families"]]))

@@ -6,7 +6,8 @@
 packages: this one, [`subject/`](subject) and [`link/`](link). It is about one file only, the first
 subject: 195 of the 218 theorems of ✱1 to ✱5 on this project's list, with everything they use,
 `String` swapped for `Nat`, 399 declarations. It is milestone U of
-[docs/progress.md](../docs/progress.md#milestones).
+[docs/progress.md](../docs/progress.md#milestones). [`zf-wider/`](../zf-wider/README.md), a package of its own over the same laws, does the same for the 188
+propositions of ✱2 to ✱5 of a newer release, with a weaker condition than the *shape* below.
 
 **The result, labelled "ZF-style axioms stated in Lean".** The package states a set interface: 28 laws
 about stages of the cumulative hierarchy, in place of the universes that con-leche's proof uses. None of the laws

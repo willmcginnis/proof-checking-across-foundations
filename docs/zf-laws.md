@@ -3,12 +3,13 @@
 [&larr; back to the README](../README.md)
 
 [`zf-stages/`](../zf-stages/README.md) states a set interface in Lean, as 28 laws, and proves from
-them that the first subject has a model. This page argues that ZF without the axiom of choice
+them that the first subject has a model. [`zf-wider/`](../zf-wider/README.md) starts from the same laws, with none added, for the 188 propositions of
+✱2 to ✱5 of the Principia formalization's release 16.0.0. This page argues that ZF without the axiom of choice
 proves each of the 28 laws, for one named set.
 
 **No proof checker has checked this argument.** It was read line by line, and all 28 laws were checked one by one in more
 than one separate review; these were this project's own reviews. We know of no mathematician outside the project who has
-read it. Milestone U's clause "every law is a theorem of ZF" rests on this page and on nothing else. What Lean checked is
+read it. Milestone U's clause "every law is a theorem of ZF" rests on this page and on nothing else. Milestone U2 rests on it in the same way. What Lean checked is
 separate: that the laws hold of a set built in Mathlib's `ZFSet`. Lean's own logic is stronger than ZF, so that does not
 show that ZF proves them.
 
@@ -113,6 +114,11 @@ are non-empty sets, so ∅ is not a member of a pair, {∅} is not a pair, and �
 *M*" quantify over subsets of *M* and of *M* × *M*, which are sets. So "*M* with these operations satisfies the
 interface" is a single sentence of set theory, and the argument above is meant as a ZF proof of it.
 
+## What the weaker condition of `zf-wider/` asks of this page
+
+Nothing new, as far as we can see. The 28 laws are imported as they stand, so the argument above serves for both. What is new there is in the Lean proof from the laws: at several places it needs that the values of a family lie in *some* one set of a stage. That there is such a bound is used only
+to show that a set which is given outright, a function space or a least closed family, is a member of the stage; no bound is chosen, and the set does not depend on it. By our reading that carries over to ZF as the rest does. No machine checked that, and the two steps named below stand in this proof as well.
+
 ## What this does not give
 
 It argues that ZF proves that the interface has a model. That everything Lean derives *from* the
@@ -124,6 +130,8 @@ universe above the structure's own.
 Two steps of the Lean proof have the form of a choice. A ZF version would have to treat them apart, and we have not
 written one. (A *recursor* is the function that defines by recursion on an inductive type. Its *motive* says in which type
 the result for each argument lies.)
+
+In both packages:
 
 - `pickMem` picks a member of the motive's value at each argument of a function-valued field. The lemma that uses it,
   `motive_inhabited`, is stated for any motive whose values are types. The proof applies it only where they are

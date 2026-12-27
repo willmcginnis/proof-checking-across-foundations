@@ -514,7 +514,7 @@ The items:
     constant, or the types and rules of `Iff`, `Eq` and `Nonempty`, none got a yes ([`verify-tests/`](../verify-tests/README.md) has the files);
   - of 339 small files, among them the Lean Kernel Arena's tests that con-leche carries and this project's crafted ones, 165 get a yes, 3 of them at the bound 4 and 5 with structure eta. Four of these 5 are tests of the arena that had no yes before (`073_typeSingletonRecReduction`, `105_unitEta1`, `106_unitEta2`, `109_structEta`). (Files that are not written as the exporter writes were rewritten first.) **None of the 130
     labelled false gets one.** One more file has "false" in its name but states nothing false, and gets a yes. con-leche (`4d39834`) and nanoda (`7aa17cf`) accept
-    164 of the 165. Both refuse the other one, a file of ours that has the definition `major` of the [progress page](../docs/progress.md#a-second-kind-of-yes-structure-eta) in it, which Lean's kernel accepts;
+    164 of the 165. Both refuse the other one, a file of ours that has the definition `major` of the [progress page](../docs/progress.md#a-second-kind-of-yes-structure-eta) in it, which Lean's kernel accepts, and since then a newer con-leche too, the one that comes with Lean 4.38.0-rc2 (run on 2026-12-26);
   - of the 22 altered copies of the first subject, the 19 wrong ones get a no and the 3 harmless ones a yes; `2 + 2 = 5`, added to the `String`-kept file as a theorem, gets a no,
     and `2 + 2 = 4` a yes;
   - two files that prove two constructors of a proposition equal, rightly, get a yes; con-leche and nanoda accept them too, and all three refuse the same proof for a type that is

@@ -7,7 +7,7 @@ Where this page speaks of a yes of `proved-core verify` and names no kind, it is
 ## A fragment, not all of Lean
 
 Proving a checker for the whole of Lean sound is a large project, and others are already
-far along with it ([docs/upstream.md](upstream.md)). This work aims lower and further at
+far along with it: several of their verified checkers read all of Mathlib ([docs/upstream.md](upstream.md)). This work aims lower and further at
 once: a checker for only the part of Lean the Principia Mathematica derivations use, first proved
 sound on upstream's own base, and then, as further goals, soundness results against other
 foundations. The plain ZF goal is for one named file, not for every file the checker accepts.
@@ -25,7 +25,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 | Lane | What it proves | Milestones |
 |---|---|---|
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
-| Z | Soundness against plain ZF, stated in Lean. Its riskiest step was gate U: giving the first subject's types and universes values in sets that ZF has. Gate U is met, one of its clauses by an argument on paper ([below](#pass-conditions-for-gate-u-lane-z-and-lane-p)) | U, Z |
+| Z | Soundness against plain ZF, stated in Lean. Its riskiest step was gate U: giving the first subject's types and universes values in sets that ZF has. Gate U is met, one of its clauses by an argument on paper ([below](#pass-conditions-for-gate-u-lane-z-and-lane-p)), and so is U2, for a second file | U, U2, Z |
 | S | It compares statements: does each of Principia's propositions of ✱1 to ✱5, as formalized, match an assertion (a theorem, an axiom or the rule) of set.mm, the main library of Metamath? Shown for one so far (S1); the table for all of them is in progress (S2). This is not about a proof checker. A soundness result in set.mm belongs to lane Z's later goal ([below](#pass-conditions-for-lane-s)) | S1, S2 |
 | P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1, P |
 
@@ -98,6 +98,9 @@ that every law is a theorem of ZF is met by an argument on paper, [docs/zf-laws.
 more:** no proof checker has checked it. And the proof from the laws is a Lean proof; that ZF could carry it out was only
 read, not checked.
 
+*Since 2026-12-27 a second file has a model over the same laws (milestone U2):* the 188 numbered propositions of ✱2 to ✱5 of the formalization's release 16.0.0, unchanged, by
+[`zf-wider/`](../zf-wider/README.md), which asks a weaker condition of a file. The label and the argument on paper are the same ([docs/progress.md](progress.md#the-188-propositions-of-2-to-5-over-the-same-laws)).
+
 **Lane Z: soundness against plain ZF.** First stage: a Lean development with no `sorry` and
 no axiom declaration, its printed axioms limited to Lean's standard three, proves that,
 for the first subject, in any structure satisfying the gate-U interface, the declarations
@@ -121,6 +124,7 @@ a model and that no constant in it, and no closed term of a stated shape, proves
 program assumed, and also from acceptance by the re-implementation in `proved-core/`. But the first stage, as worded above,
 sets no such limit on the terms: it says that the file does not prove `False`. Nothing there is about the checker in
 `checker/`. The laws in set.mm belong to the later goal, and none has been proved there.
+Milestone U2 changes none of this: it is about another file, it too speaks only of closed terms that meet a condition, and it says nothing of a program.
 
 **From truth in a model to a derivation: an unproved step.** The subject's theorems are
 about `PM.Thm φ` (for example, after introducing `p` and `q`, `PM.t2_02` concludes
@@ -222,7 +226,7 @@ assemblers or hardware itself, and a machine-code-verified checker of its own is
 planned. For the question of whether a checker's binary is faithful to its proof, it relies on
 upstream's three stacks, each built a different way: con-leche, written and proved in Lean;
 con-ron, a Rust port whose proof goes through Aeneas; and con-agua, an x86-64 assembly file
-whose proof rests on a model of x86-64 ([docs/upstream.md](upstream.md)). It records what each of those trusts. It built
+whose proof rests on a model of x86-64 ([docs/upstream.md](upstream.md)). It records what each of those trusts. (Two newer projects, Doppio and soulgem, have theorems about a finished x86-64 program file; they are on the same page.) It built
 all three on 2026-11-29, and on 2026-12-21 had Lean print the axioms of all their main
 theorems and ran each on the full Principia export ([docs/verification.md](verification.md)).
 
