@@ -699,7 +699,7 @@ def block_upstream_checkers(depth: int) -> list[str]:
     upstream = checked_upstream()
     out = [upstream["meta"]["measured"], ""]
     out.extend(table(["Project", "What its repository states", "What it trusts",
-                      "Last commit", "Licence", "Relation here", "Notes"],
+                      "Commit read", "Licence", "Relation here", "Notes"],
                      [[link(r["name"], r["url"]), r["claim"], r["trusts"],
                        f"`{r['sha']}`, {r['date']}", r.get("licence"), r["relation"],
                        r.get("note")]

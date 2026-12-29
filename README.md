@@ -103,7 +103,7 @@ It is not a result about plain ZF, not about Lean as a whole, and a model is not
 - [the second kind of yes, with structure eta](docs/progress.md#a-second-kind-of-yes-structure-eta), a rule of Lean's kernel that con-leche's proof fragment does not have;
 - two tests that the program makes after a yes: [does another reading of the file cover more](docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out), and [do the file's definitions of the operations that Lean's kernel computes by name give the right values](docs/progress.md#the-arithmetic-of-leans-kernel);
 - how much of [the Principia formalization](docs/progress.md#release-1600-of-the-principia-formalization) and of [Lean's own library](docs/progress.md#leans-own-library) has a yes: measured, by runs of the compiled program. Since release 0.24.0 `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of two parts of that library, and by con-leche's rules alone to one with 38,895; in both two of Lean's notes are written out first;
-- [two chapters of the formalization](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked), ✱2 and ✱54, the first for whose lists of declarations Lean's kernel checked such a proof;
+- [two chapters of the formalization](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked), ✱2 and ✱54, our first for whose lists of declarations Lean's kernel checked such a proof;
 - the theorems about declarations that these build on, [for every file](docs/progress.md#one-theorem-for-every-file) and [for files with Lean's own axioms](docs/progress.md#files-with-leans-own-axioms);
 - [older theorems about four files](docs/progress.md#the-files-and-the-older-theorems-about-them) from ✱1 to ✱5 and ✱9, which say less than a reader could take from them ([what they leave open](docs/progress.md#what-the-older-theorems-leave-open));
 - [the first of these files over "ZF-style axioms stated in Lean"](zf-stages/README.md) (milestone U), which is **not a result in plain ZF**.
@@ -200,7 +200,8 @@ normally changes only at a major milestone, when a code directory is first publi
 - It is not affiliated with the Lean FRO or with any project listed on
   [docs/upstream.md](docs/upstream.md). What those projects prove is stated there as their
   repositories state it. Our three build and test reports are on [docs/verification.md](docs/verification.md).
-- It is not a verified checker for Lean, and nothing here should be relied on as one. (The
+- It is not a verified checker for Lean, and nothing here should be relied on as one. Other projects have
+  verified checkers that read all of Mathlib, and two of these come with Lean ([docs/upstream.md](docs/upstream.md)). (The
   certificate checker in `derivation-certificates/` is proved sound for its own small
   certificate format; milestone DC1 uses neither `checker/` nor `proved-core/`.)
 

@@ -9,6 +9,21 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.25.0] - 2026-12-28
+
+**Other projects, read again on 2026-12-28, and what this record said about them corrected** ([docs/upstream.md](docs/upstream.md)). Nothing about this project's own results changed, and of its code only the heading of one column in `scripts/render.py`.
+
+### Fixed
+
+- `docs/upstream.md` said that soulgem's main theorems assume a statement for every number of universes, and named the absence of such a hypothesis as what this project's theorem has and soulgem's does not. That was so for its version 0.2.4 and is not so for version 0.2.6. The section is written anew.
+- Three rows were out of date: soulgem's rules are its own, by its README, where the row said a modified copy of metalean's; metalean has two checkers, not four; and con-leche-hol has a theorem about con-leche's checking function too, not only the one about its fragment.
+- `docs/approach.md` said that this work aims "lower and further at once" than others. Others go further in most respects, and some work towards set theory too; the page says so now. Its list of results by release is replaced by a link to the progress page. `README.md` says that others have verified checkers that read all of Mathlib.
+- The table of `docs/upstream.md` had a column "Last commit" that did not hold the last one in four rows. It is "Commit read" now, the commit whose text we read, and those four were read again at their newest.
+
+### Added
+
+- `docs/upstream.md`: what Lean itself ships; a section on projects that carry Lean proofs to set theory or to another prover; and rows for tenet-zfc, two projects named lean2zfc, Leanabelle, Lean0, conleche-metalean, lean-models-metalean, Ix and Diesis Largo. The Lean Kernel Arena is counted again: 42 checkers, ten of them marked as verified.
+
 ## [0.24.0] - 2026-12-27
 
 **At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of `Init` and `Std`, two parts of Lean's own library; with version 0.18.0 it was 44,808.** By con-leche's rules alone it is 38,895, where it was 37,432. In both files two of Lean's notes are written out first. This is measured, by runs of the compiled program. con-leche and nanoda accept the file with 70,318.

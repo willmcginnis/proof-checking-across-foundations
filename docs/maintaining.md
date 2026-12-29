@@ -62,7 +62,7 @@ the next section names). Before committing,
 
 ## A major milestone
 
-The README's hand-written text normally changes only at a major milestone, to correct an error (as in 0.10.1), or when a
+The README's hand-written text normally changes only at a major milestone, to correct an error (as in 0.10.1) or what it leaves out (as in 0.25.0), or when a
 code directory is first published (as in 0.4.0, which added `checker/`, `proof-slice/` and `metamath-harness/` and rewrote
 the README's hand-written text to point to them, 0.5.0, which added `proved-core/`, and 0.8.0, which added `derivation-certificates/`). Release 0.11.0 changed it for a major milestone, the wider
 proved core and the theorems for three files, and release 0.12.0 for another, those theorems without their

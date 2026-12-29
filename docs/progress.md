@@ -807,6 +807,16 @@ This project has yet to prove the checker itself sound. That proof is planned on
 that con-leche's proof uses (ZF without infinity and choice plus an ω-chain of Grothendieck universes, as its README states); plain ZF, set.mm
 and the ramified theory of Principia Mathematica are the further goals.
 
+### New in release 0.25.0
+
+**Other projects, read again on 2026-12-28** ([docs/upstream.md](upstream.md)). What this record said about them had become wrong in places:
+
+- soulgem's main theorems no longer have a hypothesis about universes. That they had one, and this project's theorems about a yes of `proved-core verify` have none, was the first difference that this record named between the two. In general it does more than this project does.
+- con-leche-hol now proves in HOL4 what con-leche proves about its checking function, not only the theorem about the fragment.
+- Lean itself comes with verified checkers, con-leche and con-ron.
+
+New on that page are projects that [carry Lean proofs to set theory or to another prover](upstream.md#lean-proofs-carried-to-set-theory-or-to-another-prover). By their READMEs two of them have proofs in plain ZFC of what some Lean theorems say; this project has none.
+
 ### New in release 0.24.0
 
 **At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of `Init` and `Std`, two parts of Lean's own library; with version 0.18.0 it was 44,808.** By con-leche's rules alone it is 38,895 theorems, where it was 37,432. In both files two of Lean's notes are written out first. This is measured, by runs of the compiled program. At the usual budget `proved-core check` 0.19.0 declines two valid files, made by hand, that 0.18.0 accepts ([known limits](../proved-core/README.md#known-limits)). The numbers, and what stops the rest: [above](#leans-own-library).
@@ -1233,20 +1243,9 @@ What was measured, all on 2026-10-15, while the plan was made:
   2026-12-21 con-leche, con-ron and con-agua each accepted the full export of release 3.0.0,
   168,558 declaration records ([docs/verification.md](verification.md)).
 
-Measured 2026-11-28: the upstream projects were surveyed again ([docs/upstream.md](upstream.md)).
-con-leche now has two siblings, con-ron (Rust) and con-agua (x86-64 assembly), each with a
-Lean theorem tying it back to con-leche, by their READMEs. The models their theorems state
-assume more than plain ZF. What each theorem covers, and under which assumptions, is in each
-project's own README and OVERVIEW.
-
-Run 2026-11-29: con-leche at `4d39834`, con-ron at `62cd8ab` and con-agua at `472e4a8`
-each built, had the axioms of the theorems named in the verification table printed, and rejected a known-bad input
-([docs/verification.md](verification.md)). For con-leche and con-agua, Lean printed only
-`propext`, `Classical.choice` and `Quot.sound`. For con-ron it also printed the fourth
-axiom that con-ron's OVERVIEW documented at that commit, so that step is marked *differs*:
-it matches con-ron's own account and not this project's stricter criterion. Upstream
-removed that axiom on 2026-12-02 (commit `e64ccbe`); the version without it was not built
-by us.
+Surveyed again 2026-11-28: the upstream projects ([docs/upstream.md](upstream.md)). Built
+2026-11-29, and checked again 2026-12-21: con-leche, con-ron and con-agua; each step and its result, with the one that is marked *differs*, is in
+[docs/verification.md](verification.md).
 
 Done 2026-11-29: the slicer (milestone N3), a tool that cuts a self-contained export holding
 exactly the declarations a chosen set of theorems depends on. Its slices of ✱1 to ✱5 were
@@ -1527,8 +1526,8 @@ theorem about the checker itself is not written yet; milestones EF1, EF4, EF5 an
 |---|---|---|---|
 | Milestones | 48 | 35 done, 3 in progress, 10 not started | [docs/progress.md](progress.md#milestones) |
 | Checks of upstream's claims (step results across 3 checkers) | 12 | 11 pass, 1 differs | [docs/verification.md](verification.md) |
-| Related projects followed | 16 | 1 build on, 9 compare against, 6 background | [docs/upstream.md](upstream.md) |
-| Lean Kernel Arena checkers | 36 | 9 marked as verified, 27 not | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
+| Related projects followed | 25 | 1 build on, 16 compare against, 8 background | [docs/upstream.md](upstream.md) |
+| Lean Kernel Arena checkers | 42 | 10 marked as verified, 32 not | [docs/upstream.md](upstream.md#the-lean-kernel-arena) |
 | Checking tasks of the Principia formalization tracked here (states as its roadmap records them at `e17bcd9`) | 23 | 2 done, 21 not started | [docs/progress.md](progress.md#checking-work-for-the-principia-formalization) |
 
 <sub>Generated from `data/milestones.json`, `data/verification.json`, `data/upstream.json`, `data/checking-taken-in.json` by `scripts/render.py`.</sub>
