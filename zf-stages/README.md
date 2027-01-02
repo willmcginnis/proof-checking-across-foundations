@@ -76,8 +76,8 @@ con-leche's rules themselves are imported from the unchanged copy in this reposi
 3. **Two gaps inside definitions and proofs.** The type written on a `let` is not covered, and of a type passed as an argument it is
    only said that it has a value.
 4. **A model, not a derivation** in Principia's system.
-5. **About con-leche's rules, not about a program.** It does not say that the proved core or the checker in
-   [`checker/`](../checker/README.md) accepts the file. The checker has no soundness proof of this project's.
+5. **About con-leche's rules, not about a program.** It does not say that the proved core or the older program in
+   [`checker/`](../checker/README.md) accepts the file. This project has no soundness proof of the older program.
 6. **Outside Lean**, as for the other results about this file: that the term
    `bounded-fragment/link/BoundedFragmentLink/FirstSubject/Decls.lean` is what the file says; how the file was cut and `String`
    swapped; and that the terms put in place of its two projections mean the same

@@ -3,8 +3,8 @@
 [&larr; back to the README](../README.md)
 
 **ALPHA: a small proof experiment, published as it stands.** This is version 0.1.0. It is
-not the checker in [`../checker/`](../checker/README.md), and it proves nothing about that
-checker. Its end-to-end theorems are conditional on a set-theoretic structure that is not
+neither this project's checker, [`../proved-core/`](../proved-core/README.md), nor the older program in [`../checker/`](../checker/README.md), and it proves nothing about
+either. Its end-to-end theorems are conditional on a set-theoretic structure that is not
 constructed here.
 
 ## What it is
@@ -28,7 +28,7 @@ is to compare two ways of writing such a proof:
 | `ProofSlice/Reduce.lean` | head reduction (β, ζ, δ), a sound level test and a first equality test (equal as terms, or equal at the head after head reduction) |
 | `ProofSlice/After.lean` | inference in style (a), and its theorem `inferA_sound` |
 | `ProofSlice/Carry.lean` | inference in style (b) |
-| `ProofSlice/Monad.lean` | both styles again in a monad of the same shape as the checker's core (a failure, and a work budget) |
+| `ProofSlice/Monad.lean` | both styles again in a monad of the same shape as the older program's core (a failure, and a work budget) |
 | `ProofSlice/Mutual.lean` | inference and equality by congruence, calling each other, in both styles |
 | `ProofSlice/Decls.lean` | a check of a list of definitions and theorems, proved to give the fragment's `Checks` |
 | `ProofSlice/EndToEnd.lean` | given `[IndLib V]`, what that check accepts has a model, through the fragment's `model_exists` |

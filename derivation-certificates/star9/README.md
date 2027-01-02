@@ -255,7 +255,7 @@ The core uses the toolchain named in [`lean-toolchain`](lean-toolchain) (Lean 4.
 the parent package `derivation-certificates`, by path; nothing else. In this directory:
 
 ```sh
-lake build                                          # the system, the checker, the libraries, the closed theorems
+lake build                                          # the system, the certificate checker, the libraries, the closed theorems
 lake build Star9CertTests                           # the tests and controls, by kernel evaluation
 lake env lean Star9CertTests/Axioms.lean            # the axiom print
 lake env lean Star9CertTests/MustFail/Eigen.lean     # must fail

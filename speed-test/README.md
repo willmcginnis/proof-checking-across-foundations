@@ -28,7 +28,7 @@ python3 -I summarize.py runs-2026-12-22.tsv
 
 To time the programs again you need Python 3.11 or later, GNU time as `/usr/bin/time`, and:
 
-- **the programs**: `checker/` and `proved-core/` of this repository, built as their READMEs say;
+- **the programs**: `checker/`, the older program, called "our checker" in the script's output, and `proved-core/` of this repository, built as their READMEs say;
   [con-leche](https://github.com/leanprover/con-leche) at `4d39834` and
   [nanoda](https://github.com/ammkrn/nanoda_lib) at `0da9f98`; and `leanchecker` of Lean 4.36.0;
 - **the files**: the one-definition file for the start-up time (`--tiny`, 367 bytes, sha256 `82023f63efe0d75e…`) is the kernel

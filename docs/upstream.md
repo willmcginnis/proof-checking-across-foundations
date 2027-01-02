@@ -30,7 +30,7 @@ In summary, as the projects' own pages stood when we read them (the commits are 
   kernel renovation" ([release notes](https://lean-lang.org/doc/reference/latest/releases/v4.38.0/)).
 - **Several verified checkers read all of Mathlib.** In the Lean Kernel Arena's [results](https://arena.lean-lang.org/test/mathlib/)
   (at its commit `90a9b5f`) eight of the ten checkers marked as verified (each project sets that mark for itself) accept it. By the arena's main figure, a virtual time counted from the instructions, doppio takes 16.5 seconds, soulgem 72, leap-kernel 80, con-ron 9.8 minutes,
-  con-agua 11, con-panqueque 16, con-leche 17 and one of the four variants that metalean had at the commit the arena runs, `3113d20`, 28. This project's proved core reads
+  con-agua 11, con-panqueque 16, con-leche 17 and one of the four variants that metalean had at the commit the arena runs, `3113d20`, 28. This project's checker, the proved core, reads
   neither Mathlib nor nested or mutual inductive types.
 - **con-leche's family.** con-ron, con-agua, Doppio, con-panqueque and Diesis Largo carry con-leche's result to other programs. They rest on its proof, so they are not independent of it.
   con-leche-hol proves the result about con-leche's checking function again, in HOL4. conleche-metalean proves that a file which con-leche accepts is well typed by metalean's rules, once a check of its inductive types and built-in constants has succeeded.
@@ -61,7 +61,7 @@ These projects take a Lean theorem and leave a proof in another system, or steps
 
 **What it has and `proved-core verify` has not:**
 
-- a theorem about a finished program file, so that no compiler has to be trusted for the checker; a description of the processor and of Linux takes its place ([its trusted base](https://github.com/gonercat/soulgem/blob/aa76a85/README.md#trusted-base));
+- a theorem about a finished program file, so that no compiler has to be trusted for its checker; a description of the processor and of Linux takes its place ([its trusted base](https://github.com/gonercat/soulgem/blob/aa76a85/README.md#trusted-base));
 - a theorem that every run of that program ends, as long as Linux lets the program go on;
 - nested and mutual inductive types, and all of Mathlib;
 - a definition of the export format in which spacing is free and the keys of a JSON record come in any order, for format 3.2.0 as well as 3.1.0. No theorem says that every correct file is accepted, there or here;

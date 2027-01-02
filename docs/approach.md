@@ -7,8 +7,8 @@ Where this page speaks of a yes of `proved-core verify` and names no kind, it is
 ## A fragment, not all of Lean
 
 Others have proved checkers that read far more of Lean than this one: several read all of Mathlib, and two of those come with Lean ([docs/upstream.md](upstream.md)).
-This work takes a small part, only what the Principia Mathematica derivations use: a checker for that. The first aim is a proof that
-it is sound on upstream's own base; results against other foundations are further goals. The plain ZF goal is for one named file, not for every file the checker accepts. Two others already have proofs in plain ZFC, one Lean theorem at a time ([which](upstream.md#lean-proofs-carried-to-set-theory-or-to-another-prover)).
+This work takes a small part, only what the Principia Mathematica derivations use: a checker for that, the proved core in [`proved-core/`](../proved-core/README.md). What is proved about it is on
+[the progress page](progress.md#one-theorem-for-every-file); results against other foundations are further goals. The plain ZF goal is for one named file, not for every file the checker accepts. Two others already have proofs in plain ZFC, one Lean theorem at a time ([which](upstream.md#lean-proofs-carried-to-set-theory-or-to-another-prover)).
 
 The fragment was measured while the plan was made ([docs/progress.md](progress.md)): no axioms, universe
 levels up to 2, no quotients, and a short list of kernel features. In that measurement of the
@@ -36,12 +36,14 @@ is the same slice with `String` kept, then ✱9, at first without ✱9·31 and w
 
 Where that has come to is on [the progress page](progress.md#where-it-stands): theorems first about single files (milestones BF1 to BF5, EF2), then about every
 file that `proved-core verify` says yes to (EF1, EF4, and since EF5 about its bytes), and, with no program's verdict assumed, about the declarations of two chapters (EF7) and of all numbered propositions of one release (EF12). The proved core
-was rebuilt on the way, for release 0.16.0, and no longer follows the checker in `checker/` step by step.
+began as a re-implementation of an older program, kept in [`checker/`](../checker/README.md). It was rebuilt on the way, for release 0.16.0, and no longer follows that program step by step.
 
-The same rule orders the foundations. The first soundness proof is planned against the base
+The same rule orders the foundations. The first soundness proof was planned against the base
 that con-leche's own proof uses, ZF without infinity and choice plus an ω-chain of
 Grothendieck universes, stated in Lean
-([docs/upstream.md](upstream.md)), because that is the shortest route to a first result.
+([docs/upstream.md](upstream.md)), because that was the shortest route to a first result.
+If `check` accepts all the declarations that its reader makes of a file, they have a model in any structure of that kind (the reader and the compiled program are trusted); neither con-leche's fragment at the pinned commit nor this project supplies one (milestone PC3). The theorems about a yes of `verify`
+assume none: their model is in Mathlib's set theory, below a universe bound.
 Plain ZF, set.mm and the ramified theory are separate goals of equal standing, worked
 beside it; none of them waits on another.
 
@@ -109,13 +111,12 @@ every use of Separation and Replacement in the Lean proof is a listed first-orde
 instance, with the interface's laws each proved in set.mm, where the full axiom list of
 each proof is read by two programs that agree. If gate U ends in a located failure, lane Z
 closes as "not possible for this subject as stated", with that failure as its evidence.
-The checker that does the accepting is the one the proof is about; while that is a
-re-implementation and not the checker in `checker/`, the label says so.
+The checker that does the accepting is the one the proof is about, the proved core.
 
 Milestone Z stays "not started". `zf-stages/` does prove, for this file and any structure satisfying the interface, that it has
 a model and that no constant in it, and no closed term of a stated shape, proves `False`: from con-leche's rules with no
-program assumed, and also from acceptance by the re-implementation in `proved-core/`. But the first stage, as worded above,
-sets no such limit on the terms: it says that the file does not prove `False`. Nothing there is about the checker in
+program assumed, and also from acceptance by the proved core. But the first stage, as worded above,
+sets no such limit on the terms: it says that the file does not prove `False`. Nothing there is about the older program in
 `checker/`. The laws in set.mm belong to the later goal, and none has been proved there.
 Milestone U2 changes none of this: it is about another file, it too speaks only of closed terms that meet a condition, and it says nothing of a program.
 
@@ -230,16 +231,15 @@ theorems and ran each on the full Principia export ([docs/verification.md](verif
 ## What is still open
 
 This project has decided what acceptance must imply (milestone A): never accepting a proof
-of `False` is the gate, and the strongest option below stays the goal. The exact theorem
-about the checker is not written yet. Milestone BF3 is about the re-implementation in
-`proved-core/`, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
+of `False` is the gate, and the strongest option below stays the goal. Which one theorem is to
+stand for this is not chosen yet. Milestone BF3 is about the proved core, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
 say nothing about what either program accepts. Milestones EF1 and EF4 are about every file that `proved-core verify` says yes to, EF1 about those with neither an axiom nor a quotient constant and EF4 about those with Lean's own axioms or quotient constants; EF5 is about the bytes of these files ([docs/progress.md](progress.md#one-theorem-for-every-file)).
-One part of it is what this gate asks, for the re-implementation's checking function in Lean: no theorem of such a file states
+One part of it is what this gate asks, for the proved core's checking function in Lean: no theorem of such a file states
 `∀ p : Prop, p` or an inductive type without constructors. One such file, of milestone EF3, has 2,231 theorems of the
 Principia formalization's release 3.0.0. That its declaration records are those of the release's export, unchanged, was compared by a program and is not part of the theorem.
-For the checker in `checker/` the gate is still open. The
+The
 options run from "never accepts a proof of False", through "everything accepted is true in
 a model", to "and the accepted file holds exactly the Principia statements, unchanged".
 Pass conditions for the later milestones are written down before each is marked started;
-code for one may come earlier, as the checker's did ([docs/progress.md](progress.md)).
+code for one may come earlier, as the older program's did ([docs/progress.md](progress.md)).
 The wordings for gate U, lane Z and lane P are [above](#pass-conditions-for-gate-u-lane-z-and-lane-p), and so are [those for lane S](#pass-conditions-for-lane-s).

@@ -1,29 +1,59 @@
 # Proof checking across foundations
 
 A progress record for a hobby research project: a small proof checker for the fragment of
-Lean that the Principia Mathematica derivations use, and proofs that it is sound. The first
-proof is planned on the base that [con-leche](docs/upstream.md)'s proof uses (ZF without
-infinity and choice plus an ω-chain of Grothendieck universes, as its README states); plain
-ZF, Metamath's [set.mm](https://github.com/metamath/set.mm) and the ramified type theory of
-Principia Mathematica itself are the further goals.
+Lean that the Principia Mathematica derivations use, and theorems in Lean about what its yes means.
+Plain ZF, Metamath's [set.mm](https://github.com/metamath/set.mm) and the ramified type theory of
+Principia Mathematica itself are further goals.
 
-The subject is the Lean development of Principia Mathematica in
-[principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean).
-A companion project checks digital transcriptions of the printed text against scans of the
-printed books:
-[principia-mathematica-text-audit](https://github.com/willmcginnis/principia-mathematica-text-audit).
+**The checker is the proved core, [`proved-core/`](proved-core/README.md)**, published as alpha code. Lean proves
+that what its checking function accepts follows the rules that [con-leche](docs/upstream.md), a verified checker for Lean made by others, publishes as its
+proof fragment, with a few additions named below. An older
+program came before it, [`checker/`](checker/README.md), of which this project has no soundness proof. That one is kept as history, with its
+results.
+
+**What a yes of the checker's command `proved-core verify` means.** This is a theorem in Lean, for every file. (There are two kinds of yes. This is about the first, by con-leche's rules; the first line of its answer begins `ACCEPTED: all`. Level values are values of universe levels.)
+
+> If `proved-core verify` says yes to a file, the file's bytes are exactly one export, that is, what Lean's exporter
+> lean4export, as this project describes it in Lean, writes for one header and one list of records, and for no other;
+> its proofs, with projections, numbers and strings written out, follow con-leche's rules for Lean, to which this
+> project adds that Lean's own axioms and quotient constants may be used; its declarations have a model in Mathlib's
+> set theory, at a limited range of level values; no theorem of the file states one of three kinds of false statement;
+> and seventeen constants that Lean's kernel computes or compares by name are Lean's own, if the file declares them.
+> Lean proves this of the function that the program runs on the bytes. That the compiled program computes this
+> function is trusted; the program's reader is not, any more. A yes does not say that Lean's kernel would accept every
+> statement and every proof in the file, nor that the file is complete.
+
+[The full statement, what is still trusted, and what a yes does not say](docs/progress.md#a-yes-is-about-the-bytes-of-the-file). [What a yes rests on](docs/what-a-yes-rests-on.md), in tables: what could go wrong, and what Lean's kernel does by itself.
+It is not a result about plain ZF, not about Lean as a whole, and a model is not a derivation in Principia's system.
+The [second kind of yes](docs/progress.md#a-second-kind-of-yes-structure-eta) adds structure eta for definitions and theorems, a rule of Lean's kernel that con-leche's proof fragment does not have. The exit code is 0 for both kinds.
+
+**Who has read it.** AI reviewers from two families of models have read these pages, the statements of the main theorems and parts of the code. No expert has reviewed this repository: no logician, no set theorist, and none of Lean's or con-leche's authors, as far as we know. Corrections, issues and pull requests are welcome.
+
 Checking a proof in Lean means trusting Lean's kernel. The aim here is a much smaller
 checker, covering only what those derivations actually use, whose soundness is itself
 proved, and proved in more than one system, so that no single checker is the only thing
-vouching for the result. The checking work of that formalization's roadmap is tracked here,
+vouching for the result. The subject is the Lean development of Principia Mathematica in
+[principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean), and
+the checking work of its roadmap is tracked here,
 on [docs/progress.md](docs/progress.md#checking-work-for-the-principia-formalization).
+A companion project checks digital transcriptions of the printed text against scans of the
+printed books:
+[principia-mathematica-text-audit](https://github.com/willmcginnis/principia-mathematica-text-audit).
 
-**The small checker is published as alpha code, and this project has no soundness proof of
-it yet.** What is proved is about a second program, which began as a re-implementation of the
-checker's checks. What that program accepts is proved to follow the rules of con-leche's proof fragment, with one rule more
-for definitions and theorems in the second kind of yes that it has since release 0.21.0. The first line of its answer says which kind it is; the exit code is 0 for both. Since release 0.16.0 it accepts more than the
-checker does: of 1,012 test files, the 264 that the checker accepts and 15 more, which con-leche and nanoda, another
-checker, accept too. That was measured, not proved.
+**Since release 0.22.0 a file can have opaque constants** (milestone EF11).
+
+> Lean's `opaque` declares a constant whose value is checked and then hidden from what follows. `proved-core verify`
+> takes such constants now. The theorem about the bytes of a file reads each as a definition: in the model it has the
+> value that the file gives it, at the level values that the model covers. A second theorem, always told with the
+> first, says that every later declaration passes the rules without that value: there the constant is a name with a
+> type. And if the value of one of them is replaced by any other that is accepted in its place, every declaration
+> passes the rules again; of the universe levels this says nothing. Both are theorems in Lean, for every file with a
+> yes, of either kind, about the function that the program runs; that the compiled program computes it is trusted. A
+> file gets no yes if it declares as opaque a constant that Lean's kernel computes with, compares by name or writes
+> numbers and strings with, or one that these are made of in Lean's library. As before, a yes does not say that Lean's
+> own kernel would accept the file: we know of one with an opaque constant that it refuses.
+
+[The statement in full, and what it does not say](docs/progress.md#opaque-constants).
 
 **All numbered propositions that one release of the Principia formalization proves** (milestone EF12, release 0.22.0).
 
@@ -68,39 +98,8 @@ checker, accept too. That was measured, not proved.
 
 [The statement in full, and what it does not say](docs/progress.md#the-188-propositions-of-2-to-5-over-the-same-laws).
 
-**What a yes of this program's command `proved-core verify` means.** This is a theorem in Lean, for every file. (It is about the first kind of yes, by con-leche's rules; the first line of its answer begins `ACCEPTED: all`.)
-
-> If `proved-core verify` says yes to a file, the file's bytes are exactly one export, that is, what Lean's exporter
-> lean4export, as this project describes it in Lean, writes for one header and one list of records, and for no other;
-> its proofs, with projections, numbers and strings written out, follow con-leche's rules for Lean, to which this
-> project adds that Lean's own axioms and quotient constants may be used; its declarations have a model in Mathlib's
-> set theory, at a limited range of level values; no theorem of the file states one of three kinds of false statement;
-> and seventeen constants that Lean's kernel computes or compares by name are Lean's own, if the file declares them.
-> Lean proves this of the function that the program runs on the bytes. That the compiled program computes this
-> function is trusted; the program's reader is not, any more. A yes does not say that Lean's kernel would accept every
-> statement and every proof in the file, nor that the file is complete.
-
-[The full statement, what is still trusted, and what a yes does not say](docs/progress.md#a-yes-is-about-the-bytes-of-the-file). [What a yes rests on](docs/what-a-yes-rests-on.md), in tables: what could go wrong, and what Lean's kernel does by itself.
-It is not a result about plain ZF, not about Lean as a whole, and a model is not a derivation in Principia's system.
-
-**Since release 0.22.0 a file can have opaque constants** (milestone EF11).
-
-> Lean's `opaque` declares a constant whose value is checked and then hidden from what follows. `proved-core verify`
-> takes such constants now. The theorem about the bytes of a file reads each as a definition: in the model it has the
-> value that the file gives it, at the level values that the model covers. A second theorem, always told with the
-> first, says that every later declaration passes the rules without that value: there the constant is a name with a
-> type. And if the value of one of them is replaced by any other that is accepted in its place, every declaration
-> passes the rules again; of the universe levels this says nothing. Both are theorems in Lean, for every file with a
-> yes, of either kind, about the function that the program runs; that the compiled program computes it is trusted. A
-> file gets no yes if it declares as opaque a constant that Lean's kernel computes with, compares by name or writes
-> numbers and strings with, or one that these are made of in Lean's library. As before, a yes does not say that Lean's
-> own kernel would accept the file: we know of one with an opaque constant that it refuses.
-
-[The statement in full, and what it does not say](docs/progress.md#opaque-constants).
-
 **Related results**, each with its statement, its conditions and its limits:
 
-- [the second kind of yes, with structure eta](docs/progress.md#a-second-kind-of-yes-structure-eta), a rule of Lean's kernel that con-leche's proof fragment does not have;
 - two tests that the program makes after a yes: [does another reading of the file cover more](docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out), and [do the file's definitions of the operations that Lean's kernel computes by name give the right values](docs/progress.md#the-arithmetic-of-leans-kernel);
 - how much of [the Principia formalization](docs/progress.md#release-1800-of-the-principia-formalization) and of [Lean's own library](docs/progress.md#leans-own-library) has a yes: measured, by runs of the compiled program. At the usual work budget one file with a yes by con-leche's rules alone has, matched by name, all 6,027 numbered propositions of volumes I and II that release 18.0.0 of the formalization counts as proved. Since release 0.24.0 `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of two parts of that library, and by con-leche's rules alone to one with 38,895; in both two of Lean's notes are written out first;
 - [two chapters of the formalization](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked), ✱2 and ✱54, our first for whose lists of declarations Lean's kernel checked such a proof;
@@ -114,17 +113,16 @@ This repository holds the plan's milestones, the upstream projects the work buil
 compares against, the record of checking upstream's claims for ourselves, and alpha code,
 published as work in progress:
 
-- [`checker/`](checker/README.md): the small checker;
-- [`proved-core/`](proved-core/README.md): the second program, proved against con-leche's
-  fragment, and the command `verify` that the theorems for every file are about. An older statement, that any file its command `check` accepts
-  (which takes no axioms and no quotient constants) has a model whatever universe levels it reaches, assumes an
-  instance of con-leche's set-theory interface that neither con-leche's fragment at the
-  pinned commit nor this project supplies;
+- [`proved-core/`](proved-core/README.md): the checker, proved against con-leche's
+  fragment, and the command `verify` that the theorems for every file are about. For its command `check`
+  (which takes no axioms or quotient constants), if all declarations its reader produces are accepted, they have a model at every level value in any instance of con-leche's
+  set-theory interface. Neither con-leche's pinned fragment nor this project supplies one, only bounded versions of con-leche's classes, for the bounds 3 and 4 (`bounded-chain/`);
+- [`checker/`](checker/README.md): the older program, without a proof, and its results;
 - [`bounded-chain/`](bounded-chain/README.md): bounded versions of con-leche's set-theory
   classes, with instances in Mathlib's `ZFSet` for the bounds 3 and 4;
 - [`bounded-fragment/`](bounded-fragment/README.md): an edited copy of con-leche's proof
   fragment over those classes, the same with structure eta added, the theorems about the bytes of every file and its opaque constants, those about declarations they build on, and the older theorems for the three files, each on condition that
-  the re-implementation accepts the file. The edited copy is this
+  the proved core accepts the file. The edited copy is this
   project's, without upstream endorsement;
 - [`kernel-acceptance/`](kernel-acceptance/README.md): the same theorems without that condition,
   those about all 28 propositions of ✱9 (✱9·31 only under the definitions as printed), and [EF1's points 1 to 4](docs/progress.md#one-theorem-for-every-file) for the four files, two chapters of the formalization and all numbered propositions of one of its releases, without assuming a program's verdict;
@@ -140,7 +138,7 @@ published as work in progress:
   propositions of ✱9 re-derived under one reading (a reading fixes which definitions of "or"
   for quantified propositions are used, and which extra rule, if any, is added to ✱9's own).
   These are results about the statements,
-  not about the checker in `checker/`;
+  not about the proved core;
 - [`proof-slice/`](proof-slice/README.md): a small proof experiment;
 - [`metamath-harness/`](metamath-harness/README.md): scripts that run six Metamath verifiers;
 - [`speed-test/`](speed-test/README.md): the script that timed five Lean checkers, and its runs;

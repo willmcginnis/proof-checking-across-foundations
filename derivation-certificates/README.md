@@ -5,7 +5,7 @@
 **ALPHA: work in progress, published as it stands.** Version 0.1.2 of a small Lean
 development. For each of the 195 theorems of this project's first subject (the slice of
 ✱1 to ✱5 of the Principia formalization described in the
-[checker's README](../checker/README.md#what-was-measured)), it proves in Lean, with no
+[older program's README](../checker/README.md#what-was-measured)), it proves in Lean, with no
 axiom, that the theorem's statement holds in a hand-written copy of the subject's
 propositional derivation system, and that this copy is equivalent to the subject's own.
 The 195 re-derivations cite no theorem of the subject: 193 of them come from derivation
@@ -16,8 +16,8 @@ not trusted, from the subject's exported proof terms.
 **What this is not, which matters as much as the result:**
 
 1. **It is not a result about this project's proof checker.** Nothing here shows that the
-   checker in [`checker/`](../checker/README.md), or the re-implementation in
-   [`proved-core/`](../proved-core/README.md), is sound. It gives the 195 conclusions by
+   proved core, [`proved-core/`](../proved-core/README.md), or the older program in
+   [`checker/`](../checker/README.md), is sound. It gives the 195 conclusions by
    another road, which needs no model of Lean's type theory and uses neither `checker/` nor
    `proved-core/`: Lean's kernel checks the certificate checker's soundness proof and its
    acceptance of this library, and what is trusted is Lean's kernel, on these files.
@@ -31,7 +31,7 @@ not trusted, from the subject's exported proof terms.
      are the theorems this project selected from its ✱1 to ✱5 as the first subject (those
      whose dependency slice does not reach the hypothesis rule);
    - the link between the subject's source and the export file the certificates were made
-     from (the export, with `String` replaced by `Nat`, is what this project's checker
+     from (the export, with `String` replaced by `Nat`, is what the proved core
      reads; the certificates were made from it by a program that is not trusted and not
      published). This link is not needed for the result as stated: every result is
      re-stated against the subject's source (see *The link to the subject*);
@@ -74,7 +74,7 @@ earlier lines, one of the theorem's premises, or an earlier theorem of the libra
 a lemma with the formulas substituted for its letters. `check : List Entry → Bool` checks a
 whole ordered library. A step can cite only earlier lines and only earlier entries.
 
-**Soundness of the checker** (`DerivCert/Sound.lean`):
+**Soundness of the certificate checker** (`DerivCert/Sound.lean`):
 
 ```lean
 def Entry.Valid (α : Type) (e : Entry) : Prop :=
@@ -205,7 +205,7 @@ a whole, and that script's own 34.
   none reaching a forbidden constant; its controls
   were reported as they should be.
 
-Two code reviews made for this project (not published) found no case where the checker
+Two code reviews made for this project (not published) found no case where the certificate checker
 accepts an entry whose conclusion does not follow from its premises; they are not proofs, and what is proved is what Lean checked, stated
 above.
 
@@ -232,7 +232,7 @@ install with [elan](https://github.com/leanprover/elan)) and has no dependencies
 directory:
 
 ```sh
-lake build                                      # the system, the checker, the library, lib_check, the closed theorems
+lake build                                      # the system, the certificate checker, the library, lib_check, the closed theorems
 lake build DerivCertTests                       # the tests and controls, by kernel evaluation
 lake env lean DerivCertTests/Axioms.lean        # prints the axioms of 50 names
 lake env lean DerivCertTests/AxiomsLibrary.lean # prints the axioms of 215 names

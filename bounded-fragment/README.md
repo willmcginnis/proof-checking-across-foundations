@@ -46,10 +46,10 @@ formalization's `PM.QF`, has a function-valued recursive field. It has the model
 
 **What the older theorems are not, and their conditions, which matter as much as the result** (those of the theorem for every file are [below](#every-file)):
 
-1. **It is about the proved core, not the checker.** The hypothesis is acceptance by
+1. **It is about the proved core, not the older program.** The hypothesis is acceptance by
    `ProvedCore.run`, the checking function of the program in
    [`proved-core/`](../proved-core/README.md), at version 0.19.0. Nothing here is a proof
-   about checker 0.6.0 in [`checker/`](../checker/README.md). How the two answer on the same files was measured, not proved
+   about the older program, checker 0.6.0 in [`checker/`](../checker/README.md). How the two answer on the same files was measured, not proved
    ([proved-core/](../proved-core/README.md#what-was-measured)).
 2. **The hypothesis of the theorems here is met outside Lean,** by running the compiled proved core on the file.
    Version 0.19.0 accepts all four files that have a model theorem here (*What was measured*). The ✱9
@@ -314,7 +314,7 @@ constant, for the same terms.
 What these do not say:
 
 - nothing about a term outside the bound;
-- nothing about the proved core, or the checker, accepting a further declaration: they are
+- nothing about the proved core, or the older program, accepting a further declaration: they are
   about the fragment's judgments `Infer` and `DefEq`;
 - not that Lean, or con-leche's fragment in general, is consistent. They rest on Lean's
   logic with the three axioms above.

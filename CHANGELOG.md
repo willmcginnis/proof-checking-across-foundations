@@ -9,6 +9,25 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.28.0] - 2027-01-02
+
+**The pages call one program this project's checker: the proved core, [`proved-core/`](proved-core/README.md).** The older program, [`checker/`](checker/README.md), is kept as history, with its results. In earlier entries about this project's two programs, "the checker" and "the small checker" mean the older one.
+
+No program, no theorem and no number changed, and what a yes means is the same.
+
+### Changed
+
+- `README.md` begins with the checker, names the older program and explains what a yes of `verify` means. The comparison of the two programs' answers is no longer on it; it is on [docs/progress.md](docs/progress.md#new-in-release-0160) and in `proved-core/README.md`.
+- `README.md` says who has read this repository, and that no expert has, as far as we know.
+- `docs/progress.md` and `docs/approach.md` no longer say that a first soundness proof of the checker is still to come. That was said of the older program, of which this project still has no such proof. What is proved of the proved core, and under which conditions, did not change.
+- The note of milestone A says that one statement is still to be chosen. The milestone stays in progress. The notes of other milestones and of the task `lk-checker`, and the READMEs of the code directories, name the older program where "the checker" meant it.
+
+### Fixed
+
+- The note of milestone PC4 and [docs/progress.md](docs/progress.md#new-in-release-0160) say which version of the proved core accepts 14 test files more than the older program, and which 15. Both numbers stood there without one.
+- `README.md` and `docs/progress.md` said of the files that `check` accepts what is proved of the declarations that its reader makes of them.
+- One sentence in `docs/progress.md` and one in `proved-core/README.md` named structure eta as the only addition to the rules of con-leche's fragment. Lean's three standard axioms and quotient constants are an addition too.
+
 ## [0.27.0] - 2027-01-02
 
 **Two results about the small file of ✱1 to ✱5, the first subject or a part of it.**

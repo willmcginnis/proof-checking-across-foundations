@@ -1,6 +1,6 @@
-# The corpus lists
+# The corpus lists of the older program
 
-[&larr; back to the checker](../README.md)
+[&larr; back to the older program](../README.md)
 
 Version 1.3.0. Both lists were made again with checker 0.6.0, the version in `checker/`.
 Until this version they were those of checker 0.3.2. 72 rows have another outcome now ([below](#what-changed-in-130)).
@@ -9,7 +9,7 @@ Until this version they were those of checker 0.3.2. 72 rows have another outcom
 (commit `4d39834`) that has one expected verdict: the single-file rows of con-leche's
 `tests/e2e-expected.txt` and of its `tests/arena-expected.txt` (the Lean Kernel Arena
 tutorial tests that con-leche vendors). For each it gives con-leche's expected verdict, as
-those files state it, and what the small checker's front door (`checker parse`) did with it.
+those files state it, and what the older program's front door (`checker parse`) did with it.
 `check-corpus.tsv` gives, for the rows the front door reads and those it declines at the projection rewrite, what `checker check` did
 (below). One run of this project, in a throwaway Linux container, wrote both. Its
 153 checks passed; the log is not published.
@@ -26,7 +26,7 @@ harness's work: the harness records the two exit statuses (`front_door_rc`, `che
 and assigns `class` (below).
 
 `fixtures-reader/` holds twelve small streams written by this project to test the reader
-and the defects fixed in checkers 0.3.1 and 0.3.2 ([the checker's README](../README.md#reviews-and-defects)).
+and the defects fixed in checkers 0.3.1 and 0.3.2 ([the older program's README](../README.md#reviews-and-defects)).
 
 ## Columns of corpus.tsv
 
@@ -39,7 +39,7 @@ and the defects fixed in checkers 0.3.1 and 0.3.2 ([the checker's README](../REA
 | `message` | the first line the front door printed |
 
 A 0 here is not an accept: the front door reads, filters and rewrites projections, and
-checks no proof. The rows with a 0 are the files the checker's core can be tested on, with
+checks no proof. The rows with a 0 are the files the older program's core can be tested on, with
 `expected` as the verdict to agree with.
 
 ## Counts
@@ -142,7 +142,7 @@ official Lean accept them. A third, `direct_fix_struct_proj_iota_bad`, is invali
 not at the theorem that is wrong. All three stop at `Chain.h`, a projection out of the recursive structure `Chain`. The
 rewrite of projections leaves the induction hypothesis out of the term it builds, so the term is ill-typed. This was
 measured: each file, cut after `Chain.h`, is accepted by the other three programs as it is, and refused by all of them
-once our rewrite has been applied. We know of no file that this fault makes the checker accept. The fault was there in version 0.3.2 too, hidden: the files
+once our rewrite has been applied. We know of no file that this fault makes the older program accept. The fault was there in version 0.3.2 too, hidden: the files
 were declined for their number literals.
 
 ### The 19 rows where we differ and official Lean, or the file, explains it
@@ -203,9 +203,9 @@ differ. Known and accepted; not changed.
 ## What changed in 1.3.0
 
 From checker 0.3.2 to 0.6.0, 72 rows have another outcome. 70 of them were stopped by the front door before, and 2 were
-declined by the core. Versions 0.4.0 and 0.5.0 of the checker were not published on their own.
+declined by the core. Versions 0.4.0 and 0.5.0 of the older program were not published on their own.
 
-| What changed in the checker | Rows | Now |
+| What changed in the older program | Rows | Now |
 |---|---|---|
 | number literals are read (0.4.0) | 41 | 8 accepted, 6 rejected, 24 declined, 3 refused by the known fault |
 | function-valued recursive fields are checked (0.5.0) | 26 | 9 accepted, 12 rejected, 5 declined |

@@ -1,12 +1,16 @@
-# The small checker (alpha)
+# The older program: a small checker without a proof (alpha)
 
 [&larr; back to the README](../README.md)
 
-**ALPHA: work in progress, published as it stands.** This is version 0.6.0 of a small
+**This is not this project's checker any more. That is the proved core, [`proved-core/`](../proved-core/README.md).** This
+older program came before it, and is kept as history, with its results: they are on this page and the
+[corpus page](corpus/README.md), its timings on [the speed page](../docs/speed.md). Here "this checker" is the older program.
+
+**ALPHA, published as it stands.** This is version 0.6.0 of a small
 checker for the part of Lean that the Principia Mathematica derivations use. It is not a
 verified checker, and nothing it prints should be relied on as a proof check.
-**This project has no soundness proof of this checker.** [`proved-core/`](../proved-core/README.md)
-began as a re-implementation of this checker's checks, proved against con-leche's fragment. It has been rebuilt since and accepts
+**This project has no soundness proof of it.** The proved core
+began as a re-implementation of its checks, proved against con-leche's fragment. It has been rebuilt since and accepts
 more ([how the two compare](../docs/progress.md#new-in-release-0160)). It is separate code, and not a proof about this checker.
 
 ## What exists at this version
@@ -173,7 +177,7 @@ Four independent reviews read the code of versions 0.3.0 to 0.3.2. Each was a re
 the code; none of them is a proof, and their reports are not published.
 
 Two reviews read version 0.3.0. The first reported no finding. The second found three
-defects, each a way the checker could accept more than the fragment's rules justify:
+defects, each a way the older program could accept more than the fragment's rules justify:
 
 1. A file holding an inductive block with no members gave exit 0, although that block is
    declined: an empty block has no line of its own in the report, and the exit decision

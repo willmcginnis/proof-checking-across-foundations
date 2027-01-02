@@ -9,10 +9,9 @@ con-leche's fragment: precisely, against a pinned, unchanged copy of con-leche's
 [`vendor/`](vendor/con-leche-fragment-4d39834/README.md). Upstream gives that fragment no
 stability guarantee; con-leche's authors do not maintain the copy and have not
 endorsed this project's use of it. What the logical run accepts
-has a derivation by the rules of con-leche's proof fragment, relative to the preceding environment, with one rule more, [structure eta](#two-kinds-of-yes),
-for definitions and theorems in the second kind of yes that `verify` has since version 0.15.0; a rejection or a decline carries no derivation. **It is not the small checker in
-[`checker/`](../checker/README.md), and it is not a proof about that checker**: this
-project has no soundness proof of checker 0.6.0. It began as a re-implementation of that checker's checks. For
+has a derivation, relative to the preceding environment, by the rules of con-leche's proof fragment, to which this project adds, for `verify`, Lean's three standard axioms and quotient constants (since version 0.11.0) and, for definitions and theorems in the second kind of yes since version 0.15.0, [structure eta](#two-kinds-of-yes); a rejection or a decline carries no derivation. **It is this project's checker. It is not the older program, the small checker in
+[`checker/`](../checker/README.md), nor a proof about that one**: this
+project has no soundness proof of the older program, checker 0.6.0. The proved core began as a re-implementation of that program's checks. For
 release 0.16.0 it was rebuilt, and it accepts more files ([below](#what-changed-from-version-076-to-version-093)). How the two answer on the same files was
 measured, not proved. Nothing here is a verified checker, and nothing it prints should be
 relied on as a proof check.
@@ -597,9 +596,9 @@ The items:
 - **Against checker 0.6.0, con-leche and nanoda**, on this project's subjects, altered copies
   of them, all 755 fixtures of con-leche, and crafted files:
   - 1,012 files: the first subject, the `String`-kept one, 22 altered copies of each, the 755
-    fixtures and 211 crafted, cut or altered files. On 964 this core and checker 0.6.0 have the same exit code. On the other 48 this core accepts 15 that the checker declines (12) or rejects (3), declines 19 that the checker rejects, and
-    rejects 14 that the checker declines;
-  - this core accepts 279 of the 1,012, among them the 264 that the checker accepts. Of these, 17 are exceptions, listed next. Of the other
+    fixtures and 211 crafted, cut or altered files. On 964 this core and checker 0.6.0 have the same exit code. On the other 48 this core accepts 15 that the older program declines (12) or rejects (3), declines 19 that the older one rejects, and
+    rejects 14 that the older one declines;
+  - this core accepts 279 of the 1,012, among them the 264 that the older program accepts. Of these, 17 are exceptions, listed next. Of the other
     262, con-leche (`4d39834`, `--verified`) and nanoda (`7aa17cf`) both accept 249, nanoda
     refuses the form of 10, and con-leche declines 3;
   - on the 17 exceptions, the same as those of version 0.7.0, a reference checker or official Lean's program `leanchecker` rejects a file this core accepts:
@@ -613,12 +612,12 @@ The items:
     - 3 files nanoda rejects over a number or flag in a type record that no typing rule uses:
       `flags-type-ignored` of each ✱1 to ✱5 file, and `ind_numparams_indices`;
     - 3 files that `leanchecker` rejects, described in the
-      [checker's README](../checker/README.md#where-it-differs-from-official-lean):
+      [older program's README](../checker/README.md#where-it-differs-from-official-lean):
       `basis_eq_rec_motive_name` (con-leche accepts it, nanoda refuses its form), `level_fuel_const` (con-leche
       declines it, nanoda accepts it), and our file `l1-max-imax`, the definition with two equal levels (con-leche
       and nanoda both accept it). `verify` says yes to all three, at the bound 3. Lean's kernel refuses only the last: it does not read the level names over which `leanchecker` rejects the first two. (The other ways we know of in which Lean's answer can differ are in [a table](../docs/what-a-yes-rests-on.md#what-leans-kernel-does-by-itself).)
 
-    Official Lean's verdicts on the fixtures are of an earlier run, of 4.36.0 on the 170 of them that the checker accepts
+    Official Lean's verdicts on the fixtures are of an earlier run, of 4.36.0 on the 170 of them that the older program accepts
     ([`checker/corpus/`](../checker/corpus/README.md#every-file-we-accept-against-official-lean)). It was not run on the eight fixtures that only this core accepts, or on every one of this project's own files;
   - this core rejects none of the 1,012 that con-leche and nanoda both accept, as far as they were run. It declines 34 that both accept.
 

@@ -45,7 +45,7 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
 
 1. **It does not say that the proved core accepts a file.** That is not proved in Lean. What is
    proved is what that acceptance was used for. Since version 0.9.3 the proved core accepts all four files, by running it; version 0.7.0
-   did not accept the full ✱9 file ([below](#the-full-9-file-and-why-it-could-be-done)). It is not about the checker in
+   did not accept the full ✱9 file ([below](#the-full-9-file-and-why-it-could-be-done)). It is not about the older program in
    [`checker/`](../checker/README.md) either: this project has no soundness proof of it.
 2. **Coverage is limited, as in `bounded-fragment/`** (this and the numbers here are of the older theorems; for `…_good` see [below](#the-four-files-in-full)). Constants with level parameters are covered only at listed level
    values: 17 at 32 entries (each a constant with its level values), 165 at 244, 103 at 197 and 204 at 332, in the table's order. At any other
