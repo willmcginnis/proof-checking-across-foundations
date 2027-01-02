@@ -113,8 +113,8 @@ the others among them, and all passed. The same checks were then run on the publ
 
 ## Building
 
-A reader can rebuild everything from the term `Decls.lean` on, and the tests below. What cannot be rebuilt from this
-repository is that term itself, because the file it was read from is not in it. The replay is done by this project's build
+A reader can rebuild everything from the term `Decls.lean` on, and the tests below. The file that this term was read from is
+[here](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0 (`star1-5-195.ndjson`). The replay is done by this project's build
 script, which is not published.
 
 The toolchain is the one named in [`lean-toolchain`](lean-toolchain) (Lean 4.36.0; install with

@@ -36,9 +36,9 @@ To time the programs again you need Python 3.11 or later, GNU time as `/usr/bin/
   `tests/arena/lean-arena-tests.tar.gz`. The Principia export can be made from the public repository
   [principia-mathematica-lean](https://github.com/willmcginnis/principia-mathematica-lean) at commit `11fd166` with
   [lean4export](https://github.com/leanprover/lean4export), as that repository's own
-  `scripts/external_checkers.py` does (modules `PM` and `Checks.PinnedStatements`). **The first subject, the version with `String`
-  kept and the ✱9 file are not published**. The tool that cut them is, since release 0.16.0 ([`principia-file/`](../principia-file/README.md)); the lists of theorems it was given for these three are not. So the runs on
-  those three cannot be repeated outside this project.
+  `scripts/external_checkers.py` does (modules `PM` and `Checks.PinnedStatements`). The first subject and the version with `String`
+  kept are [in this repository](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0 (`star1-5-195.ndjson` and `star1-5-195-strings.ndjson`). **The ✱9 file is not published.** The tool that cut it is, since release 0.16.0 ([`principia-file/`](../principia-file/README.md)); the list of theorems it was given is not. So the runs on
+  that one cannot be repeated outside this project.
 
 ```
 python3 -I time_checkers.py --checker CHECKER --proved-core PROVED_CORE --con-leche CON_LECHE \

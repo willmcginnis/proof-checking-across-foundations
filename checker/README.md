@@ -113,7 +113,8 @@ These are the differences we know of. So "this checker accepts" does not imply "
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
-containers; the logs are not published. The subject files are not in this repository. Except
+containers; the logs are not published. Of the subject files the first subject, with and without `String`, is
+[in this repository](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0; the ✱9 file is not. Except
 where an earlier version is named, the figures are of runs of version 0.6.0. The
 tests were run on the published copy; the other runs were made one commit before the one this
 code was taken from, and every source file they read has the same hash at both.
@@ -222,8 +223,8 @@ lake env lean Tests/Axioms.lean  # prints the axioms of the main definitions
 and pseudo-random cases with no file, and also compares the levels of any lean4export
 files given after it as arguments, `lake exe level-tests FILE ...`. `reader-tests GOOD
 OUT` also runs its projection-swap case on `GOOD`. `mutate SUBJECT OUTDIR`, which writes
-the altered copies and the controls, needs a subject file; none is published
-in this repository, and reproducing the subject figures above needs them too. The script that ran
+the altered copies and the controls, needs a subject file. The first subject, with and without `String`, is
+[here](../finite-tower-acceptance/files/NOTICE.txt); the ✱9 file, which some figures above need too, is not published. The script that ran
 the checks named above is not published either.
 
 ```

@@ -183,7 +183,8 @@ a whole, and that script's own 34.
 - **The generated files** (`exporter-output-*`, `gen`): the two generators, run again in
   the container, wrote the generated files published here byte for byte (after the same
   rewriting of comment text that made the published copy). The exporter needs the
-  subject's export file, which is not in this repository.
+  subject's export file, which is
+  [in this repository](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0.
 - **Must-fail files** (`must-fail-*`, `must-fail-pairs`): each of the 21 files in
   `DerivCertTests/MustFail/` and the 5 in `fidelity/FidelityTests/MustFail/` that is meant
   to fail does fail, with one error, inside its marked span, with the expected text; each

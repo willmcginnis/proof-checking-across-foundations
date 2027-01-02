@@ -71,7 +71,7 @@ without ✱9·31. The two ✱9 files number their atoms differently, so neither 
 
 **What stays outside Lean:**
 
-- *Each Lean term is the reading of its file.* The four files are not in this repository. The terms
+- *Each Lean term is the reading of its file.* Two of the four files, the first subject with and without `String`, are [in this repository](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0; the two ✱9 files are not. The terms
   (`bounded-fragment/link/BoundedFragmentLink/*/Decls.lean`) were compared with them by
   regeneration, a round trip and a sha256.
 - *How the files were made.* They are cut from the compiled Lean code of the Principia
@@ -320,7 +320,7 @@ containers; the logs and the script that ran them are not published. Controls ar
 ## Building
 
 What a reader can rebuild is everything from the terms `Decls.lean` on: the derivations, the
-theorems and the tests below. For the four older files the terms themselves cannot be rebuilt, because the files they were read from are not in this repository; those of the two chapters, and the one with the numbered propositions of release 16.0.0, are. The exports for nanoda, the replays and
+theorems and the tests below. For the two ✱9 files the terms themselves cannot be rebuilt, because the files they were read from are not in this repository. The files of the first subject, with and without `String`, [are](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0, and the programs that wrote their terms are in [`bounded-fragment/link/`](../bounded-fragment/README.md); nobody has run these on the published copy of the files yet. The files of the two chapters, and the one with the numbered propositions of release 16.0.0, are [in `subjects/`](../subjects/principia-16.0.0-b5cada2/NOTICE.txt). The exports for nanoda, the replays and
 the comparison of the terms with the files are done by this project's build script, which is not published.
 
 The toolchain is the one named in [`lean-toolchain`](lean-toolchain) (Lean 4.36.0; install with

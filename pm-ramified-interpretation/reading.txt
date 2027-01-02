@@ -1,0 +1,52 @@
+# The definitions and the hand-written statements, in ordinary notation. check_reading.py compares every line with the Metamath text, up to the names of bound letters.
+# f, g: predicative functions of individuals (classes). u, y: individuals. A capital alone: a class of such classes, and the numbers are among these. S': a class of these. W'', R'', ...: a relation between two of them.
+# "and" and "if ... then" group to the right. A line that begins with "short" only saves room here: it is written out before the comparison, and has no sign in Metamath.
+
+# numbers, after the book: *54.01, *110.632, *120.101, *120.03
+Rem g f y := ∀ u, g u ↔ (f u ∧ ¬ u = y)
+Eqn M N := ∀ f, M f ↔ N f
+Zero N := ∀ f, N f ↔ ¬ ∃ u, f u
+Suc N M := ∀ f, M f ↔ ∃ y, f y ∧ ∃ g, Rem g f y ∧ N g
+Her S' := (∀ N, Zero N → S' N) ∧ ∀ N M, S' N ∧ Suc N M → S' M
+Nci N := ∀ S', Her S' → S' N
+Infin := ∀ N, Nci N → ∃ f, N f
+
+# a function by repeating a step
+Op W'' := (∀ K, Nci K → ∃ J, (Nci J ∧ W'' K J) ∧ ∀ L, W'' K L → Eqn L J) ∧ ∀ K L J I, (Eqn K L ∧ Eqn J I) ∧ W'' K J → W'' L I
+Recc N W'' Q'' := (∀ M K, Zero M ∧ Eqn K N → Q'' M K) ∧ ∀ M K I J, Q'' M K ∧ Suc M I ∧ W'' K J → Q'' I J
+Recr N W'' M K := ∀ Q'', Recc N W'' Q'' → Q'' M K
+
+# pairs of numbers, and the codes of formulas: letter n is (0, n), not-p is (1, p), p-or-q is (p + 2, q), and the pair (m, n) is 2^m (2n + 1)
+One M := ∃ Z, Zero Z ∧ Suc Z M
+Two M N := ∃ K, Suc M K ∧ Suc K N
+Dbl M N := ∃ W'', (∀ K I, W'' K I ↔ Two K I) ∧ ∃ Z, Zero Z ∧ Recr Z W'' M N
+Pair M N K := ∃ W'', (∀ I J, W'' I J ↔ Dbl I J) ∧ ∃ D, Dbl N D ∧ ∃ E, Suc D E ∧ Recr E W'' M K
+Var N C := ∃ Z, Zero Z ∧ Pair Z N C
+Neg P C := ∃ O, One O ∧ Pair O P C
+Dis P Q C := ∃ T, Two P T ∧ Pair T Q C
+
+# "is a formula": in every class that has the letters and is closed under "not" and "or"
+Fcl S' := (∀ N C, Nci N ∧ Var N C → S' C) ∧ (∀ P C, S' P ∧ Neg P C → S' C) ∧ ∀ P Q C, (S' P ∧ S' Q) ∧ Dis P Q C → S' C
+Fml C := ∀ S', Fcl S' → S' C
+
+# "is a theorem": in every class that is closed under what the six constructors of PM.Thm say. Tcl is not written here: check_reading.py makes it from the file.
+Thm C := ∀ S', Tcl S' → S' C
+
+# F is a function from A to B, as a relation: it has one value, up to having the same members, which is in B; and it does not tell apart numbers with the same members
+short Fn1 A B F := (∀ P, A P → ∃ C, (B C ∧ F P C) ∧ ∀ D, F P D → Eqn D C) ∧ ∀ P I C J, (Eqn P I ∧ Eqn C J) ∧ F P C → F I J
+short Fn2 A B F := (∀ P Q, A P ∧ A Q → ∃ C, (B C ∧ F P Q C) ∧ ∀ D, F P Q D → Eqn D C) ∧ ∀ P Q I K C J, ((Eqn P I ∧ Eqn Q K) ∧ Eqn C J) ∧ F P Q C → F I K J
+short Fn3 A B F := (∀ P Q R, (A P ∧ A Q) ∧ A R → ∃ C, (B C ∧ F P Q R C) ∧ ∀ D, F P Q R D → Eqn D C) ∧ ∀ P Q R I K L C J, (((Eqn P I ∧ Eqn Q K) ∧ Eqn R L) ∧ Eqn C J) ∧ F P Q R C → F I K L J
+short Fn4 A B F := (∀ P Q R M, ((A P ∧ A Q) ∧ A R) ∧ A M → ∃ C, (B C ∧ F P Q R M C) ∧ ∀ D, F P Q R M D → Eqn D C) ∧ ∀ P Q R M I K L N C J, ((((Eqn P I ∧ Eqn Q K) ∧ Eqn R L) ∧ Eqn M N) ∧ Eqn C J) ∧ F P Q R M C → F I K L N J
+
+# R'' is what the recursion of Nat, and that of PM.F, makes, with numbers as values
+Nrec N W'' R'' := (∀ M K, Zero M → (R'' M K ↔ Eqn K N)) ∧ (∀ M I K, Nci M ∧ Suc M I → (R'' I K ↔ ∃ J X, (R'' M J ∧ Pair M J X) ∧ W'' X K)) ∧ Fn1 Nci Nci R''
+Frec V'' G'' H'' R'' := (∀ N C K, Nci N ∧ Var N C → (R'' C K ↔ V'' N K)) ∧ (∀ P C K, Fml P ∧ Neg P C → (R'' C K ↔ ∃ A X, (R'' P A ∧ Pair P A X) ∧ G'' X K)) ∧ (∀ P Q C K, (Fml P ∧ Fml Q) ∧ Dis P Q C → (R'' C K ↔ ∃ A B X Y Z, ((R'' P A ∧ R'' Q B) ∧ (Pair P Q X ∧ Pair A B Y) ∧ Pair X Y Z) ∧ H'' Z K)) ∧ Fn1 Fml Nci R''
+
+# the data types, in the statement `slice`. The file's Nat, PM.F and PM.Thm; the last has Mp and Axs, made from the file like Tcl
+short NatHolds := (∃ N, Zero N ∧ Nci N) ∧ (∀ M N, Zero M ∧ Zero N → Eqn M N) ∧ Fn1 Nci Nci Suc ∧ (∀ S', (∀ N, Zero N → S' N) ∧ (∀ N M, (Nci N ∧ S' N) ∧ Suc N M → S' M) → ∀ N, Nci N → S' N) ∧ ∀ N W'', Nci N ∧ Op W'' → ∃ R'', Nrec N W'' R''
+short FHolds := Fn1 Nci Fml Var ∧ Fn1 Fml Fml Neg ∧ Fn2 Fml Fml Dis ∧ (∀ S', (∀ N C, Nci N ∧ Var N C → S' C) ∧ (∀ P C, (Fml P ∧ S' P) ∧ Neg P C → S' C) ∧ (∀ P Q C, ((Fml P ∧ S' P) ∧ Fml Q ∧ S' Q) ∧ Dis P Q C → S' C) → ∀ C, Fml C → S' C) ∧ ∀ V'' G'' H'', (Op V'' ∧ Op G'') ∧ Op H'' → ∃ R'', Frec V'' G'' H'' R''
+short ThmHolds := (∀ C, Thm C → Fml C) ∧ (∀ C D, Eqn C D ∧ Thm C → Thm D) ∧ Mp Thm ∧ Axs Thm ∧ ∀ S', (∀ P Q I, ((Fml P ∧ Fml Q) ∧ Imp P Q I) ∧ (Thm P ∧ S' P) ∧ Thm I ∧ S' I → S' Q) ∧ Axs S' → ∀ C, Thm C → S' C
+
+# that the interpretation is not trivial: each way to make a formula is one-to-one on codes, no two ways give the same code, and not every formula is a theorem
+codes : Infin → (∀ M N I J K, ((Nci M ∧ Nci N) ∧ Nci I ∧ Nci J) ∧ Pair M N K ∧ Pair I J K → Eqn M I ∧ Eqn N J) ∧ ((∀ M N C, (Fml M ∧ Fml N) ∧ Neg M C ∧ Neg N C → Eqn M N) ∧ (∀ M N C, (Nci M ∧ Nci N) ∧ Var M C ∧ Var N C → Eqn M N) ∧ ∀ P Q M N C, ((Fml P ∧ Fml Q) ∧ Fml M ∧ Fml N) ∧ Dis P Q C ∧ Dis M N C → Eqn P M ∧ Eqn Q N) ∧ (∀ N P C, (Nci N ∧ Fml P) ∧ Var N C → ¬ Neg P C) ∧ (∀ N P Q C, (Nci N ∧ Fml P ∧ Fml Q) ∧ Var N C → ¬ Dis P Q C) ∧ ∀ N P Q C, (Fml N ∧ Fml P ∧ Fml Q) ∧ Neg N C → ¬ Dis P Q C
+notall : Infin → (∀ N C, Nci N ∧ Var N C → ¬ Thm C) ∧ (∃ C, Fml C ∧ ¬ Thm C) ∧ ∀ P C, Fml P ∧ Neg P C → ¬ (Thm P ∧ Thm C)

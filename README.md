@@ -106,7 +106,9 @@ It is not a result about plain ZF, not about Lean as a whole, and a model is not
 - [two chapters of the formalization](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked), ✱2 and ✱54, our first for whose lists of declarations Lean's kernel checked such a proof;
 - the theorems about declarations that these build on, [for every file](docs/progress.md#one-theorem-for-every-file) and [for files with Lean's own axioms](docs/progress.md#files-with-leans-own-axioms);
 - [older theorems about four files](docs/progress.md#the-files-and-the-older-theorems-about-them) from ✱1 to ✱5 and ✱9, which say less than a reader could take from them ([what they leave open](docs/progress.md#what-the-older-theorems-leave-open));
-- [the first of these files over "ZF-style axioms stated in Lean"](zf-stages/README.md) (milestone U), which is **not a result in plain ZF**.
+- [a copy of 195 theorems of ✱1 to ✱5 within five levels of Lean's types](docs/progress.md#levels-of-leans-types-a-copy-of-195-theorems-of-1-to-5-within-five). Change con-leche's rules for Lean so that no type higher than N can be formed, N being at least 1. A file that passes the changed rules has a model in a finite tower of sets over the natural numbers, at the level numbers for which its recursors were checked. The first subject, 195 theorems of ✱1 to ✱5 with everything they use and with Lean's strings kept, passes them within 5 levels of Lean's types as a copy with other numbers in its sorts. These levels are not the orders of Principia's ramified theory.
+- [one small Lean file inside a fixed-type fragment of Principia's logic](docs/progress.md#one-small-lean-file-inside-a-fixed-type-fragment-of-principias-logic). In a fixed-type fragment of Principia's logic, with the axiom of reducibility assumed for every formula and the axiom of infinity as a premise, the declarations of one small Lean file have a nontrivial interpretation by numbers and relations on numbers. No rule of it tests the order of a formula.
+- [the first subject over "ZF-style axioms stated in Lean"](zf-stages/README.md) (milestone U), which is **not a result in plain ZF**.
 
 This repository holds the plan's milestones, the upstream projects the work builds on and
 compares against, the record of checking upstream's claims for ourselves, and alpha code,
@@ -129,6 +131,9 @@ published as work in progress:
 - [`zf-stages/`](zf-stages/README.md): the first subject over stages of the cumulative hierarchy,
   labelled "ZF-style axioms stated in Lean";
 - [`zf-wider/`](zf-wider/README.md): the 188 propositions of ✱2 to ✱5 over the same laws, with the same label;
+- [`finite-tower/`](finite-tower/README.md): con-leche's rules changed so that no type higher than N can be formed, for N at least 1, and the theorem that a file that passes them has a model in a finite tower of sets, at the level numbers for which its recursors were checked;
+- [`finite-tower-acceptance/`](finite-tower-acceptance/README.md): files of ✱1 to ✱5 that these rules accept, or a copy of them;
+- [`pm-ramified-interpretation/`](pm-ramified-interpretation/README.md): the 364 declarations of one small Lean file on ✱1 to ✱5, read inside a fixed-type fragment of Principia's logic, in Metamath;
 - [`derivation-certificates/`](derivation-certificates/README.md): a small checker for
   derivation certificates, proved sound, and with it 195 theorem statements from ✱1 to ✱5
   proved with no axiom (193 from certificates, 2 by induction from those), and the 28
@@ -150,18 +155,20 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 48 milestones in the order set, by its state now (35 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 51 milestones in the order set, by its state now (38 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**35 of the 48 milestones** set so far are met.
+**38 of the 51 milestones** set so far are met.
 
 The most recently met:
 
-- **U2**: All 188 numbered propositions of ✱2 to ✱5 of the Principia formalization's release 16.0.0 have a model over the laws of milestone U (ZF-style axioms stated in Lean)
+- **FT1**: For N at least 1, a file that passes con-leche's rules for Lean, changed so that no type higher than N can be formed, has a model in a finite tower of sets over the natural numbers, at the level numbers for which its recursors were checked
+- **FT2**: The first subject, 195 theorems of ✱1 to ✱5 with everything they use, passes the rules of FT1 within 5 levels of Lean's types, as a copy with other numbers in its sorts
+- **P2**: Lane P: the 364 declarations of one small Lean file on ✱1 to ✱5 have a nontrivial interpretation in a fixed-type fragment of Principia's logic, with reducibility assumed and infinity as a premise
 
 In progress:
 
@@ -235,6 +242,7 @@ which hold three functions adapted from con-leche; `proved-core/ProvedCore/Induc
 `ZfStages/`, both files of `ZfStagesTests/`, `EndToEnd.lean` and `TypesHaveValues.lean` in `subject/ZfStagesSubject/`,
 `link/ZfStagesLinkTests/StageSetControls.lean` and the ten files of `MustFail/`, which copy, adapt or restate con-leche's fragment; in `zf-wider/`, every module of
 `ZfWider/`, and `Meaning.lean` in `subject/ZfWiderSubject/`, most of which adapt parts of `zf-stages/`;
+in `finite-tower/`, the 31 modules of `FiniteTower/Model/`, and `Rules.lean`, `Checks.lean`, `Laws.lean`, `First.lean`, `Main.lean` and `Tower/Instance.lean`, which change, adapt or follow con-leche's fragment;
 and `proof-slice/ProofSlice/EndToEnd.lean`, `NoProofOfFalse.lean`, `NoProofOfFalseRun.lean`, `EveryFile.lean`, `Axioms/GoodWith.lean` and `Axioms/OneModel.lean` in
 `bounded-fragment/link/BoundedFragmentLink/`, and `kernel-acceptance/link/KernelAcceptanceLink/General.lean`,
 in each of which one step of a proof is con-leche's, modified (in `EveryFile.lean`, `GoodWith.lean` and `OneModel.lean` more: part of its proof of `model_exists`).
@@ -243,7 +251,7 @@ Three files in `proved-core/ProvedCoreTests/Numbers/`, two in `verify-tests/` an
 Five of the seven generated files named `Decls.lean` under
 `bounded-fragment/link/BoundedFragmentLink/` also hold definitions of Lean's own library,
 written out as data. Those definitions are under Lean's licence, Apache-2.0; the MIT option
-in the files' headers does not cover them. The other two, in `PStar2/` and `PStar54/`, and the three packed files in `subjects/` hold more of it, and are under Apache-2.0 only as whole files (`NOTICE.txt` in each of the two directories there), as is the packed file in `zf-wider/subject/export/`. The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
+in the files' headers does not cover them. The other two, in `PStar2/` and `PStar54/`, and the three packed files in `subjects/` hold more of it, and are under Apache-2.0 only as whole files (`NOTICE.txt` in each of the two directories there), as is the packed file in `zf-wider/subject/export/`, and as are the six in `finite-tower-acceptance/files/`. The same holds wherever a test or another file writes out a type of that library in a few lines, such as `Nat` or `Eq`.
 
 In `checker/corpus/corpus.tsv` and `checker/corpus/check-corpus.tsv`, the `set`,
 `expected` and `file` columns are taken from the test lists of

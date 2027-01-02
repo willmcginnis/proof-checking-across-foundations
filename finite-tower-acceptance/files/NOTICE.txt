@@ -1,0 +1,20 @@
+SPDX-License-Identifier: Apache-2.0
+
+The six packed files (*.ndjson.xz) hold parts of an export of the Principia formalization. They hold text of two origins, and neither is this project's to license anew.
+
+1. The records whose names begin with "PM." are of the Principia formalization (https://github.com/willmcginnis/principia-mathematica-lean), commit 6b95af939c05816f51389f9bc3f41a275af0804f,
+   Copyright (c) 2026 Will McGinnis, licensed MIT OR Apache-2.0, at your option.
+2. The other records are of the library of Lean 4 (https://github.com/leanprover/lean4), version 4.34.1, Copyright (c) the Lean 4 authors (Lean FRO, Microsoft Corporation and contributors),
+   licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0; a copy: finite-tower/LICENSE-con-leche). Each file has some, Nat at least; star1-5-195-strings.ndjson has 261 of its 631.
+   The MIT option does not cover them, so each file as a whole is Apache-2.0.
+
+Changed: written out by lean4export as records, cut to some theorems with all they use, and renumbered (principia-file/lean_export_slice.py). Beside that:
+  star1-5-195.ndjson              Lean's String replaced by Nat
+  star1-5-195-strings.ndjson      as the formalization has it, strings kept
+  star1-5-192.ndjson              made from star1-5-195.ndjson: two projections written out as uses of recursors, cut to the 192 theorems of star1-5-192.roots
+  *.heights.ndjson                projections, and numbers written as literals, written out, and other numbers in the sorts; a record used at two numbers stands twice, the second with "@2" in its name
+  star2-first-eight.ndjson        eight theorems, PM.t2_01 to PM.t2_08, cut out of star1-5-195.ndjson
+
+The first line of three of them (star1-5-192 and the two *.heights files) says that a program of this project wrote them that is not published; that of the others names lean4export.
+*.copies.json: which record each record of a copy was made from. Written by a program of this project; MIT OR Apache-2.0.
+*.roots: the names of the theorems. Of the 218 theorems of ✱1 to ✱5 on this project's list the 195 are those whose proofs do not use PM.Pf.hy.

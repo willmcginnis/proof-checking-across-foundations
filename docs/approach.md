@@ -25,7 +25,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 | L | The checker itself, in Lean, covering the fragment one kernel feature at a time: Π types and β-reduction, proof irrelevance, structures, inductive families, universe levels, literals | K.1 to K.6 |
 | Z | Soundness against plain ZF, stated in Lean. Its riskiest step was gate U: giving the first subject's types and universes values in sets that ZF has. Gate U is met, one of its clauses by an argument on paper ([below](#pass-conditions-for-gate-u-lane-z-and-lane-p)), and so is U2, for a second file | U, U2, Z |
 | S | It compares statements: does each of Principia's propositions of ✱1 to ✱5, as formalized, match an assertion (a theorem, an axiom or the rule) of set.mm, the main library of Metamath? Shown for one so far (S1); the table for all of them is in progress (S2). This is not about a proof checker. A soundness result in set.mm belongs to lane Z's later goal ([below](#pass-conditions-for-lane-s)) | S1, S2 |
-| P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality | P1, P |
+| P | The ramified type theory of Principia Mathematica itself, in three forks: with the axiom of reducibility, without it, and without it plus extensionality. One small Lean file has an interpretation in a fixed-type fragment of its logic, with reducibility assumed and infinity as a premise: a first step, P2 | P1, P2, P |
 
 ## The order of work
 
@@ -166,10 +166,14 @@ Six Metamath verifiers accepted the proofs of two databases of the companion pro
 place ([metamath-harness/](../metamath-harness/README.md)). This is not point 1: whether their assumptions are
 Principia's was not judged, and the axiom of infinity is in neither.
 
-What is not known: whether Principia's theory is strong enough to hold the model at all.
-Any subject with an infinite inductive type forces the axiom of infinity into the audit,
-and the first result may be a located failure for the full subject, or a pass for a
-smaller one; the board will say which.
+**A first step, milestone P2.** In a fixed-type fragment of Principia's logic, with the axiom of reducibility assumed for every formula and the axiom of infinity as a premise, the declarations of one small Lean file have a nontrivial interpretation by numbers and relations on numbers. No rule of it tests the order of a formula. ([The statement in full, and what it does not say](progress.md#one-small-lean-file-inside-a-fixed-type-fragment-of-principias-logic).) Beside the three points above:
+
+1. the system is `pm-ramified.mm`, by ✱10's method, with three kinds of variable that we add. Six verifiers accept it, ✱12·1 and ✱12·11 have names of their own, and infinity is a premise in each statement. As for orders it is a fragment: it keeps one distinction, between predicative functions and all others;
+2. this is what is missing. An interpretation of the declarations is given, in which some formula is not a theorem of the small system. That it makes true whatever Lean's rules give from these declarations, and so that the file does not prove `False`, is not proved: no statement there is about Lean's rules. Nor does it cover the whole first subject;
+3. a program checks that each statement rests on the same 26 rules that assert something. The three lists that this point asks for are not printed.
+
+What is not known: whether Principia's theory is strong enough for point 2. The first result may still be a located failure.
+P2 assumes the axiom of infinity; that it is needed is not shown.
 
 ## Pass conditions for lane S
 

@@ -9,7 +9,7 @@ version (*Which versions*, below).
 
 ## What it does
 
-- `build_verifiers.sh WORK_DIR` fetches and builds the six independent Metamath verifiers
+- `build_verifiers.sh WORK_DIR` fetches and builds the six Metamath verifiers
   that [set.mm](https://github.com/metamath/set.mm)'s CI used at commit `405ce88` (its
   `.github/workflows/verifiers.yml` at that commit): checkmm, metamath.exe, smetamath,
   metamath-knife, mmj2 and mmverify.py, each at the version pinned in the script, with a

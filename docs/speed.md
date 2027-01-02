@@ -150,7 +150,6 @@ B1 is **in progress**. Its pass condition ([docs/progress.md](progress.md#milest
 were seen, so meeting it shows less than it would have otherwise. These runs meet it except for one clause: it says that
 the script asks each program for one thread, and three of the five have no option for that.
 
-The condition does not ask that others can repeat the runs, and for three of the four files they cannot. The script is
-published ([speed-test/](../speed-test/README.md)), but the first subject, the version with `String` kept and the ✱9 file
-are not in this repository. The tool that cut them is, since release 0.16.0 ([principia-file/](../principia-file/README.md)); the lists of theorems it was given for
-these three are not.
+The condition does not ask that others can repeat the runs, and for one of the four files they cannot. The script is
+published ([speed-test/](../speed-test/README.md)), and so are, since release 0.27.0, [the first subject and the version with `String` kept](../finite-tower-acceptance/files/NOTICE.txt), but the ✱9 file
+is not in this repository. The tool that cut it is, since release 0.16.0 ([principia-file/](../principia-file/README.md)); the list of theorems it was given is not.

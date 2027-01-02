@@ -701,8 +701,8 @@ subjects among them, and each came out as its comment says. `lake build` also bu
 [`../principia-file/`](../principia-file/README.md).
 
 `FILE` is a lean4export 3.1 stream; for `verify` byte for byte as lean4export writes it. The exit codes are the small checker's (0 accepted, 1
-rejected, 2 declined, 3 malformed input, 4 usage). The smaller subject files, and the scripts that
-ran the checks named above, are not published in this repository.
+rejected, 2 declined, 3 malformed input, 4 usage). Of the smaller subject files the first subject, with and without `String`, is
+[here](../finite-tower-acceptance/files/NOTICE.txt); the others, and the scripts that ran the checks named above, are not published.
 
 ## Licence
 

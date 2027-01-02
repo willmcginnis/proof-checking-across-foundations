@@ -448,7 +448,7 @@ file too; the rest of what is said of that file was checked in
   other three in this one); the generators, run on the file in the container, write `Decls.lean` and `A.lean`
   byte for byte as committed; the elaborated term's printed text equals the reader's own
   serialization of the file; and the file's sha256 is the one in the header of `Decls.lean`.
-  The files are not in this repository.
+  Two of the four files, the first subject with and without `String`, are [in this repository](../finite-tower-acceptance/files/NOTICE.txt) since release 0.27.0; the two ✱9 files are not.
 - **Statement scans** (`end-theorem-scan`, `link:scan`): in the printed statements of
   `model_exists` and the end theorems, every constant named like one of con-leche's
   judgments is con-leche's own; a planted fake judgment is reported.

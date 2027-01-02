@@ -9,6 +9,28 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.27.0] - 2027-01-02
+
+**Two results about the small file of ✱1 to ✱5, the first subject or a part of it.**
+
+- Change con-leche's rules for Lean so that no type higher than N can be formed, N being at least 1. A file that passes the changed rules has a model in a finite tower of sets over the natural numbers, at the level numbers for which its recursors were checked. The first subject, 195 theorems of ✱1 to ✱5 with everything they use and with Lean's strings kept, passes them within 5 levels of Lean's types as a copy with other numbers in its sorts. These levels are not the orders of Principia's ramified theory. [The statement in full](docs/progress.md#levels-of-leans-types-a-copy-of-195-theorems-of-1-to-5-within-five).
+- In a fixed-type fragment of Principia's logic, with the axiom of reducibility assumed for every formula and the axiom of infinity as a premise, the declarations of one small Lean file have a nontrivial interpretation by numbers and relations on numbers. No rule of it tests the order of a formula. [The statement in full](docs/progress.md#one-small-lean-file-inside-a-fixed-type-fragment-of-principias-logic).
+
+The programs that check proofs did not change, and what a yes means is the same.
+
+### Added
+
+- `finite-tower/` 0.4.0, a Lean development: con-leche's rules changed so that no type higher than N can be formed, the tower, and the theorem. Milestone FT1.
+- `finite-tower-acceptance/` 0.3.1: three files of ✱1 to ✱5, and the programs that write the proofs that they, or copies of them, are accepted. Milestone FT2. The files of the first subject, with and without strings, are in this repository for the first time.
+- `pm-ramified-interpretation/`: what is added to `pm-ramified.mm`, the proofs in Metamath, the list of the 364 declarations, and a program that compares the statements with the file. Milestone P2.
+- `docs/approach.md`: what milestone P2 settles of milestone P, and what stays open.
+
+### Changed
+
+- Milestone P's note says what its first step showed. The milestone stays not started.
+- The pages that said that the files of the first subject are not in this repository, and the note of milestone B1.
+- "Six independent Metamath verifiers" is "six Metamath verifiers": whether they share code was not checked.
+
 ## [0.26.0] - 2027-01-02
 
 **At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 19,930 of the 19,957 theorems that release 18.0.0 of the Principia formalization has outside the modules `PM.WithoutRed`, its part without the axiom of reducibility; and by con-leche's rules alone to one with 19,854.** Each of the two files has every numbered proposition of volumes I and II that the release proves, 3,090 and 2,937. Of the 76,253 theorems of `PM.WithoutRed` 74,695 were asked, in 24 files of their own: 66,167 are in a file with a yes of either kind at the usual budget, 63,946 of these in one by con-leche's rules alone, and 6,009 more, 5,609 of these by con-leche's rules alone, at ten times it, which was given only to files whose projections went beyond the usual one. This was measured, by runs of the compiled programs, file by file; the release as a whole was not checked, and the propositions are matched by name. The numbers, beside those of release 17.0.0, and what is left out: [docs/progress.md](docs/progress.md#release-1800-of-the-principia-formalization).
@@ -517,7 +539,7 @@ checker in `checker/`, and is a model, not a derivation.
   carries the label. Its pass condition is unchanged.
 - Milestone B1 is in progress. Its pass condition was worded after the results were seen, and says so. One clause is not met:
   that the script asks each program for one thread; three of the five have no option for it. Besides, three of the four files
-  are not published, so others cannot repeat those runs.
+  were not published then, so others could not repeat those runs.
 - `metamath-harness/build_verifiers.sh` 1.1.0 pins all six verifiers, where until now it fetched five of them from their
   default branches. `verify_matrix.sh` 0.3.0 can run mmj2 without its grammar pass; no rule for reading a verdict changed.
 - `README.md`, [docs/approach.md](docs/approach.md), [docs/upstream.md](docs/upstream.md), [docs/maintaining.md](docs/maintaining.md) and a note
