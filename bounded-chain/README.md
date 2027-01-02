@@ -18,8 +18,8 @@ about the universe `univ n` is asked only up to a bound `N`, and it builds them 
    (195 of the
    218 theorems of ✱1 to ✱5 on this project's list, with `String` swapped for `Nat` and with `String` kept, and 27 of ✱9's 28
    propositions, ✱9·31 absent in every form, with the swap) at bound 3,
-   given that the compiled proved core accepts the file (established by running it, outside
-   Lean) and with constants that have level parameters covered only at listed level values, are in [`bounded-fragment/`](../bounded-fragment/README.md);
+   given that the proved core's checking function accepts the file's declarations (established by running
+   the compiled program, outside Lean) and with constants that have level parameters covered only at listed level values, are in [`bounded-fragment/`](../bounded-fragment/README.md);
    [`kernel-acceptance/`](../kernel-acceptance/README.md) proves them without assuming
    that acceptance, and theorems of the same kinds for a fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed); the limit on level values stays in these, and by themselves they do not exclude a false equation such as `0 = 1`
    ([why](../docs/progress.md#what-the-older-theorems-leave-open)).

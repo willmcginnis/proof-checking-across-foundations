@@ -84,7 +84,9 @@ theorem check_sound {α : Type} {lib : List Entry} (h : check lib = true) :
     ∀ e ∈ lib, e.Valid α
 ```
 
-It assumes nothing beyond the definitions. The converse is false and not claimed: an entry
+In words: whatever formulas are put for an accepted entry's letters, if its premises are
+then derivable, so is its conclusion. It is not said that the conclusion is derivable from the
+premises. The theorem assumes nothing beyond the definitions. The converse is false and not claimed: an entry
 can be valid and still be rejected (one with a premise equal to its goal and no steps).
 
 **The library** (`DerivCert/Library.lean`, generated): 193 certificates, 1,675 lines in
@@ -206,7 +208,7 @@ a whole, and that script's own 34.
   were reported as they should be.
 
 Two code reviews made for this project (not published) found no case where the certificate checker
-accepts an entry whose conclusion does not follow from its premises; they are not proofs, and what is proved is what Lean checked, stated
+accepts an entry that is not valid (`Entry.Valid`, above); they are not proofs, and what is proved is what Lean checked, stated
 above.
 
 ## The files

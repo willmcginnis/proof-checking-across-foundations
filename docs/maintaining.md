@@ -94,8 +94,8 @@ that repeats the figure. `subjects/` holds the input files of `kernel-acceptance
   dates give the California date alone. Earlier entries are UTC dates and are not re-dated.
 - What an upstream project proves is stated as its repository states it, until our own run
   in [docs/verification.md](verification.md) has checked it.
-- A milestone's pass condition is written down before the milestone is marked started. Where a condition was worded only after the result, it says so in its first words, as those of EF11, EF12, U2, FT1, FT2 and P2 do.
-  The proved core and the older program both implement parts of K.1 to K.6 ([which](progress.md#how-it-got-here)). K.1 to K.6 are recorded as "not started". Each needs a written pass condition before it can be marked started.
+- A milestone's pass condition is written down before the milestone is marked started. Where a condition was worded only after the result, it says so in its first words, as those of EF11, EF12, U2, FT1, FT2, P2 and K.1 to K.6 do.
+  K.1 to K.6 are about the proved core. What they say about coverage rests on named files, so when that program changes, `bash run.sh ARENA-DIR` in `verify-tests/` is run again. It prints the answers to the arena's files and to the two for β by name; of the other tests it says whether every answer is the one expected. Not part of it, and given to `verify` by themselves, are the six altered copies of the first subject that the conditions and notes name, the files for 2 + 2 and those with long numbers.
 
 ## Versions
 

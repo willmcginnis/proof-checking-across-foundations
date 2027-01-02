@@ -14,7 +14,7 @@ theorem over bounded level values. Seven kinds of result rest on it. Where this 
 
 **What a yes of either kind says of a file's opaque constants** (since release 0.22.0; [below](#opaque-constants)): that what follows them passes the rules without their values.
 
-**A theorem about what a yes of either kind covers** (since release 0.21.0; [below](#what-a-yes-covers)): no other accepted reading of the file covers more level values, if a test passes.
+**A theorem about what a yes of either kind covers** (since release 0.21.0; [below](#what-a-yes-covers)): no other accepted reading of the file covers more level values, if a test passes. *Accepted* asks more than to pass the rules.
 
 **A theorem about every file with neither an axiom nor a quotient constant that `proved-core verify` says yes to** (since release 0.15.0; [below](#every-file), with its limits). It assumes only that yes. Since release 0.16.0 the proved core is a rebuilt one. The
 theorem has the same statement about it, and its proof was not changed.
@@ -216,7 +216,7 @@ In the declarations that `verifyBytes_yes`, `verifyBytes_means` and `verifyBytes
 
 ## What a yes covers
 
-`link/BoundedFragmentLink/Axioms/SparingStatement.lean` says what it is for the projections of a reading to be written sparingly (`SparingFile`, defined in `proved-core/ProvedCore/SparingDefs.lean`): each with the parts made from a type found for the structure's term, and with levels for the fields that are at most the structure's own, all 0 unless its recursor goes into every sort. `sparing_covers_most` proves that such a reading covers all that any other accepted reading of the file covers; `Eta/Bound.lean` has it for files checked with structure eta. **`verifyBytes_bound`** (`Eta/BoundOfBytes.lean`) puts this together with the test that the program makes after a yes.
+`link/BoundedFragmentLink/Axioms/SparingStatement.lean` says what it is for the projections of a reading to be written sparingly (`SparingFile`, defined in `proved-core/ProvedCore/SparingDefs.lean`): each with the parts made from a type found for the structure's term, and with levels for the fields that are at most the structure's own, all 0 unless its recursor goes into every sort. `sparing_covers_most` proves that such a reading, if it is accepted, covers all that any other accepted reading of the file covers; accepted means `FileOk`. `etaBound` (`Eta/Bound.lean`) has the same with structure eta, for `Eta.FileOk`, which is told [in words](../docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out) on the progress page. **`verifyBytes_bound`** (`Eta/BoundOfBytes.lean`) puts this together with the test that the program makes after a yes.
 That the bound is the least possible is not said.
 
 ## What is proved about the named files

@@ -57,11 +57,11 @@ existed before gate U was met (milestones PC2 and PC3) is conditional: a model i
 instance of con-leche's set-theory class `ConLeche.SetTheory`, or of its chain of
 universes `UnivLib`, of which neither con-leche's fragment at the pinned commit nor this
 project supplies one. Milestones BF1 and BF2 add, for three named files only, a model in Mathlib's
-`ZFSet.{3}` at bound 3 with no assumed instance, given acceptance by the compiled proved
-core, constants with level parameters only at listed level values. BF3 adds, under the same condition and
+`ZFSet.{3}` at bound 3 with no assumed instance, given that the proved core's checking function accepts
+the declarations (found by running the compiled program), constants with level parameters only at listed level values. BF3 adds, under the same condition and
 within a stated bound, that no closed term proves `False` after each file. BF4 removes that condition
 for the three files: Lean proves instead that their declarations follow the rules of con-leche's fragment. BF5 proves the same for a
-fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). EF1 has a model with no assumed instance, at a limited range of level values, for every file with neither an axiom nor a quotient constant that `proved-core verify` says yes to, and EF2 the same for the four files with no program involved. By themselves, BF1 to BF5 leave a false equation such as
+fourth file, all 28 propositions of ✱9 (✱9·31 only under the definitions as printed). EF1 has a model with no assumed instance, at a limited range of level values, for every file with neither an axiom, a quotient constant nor an opaque constant that `proved-core verify` says yes to by con-leche's rules, and EF2 the same for the four files with no program involved. By themselves, BF1 to BF5 leave a false equation such as
 `0 = 1` open ([why](progress.md#what-the-older-theorems-leave-open)); EF1 and EF2 exclude it, for the equations that the
 [full statement](progress.md#one-theorem-for-every-file) names. All of these are
 built in Lean's type theory and are not results about plain ZF. Nor is what met gate U: that ZF
@@ -98,8 +98,9 @@ read, not checked.
 
 **Lane Z: soundness against plain ZF.** First stage: a Lean development with no `sorry` and
 no axiom declaration, its printed axioms limited to Lean's standard three, proves that,
-for the first subject, in any structure satisfying the gate-U interface, the declarations
-the checker accepts have a model, so the file does not prove `False`. This is for that
+for the first subject, in any structure satisfying the gate-U interface, if the proved core
+(the checking function of `proved-core check`) accepts all declarations of the file, they
+have a model, so the file does not prove `False`. This is for that
 file only, not every file the checker accepts; the reason is in the note on
 `ms-fragment-zf` in
 [docs/progress.md](progress.md#checking-work-for-the-principia-formalization). The result is
@@ -111,7 +112,7 @@ every use of Separation and Replacement in the Lean proof is a listed first-orde
 instance, with the interface's laws each proved in set.mm, where the full axiom list of
 each proof is read by two programs that agree. If gate U ends in a located failure, lane Z
 closes as "not possible for this subject as stated", with that failure as its evidence.
-The checker that does the accepting is the one the proof is about, the proved core.
+The checking function of `proved-core check` is `ProvedCore.run`; `proved-core verify` runs another one.
 
 Milestone Z stays "not started". `zf-stages/` does prove, for this file and any structure satisfying the interface, that it has
 a model and that no constant in it, and no closed term of a stated shape, proves `False`: from con-leche's rules with no
@@ -233,7 +234,7 @@ theorems and ran each on the full Principia export ([docs/verification.md](verif
 This project has decided what acceptance must imply (milestone A): never accepting a proof
 of `False` is the gate, and the strongest option below stays the goal. Which one theorem is to
 stand for this is not chosen yet. Milestone BF3 is about the proved core, for three files and within a stated bound; BF4 and BF5 are about the files themselves and
-say nothing about what either program accepts. Milestones EF1 and EF4 are about every file that `proved-core verify` says yes to, EF1 about those with neither an axiom nor a quotient constant and EF4 about those with Lean's own axioms or quotient constants; EF5 is about the bytes of these files ([docs/progress.md](progress.md#one-theorem-for-every-file)).
+say nothing about what either program accepts. Milestones EF1 and EF4 are about every file without opaque constants that `proved-core verify` says yes to by con-leche's rules, EF1 about those with neither an axiom nor a quotient constant and EF4 about those with Lean's own axioms or quotient constants; EF5 is about the bytes of a file ([docs/progress.md](progress.md#one-theorem-for-every-file)).
 One part of it is what this gate asks, for the proved core's checking function in Lean: no theorem of such a file states
 `∀ p : Prop, p` or an inductive type without constructors. One such file, of milestone EF3, has 2,231 theorems of the
 Principia formalization's release 3.0.0. That its declaration records are those of the release's export, unchanged, was compared by a program and is not part of the theorem.

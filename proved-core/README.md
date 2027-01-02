@@ -9,7 +9,7 @@ con-leche's fragment: precisely, against a pinned, unchanged copy of con-leche's
 [`vendor/`](vendor/con-leche-fragment-4d39834/README.md). Upstream gives that fragment no
 stability guarantee; con-leche's authors do not maintain the copy and have not
 endorsed this project's use of it. What the logical run accepts
-has a derivation, relative to the preceding environment, by the rules of con-leche's proof fragment, to which this project adds, for `verify`, Lean's three standard axioms and quotient constants (since version 0.11.0) and, for definitions and theorems in the second kind of yes since version 0.15.0, [structure eta](#two-kinds-of-yes); a rejection or a decline carries no derivation. **It is this project's checker. It is not the older program, the small checker in
+has a derivation, relative to the preceding environment, by the rules of con-leche's proof fragment, to which this project adds, for `verify`, Lean's three standard axioms and quotient constants (since version 0.11.0) and, for definitions and theorems in the second kind of yes since version 0.15.0, [structure eta](#two-kinds-of-yes); a rejection or a decline carries no derivation. **It is this project's checker. It is not the older program, the one in
 [`checker/`](../checker/README.md), nor a proof about that one**: this
 project has no soundness proof of the older program, checker 0.6.0. The proved core began as a re-implementation of that program's checks. For
 release 0.16.0 it was rebuilt, and it accepts more files ([below](#what-changed-from-version-076-to-version-093)). How the two answer on the same files was
@@ -41,8 +41,8 @@ At the usual work budget it says yes, with structure eta, to a file with 13,395 
    218 theorems of ✱1 to ✱5 on this project's list, with `String` swapped for `Nat` and with `String` kept, and 27 of ✱9's 28
    propositions, ✱9·31 absent in every form, with the swap)
    a model with no such assumption is proved in
-   [`bounded-fragment/`](../bounded-fragment/README.md), given that this core, compiled,
-   accepts the file (established by running it, outside Lean), and with constants that have
+   [`bounded-fragment/`](../bounded-fragment/README.md), given that this core's checking function
+   accepts the declarations (established by running the compiled program, outside Lean), and with constants that have
    level parameters covered only at listed level values. By itself that model does not exclude a false equation such as `0 = 1` in the file
    ([why](../docs/progress.md#what-the-older-theorems-leave-open)); the theorem about `verify` does.
    [`kernel-acceptance/`](../kernel-acceptance/README.md) proves the same without assuming that
@@ -77,7 +77,7 @@ What a yes means is proved in Lean, for every file. In short, for a plain file:
 > proofs that are not in the file, and what the model rests on.
 
 The full statement, and what a yes does not say, is on the
-[progress page](../docs/progress.md#one-theorem-for-every-file); the theorem (`verify_yes`) and its clauses are in
+[progress page](../docs/progress.md#one-theorem-for-every-file); the theorem (`verify_yes`, for files without opaque constants) and its clauses are in
 [`bounded-fragment/`](../bounded-fragment/README.md#every-file). It is about declarations; where the text above says that the file is read right is trusted, it is of the releases before 0.18.0. Now this theorem is one part of a statement about the bytes of the file ([next section](#the-bytes-of-a-file)).
 
 Twenty-four more theorems, in `ProvedCoreTests/EveryFileCommand.lean`, tie the command to the functions that the theorems are about. The command's definition gives the bytes of the file to `verifyBytes`. Its exit code is 0 only for a yes of that function, of one of the two kinds, whatever was read, and otherwise 1, 2 or 3. A file gets one kind of yes at most, and the first line says which. And of a yes
@@ -137,7 +137,7 @@ Since version 0.18.0 `verify` takes a file with opaque constants. `opaque c : T 
 
 ## How projections are written out
 
-A file does not say how a projection `s.k` is to be written as a term of con-leche's fragment. The bound of a yes and the level values that it covers are counted on the terms that the reader writes. After a yes `widestCover` asks of each projection whether it is written with a type that the test finds itself for the structure's term, and with levels for the fields that are at most the structure's, all 0 unless its recursor goes into every sort. If so, the theorem `verifyBytes_bound` says that no other accepted reading of the same bytes covers more. The statement, and what it does not say, is on the [progress page](../docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out).
+A file does not say how a projection `s.k` is to be written as a term of con-leche's fragment. The bound of a yes and the level values that it covers are counted on the terms that the reader writes. After a yes `widestCover` asks of each projection whether it is written with a type that the test finds itself for the structure's term, and with levels for the fields that are at most the structure's, all 0 unless its recursor goes into every sort. If so, the theorem `verifyBytes_bound` says that no other accepted reading of the same bytes covers more. The statement, what *accepted* asks of a reading, and what the statement does not say, are on the [progress page](../docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out).
 If the test does not pass, or runs out of its budget, the line says that it could not show this, and names a declaration; the yes stands.
 
 ## The operations that Lean's kernel computes
@@ -159,7 +159,7 @@ Since version 0.11.0 `verify` takes a file with these, each when it is Lean's ow
 An inductive type is Lean's own when its type, its constructors and its recursor are, compared with texts written out in
 [`bounded-fragment/`](../bounded-fragment/README.md#files-with-leans-own-axioms). Its level parameters may have any names; those of the constants in the table must be called `u` and `v`.
 
-The yes names the axioms and the quotient constants. What it means is proved for every file (`verifyWith_yes`): the full statement is on the [progress page](../docs/progress.md#files-with-leans-own-axioms).
+The yes names the axioms and the quotient constants. What it means is proved for every file without [opaque constants](../docs/progress.md#opaque-constants) (`verifyWith_yes`), and for those with them by `verifyBytes_means`: the full statement is on the [progress page](../docs/progress.md#files-with-leans-own-axioms).
 
 - **How `Quot.lift` computes.** The core stores it as a definition over a recursor of ours whose rule fires on `Quot.mk`. So `Quot.lift f h (Quot.mk r a)` reduces to `f a` by the rules the core had.
 - **Two names are kept.** This recursor, and a constant that has the statement of `Quot.sound` for its type, are stored beside Lean's four. A file with an axiom or a quotient constant that declares or uses one of the two names is declined.
@@ -347,9 +347,9 @@ The Lean names:
 | `ProvedCore.verifyBytes_found` | what a yes of `verifyBytes` found: the four things [above](#the-bytes-of-a-file) |
 | `ProvedCore.checkFile_eq` | the faster form of `checkFile` that the program runs equals `checkFile`, which the theorem for every file is about |
 | `ProvedCore.checkFileA_bound_decls`, `firstBound_eq` | for declarations alone `checkFileA` has the answer of `checkFile`; and the search for the bound that the program runs in it, and in `checkFileH`, equals the one in their definitions |
-| `ProvedCore.Level.le_sound`, `eq_sound`, and `ProvedCore.LevelFacts.leD_sound` and its siblings | the small checker's level procedure, copied into `ProvedCore/LevelDefs.lean`, answers `true` only when the comparison holds at every valuation; a positive answer of the capped forms checker 0.3.2 uses implies the uncapped procedure's `true`; a pair above the cap returns `none` ("unknown"); list equality returns `some false` for a known mismatch; the Boolean forms map `none` to `false`; none of these carries anything |
+| `ProvedCore.Level.le_sound`, `eq_sound`, and `ProvedCore.LevelFacts.leD_sound` and its siblings | the older program's level procedure, copied into `ProvedCore/LevelDefs.lean`, answers `true` only when the comparison holds at every valuation; a positive answer of the capped forms checker 0.3.2 uses implies the uncapped procedure's `true`; a pair above the cap returns `none` ("unknown"); list equality returns `some false` for a known mismatch; the Boolean forms map `none` to `false`; none of these carries anything |
 
-**What is trusted, outside every theorem.** For `verify`: the list on the [progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file). For `check`: the reader (the vendored small checker's code
+**What is trusted, outside every theorem.** For `verify`: the list on the [progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file). For `check`: the reader (the code of the vendored copy of the older program
 that turns the file into declarations, and this package's layer around it: `Reader.lean`, `ReaderScan.lean` and `Rewrite.lean`, which read the literals, hold the guards above and
 rewrite the projections, so that what the core checks is the rewritten declaration); the projection judge (plain code that can only
 reject or decline); and the report and the escape of names. For both: Lean's compiled code and
@@ -361,7 +361,7 @@ place of another, which it does only by a theorem that the two are equal (`csimp
 the fragment's other ι rules (in the fragment, not
 used here), structure η in `check` and in the check of an inductive type, the reader and the report of `check`, and completeness. Not every record
 field is compared (see `BlockMatches` above): an altered copy of the subject whose type
-record declares 0 indices and `isRec` false is accepted by this core and by the small checker.
+record declares 0 indices and `isRec` false is accepted by this core and by the older program.
 
 ## Why the assumption is not removed
 
@@ -560,7 +560,7 @@ The items:
   package at `vendor/con-leche-fragment-4d39834`.
 - **Build** (`build`, `no-warnings`, `no-sorry`, `no-axiom-declarations`,
   `no-unsafe-escapes`): 126 source files of this package scanned with nothing
-  found but 61 lines, listed one by one, that hold words of the export format or records of Lean's library, most of them in strings, and no warning in the build but one notice from Lake, given for the vendored small checker and for
+  found but 61 lines, listed one by one, that hold words of the export format or records of Lean's library, most of them in strings, and no warning in the build but one notice from Lake, given for the vendored copy of the older program and for
   `bounded-fragment/`, that a package has no manifest file, which the check leaves out. The scan for `sorry`, axiom declarations and `native_decide` is a text test and has
   limits; the axiom print below is what shows the axioms a theorem uses.
 - **Axioms** (`axioms`): Lean printed the axioms of 813 declarations, among them all names of a
@@ -653,11 +653,11 @@ proofs, and what is proved is what Lean checked, stated above.
 | `ProvedCore/NumDrop.lean` | sums, products, powers and differences reduced by how their numbers are written |
 | the other files of `ProvedCore/` | the core: its terms, levels, tables and environment, inference, reduction and equality, and the check of inductive types. |
 | `ProvedCoreTests/` | the tests, the axiom print with the list of names it must cover, and `IndModelAudit.lean`. In `Numbers/`, two test inputs are parts of Lean 4.34.1's library ([NOTICE.txt](ProvedCoreTests/Numbers/NOTICE.txt)); `StrPin.lean` was made from the second |
-| `vendor/small-checker-65a990d/` | the small checker at version 0.3.2: the reader, and an unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
-| `vendor/con-leche-fragment-4d39834/` | con-leche's files, unchanged: the modules of its proof fragment and of `ConLeche.SetTheory` that this package and the vendored small checker import, at con-leche's commit `4d39834`, with its `LICENSE` ([its README](vendor/con-leche-fragment-4d39834/README.md)) |
+| `vendor/small-checker-65a990d/` | the older program at version 0.3.2: the reader, and an unproved core this one is compared against ([vendor/README.md](vendor/README.md)) |
+| `vendor/con-leche-fragment-4d39834/` | con-leche's files, unchanged: the modules of its proof fragment and of `ConLeche.SetTheory` that this package and the vendored copy of the older program import, at con-leche's commit `4d39834`, with its `LICENSE` ([its README](vendor/con-leche-fragment-4d39834/README.md)) |
 
-`ProvedCore/` began as an adaptation of the small checker's files. Comments that give line numbers of
-`checker/Checker/` files refer to the small checker at this project's work-repository
+`ProvedCore/` began as an adaptation of the older program's files. Comments that give line numbers of
+`checker/Checker/` files refer to the older program at this project's work-repository
 commit `65a990d` (version 0.3.2); the copy published here differs from it in comment lines,
 so those numbers can be off by a few lines.
 
@@ -699,7 +699,7 @@ subjects among them, and each came out as its comment says. `lake build` also bu
 `verify` takes its check of universe levels from. Tests of `verify` that need no file of ours are in [`../verify-tests/`](../verify-tests/README.md), and the steps to make the files with the theorems of the Principia formalization from public sources, for version 0.18.0, in
 [`../principia-file/`](../principia-file/README.md).
 
-`FILE` is a lean4export 3.1 stream; for `verify` byte for byte as lean4export writes it. The exit codes are the small checker's (0 accepted, 1
+`FILE` is a lean4export 3.1 stream; for `verify` byte for byte as lean4export writes it. The exit codes are the older program's (0 accepted, 1
 rejected, 2 declined, 3 malformed input, 4 usage). Of the smaller subject files the first subject, with and without `String`, is
 [here](../finite-tower-acceptance/files/NOTICE.txt); the others, and the scripts that ran the checks named above, are not published.
 

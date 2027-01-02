@@ -9,6 +9,34 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.29.0] - 2027-01-02
+
+**Pass conditions for what the checker covers of Lean's kernel, and sentences that said more than was proved are corrected.** No program that checks proofs, and no theorem, changed.
+
+### Added
+
+- Pass conditions for milestones K.1 to K.6, on what the checker, the proved core, covers of Lean's kernel. They were worded after the results were seen, and each says so. What they say about coverage rests on named files, not on a theorem. K.1 (Π types and β), K.2 (proof irrelevance), K.5 (universe levels) and K.6 (literals) are met, each within limits that its condition states. K.3 (structures) and K.4 (inductive families) are in progress: our structure eta is narrower than Lean's, and mutual and nested types are declined.
+- `verify-tests/`: two files for β that differ in one variable, one right and one false; and with con-leche's arena files `run.sh` prints the answer to each by name, and asks for the answers to 27 of them that are written in it.
+
+### Changed
+
+- The titles of K.1, K.2, K.5 and K.6 say "within stated limits".
+- The proposed wording of milestone Z names the program that accepts, the checking function of `proved-core check`. The milestone stays not started.
+- `proved-core/README.md` and `proved-core/vendor/README.md` call the program in `checker/` the older program, and no longer "the small checker". Folder names did not change.
+
+### Fixed
+
+- **What another reading of a file is compared with** (milestone EF10, `docs/progress.md`). One sentence said that no other reading that passes con-leche's rules together with structure eta covers more level values. The theorem, `verifyBytes_bound`, says it of *accepted* readings, and that asks more, among other things that the records of an inductive type agree with the generated ones (certain annotations aside), that the only axioms are Lean's three, and some conditions on names. The page now lists all of it, and the milestone's condition points to the new wording. The sentence printed by the program was right.
+- **What the certificate checker's theorem says** (milestone DC1 (b)). The condition said that every entry of an accepted library is derivable from its premises. The theorem, `check_sound`, says that if the premises are derivable, so is the conclusion, whatever formulas are put for the letters. The condition now says that. The 195 results are as they were. `derivation-certificates/README.md` says the theorem in words, and says with the same notion what two reviews of its code found.
+- **What the theorem for the certificates of ✱9 asks** (milestone DC2, and `derivation-certificates/star9/README.md`). They said that a certificate that is accepted yields the formalization's theorem. The theorem, `link`, asks that each real variable of the certificate has a value. The 28 results are as they were.
+- Smaller ones of the same kind, on `docs/progress.md` and the packages' pages:
+  - If the test after a yes passes, no other accepted reading of the file covers more level values. That does not show that each universe level that the program wrote is the least possible.
+  - The theorems of milestones BF1 to BF3 assume that the proved core's checking function accepts the declarations. That the compiled program accepts the file is the evidence for it, not the assumption.
+  - The theorems `verify_yes` and `verifyWith_yes` are for files without opaque constants; `verifyBytes_means` covers those too.
+  - Milestone EF12's theorem is about the propositions with everything they use, not about the propositions alone.
+  - In milestone FT1's rules a sort may stand for a higher one in many of the places where con-leche asks that two types are equal, not in all.
+- `verify-tests/README.md` gave the number of right arena files with a yes for version 0.18.0 of the proved core, 94. With version 0.19.0 it is 95.
+
 ## [0.28.0] - 2027-01-02
 
 **The pages call one program this project's checker: the proved core, [`proved-core/`](proved-core/README.md).** The older program, [`checker/`](checker/README.md), is kept as history, with its results. In earlier entries about this project's two programs, "the checker" and "the small checker" mean the older one.

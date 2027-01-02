@@ -5,8 +5,8 @@
 **ALPHA: work in progress, published as it stands.** Version 0.5.0 of a Lean development,
 with its link package `link/` 0.7.0. The theorems of
 [`bounded-fragment/`](../bounded-fragment/README.md) about three files assume that the
-compiled proved core accepts the file, which was established by running a program outside
-Lean. Here each of those 19 theorems is proved again without that assumption and with nothing
+proved core's checking function accepts the file's declarations, which was established by running
+the compiled program, outside Lean. Here each of those 19 theorems is proved again without that assumption and with nothing
 else changed. **Since release 0.14.0 there is a fourth file, with all 28 propositions of ✱9**
 (✱9·31 only under the definitions as printed), and seven theorems of the same kind about it.
 When they were proved, the proved core did not accept that file, so those seven have no older version with the assumption. (Since release 0.16.0 it does.)

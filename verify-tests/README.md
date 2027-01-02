@@ -32,7 +32,9 @@ bash run.sh ARENA-DIR
 | `names` | two files that `verify` declines because a constant that Lean's kernel knows by name is not Lean's own ([below](#files-with-names-of-their-own)) |
 | `opaque` | 61 tests of opaque constants, right files and wrong ones, comparisons with `def` among them. `verify` and Lean's own kernel each answer as `opaque_files.py` says; the test names the files on which the two differ ([what a yes says of such a file](../docs/progress.md#opaque-constants)) |
 | `eta` | two files with a yes with structure eta ([below](#two-files-with-a-yes-with-structure-eta)): the exit code, and the line that names what needs the rule |
-| `arena` | only with `ARENA-DIR`: none of the files under its `bad/` gets a yes, and at least one under its `good/` does. The directory is con-leche's `tests/arena/lean-arena-tests.tar.gz`, at its commit `4d39834`, unpacked; those tests come from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena) and are not copied here |
+| `beta` | `beta-right.ndjson` and `beta-wrong.ndjson` ([below](#a-right-and-a-wrong-file-for-beta)): `verify` and Lean's own kernel accept the first and refuse the second |
+| `arena` | only with `ARENA-DIR`: none of the files under its `bad/` gets a yes, and at least one under its `good/` does. It prints one line for each file, with the exit code and, where it is no yes, the first line of the answer. The directory is con-leche's `tests/arena/lean-arena-tests.tar.gz`, at its commit `4d39834`, unpacked; those tests come from the [Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena) and are not copied here |
+| `named` | only with `ARENA-DIR`: 27 of these files, by name, each with the answer written beside it in `run.sh`: a yes, a yes with structure eta, or no yes. Milestones K.1 to K.6 name most of them ([pass conditions](../docs/progress.md#milestones)) |
 
 Exit code 0 means that every test passed. `propext_files.py` and `quot_files.py` also write `referees.tsv`: for each file, whether con-leche and nanoda accept it. `run.sh` does not
 read that; this project's own test runs both programs on these 90 files, where they answer as written there, and on the two of `library`, which they accept ([`proved-core/README.md`](../proved-core/README.md#what-was-measured)).
@@ -41,8 +43,9 @@ Both accept some files that `verify` declines: in our tests nanoda accepted alte
 
 The files of `shapes`, `propext` and `quot` are not all written as lean4export writes; `run.sh` rewrites them first, with [`as_exporter.py`](../tools/verify-bytes/README.md). The programs that write the files of `bytes` to `kernel`, and of `opaque`, are in that directory too.
 
-Both commands were run as typed on a fresh copy of the published files, with version 0.18.0 of the program, after the commands of `proved-core/`, and every test passed. Of the arena's 66
-files under `bad/` none got a yes; of the 116 under `good/`, 94 did, 4 of these with structure eta. Why the other 22 did not is not looked at by this test.
+Both commands were run as typed on a fresh copy of the published files, with version 0.19.0 of the program, after the commands of `proved-core/`, and every test passed. That was before the tests `beta` and `named` were there; the second command was run again with them, by itself, and every test passed. Of the arena's 66
+files under `bad/` none got a yes; of the 116 under `good/`, 95 did, 4 of these with structure eta. (With version 0.18.0 it was 94.) Of the other 21, five use an axiom that is not one of Lean's three, two have a nested type, two have a `Nat.add` that is not that of Lean's library, and
+in twelve one declaration or one inductive type is declined; the test does not print why.
 
 ## Files that `leanchecker` refuses
 
@@ -90,6 +93,15 @@ To ask `leanchecker` yourself, in this directory after `run.sh`:
 "$(cd ../proved-core && lean --print-prefix)/bin/leanchecker" --from-export rs-right.ndjson
 "$(cd ../proved-core && lean --print-prefix)/bin/leanchecker" --from-export rs-rec-is-proj.ndjson # refused, with exit code 1
 ```
+
+## A right and a wrong file for beta
+
+Each holds one theorem and nothing else: no inductive type, no other constant. Both have the proof `fun A a b P h => h`.
+
+- **`beta-right.ndjson`**: `∀ (A : Type) (a b : A) (P : A → Prop), P ((fun x : A => a) b) → P a`
+- **`beta-wrong.ndjson`**: `∀ (A : Type) (a b : A) (P : A → Prop), P ((fun x : A => a) b) → P b`
+
+`(fun x : A => a) b` computes to `a`. After that step the proof gives `P a`. So the first passes, by one β step, and the second does not: it asks for `P b`, and it is false, since it would make any two values of any type in `Type` equal. The files differ in one variable.
 
 ## Two files with a yes with structure eta
 

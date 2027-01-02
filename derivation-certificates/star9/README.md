@@ -17,7 +17,7 @@ formalization's own system `Thm9` by a theorem proved here.
 **What this is not, which matters as much as the result:**
 
 1. **The link runs one way only.** A derivation in the copy here gives the formalization's
-   theorem. No equivalence is claimed: over a type with no variable, the formalization's
+   theorem wherever each of its real variables has a value. No equivalence is claimed: over a type with no member, the formalization's
    ✱9·13 proves every universally quantified statement over that type, and the copy here
    does not (see *Why there is no converse*).
 2. **It is about the formalization's system under one reading.** Nothing is claimed about

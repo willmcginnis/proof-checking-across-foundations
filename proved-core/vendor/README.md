@@ -1,8 +1,8 @@
-# The vendored small checker
+# The vendored copy of the older program
 
 [&larr; back to proved-core](../README.md)
 
-`small-checker-65a990d/` is the small checker at version 0.3.2, as it stood at this
+`small-checker-65a990d/` is the older program, [`checker/`](../../checker/README.md), at version 0.3.2, as it stood at this
 project's work-repository commit `65a990d`: the code published in this repository's
 `checker/` from release 0.5.0 to release 0.10.1. The [`checker/`](../../checker/README.md)
 published now is version 0.6.0. The 22 files here are the build files of that earlier published copy
@@ -26,7 +26,7 @@ internal labels from them. Its `README.md` and `corpus/` are not copied here.
   at small work budgets.
 
 Do not edit anything in `small-checker-65a990d/`: a change to its code makes it no longer
-the commit it names. It is pinned so that later versions of the small checker cannot
+the commit it names. It is pinned so that later versions of that program cannot
 change what `proved-core` reads. (It is also compared with checker 0.6.0, which is not vendored.)
 
 The package has no `lake-manifest.json` (none was committed at `65a990d`); on the recorded

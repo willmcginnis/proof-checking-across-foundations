@@ -100,7 +100,7 @@ printed books:
 
 **Related results**, each with its statement, its conditions and its limits:
 
-- two tests that the program makes after a yes: [does another reading of the file cover more](docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out), and [do the file's definitions of the operations that Lean's kernel computes by name give the right values](docs/progress.md#the-arithmetic-of-leans-kernel);
+- two tests that the program makes after a yes: [does another accepted reading of the file cover more](docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out), and [do the file's definitions of the operations that Lean's kernel computes by name give the right values](docs/progress.md#the-arithmetic-of-leans-kernel);
 - how much of [the Principia formalization](docs/progress.md#release-1800-of-the-principia-formalization) and of [Lean's own library](docs/progress.md#leans-own-library) has a yes: measured, by runs of the compiled program. At the usual work budget one file with a yes by con-leche's rules alone has, matched by name, all 6,027 numbered propositions of volumes I and II that release 18.0.0 of the formalization counts as proved. Since release 0.24.0 `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of two parts of that library, and by con-leche's rules alone to one with 38,895; in both two of Lean's notes are written out first;
 - [two chapters of the formalization](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked), ✱2 and ✱54, our first for whose lists of declarations Lean's kernel checked such a proof;
 - the theorems about declarations that these build on, [for every file](docs/progress.md#one-theorem-for-every-file) and [for files with Lean's own axioms](docs/progress.md#files-with-leans-own-axioms);
@@ -153,28 +153,31 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:chart-milestones:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/milestones-dark.svg">
-  <img alt="Milestone chart: tiles show each of the 51 milestones in the order set, by its state now (38 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
+  <img alt="Milestone chart: tiles show each of the 51 milestones in the order set, by its state now (42 met); a step line counts milestones by the date each was first met. Every milestone is also in the table of docs/progress.md." src="docs/charts/milestones-light.svg" width="880">
 </picture>
 <!-- generated:chart-milestones:end -->
 
 ## Where it stands
 
 <!-- generated:readme-milestones:start -->
-**38 of the 51 milestones** set so far are met.
+**42 of the 51 milestones** set so far are met.
 
 The most recently met:
 
-- **FT1**: For N at least 1, a file that passes con-leche's rules for Lean, changed so that no type higher than N can be formed, has a model in a finite tower of sets over the natural numbers, at the level numbers for which its recursors were checked
-- **FT2**: The first subject, 195 theorems of ✱1 to ✱5 with everything they use, passes the rules of FT1 within 5 levels of Lean's types, as a copy with other numbers in its sorts
-- **P2**: Lane P: the 364 declarations of one small Lean file on ✱1 to ✱5 have a nontrivial interpretation in a fixed-type fragment of Principia's logic, with reducibility assumed and infinity as a premise
+- **K.1**: Checker coverage, within stated limits: Π types and β-reduction
+- **K.2**: Checker coverage, within stated limits: proof irrelevance
+- **K.5**: Checker coverage, within stated limits: universe levels
+- **K.6**: Checker coverage, within stated limits: literals
 
 In progress:
 
 - **A**: The soundness contract chosen
+- **K.3**: Checker coverage: structures
+- **K.4**: Checker coverage: inductive families
 - **S2**: Lane S: matching Principia's statements of ✱1 to ✱5 with assertions of set.mm
 - **B1**: Speed: the checkers timed on the same inputs
 
-Not started (10): K.1, K.2, K.3, K.4, K.5, K.6, Z, P1, T1, P.
+Not started (4): Z, P1, T1, P.
 
 Pass conditions and dates: [docs/progress.md](docs/progress.md#milestones).
 

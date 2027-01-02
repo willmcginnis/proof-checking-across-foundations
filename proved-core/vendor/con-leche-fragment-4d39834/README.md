@@ -28,14 +28,14 @@ one will stay as it is.
 
 | Files | Count | Why |
 |---|---|---|
-| `whitepaper/Fragment/*.lean` | 56 | the proof fragment's modules that `proved-core` and the vendored small checker reach by `import` (module names `Fragment.*`) |
+| `whitepaper/Fragment/*.lean` | 56 | the proof fragment's modules that `proved-core` and the vendored copy of the older program reach by `import` (module names `Fragment.*`) |
 | `ConLeche/SetTheory/**/*.lean` | 13 | `ConLeche.SetTheory.Basic` and what it imports, used by `ProvedCore/IndModel/` |
 | `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, `.gitignore` | 4 | upstream's own package files, so that Lake loads this directory as the package `con-leche` with its libraries (`WhitepaperFragment`, source directory `whitepaper`; `ConLecheBase`, root `ConLeche`) and every module name stays as it was |
 | `LICENSE` | 1 | upstream's licence (below) |
 
 The set is the transitive closure of the `import` lines of `proved-core`'s sources
 (`ProvedCore/`, `ProvedCoreTests/`, `ProvedCore.lean`, `ProvedCoreMain.lean`) and of the
-vendored small checker (`../small-checker-65a990d/`), followed through con-leche's files at
+vendored copy of the older program (`../small-checker-65a990d/`), followed through con-leche's files at
 the commit above. The rest of con-leche is not copied: not its checker, its tests, the
 whitepaper's text, its bridge package, or `whitepaper/Fragment.lean` and the eight
 `whitepaper/Fragment/*.lean` files nothing here imports. Upstream's `lakefile.lean` still
@@ -51,7 +51,7 @@ unmodified.
 ## How `proved-core` uses it
 
 `../../lakefile.lean` has `require «con-leche» from "vendor/con-leche-fragment-4d39834"`, a
-local path package. The vendored small checker still says `require «con-leche» from git` in
+local path package. The vendored copy of the older program still says `require «con-leche» from git` in
 its own lakefile (unchanged); in `proved-core`'s build the root package's requirement of
 the same name is the one Lake uses, so nothing of con-leche is fetched.
 

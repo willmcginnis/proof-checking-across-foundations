@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# run.sh 0.5.0 (2026-12-25; 0.5.0: opaque constants; 0.4.0: the two kinds of yes; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
+# run.sh 0.6.0 (2027-01-02; 0.6.0: beta, and for each arena file its name and its answer; 0.5.0: opaque constants; 0.4.0: the two kinds of yes; 0.3.0: a yes is about the bytes of the file; 0.2.0: files with axioms and quotient constants): tests of the command `proved-core verify`, on small files made here.
 #   bash verify-tests/run.sh [ARENA-DIR]       from the repository root (elsewhere, with the path to this file); needs bash, python3, xz and elan
 # Builds proved-core, then prints one line "RESULT <name> pass|FAIL ..." for each of:
 #   command  proved-core/ProvedCoreTests/EveryFileCommand.lean: twenty-four theorems about the command, among them that it gives the bytes of the file to ProvedCore.verifyBytes and that
@@ -22,8 +22,11 @@
 #   leanchecker    six files with a yes of `verify` that leanchecker, Lean's program for export files, refuses, and four controls that it accepts
 #   opaque   opaque_files.py: 61 tests of opaque constants, comparisons with `def` among them: `verify` and Lean's kernel each answer as written beside the file
 #   eta      two files with the second kind of yes, with structure eta: exit code 0, and the line that names the declaration that needs the rule
-#   arena    only with ARENA-DIR: no file of its bad/ gets a yes, and at least one file of its good/ does. ARENA-DIR is
-#            con-leche's tests/arena/lean-arena-tests.tar.gz at its commit 4d39834, unpacked
+#   beta     beta-right.ndjson gets a yes and beta-wrong.ndjson is rejected, by `verify` and by Lean's kernel: one theorem each, and they differ in what (fun x => a) b is said to be
+#   arena    only with ARENA-DIR: one line "ANSWER arena FILE ..." for each file, with the exit code of `verify` and, where it is no yes, the first line of its answer;
+#            no file of its bad/ gets a yes, and at least one file of its good/ does
+#   named    only with ARENA-DIR: twenty-seven of these files, written below by name, each with the answer wanted: a yes, a yes with structure eta, or no yes
+#            ARENA-DIR is con-leche's tests/arena/lean-arena-tests.tar.gz at its commit 4d39834, unpacked
 # (The files referees.tsv that two of the programs write are not read here: they say what con-leche and nanoda are expected to answer.)
 # Exit: 0 all passed, 1 a check failed, 2 usage or setup.
 set -u
@@ -31,7 +34,7 @@ here=$(cd "$(dirname "$0")" && pwd) || exit 2
 core=$here/../proved-core
 made=$here/../tools/verify-bytes
 arena=${1:-}
-if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,36p' "$0"; exit 2; fi
+if [ $# -gt 1 ] || { [ -n "$arena" ] && [ ! -d "$arena/bad" ]; }; then sed -n '3,39p' "$0"; exit 2; fi
 work=$(mktemp -d) || exit 2
 trap 'find "$work" -depth -delete' EXIT
 fails=0
@@ -196,16 +199,64 @@ eta-yes|0|with structure eta: declined without the rule within this budget, 1 de
 eta-major|0|with structure eta: declined without the rule within this budget, 1 definition or theorem: "At.major"
 END
 
+mkdir "$work/beta" && cp "$here/beta-right.ndjson" "$here/beta-wrong.ndjson" "$work/beta/"
+printf 'beta-right\tyes\tyes\nbeta-wrong\tno:the check\tno\n' >"$work/beta/expected.tsv"
+both beta 2
+for name in beta-right beta-wrong; do verify "$here/$name.ndjson"; echo "ANSWER beta $name exit $rc | $(head -n 1 "$work/v.out" | cut -c1-160)"; done
+sed 's/^/  Lean: /' "$work/beta.out" | cut -c1-200
+
 if [ -n "$arena" ]; then
   bad=0 badyes=0 good=0 goodyes=0
   while IFS= read -r f; do
     verify "$f"
+    first=$(head -n 1 "$work/v.out")
+    case $rc:$first in
+      0:'ACCEPTED: yes, with structure eta: '*) answer=eta ;;
+      0:*) answer=yes ;;
+      *) answer="no | ${first:0:160}" ;;
+    esac
+    echo "ANSWER arena ${f#"$arena"/} exit $rc $answer" | tee -a "$work/arena.out"
     case $f in
       "$arena"/bad/*) bad=$((bad + 1)); [ $rc -ne 0 ] || { badyes=$((badyes + 1)); echo "  a yes to $f"; } ;;
       *) good=$((good + 1)); [ $rc -ne 0 ] || goodyes=$((goodyes + 1)) ;;
     esac
   done < <(find "$arena/bad" "$arena/good" -name '*.ndjson' | LC_ALL=C sort)
   result arena "$([ $bad -gt 0 ] && [ $badyes -eq 0 ] && [ $goodyes -gt 0 ] && echo yes || echo no)" "bad files: $bad, of them a yes: $badyes (want 0); good files: $good, of them a yes: $goodyes (want at least 1)"
+  ok=yes n=0
+  while read -r name want; do
+    n=$((n + 1))
+    got=$(grep -F -- "ANSWER arena $name.ndjson exit " "$work/arena.out" | cut -d' ' -f6)
+    [ "$got" = "$want" ] || { ok=no; echo "  $name: ${got:-not asked}, want $want"; }
+  done <<'END'
+good/tutorial/003_arrowType yes
+good/tutorial/004_dependentType yes
+good/tutorial/006_betaReduction yes
+good/tutorial/007_betaReduction2 yes
+bad/tutorial/009_forallSortBad no
+good/tutorial/102_proofIrrelevance yes
+good/tutorial/104_proofIrrelevanceWhnf yes
+bad/tutorial/103_proofIrrelevanceBad no
+bad/tutorial/098_ruleKbad no
+good/tutorial/082_Prod.snd yes
+good/tutorial/096_projRed yes
+good/tutorial/105_unitEta1 eta
+good/tutorial/106_unitEta2 eta
+good/tutorial/109_structEta eta
+bad/tutorial/085_projOutOfRange no
+bad/tutorial/108_indexedUnitEta no
+bad/tutorial/110_indexedStructEta no
+good/tutorial/067_eqRec yes
+good/tutorial/078_nRecReduction yes
+good/tutorial/097_ruleK yes
+good/tutorial/121_rtreeRecReduction yes
+bad/tutorial/049_inductWrongCtorResParams no
+bad/tutorial/052_indNeg no
+bad/tutorial/071_BogusRecursor no
+good/tutorial/022_levelMaxComm yes
+good/tutorial/021_imax2 yes
+bad/tutorial/050_inductWrongCtorResLevel no
+END
+  result named "$([ $ok = yes ] && [ $n -eq 27 ] && echo yes || echo no)" "$n files, each with the answer written beside it (want 27)"
 fi
 echo "INFO files with the yes with structure eta: $(LC_ALL=C sort -u "$work/with-eta" 2>/dev/null | paste -sd ' ')"
 echo "DONE failed=$fails"
