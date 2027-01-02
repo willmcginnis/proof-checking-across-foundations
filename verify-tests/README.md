@@ -41,7 +41,7 @@ Both accept some files that `verify` declines: in our tests nanoda accepted alte
 
 The files of `shapes`, `propext` and `quot` are not all written as lean4export writes; `run.sh` rewrites them first, with [`as_exporter.py`](../tools/verify-bytes/README.md). The programs that write the files of `bytes` to `kernel`, and of `opaque`, are in that directory too.
 
-Both commands were run as typed on a fresh copy of the published files on 2026-12-25, after the commands of `proved-core/`, and every test passed. Of the arena's 66
+Both commands were run as typed on a fresh copy of the published files, with version 0.18.0 of the program, after the commands of `proved-core/`, and every test passed. Of the arena's 66
 files under `bad/` none got a yes; of the 116 under `good/`, 94 did, 4 of these with structure eta. Why the other 22 did not is not looked at by this test.
 
 ## Files that `leanchecker` refuses

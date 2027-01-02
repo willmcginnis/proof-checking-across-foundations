@@ -9,6 +9,27 @@ or new results, and a **patch** change means corrections and wording.
 The dates in [docs/progress.md](docs/progress.md) are the history of the work; this file
 records only changes to the published record.
 
+## [0.26.0] - 2027-01-02
+
+**At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 19,930 of the 19,957 theorems that release 18.0.0 of the Principia formalization has outside the modules `PM.WithoutRed`, its part without the axiom of reducibility; and by con-leche's rules alone to one with 19,854.** Each of the two files has every numbered proposition of volumes I and II that the release proves, 3,090 and 2,937. Of the 76,253 theorems of `PM.WithoutRed` 74,695 were asked, in 24 files of their own: 66,167 are in a file with a yes of either kind at the usual budget, 63,946 of these in one by con-leche's rules alone, and 6,009 more, 5,609 of these by con-leche's rules alone, at ten times it, which was given only to files whose projections went beyond the usual one. This was measured, by runs of the compiled programs, file by file; the release as a whole was not checked, and the propositions are matched by name. The numbers, beside those of release 17.0.0, and what is left out: [docs/progress.md](docs/progress.md#release-1800-of-the-principia-formalization).
+
+The programs that check proofs did not change, and what a yes means is the same.
+
+### Added
+
+- `proved-core/README.md`: what to do when `verify` [runs out of stack on a large file](proved-core/README.md#what-a-run-costs). Our runs on Lean's own library had more stack than Lean gives by itself, which the page did not say.
+
+### Changed
+
+- The pages no longer say in running text when something was done; the git history does. The chart captions and some comments in lists and scripts follow.
+
+### Fixed
+
+- `principia-file/README.md`: in five places the steps gave the judge a typed-in exit code. They hand over the one that `verify` ended with. The steps were run again as they stand now, with version 0.19.0.
+- `docs/progress.md` said that the steps in `principia-file/` are for release 13.0.0 of the formalization. They are for release 16.0.0.
+- `proved-core/README.md` named one theorem for both kinds of yes. Each kind has its own.
+- `README.md` says that the exporter's format, of which a yes speaks, is the one that this project describes in Lean.
+
 ## [0.25.0] - 2026-12-28
 
 **Other projects, read again on 2026-12-28, and what this record said about them corrected** ([docs/upstream.md](docs/upstream.md)). Nothing about this project's own results changed, and of its code only the heading of one column in `scripts/render.py`.

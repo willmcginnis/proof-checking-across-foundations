@@ -213,7 +213,7 @@ def milestones_chart(milestones: dict, theme: dict) -> str:
     done_now = sum(1 for m in rows if m["state"] == "done")
     body = heading(f"Milestones: {done_now} of the {total} set so far are met",
                    f"Each tile is one milestone, in the order they were set. "
-                   f"As of {as_of.isoformat()}. From data/milestones.json.", theme)
+                   f"From data/milestones.json.", theme)
 
     # The track: one tile per milestone.
     tile_w = (WIDTH - 32 - 2 * (total - 1)) / total
@@ -252,7 +252,7 @@ def milestones_chart(milestones: dict, theme: dict) -> str:
                           anchor="end"))
     body.append(f'<line x1="{left}" x2="{right}" y1="{py(total):.1f}" y2="{py(total):.1f}" '
                 f'stroke="{theme["axis"]}" stroke-width="1"/>')
-    body.append(label(right - 4, py(total) + 14, f"{total} set as of {as_of.isoformat()}",
+    body.append(label(right - 4, py(total) + 14, f"{total} set",
                       theme["ink2"], size=11, anchor="end"))
     body.append(f'<line x1="{left}" x2="{right}" y1="{bottom}" y2="{bottom}" '
                 f'stroke="{theme["axis"]}" stroke-width="1"/>')
@@ -295,7 +295,7 @@ def milestones_chart(milestones: dict, theme: dict) -> str:
 
     height = bottom + 34
     superseded = [m["id"] for m in rows if m["state"] == "superseded"]
-    description = (f"{done_now} of {total} milestones met as of {as_of.isoformat()}. "
+    description = (f"{done_now} of {total} milestones met. "
                    "First met, by date: "
                    + "; ".join(f"{when.isoformat()}: {added}" for when, added in steps)
                    + ". Not yet met: "
@@ -331,8 +331,8 @@ def families_chart(upstream: dict, theme: dict) -> str:
     total = sum(len(f["members"]) for f in families)
     largest = max(len(f["members"]) for f in families)
     body = heading(f"Lean Kernel Arena: {total} checkers, by code family",
-                   f"Measured {upstream['meta']['as_of']} from the arena's checker files "
-                   f"(last commit {arena['sha']}). From data/upstream.json.", theme)
+                   f"Counted from the arena's checker files "
+                   f"at commit {arena['sha']}. From data/upstream.json.", theme)
     parts, _ = legend(16, 72, [("proved", "marked as verified", None),
                                ("partial", "partial verification", None),
                                ("differential", "not marked as verified", None)],
@@ -362,7 +362,7 @@ def families_chart(upstream: dict, theme: dict) -> str:
         y += 34 + 14 * len(names) + 8
         classes = ", ".join(f"{count} {CLASS_WORDS[key]}" for key, count in segments)
         lines.append(f"{family['name']}: {n} ({', '.join(family['members'])}; {classes})")
-    description = (f"{total} arena checkers as of {upstream['meta']['as_of']}. "
+    description = (f"{total} arena checkers. "
                    + "; ".join(lines) + ".")
     return document("Lean Kernel Arena checkers by code family", description, y + 4,
                     body, theme)

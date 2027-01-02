@@ -114,7 +114,7 @@ These are the differences we know of. So "this checker accepts" does not imply "
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs are not published. The subject files are not in this repository. Except
-where an earlier version is named, the figures are of runs of version 0.6.0 on 2026-12-22. The
+where an earlier version is named, the figures are of runs of version 0.6.0. The
 tests were run on the published copy; the other runs were made one commit before the one this
 code was taken from, and every source file they read has the same hash at both.
 
@@ -144,7 +144,7 @@ code was taken from, and every source file they read has the same hash at both.
   [its README](../proved-core/README.md#what-was-measured).
 - **Tests**, on the published copy: 145 core tests and 80 reader tests passed, and the level tests
   passed. Lean printed the axioms of 59 definitions, none beyond its standard three.
-- **con-leche's fixtures against its expected verdicts** (one run on 2026-12-22 on the project's own copy, 153 checks passed): of the 355 fixtures read as inside the supported part and
+- **con-leche's fixtures against its expected verdicts** (one run on the project's own copy, 153 checks passed): of the 355 fixtures read as inside the supported part and
   44 more that are declined at the projection rewrite, none is accepted where con-leche expects a reject, and none rejected
   where it expects an accept, outside 21 rows whose causes are on the [corpus page](corpus/README.md). Two of the 21 are valid files that
   this checker wrongly refuses. The two lists on that page are from this run.
@@ -234,7 +234,7 @@ lake exe checker --version
 ```
 
 These commands, the three above that take a file included, were run as typed on a fresh copy of the
-published files on 2026-12-22, `check`, `parse` and `translate` on this project's own subjects, and
+published files, `check`, `parse` and `translate` on this project's own subjects, and
 each exited 0.
 
 `FILE` is a lean4export 3.1 stream. `check` stops at the first rejected declaration; the

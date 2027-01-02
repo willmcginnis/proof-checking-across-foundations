@@ -87,8 +87,8 @@ con-leche's rules themselves are imported from the unchanged copy in this reposi
 
 ## What was measured
 
-The figures are entered by hand from the logs of this project's runs, in throwaway Linux containers on
-2026-12-22. The logs and the script that ran them are not published. The last of the runs made 44 checks, those of
+The figures are entered by hand from the logs of this project's runs, in throwaway Linux containers.
+The logs and the script that ran them are not published. The last of the runs made 44 checks, those of
 the others among them, and all passed. The same checks were then run on the published copy: 44, all passed.
 
 - **Axioms.** Lean printed no axiom beyond `propext`, `Classical.choice` and `Quot.sound` for the main theorems
@@ -151,7 +151,7 @@ lake build ZfStagesLinkSubject                 # the four theorems at that struc
 lake build ZfStagesLinkTests                   # the controls
 ```
 
-These commands were run as typed on a fresh copy of the published files on 2026-12-22, and each came out as its
+These commands were run as typed on a fresh copy of the published files, and each came out as its
 comment says. On a machine with other work running and 8 processor threads the first took a minute and a half, `subject/` under one
 minute, and `lake build` in `link/` two and a half minutes. In that run no Mathlib module was built from source: Mathlib's
 prebuilt cache was used. In the run of all the checks 716 Mathlib modules were built from source.

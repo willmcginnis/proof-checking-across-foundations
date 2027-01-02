@@ -106,8 +106,8 @@ python3 unfolded_control.py "$HOME/pm-check/unfolded.mm" "$HOME/pm-check/control
 ./verify_matrix.sh "$HOME/verifiers" "$HOME/pm-check/matrix" "unfolded:accept:$HOME/pm-check/unfolded.mm" "control:reject:$HOME/pm-check/control.mm"
 ```
 
-`axiom_audit.py`, `unfold_db.py` and `unfolded_control.py` are the versions of the run of
-2026-11-29 (2026-11-30 in UTC) named below, except for comment lines and for the text of a
+`axiom_audit.py`, `unfold_db.py` and `unfolded_control.py` are the versions of the run on
+`pm.mm` named below, except for comment lines and for the text of a
 Metamath comment that `unfold_db.py` writes into its output. The other three have changed since:
 `verify_matrix.sh` 0.3.0 (the times, `mmj2proofs`; no rule), and `mmlib.py` 0.2.0 and
 `make_mutants.py` 0.1.1 (both read files with `$d`).
@@ -157,13 +157,13 @@ in which a comparison with an older copy of the first file can now be skipped.
 | mmj2 | commit `c8dd05548139c7003220caedde65a7abe44a00bf`, and the sha256 of its jar and macros |
 | mmverify.py | commit `63a2aa3815cd5bf67892dbfc7f2048cbb177524c`, and the file's sha256 |
 
-These are the versions that the runs of 2026-12-22 used. The runs of October and
-November 2026, below, fetched the default branches of their day, unpinned.
+These are the versions that the runs with pinned verifiers used. The older runs,
+also below, fetched the default branches of their day, unpinned.
 
 ## How a verdict is read
 
 Three of the six exit 0 even when they find an error (observed on `fixtures/bad.mm` in a
-run of these scripts on their two fixtures on 2026-11-29), so their verdict is read from
+run of these scripts on their two fixtures), so their verdict is read from
 their output. These are the harness's own rules, as `run_verifiers.sh` implements them; a
 verifier's output means its standard output and standard error together:
 
@@ -196,12 +196,12 @@ every proof and every `$d` condition.
 ## What was measured with it
 
 Milestone M1 ([docs/progress.md](../docs/progress.md#milestones)): *every verifier in
-set.mm's own CI accepts set.mm at a pinned commit and rejects a planted bad proof*. Met on
-2026-10-15: all six accepted set.mm at `405ce88` and rejected the planted bad proof. The
+set.mm's own CI accepts set.mm at a pinned commit and rejects a planted bad proof*. Met:
+all six accepted set.mm at `405ce88` and rejected the planted bad proof. The
 version of `run_verifiers.sh` here and the two fixtures made that run; only comment lines
-differ (checked against the project's work repository on 2026-11-29). `build_verifiers.sh` was then
+differ (checked against the project's work repository). `build_verifiers.sh` was then
 1.0.0, which pinned set.mm and smetamath only.
-On 2026-12-22 both scripts were run as published here, with every verifier pinned as above: all six again
+Later both scripts were run as published here, with every verifier pinned as above: all six again
 accepted set.mm at `405ce88` and `fixtures/good.mm`, and rejected `fixtures/bad.mm`.
 
 **An independent check of pm.mm**, run by this project in throwaway containers. The
@@ -210,7 +210,7 @@ subject is `metamath/pm.mm` of
 at its public commit
 [`7c9b1fa`](https://github.com/willmcginnis/principia-mathematica-lean/blob/7c9b1fa/metamath/pm.mm)
 (sha256 `84943fbd748c1c01cb602b6985003e47bd4f3493155a321c3e27e0f7f04c97e1`, 113,369 bytes),
-checked on 2026-11-29 (2026-11-30 in UTC) with every script below. An earlier run on 2026-11-29, on the
+checked with every script below. An earlier run, on the
 file at the companion project's commit `4aae893` (sha256 `67f37849…2a9b4b`), gave the same
 78 verdicts and exit codes under the older verdict rule. The two files have the same 8,334
 tokens outside `$( … $)` comments, in the same order. The verdicts and the other figures of
@@ -260,10 +260,10 @@ apart from it (not published).
 - In this run checkmm, mmj2's jar and mmverify.py were fetched from their default branches,
   and their file hashes were not recorded.
 
-**The ramified files**, run on 2026-12-22 in a throwaway container, with every verifier pinned as
+**The ramified files**, run in a throwaway container, with every verifier pinned as
 above. The files are those of the companion project's public commit
 [`1679157`](https://github.com/willmcginnis/principia-mathematica-lean/tree/167915740d137bc9546074e5f4946efa6b6873cc/metamath)
-(`pm.mm` there is byte for byte the file checked in November). The figures are entered by hand from
+(`pm.mm` there is byte for byte the file checked above). The figures are entered by hand from
 that run's log and tables (not published).
 
 | File | sha256 | Assumptions | Theorems | The six verifiers | Faulty copies rejected, by each | Valid copies accepted, by each |
@@ -292,7 +292,7 @@ rewritten file and reject two faulty copies rewritten the same way.
 - For all theorems of both files the lists of assumptions equal metamath.exe's.
 - The 14 counts and lists of the companion project's page that the script compares fit the files.
 
-The commands of this page were then run as typed on a fresh copy of the published files, on 2026-12-22:
+The commands of this page were then run as typed on a fresh copy of the published files:
 `check_ramified.sh` gave 420 verdicts, each as expected, and every other step came out as this page says.
 
 ## Known gaps

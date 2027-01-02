@@ -2,7 +2,7 @@
 
 [&larr; back to the checker](../README.md)
 
-Version 1.3.0, 2026-12-22. Both lists were made again with checker 0.6.0, the version in `checker/`.
+Version 1.3.0. Both lists were made again with checker 0.6.0, the version in `checker/`.
 Until this version they were those of checker 0.3.2. 72 rows have another outcome now ([below](#what-changed-in-130)).
 
 `corpus.tsv` lists every fixture of [con-leche](https://github.com/leanprover/con-leche)
@@ -11,7 +11,7 @@ Until this version they were those of checker 0.3.2. 72 rows have another outcom
 tutorial tests that con-leche vendors). For each it gives con-leche's expected verdict, as
 those files state it, and what the small checker's front door (`checker parse`) did with it.
 `check-corpus.tsv` gives, for the rows the front door reads and those it declines at the projection rewrite, what `checker check` did
-(below). One run of this project, in a throwaway Linux container on 2026-12-22, wrote both. Its
+(below). One run of this project, in a throwaway Linux container, wrote both. Its
 153 checks passed; the log is not published.
 
 **Three rows show a known fault of ours**, and it wrongly refuses two valid files ([below](#three-rows-a-known-fault-of-ours-refuses)).
@@ -181,7 +181,7 @@ mismatch"), and `budget_block` (a usage message).
 
 ### Every file we accept, against official Lean
 
-The 170 files that `checker check` accepts were also given to official Lean 4.36.0's program for export files, `leanchecker`, on 2026-12-22. It accepts 168.
+The 170 files that `checker check` accepts were also given to official Lean 4.36.0's program for export files, `leanchecker`. It accepts 168.
 The two it refuses differ from Lean's own recursor only in the name of a bound level parameter, which our comparison, like
 con-leche's, ignores. Lean's kernel makes the recursor itself and does not read the file's; it is `leanchecker` that compares the two:
 

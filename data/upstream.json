@@ -1,7 +1,7 @@
 {
  "meta": {
   "as_of": "2026-12-28",
-  "measured": "Each row is a summary and leaves conditions out: the exact statements and what they assume are in the project's own documents, linked in the row. A row says what those documents state; what we built or ran ourselves is in its notes, on [the verification page](verification.md) or on [the progress page](progress.md), and none of that was repeated for this reading. The commit is the one whose text we read, on 2026-12-28 (for the rows marked \"metadata only\", its date and licence alone); the arena was counted that day. Commit dates are UTC, so some are a day later.",
+  "measured": "Each row is a summary and leaves conditions out: the exact statements and what they assume are in the project's own documents, linked in the row. A row says what those documents state; what we built or ran ourselves is in its notes, on [the verification page](verification.md) or on [the progress page](progress.md), and none of that was repeated for this reading. The commit is the one whose text we read (for the rows marked \"metadata only\", its date and licence alone). Commit dates are UTC.",
   "relations": {
    "build on": "the likely base for this work",
    "compare against": "a result to set beside ours, or another checker to add to the release check of the Principia build; some of these checkers share a soundness proof",

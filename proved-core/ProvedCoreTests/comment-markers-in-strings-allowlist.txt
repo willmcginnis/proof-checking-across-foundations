@@ -6,4 +6,4 @@
 # one entry per line, TAB-separated: the file (as the script names it, relative to proved-core/,
 # for example ProvedCore/Report.lean), the whole source line exactly, the reason.
 # Lines starting with # and empty lines are ignored.
-# Empty since it was made (proved-core 0.3.3, 2026-11-30): no source line has such a string.
+# Empty since it was made (proved-core 0.3.3): no source line has such a string.

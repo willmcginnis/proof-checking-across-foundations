@@ -171,7 +171,7 @@ lake env lean MustFail/UnivTransTwin.lean           # must compile
 ```
 
 Typed as above, `lake build` fetches Mathlib's prebuilt cache (about 9,100 files) and builds no
-Mathlib module itself; in our run of 2026-12-22 it reused the files already downloaded for
+Mathlib module itself; in our run it reused the files already downloaded for
 `proved-core/bridge-mathlib/`. With `MATHLIB_NO_CACHE_ON_UPDATE=1` set, the Mathlib
 modules needed are built from source.
 

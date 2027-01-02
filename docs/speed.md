@@ -2,7 +2,7 @@
 
 [&larr; back to the README](../README.md)
 
-Five programs that check Lean export files, run on the same four files on 2026-12-22 (milestone B1). Each was timed on the
+Five programs that check Lean export files, run on the same four files (milestone B1). Each was timed on the
 files it accepts; two of the five decline the fourth.
 
 **The proved core timed here is version 0.7.0. The one published now is a rebuilt one** (rebuilt as 0.9.3 in release 0.16.0, and then much faster on the ✱9 file; now 0.19.0). It has not been run
@@ -94,7 +94,7 @@ type or a comparison it has already worked out. The rebuilt proved core does.
 
 ## The proved core since release 0.16.0
 
-These figures are of version 0.9.3 and of other runs than the tables above, made on 2026-12-23 on the same machine, also shared and busy. So set them beside the tables only roughly.
+These figures are of version 0.9.3 and of other runs than the tables above, made on the same machine, also shared and busy. So set them beside the tables only roughly.
 
 | File | Runs | Work budget, steps a declaration | Processor time of `check`, s | Peak memory, MiB |
 |---|---|---|---|---|

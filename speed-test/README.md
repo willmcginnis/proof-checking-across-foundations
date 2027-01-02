@@ -8,7 +8,7 @@ holds what they were made with:
 - `time_checkers.py` runs five Lean checkers on the same export files and prints one line per run. Its head
   says what is timed and how;
 - `summarize.py` computes the medians and ranges from those lines;
-- `runs-2026-12-22.tsv`: the runs of 2026-12-22, one line each;
+- `runs-2026-12-22.tsv`: the runs, one line each;
 - `summary-2026-12-22.tsv`: what `summarize.py` makes of them.
 
 The run was made by version 1.0.0 of the first script, in which the programs' and the files' places were

@@ -63,8 +63,8 @@ from pathlib import Path
 
 import charts
 
-VERSION = "1.8.0"
-RELEASED = "2026-12-02"
+VERSION = "1.8.1"
+RELEASED = "2027-01-01"
 
 REPO = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO / "data"
@@ -551,8 +551,8 @@ def proof_classes(arena: dict) -> tuple[int, int, int]:
 
 
 def block_readme_milestones(depth: int) -> list[str]:
-    """How many milestones are met of how many set, the most recently met with
-    their date, and those in progress. The README changes exactly when one of
+    """How many milestones are met of how many set, the most recently met,
+    and those in progress. The README changes exactly when one of
     those shown fields changes."""
     milestones = checked_milestones()["milestones"]
     met = [m for m in milestones if m["state"] == "done"]
@@ -561,7 +561,7 @@ def block_readme_milestones(depth: int) -> list[str]:
     out = [f"**{len(met)} of the {len(milestones)} milestones** set so far are met."]
     if met:
         latest = max(m["date"] for m in met)
-        out.extend(["", f"The most recent, first met on {latest}:", ""])
+        out.extend(["", "The most recently met:", ""])
         out.extend(f"- **{m['id']}**: {m['title']}" for m in met if m["date"] == latest)
     if going:
         out.extend(["", "In progress:", ""])
@@ -653,8 +653,8 @@ def block_progress_checking(depth: int) -> list[str]:
               f"{link(meta['repository'], meta['repository_url'])} at commit "
               f"`{meta['commit']}`")
     out = [meta["what"], "",
-           (f"Source: {source}, group {link(meta['group'], meta['page_url'])}, "
-            f"taken in on {meta['taken_in']}. The milestone ids in the last columns are "
+           (f"Source: {source}, group {link(meta['group'], meta['page_url'])}. "
+            f"The milestone ids in the last columns are "
             f"this record's own ({page('docs/progress.md', depth, 'milestones')}).")]
 
     def section(heading: str, intro: list[str], ids: list[str]) -> None:
@@ -732,8 +732,8 @@ def block_upstream_families(depth: int) -> list[str]:
         verb = "is" if len(partial) == 1 else "are"
         proof += f", {', '.join(partial)} {verb} partial verification"
     proof += f", the other {counts[2]} are not."
-    out = [(f"{link(arena['name'], arena['url'])}: last commit `{arena['sha']}`, "
-            f"{arena['date']}; {arena['checker_files']} checker files. {arena['what']} "
+    out = [(f"{link(arena['name'], arena['url'])}, read at commit `{arena['sha']}`; "
+            f"{arena['checker_files']} checker files. {arena['what']} "
             f"{proof}"), ""]
     out.extend(table(["Family", "Checkers", "Marked verified", "Members", "Notes"],
                      [[f["name"], len(f["members"]), proof_cell(f),

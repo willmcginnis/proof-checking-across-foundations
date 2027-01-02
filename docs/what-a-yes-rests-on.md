@@ -103,7 +103,7 @@ yes in which such a statement is false for Lean. That a theorem with a yes is tr
 
 ## The names in the kernel's source
 
-Lean's kernel is made for Lean's own library: a collaborator of the Lean project answers in [lean4 issue 17202](https://github.com/leanprover/lean4/issues/17202) that "the official kernel expects prelude definitions to be as they are in the prelude" (read on 2026-12-24). These are the names in its source, in Lean 4.36.0, that a constant of a file can meet.
+Lean's kernel is made for Lean's own library: a collaborator of the Lean project answers in [lean4 issue 17202](https://github.com/leanprover/lean4/issues/17202) that "the official kernel expects prelude definitions to be as they are in the prelude". These are the names in its source, in Lean 4.36.0, that a constant of a file can meet.
 
 | Name | What for | What a yes asks |
 |---|---|---|

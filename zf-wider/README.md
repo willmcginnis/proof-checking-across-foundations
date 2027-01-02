@@ -60,7 +60,7 @@ And in an inductive type whose sort is not literally `Prop` a field's type may m
 
 ## What was measured
 
-The figures are from this project's own run of 2026-12-27, in a throwaway Linux container, on its own copy of the code; the published files differ from that copy in comments only. The log and the script are not published. Every check passed.
+The figures are from this project's own run, in a throwaway Linux container, on its own copy of the code; the published files differ from that copy in comments only. The log and the script are not published. Every check passed.
 
 - **The file** is what `lean_export_slice.py` cuts from the release's file in [`../subjects/principia-16.0.0-b5cada2/`](../subjects/principia-16.0.0-b5cada2/NOTICE.txt), for all of its names of ✱2 to ✱5 (67, 25, 58 and 38). By the count made for milestone EF12, the formalization's own list of the book's propositions has no other in these chapters. None of the 188 statements has a premise, by the program that counted them for EF12: each speaks of any formulas.
 - **659 of 659** records have a derivation by con-leche's rules that Lean's kernel accepted.

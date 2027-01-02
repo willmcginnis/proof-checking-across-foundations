@@ -10,7 +10,7 @@ Others have proved checkers that read far more of Lean than this one: several re
 This work takes a small part, only what the Principia Mathematica derivations use: a checker for that. The first aim is a proof that
 it is sound on upstream's own base; results against other foundations are further goals. The plain ZF goal is for one named file, not for every file the checker accepts. Two others already have proofs in plain ZFC, one Lean theorem at a time ([which](upstream.md#lean-proofs-carried-to-set-theory-or-to-another-prover)).
 
-The fragment was measured on 2026-10-15 ([docs/progress.md](progress.md)): no axioms, universe
+The fragment was measured while the plan was made ([docs/progress.md](progress.md)): no axioms, universe
 levels up to 2, no quotients, and a short list of kernel features. In that measurement of the
 build, the later blocks (✱13 to ✱25) used no kernel features beyond those the earlier blocks
 already used. That is an observation about that build, not a general claim about Principia.
@@ -31,7 +31,7 @@ feature, rather than one checker per part of Principia. The low-to-high
 
 At each step the work builds the least that unlocks the next step, goes on, and fills the
 earlier step in afterwards. The first subject is the slice of 195 of the 218 theorems of ✱1 to ✱5
-on this project's list, those that do not use the hypothesis rule, with `String` swapped for `Nat`: in the feature measurement of 2026-10-15, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The step after it
+on this project's list, those that do not use the hypothesis rule, with `String` swapped for `Nat`: in the feature measurement, the one declaration in that slice that needed proof irrelevance is reached only through `String`. The step after it
 is the same slice with `String` kept, then ✱9, at first without ✱9·31 and with `String` swapped. These are the three files spoken of below ([their table](progress.md#the-files-and-the-older-theorems-about-them)).
 
 Where that has come to is on [the progress page](progress.md#where-it-stands): theorems first about single files (milestones BF1 to BF5, EF2), then about every
@@ -47,7 +47,7 @@ beside it; none of them waits on another.
 
 ## Pass conditions for gate U, lane Z and lane P
 
-Gate U was met on 2026-12-22 as worded below. That wording was last changed on 2026-12-21, the day the work on it
+Gate U was met as worded below. That wording was last changed the day the work on it
 began, when `List` at level 0 was added to what it asks. For lane Z and
 lane P this is proposed wording: neither milestone is started, and the wording can still change before one is. Each names
 the theory in which a model that makes the checker's verdicts true would be built. What
@@ -85,13 +85,13 @@ the milestone's present title says what was shown.) One of:
 An instance of con-leche's own interface does not count, since its laws include the strong
 ones; nor does a claim about Lean in general.
 
-*Outcome, 2026-12-22: the first branch, by [`zf-stages/`](../zf-stages/README.md).* Its label is "ZF-style axioms
+*Outcome: the first branch, by [`zf-stages/`](../zf-stages/README.md).* Its label is "ZF-style axioms
 stated in Lean". The set interface, the values of the types and the sorts, and the axioms are checked by Lean. **The clause
 that every law is a theorem of ZF is met by an argument on paper, [docs/zf-laws.md](zf-laws.md), and by nothing
 more:** no proof checker has checked it. And the proof from the laws is a Lean proof; that ZF could carry it out was only
 read, not checked.
 
-*Since 2026-12-27 a second file has a model over the same laws (milestone U2):* the 188 numbered propositions of ✱2 to ✱5 of the formalization's release 16.0.0, unchanged, by
+*A second file has a model over the same laws (milestone U2):* the 188 numbered propositions of ✱2 to ✱5 of the formalization's release 16.0.0, unchanged, by
 [`zf-wider/`](../zf-wider/README.md), which asks a weaker condition of a file. The label and the argument on paper are the same ([docs/progress.md](progress.md#the-188-propositions-of-2-to-5-over-the-same-laws)).
 
 **Lane Z: soundness against plain ZF.** First stage: a Lean development with no `sorry` and
@@ -161,7 +161,7 @@ reducibility, with a reviewed argument), labelled with the reading of orders it 
 located failure counts as meeting the condition. The third fork (without reducibility,
 with the second edition's extensionality) is not worded yet.
 
-On 2026-12-22 six Metamath verifiers accepted the proofs of two databases of the companion project, from ✱1 to
+Six Metamath verifiers accepted the proofs of two databases of the companion project, from ✱1 to
 ✱13·101: one with ✱12·1 and ✱12·11, one without them, with comprehension at the lowest order in their
 place ([metamath-harness/](../metamath-harness/README.md)). This is not point 1: whether their assumptions are
 Principia's was not judged, and the axiom of infinity is in neither.
@@ -178,7 +178,7 @@ that. They ask whether Principia's propositions, as the Lean formalization state
 [set.mm](https://github.com/metamath/set.mm): its theorems, whose proofs small independent programs check at every step, its axioms and its rule. Soundness in set.mm stays where
 it was, in lane Z's goal: the interface's laws, each proved in set.mm.
 
-Both conditions were worded on 2026-12-22, after this project had compared the statements; their full text is in the table of
+Both conditions were worded after this project had compared the statements; their full text is in the table of
 [docs/progress.md](progress.md#milestones). They rest on a translation fixed in advance:
 
 - each letter p, q, r … becomes a set.mm letter for a formula, different letters for different letters;
@@ -198,7 +198,7 @@ equivalences, are set.mm theorems with exactly the translated text: `imor` for �
   proofs are not checked by this, and no axiom of set theory is used.
 - **Nothing here is about a proof checker, its soundness, or the consistency of Lean.**
 
-*State on 2026-12-22.* S1 is met for ✱4·21, "p ≡ q is equivalent to q ≡ p", whose text is that of set.mm's `bicom` at commit `405ce88`.
+*State.* S1 is met for ✱4·21, "p ≡ q is equivalent to q ≡ p", whose text is that of set.mm's `bicom` at commit `405ce88`.
 
 S2 is in progress. Every entry of its table has an assertion of set.mm with exactly the translated text:
 
@@ -220,12 +220,12 @@ planned. For the question of whether a checker's binary is faithful to its proof
 upstream's three stacks, each built a different way: con-leche, written and proved in Lean;
 con-ron, a Rust port whose proof goes through Aeneas; and con-agua, an x86-64 assembly file
 whose proof rests on a model of x86-64 ([docs/upstream.md](upstream.md)). It records what each of those trusts. (Newer projects, among them Doppio and soulgem, have theorems about a finished x86-64 program file; they are on the same page.) It built
-all three on 2026-11-29, and on 2026-12-21 had Lean print the axioms of all their main
+all three, had Lean print the axioms of all their main
 theorems and ran each on the full Principia export ([docs/verification.md](verification.md)).
 
 ## What is still open
 
-This project decided on 2026-11-28 what acceptance must imply (milestone A): never accepting a proof
+This project has decided what acceptance must imply (milestone A): never accepting a proof
 of `False` is the gate, and the strongest option below stays the goal. The exact theorem
 about the checker is not written yet. Milestone BF3 is about the re-implementation in
 `proved-core/`, for three files and within a stated bound; BF4 and BF5 are about the files themselves and

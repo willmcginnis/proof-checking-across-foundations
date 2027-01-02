@@ -420,10 +420,10 @@ statements against con-leche's; they are not proofs.
 
 The figures are entered by hand from the logs of this project's runs, in throwaway Linux
 containers; the logs and the script that ran them are not published. The name of each check is
-beside its figure. The build run was made on 2026-12-25 on the published copy (link 0.15.0, proved-core 0.18.0), with the generators' header comments
+beside its figure. The build run was made on the published copy (link 0.15.0, proved-core 0.18.0), with the generators' header comments
 rewritten as the published ones: 451 checks, its own self-tests and planted controls among them, and all passed. It builds the modules of the full ✱9
 file too; the rest of what is said of that file was checked in
-[`kernel-acceptance/`](../kernel-acceptance/README.md#what-was-measured)'s runs. The code here has not changed since. It was built and tested again over proved-core 0.19.0 on 2026-12-27, in the project's own copy, and all checks passed.
+[`kernel-acceptance/`](../kernel-acceptance/README.md#what-was-measured)'s runs. The code here has not changed since. It was built and tested again over proved-core 0.19.0, in the project's own copy, and all checks passed.
 
 - **Same code as the work copy**: 235 published files equal the project's own copy with comments
   removed.
@@ -528,7 +528,7 @@ lake env lean BoundedFragmentLinkTests/EtaAxioms.lean # compiles only if two the
 Typed as above, `lake build` fetches Mathlib's prebuilt cache (about 9,100 files) and builds no
 Mathlib module itself. With `MATHLIB_NO_CACHE_ON_UPDATE=1` set, the Mathlib
 modules needed are built from source, as in the runs under *What was measured*. The
-commands above were run as typed on a fresh copy of the published files on 2026-12-25; each came out
+commands above were run as typed on a fresh copy of the published files; each came out
 as its comment says.
 
 The comparison of the copied modules' declarations, the controls, the regeneration and round trip of the four files that have a model theorem here and

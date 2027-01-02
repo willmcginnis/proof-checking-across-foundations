@@ -41,14 +41,14 @@ is to compare two ways of writing such a proof:
 - Its end-to-end theorems hold in every set theory `V` with the fragment's universe and
   inductive libraries (`[IndLib V]`), and two of them also take a level oracle
   (`[LevelOracle]`; one is defined here, `classicalOracle`). No such `V` is constructed here, and a
-  search of con-leche's Lean sources at the pinned commit on 2026-11-29 found the class
+  search of con-leche's Lean sources at the pinned commit found the class
   `IndLib` and no instance of it. Until one is constructed, they give no unconditional
   result.
 
 ## What was measured
 
-One run on 2026-11-29, by this project, in a throwaway Linux container; the figures are
-entered by hand from this project's build-and-test log of 2026-11-29,
+One run, by this project, in a throwaway Linux container; the figures are
+entered by hand from this project's build-and-test log,
 `proof-slice-build.log` (not published). The
 build gave no
 warnings, the sources contain no `sorry` and declare no axiom; 20 of 20 slice tests and 7
@@ -68,7 +68,7 @@ lake exe decl-tests              # exit code: the number of failures
 lake env lean Tests/Axioms.lean  # prints the axioms of the main theorems
 ```
 
-These commands were run as typed on a fresh copy of the published files on 2026-12-22; each came out as its comment says.
+These commands were run as typed on a fresh copy of the published files; each came out as its comment says.
 
 ## Credit and licence
 

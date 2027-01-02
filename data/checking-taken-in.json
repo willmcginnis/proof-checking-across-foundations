@@ -1,6 +1,6 @@
 {
  "meta": {
-  "what": "The checking work of the Principia Mathematica formalization in Lean, tracked on this record since 2026-11-29: every task of its roadmap's group Checking underneath, and the two milestones that group reaches. The state shown is the one that roadmap records at the commit named here; nothing is upgraded. In the tables, *Covered here by* names this record's milestones that plan the same work, and *Related here* names milestones on a nearby question that are not that task.",
+  "what": "The checking work of the Principia Mathematica formalization in Lean, tracked on this record: every task of its roadmap's group Checking underneath, and the two milestones that group reaches. The state shown is the one that roadmap records at the commit named here; nothing is upgraded. In the tables, *Covered here by* names this record's milestones that plan the same work, and *Related here* names milestones on a nearby question that are not that task.",
   "repository": "principia-mathematica-lean",
   "repository_url": "https://github.com/willmcginnis/principia-mathematica-lean",
   "file": "data/roadmap.json",

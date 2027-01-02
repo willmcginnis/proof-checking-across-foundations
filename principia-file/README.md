@@ -3,10 +3,12 @@
 [&larr; back to the README](../README.md)
 
 At the usual work budget `proved-core verify` says yes, with structure eta, to one file with 13,388 of the 13,453 theorems of release 16.0.0 of the
-[Principia formalization](https://github.com/willmcginnis/principia-mathematica-lean/tree/b5cada2) (commit `b5cada2`), and yes by con-leche's rules alone to one with 12,819 of them ([the two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta)). With ten times that budget it is 13,404 with structure eta, and 12,834 by con-leche's rules alone. All of this, with the lists and the steps below, is of version 0.18.0 of the program: to get these files and answers, follow the steps in [release 0.23.0 of this repository](https://github.com/willmcginnis/proof-checking-across-foundations/tree/ed95c0c/principia-file), which has that version. What the yes means,
+[Principia formalization](https://github.com/willmcginnis/principia-mathematica-lean/tree/b5cada2) (commit `b5cada2`), and yes by con-leche's rules alone to one with 12,819 of them ([the two kinds of yes](../docs/progress.md#a-second-kind-of-yes-structure-eta)). With ten times that budget it is 13,404 with structure eta, and 12,834 by con-leche's rules alone. All of this, with the lists and the steps below, is of version 0.18.0 of the program: to get these files and answers, follow the steps in [release 0.23.0 of this repository](https://github.com/willmcginnis/proof-checking-across-foundations/tree/ed95c0c/principia-file), which has that version. The steps below, run with version 0.19.0, give the same files and the same answers. What the yes means,
 what it does not say, how a theorem is counted, and what is left out are on the
 [progress page](../docs/progress.md#release-1600-of-the-principia-formalization). The files themselves are not here. This directory holds the programs that
 cut them from the formalization's export and compare them with that export, so that a reader can make them and run the check.
+
+(For release 18.0.0 of the formalization there is a [measurement](../docs/progress.md#release-1800-of-the-principia-formalization), and no steps here yet. Some of its files needed [more stack](../proved-core/README.md#what-a-run-costs) in our runs.)
 
 (The steps for the files of earlier releases of the formalization are in this directory as earlier releases of this repository have it: for release 14.0.0 [in 0.21.0](https://github.com/willmcginnis/proof-checking-across-foundations/tree/ce60611/principia-file), for release 13.0.0 [in 0.20.0](https://github.com/willmcginnis/proof-checking-across-foundations/tree/4fcfb25/principia-file), for release 12.0.0 [in 0.19.0](https://github.com/willmcginnis/proof-checking-across-foundations/tree/46f2998/principia-file), for release 11.0.0 [in 0.17.0](https://github.com/willmcginnis/proof-checking-across-foundations/tree/6031574/principia-file), for release 3.0.0, without axioms, [in 0.16.0](https://github.com/willmcginnis/proof-checking-across-foundations/tree/24c51e0/principia-file).)
 
@@ -53,8 +55,8 @@ python3 -I roots_without.py work/all.ndjson work/all.txt $(cut -f 1 work/not-rea
 python3 -I lean_export_slice.py slice --export work/all.ndjson --roots work/file.txt --out work/file.ndjson --pin b5cada2
 echo "bd925d41f6bbbd8fe77af738c82d9af73cad9fbcce4db68a5371fc957715cb7b  work/file.ndjson" | sha256sum -c
 (cd ../proved-core && lake build proved-core)
-../proved-core/.lake/build/bin/proved-core verify --list work/file.ndjson > work/answer.txt
-python3 -I judge_answer.py yes-eta work/answer.txt 0 work/file.txt propext,Quot.sound,Classical.choice quotients @needs-eta.txt
+../proved-core/.lake/build/bin/proved-core verify --list work/file.ndjson > work/answer.txt; rc=$?
+python3 -I judge_answer.py yes-eta work/answer.txt "$rc" work/file.txt propext,Quot.sound,Classical.choice quotients @needs-eta.txt
 grep -v '^theorem: ' work/answer.txt
 python3 -I same_statements.py work/export.ndjson work/file.ndjson
 python3 -I count_kinds.py count work/pm/kinds.tsv all=work/all.txt file=work/file.txt
@@ -76,8 +78,8 @@ The part that has a yes by con-leche's rules alone: without the 49 declarations 
 python3 -I roots_without.py work/file.ndjson work/file.txt $(cat needs-eta.txt) > work/first-kind.txt
 python3 -I lean_export_slice.py slice --export work/file.ndjson --roots work/first-kind.txt --out work/first-kind.ndjson --pin b5cada2
 echo "4dc0518eecf928cd9cac449d6bd9d681e97e0fce877f7029fed084d247b2abbb  work/first-kind.ndjson" | sha256sum -c
-../proved-core/.lake/build/bin/proved-core verify --list work/first-kind.ndjson > work/answer-first-kind.txt
-python3 -I judge_answer.py yes work/answer-first-kind.txt 0 work/first-kind.txt propext,Quot.sound,Classical.choice quotients
+../proved-core/.lake/build/bin/proved-core verify --list work/first-kind.ndjson > work/answer-first-kind.txt; rc=$?
+python3 -I judge_answer.py yes work/answer-first-kind.txt "$rc" work/first-kind.txt propext,Quot.sound,Classical.choice quotients
 python3 -I book_propositions.py work/pm/data/vol1_items.json work/pm/data/progress.json release=work/all.txt first-kind=work/first-kind.txt
 ```
 
@@ -87,13 +89,13 @@ With ten times the usual budget: the file with 13,404 theorems, and its part wit
 python3 -I roots_without.py work/all.ndjson work/all.txt $(cut -f 1 work/not-read.txt) $(cat declined.txt) > work/ten.txt
 python3 -I lean_export_slice.py slice --export work/all.ndjson --roots work/ten.txt --out work/ten.ndjson --pin b5cada2
 echo "41bc960683bc179aa7e8a8b86cb0c0d9581b80fff486d0ec7cf9cdbfd2d50de8  work/ten.ndjson" | sha256sum -c
-../proved-core/.lake/build/bin/proved-core verify --list --budget 200000000 work/ten.ndjson > work/answer-ten.txt
-python3 -I judge_answer.py yes-eta work/answer-ten.txt 0 work/ten.txt propext,Quot.sound,Classical.choice quotients @needs-eta.txt
+../proved-core/.lake/build/bin/proved-core verify --list --budget 200000000 work/ten.ndjson > work/answer-ten.txt; rc=$?
+python3 -I judge_answer.py yes-eta work/answer-ten.txt "$rc" work/ten.txt propext,Quot.sound,Classical.choice quotients @needs-eta.txt
 python3 -I roots_without.py work/ten.ndjson work/ten.txt $(cat needs-eta.txt) > work/ten-first-kind.txt
 python3 -I lean_export_slice.py slice --export work/ten.ndjson --roots work/ten-first-kind.txt --out work/ten-first-kind.ndjson --pin b5cada2
 echo "0f00126abdbc4fb47f2be25c767290e229e77dd6353d82c09a55ab6690e56a14  work/ten-first-kind.ndjson" | sha256sum -c
-../proved-core/.lake/build/bin/proved-core verify --list --budget 200000000 work/ten-first-kind.ndjson > work/answer-ten-first-kind.txt
-python3 -I judge_answer.py yes work/answer-ten-first-kind.txt 0 work/ten-first-kind.txt propext,Quot.sound,Classical.choice quotients
+../proved-core/.lake/build/bin/proved-core verify --list --budget 200000000 work/ten-first-kind.ndjson > work/answer-ten-first-kind.txt; rc=$?
+python3 -I judge_answer.py yes work/answer-ten-first-kind.txt "$rc" work/ten-first-kind.txt propext,Quot.sound,Classical.choice quotients
 ```
 
 The file with everything that the reader takes, 13,410 theorems, at the same larger budget. It is declined, and the answer names the 51 declarations of `declined.txt` and `needs-eta.txt`: a no lists what con-leche's rules alone do not settle. `verify` needed about 16 GB of memory for it in our run:
@@ -101,11 +103,11 @@ The file with everything that the reader takes, 13,410 theorems, at the same lar
 ```sh
 python3 -I roots_without.py work/all.ndjson work/all.txt $(cut -f 1 work/not-read.txt) > work/read.txt
 python3 -I lean_export_slice.py slice --export work/all.ndjson --roots work/read.txt --out work/read.ndjson --pin b5cada2
-../proved-core/.lake/build/bin/proved-core verify --list --budget 200000000 work/read.ndjson > work/answer-read.txt  # exit code 2: declined
-python3 -I judge_answer.py declines work/answer-read.txt 2 "$(cat declined.txt needs-eta.txt)" any
+../proved-core/.lake/build/bin/proved-core verify --list --budget 200000000 work/read.ndjson > work/answer-read.txt; rc=$?  # exit code 2: declined
+python3 -I judge_answer.py declines work/answer-read.txt "$rc" "$(cat declined.txt needs-eta.txt)" any
 ```
 
-The four blocks were run as written on 2026-12-26, with version 0.18.0 of the program, from the public repositories, in a fresh container with 8 processors. Every line came out as described. The largest single process of the first block used 6.9 GB of memory, that of the second 4.9, of the third 5.6 and of the fourth, the check, 15.7 GB; the container about 15.1 GiB.
+The four blocks were run as they are written here, with version 0.19.0 of the program, on three fresh machines: the first two blocks on one, the third and the fourth on one each, after the lines of the first that they need. Every line came out as described. The memory was measured in an earlier run, with version 0.18.0: the largest single process of the first block used 6.9 GB, that of the second 4.9, of the third 5.6 and of the fourth, the check, 15.7 GB; the container about 15.1 GiB.
 
 ## What this does not check
 

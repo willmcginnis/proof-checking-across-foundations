@@ -1,11 +1,11 @@
 # proved-core 0.3.2: the theorem and definition names whose `#print axioms` result the build
 # script (check "axioms") requires, one per line; a line
-# starting with # is a comment. Generated once on Mon 2026-11-30 from the 120 `#print axioms`
+# starting with # is a comment. Generated once from the 120 `#print axioms`
 # directives of ProvedCoreTests/Axioms.lean at proved-core 0.3.1, then reviewed by hand. Kept
 # apart from Axioms.lean on purpose: the check compares the names Lean actually printed against
 # this list, so a truncated Axioms.lean or a directive replaced by a duplicate fails.
-# proved-core 0.5.0 (2026-12-03): 190 names (127 until 0.4.1; 63 added at the end).
-# proved-core 0.5.0 with the literal pins (2026-12-03): 217 names (27 added at the end:
+# proved-core 0.5.0: 190 names (127 until 0.4.1; 63 added at the end).
+# proved-core 0.5.0 with the literal pins: 217 names (27 added at the end:
 # ProvedCore/Reader.lean's pin definitions and ProvedCore/NatPin.lean's two tables).
 ProvedCore.Level.le_sound
 ProvedCore.Level.eq_sound
@@ -134,7 +134,7 @@ ProvedCore.IndModel.univ_not_mem_self
 ProvedCore.IndModel.univ_injective
 ProvedCore.IndModel.run_model_of_univLib
 ProvedCore.IndModel.run_model_of_setTheory
-# since proved-core 0.5.0 (2026-12-03): every definition and theorem added or changed
+# since proved-core 0.5.0: every definition and theorem added or changed
 # and not listed above (annotations, the NatLit and Reader definitions)
 ProvedCore.Expr.consumeHeadAnn
 ProvedCore.consumePiDomsAnn
@@ -238,7 +238,7 @@ ProvedCore.Reader.readBytesUnpinnedWith
 ProvedCore.Reader.readBytesUnpinned
 ProvedCore.NatPin.natBasisPins
 ProvedCore.NatPin.natOpPins
-# proved-core 0.8.0 (2026-12-22): 44 names added: the core's own terms, the tables, one walk for several variables,
+# proved-core 0.8.0: 44 names added: the core's own terms, the tables, one walk for several variables,
 # a longer context, and the inner functions split into a lookup and a working part
 ProvedCore.Tm.toExpr_inj
 ProvedCore.Tm.toExpr_mkAppN

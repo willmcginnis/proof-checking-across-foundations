@@ -71,14 +71,14 @@ checker, accept too. That was measured, not proved.
 **What a yes of this program's command `proved-core verify` means.** This is a theorem in Lean, for every file. (It is about the first kind of yes, by con-leche's rules; the first line of its answer begins `ACCEPTED: all`.)
 
 > If `proved-core verify` says yes to a file, the file's bytes are exactly one export, that is, what Lean's exporter
-> lean4export writes for one header and one list of records, and for no other; its proofs, with projections, numbers
-> and strings written out, follow con-leche's rules for Lean, to which this project adds that Lean's own axioms and
-> quotient constants may be used; its declarations have a model in Mathlib's set theory, at a limited range of level
-> values; no theorem of the file states one of three kinds of false statement; and seventeen constants that Lean's
-> kernel computes or compares by name are Lean's own, if the file declares them. Lean proves this of the function that
-> the program runs on the bytes. That the compiled program computes this function is trusted; the program's reader is
-> not, any more. A yes does not say that Lean's kernel would accept every statement and every proof in the file, nor
-> that the file is complete.
+> lean4export, as this project describes it in Lean, writes for one header and one list of records, and for no other;
+> its proofs, with projections, numbers and strings written out, follow con-leche's rules for Lean, to which this
+> project adds that Lean's own axioms and quotient constants may be used; its declarations have a model in Mathlib's
+> set theory, at a limited range of level values; no theorem of the file states one of three kinds of false statement;
+> and seventeen constants that Lean's kernel computes or compares by name are Lean's own, if the file declares them.
+> Lean proves this of the function that the program runs on the bytes. That the compiled program computes this
+> function is trusted; the program's reader is not, any more. A yes does not say that Lean's kernel would accept every
+> statement and every proof in the file, nor that the file is complete.
 
 [The full statement, what is still trusted, and what a yes does not say](docs/progress.md#a-yes-is-about-the-bytes-of-the-file). [What a yes rests on](docs/what-a-yes-rests-on.md), in tables: what could go wrong, and what Lean's kernel does by itself.
 It is not a result about plain ZF, not about Lean as a whole, and a model is not a derivation in Principia's system.
@@ -102,7 +102,7 @@ It is not a result about plain ZF, not about Lean as a whole, and a model is not
 
 - [the second kind of yes, with structure eta](docs/progress.md#a-second-kind-of-yes-structure-eta), a rule of Lean's kernel that con-leche's proof fragment does not have;
 - two tests that the program makes after a yes: [does another reading of the file cover more](docs/progress.md#what-a-yes-covers-and-how-projections-are-written-out), and [do the file's definitions of the operations that Lean's kernel computes by name give the right values](docs/progress.md#the-arithmetic-of-leans-kernel);
-- how much of [the Principia formalization](docs/progress.md#release-1600-of-the-principia-formalization) and of [Lean's own library](docs/progress.md#leans-own-library) has a yes: measured, by runs of the compiled program. Since release 0.24.0 `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of two parts of that library, and by con-leche's rules alone to one with 38,895; in both two of Lean's notes are written out first;
+- how much of [the Principia formalization](docs/progress.md#release-1800-of-the-principia-formalization) and of [Lean's own library](docs/progress.md#leans-own-library) has a yes: measured, by runs of the compiled program. At the usual work budget one file with a yes by con-leche's rules alone has, matched by name, all 6,027 numbered propositions of volumes I and II that release 18.0.0 of the formalization counts as proved. Since release 0.24.0 `proved-core verify` says yes, with structure eta, to one file with 70,318 of the 71,839 theorems of two parts of that library, and by con-leche's rules alone to one with 38,895; in both two of Lean's notes are written out first;
 - [two chapters of the formalization](docs/progress.md#two-chapters-with-a-proof-that-leans-own-kernel-checked), ✱2 and ✱54, our first for whose lists of declarations Lean's kernel checked such a proof;
 - the theorems about declarations that these build on, [for every file](docs/progress.md#one-theorem-for-every-file) and [for files with Lean's own axioms](docs/progress.md#files-with-leans-own-axioms);
 - [older theorems about four files](docs/progress.md#the-files-and-the-older-theorems-about-them) from ✱1 to ✱5 and ✱9, which say less than a reader could take from them ([what they leave open](docs/progress.md#what-the-older-theorems-leave-open));
@@ -138,7 +138,7 @@ published as work in progress:
   not about the checker in `checker/`;
 - [`proof-slice/`](proof-slice/README.md): a small proof experiment;
 - [`metamath-harness/`](metamath-harness/README.md): scripts that run six Metamath verifiers;
-- [`speed-test/`](speed-test/README.md): the script that timed five Lean checkers, and its runs of 2026-12-22;
+- [`speed-test/`](speed-test/README.md): the script that timed five Lean checkers, and its runs;
 - [`verify-tests/`](verify-tests/README.md): tests of `proved-core verify` on small files made for it;
 - [`tools/verify-bytes/`](tools/verify-bytes/README.md): a program that rewrites a file as the exporter writes it, the parts of Lean's library that a yes compares with, and programs that write test files;
 - [`principia-file/`](principia-file/README.md): the programs and the steps to make the file with the theorems of the Principia formalization again from public sources, and to check it.
@@ -159,7 +159,7 @@ the tables and charts from the files under [`data/`](data).
 <!-- generated:readme-milestones:start -->
 **35 of the 48 milestones** set so far are met.
 
-The most recent, first met on 2026-12-27:
+The most recently met:
 
 - **U2**: All 188 numbered propositions of ✱2 to ✱5 of the Principia formalization's release 16.0.0 have a model over the laws of milestone U (ZF-style axioms stated in Lean)
 

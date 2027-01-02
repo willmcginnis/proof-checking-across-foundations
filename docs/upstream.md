@@ -14,21 +14,21 @@ Our own runs ([docs/verification.md](verification.md)): con-leche at `4d39834`: 
 Those runs can show that a proof builds, which axioms Lean prints for its main theorem, and
 how the binary behaves on one good input and two bad ones. They cannot establish that a theorem means
 what a README says it means. "Differs" in the axioms means that at that commit Lean printed more than `propext`, `Classical.choice` and `Quot.sound`; upstream has
-removed the axiom since (commit `e64ccbe`, 2026-12-02), and that version was not built by us.
+removed the axiom since (commit `e64ccbe`), and that version was not built by us.
 
 We built [con-leche-hol](https://github.com/AndrewVSutherland/con-leche-hol) at its commit
-`65c619a` on 2026-12-21. HOL4 accepted its version of `Fragment.model_exists`,
+`65c619a`. HOL4 accepted its version of `Fragment.model_exists`,
 the con-leche theorem that the model statement of `proved-core/` uses, with no oracles
 (steps HOL4 takes on trust) and only HOL4's four standard axioms. That this version matches the Lean original was checked by
 reading and testing, not proved. We did not build its later theorems. None of them covers our own checker or the edited copy of
 the fragment in `bounded-fragment/`.
 
-In summary, as the projects' own pages stood on 2026-12-28:
+In summary, as the projects' own pages stood when we read them (the commits are in [the table](#verified-checkers-and-related-projects)):
 
 - **Lean ships verified checkers.** Since Lean 4.35.0 the command `lake check --paranoid` checks a project with Lean's kernel and with the other
   checkers that come with Lean, con-leche and con-ron among them ([release notes](https://lean-lang.org/doc/reference/latest/releases/v4.35.0/)). The release candidate 4.38.0-rc2 leaves out Lean4Lean and nanoda for a time, "until they have caught up with the
   kernel renovation" ([release notes](https://lean-lang.org/doc/reference/latest/releases/v4.38.0/)).
-- **Several verified checkers read all of Mathlib.** In the Lean Kernel Arena's [results of 2026-12-28](https://arena.lean-lang.org/test/mathlib/)
+- **Several verified checkers read all of Mathlib.** In the Lean Kernel Arena's [results](https://arena.lean-lang.org/test/mathlib/)
   (at its commit `90a9b5f`) eight of the ten checkers marked as verified (each project sets that mark for itself) accept it. By the arena's main figure, a virtual time counted from the instructions, doppio takes 16.5 seconds, soulgem 72, leap-kernel 80, con-ron 9.8 minutes,
   con-agua 11, con-panqueque 16, con-leche 17 and one of the four variants that metalean had at the commit the arena runs, `3113d20`, 28. This project's proved core reads
   neither Mathlib nor nested or mutual inductive types.
@@ -57,7 +57,7 @@ These projects take a Lean theorem and leave a proof in another system, or steps
 
 ## soulgem and this project
 
-[soulgem](https://github.com/gonercat/soulgem) is the project closest to this one, and does more than it in most respects. Its README and the claims in its `STATEMENT.lean` were read here on 2026-12-28 at commit `aa76a85`, version 0.2.6; not its proof, and its description of the processor only in passing. We built the proof of version 0.2.4 (`a57ca12`) on 2026-12-26 with its own script `check.py`: con-ron accepted it, and Lean printed only `propext`, `Classical.choice` and `Quot.sound` for its two main theorems. The proof of 0.2.6 was not built by us.
+[soulgem](https://github.com/gonercat/soulgem) is the project closest to this one, and does more than it in most respects. Its README and the claims in its `STATEMENT.lean` were read here at commit `aa76a85`, version 0.2.6; not its proof, and its description of the processor only in passing. We built the proof of version 0.2.4 (`a57ca12`) with its own script `check.py`: con-ron accepted it, and Lean printed only `propext`, `Classical.choice` and `Quot.sound` for its two main theorems. The proof of 0.2.6 was not built by us.
 
 **What it has and `proved-core verify` has not:**
 
@@ -85,7 +85,7 @@ about [all numbered propositions of one release](progress.md#all-numbered-propos
 ## Verified checkers and related projects
 
 <!-- generated:upstream-checkers:start -->
-Each row is a summary and leaves conditions out: the exact statements and what they assume are in the project's own documents, linked in the row. A row says what those documents state; what we built or ran ourselves is in its notes, on [the verification page](verification.md) or on [the progress page](progress.md), and none of that was repeated for this reading. The commit is the one whose text we read, on 2026-12-28 (for the rows marked "metadata only", its date and licence alone); the arena was counted that day. Commit dates are UTC, so some are a day later.
+Each row is a summary and leaves conditions out: the exact statements and what they assume are in the project's own documents, linked in the row. A row says what those documents state; what we built or ran ourselves is in its notes, on [the verification page](verification.md) or on [the progress page](progress.md), and none of that was repeated for this reading. The commit is the one whose text we read (for the rows marked "metadata only", its date and licence alone). Commit dates are UTC.
 
 | Project | What its repository states | What it trusts | Commit read | Licence | Relation here | Notes |
 |---|---|---|---|---|---|---|
@@ -128,7 +128,7 @@ Each row is a summary and leaves conditions out: the exact statements and what t
 
 Running many checkers on shared tests exposes disagreements, but several
 entries share an implementation or derive from one, as the table says. So agreement among them is not independent confirmation.
-Its list changes quickly: it had 36 checkers on 2026-12-27 and 42 a day later.
+Its list changes quickly: it once went from 36 checkers to 42 in a day.
 
 <!-- generated:chart-upstream-families:start -->
 <picture>
@@ -138,7 +138,7 @@ Its list changes quickly: it had 36 checkers on 2026-12-27 and 42 a day later.
 <!-- generated:chart-upstream-families:end -->
 
 <!-- generated:upstream-families:start -->
-[Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena): last commit `90a9b5f`, 2026-12-29; 42 checker files. Runs every listed checker on shared tests to find where they disagree. 10 of them are marked as verified in the arena, the other 32 are not.
+[Lean Kernel Arena](https://github.com/leanprover/lean-kernel-arena), read at commit `90a9b5f`; 42 checker files. Runs every listed checker on shared tests to find where they disagree. 10 of them are marked as verified in the arena, the other 32 are not.
 
 | Family | Checkers | Marked verified | Members | Notes |
 |---|---|---|---|---|

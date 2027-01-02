@@ -101,12 +101,12 @@ Since version 0.12.0 (published first as 0.14.3) `verify` answers for the bytes 
 
 1. **The bytes are what lean4export writes** for a header and a list of records, and each record stands after those it speaks of. `ExportFile.lean` describes how a file is written. The program writes the records it found back and compares every byte.
 2. **The records say the declarations that were checked.** `ExportFile.lean` describes that too. Each declaration is made from its record together with a proof that the record says it.
-3. **The check says yes to these declarations**: `checkFile`; or `checkFileA` for a file with an axiom or a quotient constant; or, with axioms or without, `checkFileH` for a file with an opaque constant.
+3. **The check says yes to these declarations**: by con-leche's rules (`checkFile`; or `checkFileA` for a file with an axiom or a quotient constant; or, with axioms or without, `checkFileH` for a file with an opaque constant), or in a second look with structure eta (`checkEta`).
 4. **The constants that Lean's kernel knows by name are Lean's own** (`KernelNames.lean`). Lean's kernel computes `Nat.succ` and fourteen operations by their names, whatever the file declares under them, and compares `Bool.true` by the name alone. So each of these and `Nat.zero`, if the file declares it, has to be the same as in the library of
    Lean 4.34.1 or of 4.36.0, with all it is made of (of a theorem among these, its statement); and for a number or a string in the file, so do the constants that it is made of. No constant may be called `_nested`, or have a name that begins with `_nested.`.
    What is proved of the values that these operations give, for a file that passes a further test: [below](#the-operations-that-leans-kernel-computes).
 
-What a yes implies is `verifyBytes_means`, proved in [`bounded-fragment/`](../bounded-fragment/README.md#the-bytes-of-a-file). The full statement in words, and what is still trusted, is on the [progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file).
+There are two kinds of yes, and the first line of the answer says which. What a yes by con-leche's rules implies is `verifyBytes_means`, proved in [`bounded-fragment/`](../bounded-fragment/README.md#the-bytes-of-a-file). After some declines `verify` checks the declarations again, with structure eta added for definitions and theorems ([when](#two-kinds-of-yes)). What a yes of that second kind implies is another theorem, `verifyBytes_means_eta`. The full statement in words, and what is still trusted, is on the [progress page](../docs/progress.md#a-yes-is-about-the-bytes-of-the-file).
 What becomes of a wrong choice of the code that finds the records and writes the projections, choice by choice, is on [a page of its own](../docs/what-a-yes-rests-on.md#what-unproved-code-chooses).
 
 - **A file has to be written as lean4export writes it**, format 3.1.0. One that is not gets no yes. When the final comparison fails, `verify` reports the first differing line or a record out of order. [`as_exporter.py`](../tools/verify-bytes/README.md) can rewrite many such files. `check` does not ask for this.
@@ -480,6 +480,14 @@ There were two causes:
 
 For its yes with structure eta to the file with 70,318 theorems of [Lean's own library](../docs/progress.md#leans-own-library) `verify` used 5,493 MiB of memory and 2,362 s of processor time at the usual budget; for the same kind of yes to the one with 71,506, at ten times it, 6,421 MiB and 3,020 s. That is one run each, on machines that had other work, and in both files two notes of Lean's are written out first. How much version 0.18.0 used on the files of the Principia formalization is on the [progress page](../docs/progress.md#release-1600-of-the-principia-formalization).
 
+**A large file may need more stack.** On a file of 249 MB from the Principia formalization `verify` used up the stack that Lean gives a program, and ended without an answer: `Stack overflow detected`, exit code 134. `ulimit -s unlimited` did not help. Set `LEAN_STACK_SIZE_KB`, for this one command:
+
+```sh
+LEAN_STACK_SIZE_KB=2000000 .lake/build/bin/proved-core verify --list FILE
+```
+
+On later files of the formalization 1,500,000 was enough for 273 MB, and 2,000,000 for 347 MB, where 1,500,000 was not. Our runs on Lean's own library (518 and more MB) had 8,000,000; less was not tried. For each file of `PM.WithoutRed` with a yes, up to 682 MB, 4,000,000 was enough. Do not set it in your shell or for `lake build`: with 8,000,000 in force, Lake could start no program on one of our machines.
+
 **The reader remembers, since version 0.17.0.** To write out a projection the reader has to find the type of the term it is taken of. It used to work out the parts of that term again at each place, and in a projection of a projection of a projection these multiply. Now it keeps what it has worked out, and empties that memory between two projections when it has grown. For what it changed:
 
 - We gave versions 0.16.0 and 0.17.0 the same files: 99 of this project, 514 crafted ones, two of the Principia formalization's release 13.0.0, and two cut from Lean's library. Wherever both read a file, the declarations are the same.
@@ -521,7 +529,7 @@ those of the comparison [below](#what-was-measured) which con-leche's own list e
 ## What was measured
 
 The figures are entered by hand from the logs of this project's runs, in
-throwaway Linux containers; the logs are not published. They are of 2026-12-27 and of version 0.19.0, but for what is said to be of another version.
+throwaway Linux containers; the logs are not published. They are of version 0.19.0, but for what is said to be of another version.
 
 - *On the project's own copy of the code* (the published one differs from it in comments only): the build run, 64 checks; the tests of `verify`, 21 checks; the tests of the yes about bytes, 31 checks; all of these passed. And the comparison with checker 0.6.0, con-leche and nanoda, whose result is below. An item that names its checks in brackets is of the build run.
 - *Of version 0.18.0, on the published copy*: the steps of [`principia-file/`](../principia-file/README.md).
@@ -538,7 +546,7 @@ The items:
     constant, or the types and rules of `Iff`, `Eq` and `Nonempty`, none got a yes ([`verify-tests/`](../verify-tests/README.md) has the files);
   - of 339 small files, among them the Lean Kernel Arena's tests that con-leche carries and this project's crafted ones, 166 get a yes, 3 of them at the bound 4 and 5 with structure eta. Four of these 5 are tests of the arena that had no yes before (`073_typeSingletonRecReduction`, `105_unitEta1`, `106_unitEta2`, `109_structEta`). (Files that are not written as the exporter writes were rewritten first.) **None of the 130
     labelled false gets one.** One more file has "false" in its name but states nothing false, and gets a yes. con-leche (`4d39834`) and nanoda (`7aa17cf`) accept
-    165 of the 166. Both refuse the other one, a file of ours that has the definition `major` of the [progress page](../docs/progress.md#a-second-kind-of-yes-structure-eta) in it, which Lean's kernel accepts, and since then a newer con-leche too, the one that comes with Lean 4.38.0-rc2 (run on 2026-12-26);
+    165 of the 166. Both refuse the other one, a file of ours that has the definition `major` of the [progress page](../docs/progress.md#a-second-kind-of-yes-structure-eta) in it, which Lean's kernel accepts, and since then a newer con-leche too, the one that comes with Lean 4.38.0-rc2;
   - of the 22 altered copies of the first subject, the 19 wrong ones get a no and the 3 harmless ones a yes; `2 + 2 = 5`, added to the `String`-kept file as a theorem, gets a no,
     and `2 + 2 = 4` a yes;
   - two files that prove two constructors of a proposition equal, rightly, get a yes; con-leche and nanoda accept them too, and all three refuse the same proof for a type that is
@@ -687,7 +695,7 @@ The Mathlib package is built on its own, in `bridge-mathlib/`: `lake build`, the
 commits its `lakefile.lean` pins, and typed so, Lake downloads Mathlib's prebuilt cache; with
 `MATHLIB_NO_CACHE_ON_UPDATE=1` set, Mathlib is built from source (720 modules in the run above).
 
-These commands were run as typed on a fresh copy of the published files on 2026-12-27, `check` and `verify` on the
+These commands were run as typed on a fresh copy of the published files, `check` and `verify` on the
 subjects among them, and each came out as its comment says. `lake build` also builds the package [`../bounded-fragment/`](../bounded-fragment/README.md) in part, which
 `verify` takes its check of universe levels from. Tests of `verify` that need no file of ours are in [`../verify-tests/`](../verify-tests/README.md), and the steps to make the files with the theorems of the Principia formalization from public sources, for version 0.18.0, in
 [`../principia-file/`](../principia-file/README.md).
